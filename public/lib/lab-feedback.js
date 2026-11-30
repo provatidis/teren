@@ -2,7 +2,7 @@ import { usd } from './format.js';
 import { moneyMetric } from './money-metric.js';
 
 // Present feedback beside inputs; calculation models remain the source of validity.
-export function labFeedback({ prefix, fields, limits, optional = [], range = false }) {
+export function labFeedback({ prefix, fields, limits, optional = [], range = false, invested = false }) {
   const $ = id => document.getElementById(id);
   let hasFieldErrors = false;
   function validate(input) {
@@ -40,7 +40,10 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
       gap.replaceChildren(amount, document.createTextNode(' vs holding'));
     }
     $(prefix + '-quick-gap').className = tied || value.difference >= 0 ? 'gain' : 'loss';
-    $(prefix + '-quick-values').textContent = 'LP ' + usd(value.lpValue) + ' · Holding ' + usd(value.holdValue);
+    // With invested: both comparisons at once, against holding (the gap above) and against what went in.
+    // The narrowest phones leave it out: there the extra line would crowd the inputs under this sticky box.
+    const amount = Object.assign(document.createElement('span'), { className: 'quick-invested', textContent: ' · Invested ' + usd(value.investment) });
+    $(prefix + '-quick-values').replaceChildren('LP ' + usd(value.lpValue) + ' · Holding ' + usd(value.holdValue), ...(invested ? [amount] : []));
     $(prefix + '-quick-note').textContent = (state ? state + ' · ' : '') + usd(value.feeIncome ?? value.fees) + ' assumed fees' + (value.costs !== undefined ? ' · ' + usd(value.costs) + ' costs' : '');
     $(prefix + '-show-results').disabled = false;
   }

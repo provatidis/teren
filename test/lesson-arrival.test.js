@@ -1,16 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrivalQuery, readArrival, sandboxPrompt } from '../public/lib/lesson-arrival.js';
+import { arrivalQuery, readArrival, sandboxPrompt, labPrompt } from '../public/lib/lesson-arrival.js';
+import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
+import { lessonHandoff } from '../public/lib/lesson-handoff.js';
+import { scenarioFromHash } from '../public/lib/scenario-links.js';
+import { rangeFromHash } from '../public/lib/range-links.js';
+import { calculateScenario } from '../public/models/cp50-v1.js';
+import { usd } from '../public/lib/format.js';
 import { initialState, deposit, swap } from '../public/amm.js';
 
 test('a lab link names the lesson it came from, and the marker is read once and removed', () => {
-  assert.equal(arrivalQuery(1), '?from=lesson-1');
-  assert.equal(arrivalQuery(2), '?from=lesson-2');
-  // Lessons whose lab has no prompt yet carry no marker.
-  for (const lesson of [0, 3, 4, 5, 6, 7, 8, undefined, 'x', '__proto__', 'constructor']) assert.equal(arrivalQuery(lesson), '', String(lesson));
-  for (const lesson of [1, 2]) {
-    assert.deepEqual(readArrival(arrivalQuery(lesson)), { lesson, lab: 'sandbox', marked: true, search: '' });
+  const labs = { 1: 'sandbox', 2: 'sandbox', 3: 'full', 4: 'full', 5: 'full', 6: 'range', 7: 'full' };
+  for (const [lesson, lab] of Object.entries(labs)) {
+    assert.equal(arrivalQuery(Number(lesson)), '?from=lesson-' + lesson);
+    assert.deepEqual(readArrival(arrivalQuery(Number(lesson))), { lesson: Number(lesson), lab, marked: true, search: '' });
   }
+  // Nothing else is a lesson with a lab prompt.
+  for (const lesson of [0, 8, 9, undefined, 'x', '__proto__', 'constructor']) assert.equal(arrivalQuery(lesson), '', String(lesson));
   // No marker: nothing to show and nothing to rewrite.
   assert.deepEqual(readArrival(''), { lesson: null, lab: null, marked: false, search: '' });
   assert.deepEqual(readArrival('?other=1'), { lesson: null, lab: null, marked: false, search: '?other=1' });
@@ -19,7 +25,7 @@ test('a lab link names the lesson it came from, and the marker is read once and 
 });
 
 test('a marker that is not exactly one known lesson shows nothing, and is still removed', () => {
-  for (const value of ['lesson-3', 'lesson-7', 'lesson-9', 'lesson-0', 'lesson-12', 'lesson-', 'Lesson-1', ' lesson-1', 'lesson-1 ', '1', '', 'lesson-1<script>', 'lesson-__proto__', 'constructor']) {
+  for (const value of ['lesson-8', 'lesson-9', 'lesson-0', 'lesson-12', 'lesson-', 'Lesson-1', ' lesson-1', 'lesson-1 ', '1', '', 'lesson-1<script>', 'lesson-__proto__', 'constructor']) {
     assert.deepEqual(readArrival('?from=' + encodeURIComponent(value)), { lesson: null, lab: null, marked: true, search: '' }, value);
   }
   // Two markers are not one lesson.
@@ -32,6 +38,7 @@ test('the sandbox prompts come from the site, in the sandbox’s own words', () 
   assert.deepEqual(sandboxPrompt(1, fresh), { label: 'From lesson 1:', copy: 'Try two trade sizes before you execute either. What happens to the average price?' });
   assert.deepEqual(sandboxPrompt(2, fresh), { label: 'From lesson 2:', copy: 'Add liquidity, make a trade, then compare what you could withdraw with what you put in.', blocked: '' });
   for (const lesson of [0, 3, 7, null, undefined, 'lesson-1']) assert.equal(sandboxPrompt(lesson, fresh), null);
+  for (const lesson of [0, 1, 2, 8, null, undefined, 'lesson-3']) assert.equal(labPrompt(lesson, { initialPrice: 2000, futurePrice: 4000 }), null);
   // The lessons' own words for these ideas are not the sandbox's: it says "withdraw" and "put in".
   assert.doesNotMatch(JSON.stringify([sandboxPrompt(1, fresh), sandboxPrompt(2, fresh)]), /your claim|your start/);
 });
@@ -48,4 +55,50 @@ test('lesson 2’s prompt says how to go on when the wallet cannot add liquidity
   assert.equal(sandboxPrompt(2, { eth: .01, usdc: 5, lp: 0 }).blocked, '');
   // Lesson 1 only quotes; an empty wallet does not stop it.
   assert.equal(sandboxPrompt(1, spent('eth')).blocked, undefined);
+});
+
+test('every lesson has exactly one lab prompt, and it asks for what the lesson’s own card asks', () => {
+  for (const [index, id] of LESSON_IDS.entries()) for (let variant = 0; variant < VARIANTS; variant++) {
+    const lesson = index + 1, outcome = runLesson(id, lessonSetup(id, variant), variant), handoff = lessonHandoff(id, outcome);
+    assert.equal(handoff.query, '?from=lesson-' + lesson);
+    const arrival = readArrival(handoff.query);
+    // The link opens the lab that shows the prompt.
+    const lab = handoff.hash === '#swap-sandbox' ? 'sandbox' : handoff.hash.includes('cl-range') ? 'range' : 'full';
+    assert.equal(arrival.lab, lab, id);
+    const scenario = lab === 'full' ? scenarioFromHash(handoff.hash) : lab === 'range' ? rangeFromHash(handoff.hash) : null;
+    const prompt = lab === 'sandbox' ? sandboxPrompt(lesson, { eth: 10, usdc: 20000, lp: 0 }) : labPrompt(lesson, scenario);
+    assert.equal(prompt.label, 'From lesson ' + lesson + ':');
+    assert.ok(prompt.copy.length > 20 && prompt.copy.length < 140, prompt.copy);
+    assert.doesNotMatch(JSON.stringify(prompt), /NaN|undefined|your claim|your start\b/);
+    // The lab's words, not the lesson's.
+    if (lab !== 'sandbox') assert.equal(sandboxPrompt(lesson, { eth: 1, usdc: 1, lp: 0 }), null);
+  }
+});
+
+test('lesson 4’s lab prompt follows the direction of the price move it opens', () => {
+  const seen = [];
+  for (let variant = 0; variant < VARIANTS; variant++) {
+    const outcome = runLesson('loss-vs-profit', lessonSetup('loss-vs-profit', variant), variant);
+    const scenario = scenarioFromHash(lessonHandoff('loss-vs-profit', outcome).hash), { copy } = labPrompt(4, scenario);
+    const bare = calculateScenario(scenario), gap = bare.breakEvenFees, start = scenario.investment;
+    const withFees = fees => calculateScenario({ ...scenario, fees });
+    if (scenario.futurePrice < scenario.initialPrice) {
+      seen.push('fell');
+      assert.equal(copy, 'Keep ETH at ' + usd(scenario.futurePrice) + '. Can fees put you ahead of holding while you’re still down on your initial investment?');
+      const ahead = withFees(gap + 1);
+      assert.ok(ahead.lpValue > ahead.holdValue && ahead.lpValue < start, 'The prompt can be answered yes in the lab.');
+    } else {
+      seen.push('rose');
+      assert.equal(copy, 'Add fees. Can you gain on your initial investment and still trail holding?');
+      const part = withFees(gap / 2);
+      assert.ok(part.lpValue > start && part.lpValue < part.holdValue, 'The prompt can be answered yes in the lab.');
+    }
+  }
+  assert.deepEqual(seen, ['rose', 'fell', 'rose']);
+  assert.equal(labPrompt(4, { initialPrice: 2000, futurePrice: 2000 }).copy, 'Change the future price, then add fees. Compare the result with your initial investment and with holding.');
+  // The other prompts do not depend on the scenario.
+  assert.equal(labPrompt(3, {}).copy, 'Move ETH away from its starting price, then bring it back. What happens to the ETH and USDC you can withdraw?');
+  assert.equal(labPrompt(5, {}).copy, 'Match holding, then move the price. Does the match hold?');
+  assert.equal(labPrompt(6, {}).copy, 'Move the price past each edge. Where does your range run out of a token?');
+  assert.equal(labPrompt(7, {}).copy, 'Add the costs. Does your example still match holding?');
 });

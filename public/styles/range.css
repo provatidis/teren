@@ -151,3 +151,4 @@
 .cl-reference summary{cursor:pointer;min-height:32px;font-size:14px;line-height:1.7;color:var(--accent)}
 .cl-reference-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 @media(max-width:750px){.cl-reference-totals{grid-template-columns:1fr}.cl-metrics{grid-template-columns:1fr}}
+.cl-explorer-holds{margin:12px 0 0; font-size:13px; font-variant-numeric:tabular-nums; color:var(--text)}

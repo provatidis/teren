@@ -31,7 +31,7 @@ export function lessonHandoff(id, outcome, task) {
         : s.futurePrice > s.initialPrice ? 'Add fees there and find a gain on your start that still trails holding.'
           : 'Move the price there, add fees, and compare your claim with your start and with holding.') + ' It opens in a new tab.'],
     'fee-break-even': () => ['Match holding, then move the price. Does the match hold?', 'Open this example in the full-range lab ↗', 'Opens ETH at ' + usd(s.futurePrice) + ' with ' + usd(s.fees) + ' in fees, in a new tab.'],
-    'range-boundaries': () => ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move its ends and the price there, and see where it runs out of a token. It opens in a new tab.'],
+    'range-boundaries': () => ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move the price past each edge there, and see where your range runs out of a token. It opens in a new tab.'],
     'final-challenge': () => ['Does your example still match holding once costs are counted?', 'Open your example in the full-range lab ↗', 'Opens ETH at ' + usd(own.futurePrice) + ' with ' + usd(own.fees) + ' in fees, in a new tab. Add the costs there.'],
   }[id]();
   // Says which lesson the reader came from, for labs that place its prompt.

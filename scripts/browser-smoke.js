@@ -19,6 +19,7 @@ import { checkLessonFeedback } from './browser/lesson-feedback-checks.js';
 import { checkVisualLessonPilots } from './browser/visual-lesson-checks.js';
 import { checkFoundationLessons } from './browser/foundation-lesson-checks.js';
 import { checkSandboxLessons } from './browser/sandbox-lesson-checks.js';
+import { checkLabLessons } from './browser/lab-lesson-checks.js';
 import { checkFoundationMotion, checkRangePicks } from './browser/watchable-change-checks.js';
 import { checkPoolFirstLesson } from './browser/pool-first-checks.js';
 import { checkLendingScenes } from './browser/lending-scene-checks.js';
@@ -317,6 +318,7 @@ try {
   }
   if (process.env.BROWSER_CHECKS === 'sandbox') {
     await checkSandboxLessons({ evaluate, click, fill, text, navigate, reload, base, call });
+    await checkLabLessons({ evaluate, click, fill, text, navigate, reload, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -839,6 +841,7 @@ try {
   await checkWidthComparison({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkFeeFlow({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkSandboxLessons({ evaluate, click, fill, text, navigate, reload, base, call });
+  await checkLabLessons({ evaluate, click, fill, text, navigate, reload, base, call });
   assert.deepEqual(errors, [], 'No uncaught browser errors');
   console.log('PASS: mobile layout and interaction; no uncaught browser errors');
   }

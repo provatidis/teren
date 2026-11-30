@@ -71,6 +71,7 @@
       </div>
       </details>
       <p id="experiment-status" class="fine-print" role="status"></p>
+      <div id="scenario-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="scenario-lesson-prompt-label"></strong> <span id="scenario-lesson-prompt-copy"></span></p></div>
       <div class="scenario-layout">
         <div id="scenario-controls" class="card scenario-controls" role="region" aria-label="Full-range assumptions" tabindex="-1">
           <h3>Your assumptions</h3><p class="body-copy">Start with equal dollar amounts of ETH and USDC.</p><p id="scenario-origin" class="fine-print" hidden></p>
@@ -140,10 +141,18 @@
             <div class="scenario-totals"><div><span class="label">Keep the original tokens</span><strong id="scenario-hold-value">—</strong><span id="scenario-hold-return" class="stat-note"></span></div><div><span class="label">LP after fees &amp; costs</span><strong id="scenario-lp-value">—</strong><span id="scenario-lp-return" class="stat-note"></span></div></div>
             <div id="scenario-economics" class="lp-economics"></div>
             <p id="scenario-verdict" class="scenario-verdict" aria-live="polite"></p>
-            <div class="scenario-metrics"><div><span class="label">ETH price change</span><strong id="scenario-price-change">—</strong></div><div><span class="label">Impermanent loss · before fees</span><strong id="scenario-il">—</strong></div><div><span class="label">Fees needed to match holding</span><strong id="scenario-break-even">—</strong><span id="scenario-break-even-apr" class="lp-target-apr"></span><span class="fine-print">A target under your prices; whether it can be earned needs trading history.</span></div></div>
-            <figure class="scenario-figure"><div class="scenario-chart-heading"><h3>Explore the price range</h3><div class="chart-legend"><span><i class="legend-hold"></i>Holding</span><span><i class="legend-lp"></i>LP after costs</span></div></div><svg id="scenario-chart" viewBox="0 0 620 260" role="img" aria-labelledby="scenario-chart-title"><title id="scenario-chart-title">Holding compared with liquidity as ETH market price changes</title><g class="grid"><path d="M60 28H590 M60 118H590 M60 208H590"/></g><text id="scenario-y-high" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-mid" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-zero" x="52" text-anchor="end" class="chart-label"></text><path id="scenario-chart-marker" class="scenario-marker"/><path id="scenario-hold-path" class="scenario-hold-line"/><path id="scenario-lp-path" class="curve-line"/><circle id="scenario-hold-dot" r="5" class="scenario-hold-dot"/><circle id="scenario-lp-dot" r="5" class="curve-dot"/><text id="scenario-x-low" x="60" y="233" class="chart-label"></text><text id="scenario-x-high" x="590" y="233" text-anchor="end" class="chart-label"></text><text x="325" y="251" text-anchor="middle" class="chart-label chart-axis-title">Future ETH market price →</text></svg><figcaption id="scenario-chart-note" class="fine-print"></figcaption></figure>
+            <div class="scenario-metrics"><div><span class="label">ETH price change</span><strong id="scenario-price-change">—</strong></div><div><span class="label">Impermanent loss · before fees</span><strong id="scenario-il">—</strong></div><div><span class="label">Fees needed to match holding</span><strong id="scenario-break-even">—</strong><span id="scenario-break-even-apr" class="lp-target-apr"></span><span class="fine-print">A target under your prices; whether it can be earned needs trading history.</span><button id="scenario-match-fees" class="chip-button" type="button">Match holding</button><span id="scenario-match-status" class="fine-print" role="status"></span></div></div>
+            
+            <div id="scenario-explorer" class="scenario-explorer">
+              <div class="cl-explorer-heading"><label for="scenario-price-slider">Explore the future price</label><strong id="scenario-explorer-price"></strong></div>
+              <input id="scenario-price-slider" type="range" min="-200" max="200" step="1" value="0" aria-describedby="scenario-explorer-help">
+              <div class="range-labels"><span id="scenario-explorer-low"></span><span id="scenario-explorer-change"></span><span id="scenario-explorer-high"></span></div>
+              <div class="scenario-explorer-row"><strong id="scenario-explorer-gap"></strong><button id="scenario-explorer-start" class="chip-button" type="button">Back to starting price</button></div>
+              <p id="scenario-explorer-help" class="fine-print">Each position is a separate ending price, not a path. Sliding makes no trades and earns no fees: assumed fees and costs stay fixed.</p>
+            </div>
             <div class="scenario-assets"><div><h3>Assets if you hold</h3><p id="scenario-hold-eth"></p><p id="scenario-hold-usdc"></p></div><div><h3>Assets from liquidity</h3><p id="scenario-lp-eth"></p><p id="scenario-lp-usdc"></p><p id="scenario-cash-fees" class="muted"></p></div></div>
             <p class="fine-print">LP assets before assumed fee income: <strong id="scenario-lp-before-fees"></strong>. Arbitrage trades rebalance the pool to your future ETH price, changing the token amounts you can withdraw.</p>
+            <figure class="scenario-figure"><div class="scenario-chart-heading"><h3>Explore the price range</h3><div class="chart-legend"><span><i class="legend-hold"></i>Holding</span><span><i class="legend-lp"></i>LP after costs</span></div></div><svg id="scenario-chart" viewBox="0 0 620 260" role="img" aria-labelledby="scenario-chart-title"><title id="scenario-chart-title">Holding compared with liquidity as ETH market price changes</title><g class="grid"><path d="M60 28H590 M60 118H590 M60 208H590"/></g><text id="scenario-y-high" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-mid" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-zero" x="52" text-anchor="end" class="chart-label"></text><path id="scenario-chart-marker" class="scenario-marker"/><path id="scenario-hold-path" class="scenario-hold-line"/><path id="scenario-lp-path" class="curve-line"/><circle id="scenario-hold-dot" r="5" class="scenario-hold-dot"/><circle id="scenario-lp-dot" r="5" class="curve-dot"/><text id="scenario-x-low" x="60" y="233" class="chart-label"></text><text id="scenario-x-high" x="590" y="233" text-anchor="end" class="chart-label"></text><text x="325" y="251" text-anchor="middle" class="chart-label chart-axis-title">Future ETH market price →</text></svg><figcaption id="scenario-chart-note" class="fine-print"></figcaption></figure>
           </div>
         </div>
       </div>
@@ -274,9 +283,11 @@
               <p class="fine-print">Opening this comparison also adds its line to the chart below.</p>
             </details>
             <div class="cl-price-explorer">
+              <div id="cl-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="cl-lesson-prompt-label"></strong> <span id="cl-lesson-prompt-copy"></span></p></div>
               <div class="cl-explorer-heading"><label for="cl-explorer">Explore the future price</label><strong id="cl-explorer-value"></strong></div>
               <input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2100" aria-describedby="cl-explorer-help">
               <div class="range-labels"><span id="cl-explorer-low"></span><span>Future ETH price</span><span id="cl-explorer-high"></span></div>
+              <p id="cl-explorer-holds" class="cl-explorer-holds" aria-live="polite"></p>
               <div class="cl-price-presets" aria-label="Range price checkpoints">
                 <button type="button" data-range-price="below">Below range</button><button type="button" data-range-price="lower">Lower edge</button><button type="button" data-range-price="start">Starting price</button><button type="button" data-range-price="upper">Upper edge</button><button type="button" data-range-price="above">Above range</button>
               </div>

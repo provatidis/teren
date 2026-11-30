@@ -104,9 +104,9 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   await choose('learn-prediction', 'usdc');
   assert.match(await text('learn-prediction-feedback'), /^Your prediction matches/);
   assert.equal(await text('learn-feedback-title'), 'Lesson 6 done.', 'A prediction chosen afterwards keeps the checked answer.');
-  assert.match(await evaluate("document.getElementById('learn-explore').href"), /liquidity\.html#/);
+  assert.match(await evaluate("document.getElementById('learn-explore').href"), /liquidity\.html\?from=lesson-6#scenario=cl-range-v1&/);
   assert.deepEqual([await text('learn-explore-question'), await text('learn-explore'), await text('learn-explore-note')],
-    ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move its ends and the price there, and see where it runs out of a token. It opens in a new tab.']);
+    ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move the price past each edge there, and see where your range runs out of a token. It opens in a new tab.']);
   // Lessons 5 and 6 end on "you need a record", and the finished lesson still links to one.
   assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
   await reload();

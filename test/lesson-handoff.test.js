@@ -16,7 +16,7 @@ test('every lesson hands one question, one named lab and one instruction to a li
     assert.deepEqual(Object.keys(handoff).sort(), ['hash', 'link', 'note', 'query', 'question']);
     // Lessons whose lab places a prompt say which lesson the reader came from. The
     // marker stays outside the lab's own link, which accepts no extra parts.
-    assert.equal(handoff.query, { 'swap-impact': '?from=lesson-1', 'pool-share': '?from=lesson-2' }[id] ?? '');
+    assert.equal(handoff.query, '?from=lesson-' + (LESSON_IDS.indexOf(id) + 1));
     assert.doesNotMatch(handoff.hash, /from=/);
     assert.match(handoff.question, /\?$/); assert.match(handoff.link, / ↗$/);
     assert.match(handoff.note, /new tab/);

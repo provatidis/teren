@@ -85,3 +85,19 @@
   .scenario-totals, .scenario-assets { grid-template-columns: 1fr; }
   .scenario-totals strong { font-size: 26px; }
 }
+/* The price slider beside the token amounts. */
+.scenario-explorer{margin-top:22px; padding-top:20px; border-top:1px solid var(--border)}
+.scenario-explorer input[type=range]{width:100%}
+.scenario-explorer-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
+.scenario-explorer-row strong{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums}
+.scenario-explorer .fine-print{margin:10px 0 0}
+.scenario-explorer + .scenario-assets{border-top:0; padding-top:14px}
+.chip-button{border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:7px 12px; font-size:var(--type-control, 12px); min-height:44px}
+.chip-button:hover:not(:disabled){background:var(--hover)}
+.chip-button:disabled{color:var(--muted); border-color:var(--border); opacity:.7}
+.scenario-metrics .chip-button{display:block; margin-top:10px}
+#scenario-match-status{display:block; margin-top:8px}
+.scenario-controls .lab-prompt{scroll-margin-top:calc(var(--lab-tabs-height, 0px) + var(--lab-feedback-height, 0px) + 20px)}
+@media(max-width:750px){.scenario-metrics>div:last-child{grid-column:1 / -1}}
+#scenario-match-status:empty{display:none}
+@media(max-width:359px){.quick-invested{display:none}}

@@ -84,8 +84,9 @@ h3{font-size:14px; margin:0 0 5px}
 .withdraw-box .quote-details dd span{display:block; white-space:nowrap}
 .withdraw-action{display:flex; align-items:center; gap:12px; justify-content:space-between; margin-top:14px}
 #lp-deposited-note{margin-bottom:4px}
-.sandbox-prompt{margin:0 0 18px}
-.sandbox-prompt:focus{outline:none}
+.sandbox-prompt,.lab-prompt{margin:0 0 18px}
+.sandbox-prompt:focus,.lab-prompt:focus{outline:none}
+.lab-prompt{scroll-margin-top:calc(var(--lab-tabs-height, 0px) + 12px)}
 .learn-note.from-lesson{padding:12px 14px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); color:var(--text)}
 .sandbox-prompt-blocked{display:block; margin-top:6px; color:var(--muted)}
 .sandbox-prompt-blocked:empty{display:none}
