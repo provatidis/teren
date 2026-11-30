@@ -24,7 +24,10 @@ export function quoteSwap(pool, token, amount) {
   const effectiveInput = amount * (1 - FEE);
   const output = reserveOut * (effectiveInput / (reserveIn + effectiveInput));
   const spotOutput = effectiveInput * reserveOut / reserveIn;
-  return { output, fee: amount * FEE, priceImpact: (1 - output / spotOutput) * 100 };
+  // USDC per ETH for the whole trade, with the fee in it: what a seller receives
+  // per ETH, or what a buyer pays. It makes two trade sizes comparable.
+  const averagePrice = token === 'eth' ? output / amount : amount / output;
+  return { output, fee: amount * FEE, priceImpact: (1 - output / spotOutput) * 100, averagePrice };
 }
 
 // Return a new state: failed transactions never alter balances or reserves.
@@ -67,6 +70,13 @@ export function withdraw(state, fraction) {
     pool: { eth: state.pool.eth - eth, usdc: state.pool.usdc - usdc, supply: state.pool.supply - lp },
     wallet: { eth: state.wallet.eth + eth, usdc: state.wallet.usdc + usdc, lp: state.wallet.lp - lp },
   };
+}
+
+// The tokens the wallet's LP share could withdraw right now, without withdrawing.
+export function withdrawable(state) {
+  validPool(state.pool);
+  const share = state.wallet.lp / state.pool.supply;
+  return { eth: state.pool.eth * share, usdc: state.pool.usdc * share };
 }
 
 export function impermanentLoss(priceRatio) {

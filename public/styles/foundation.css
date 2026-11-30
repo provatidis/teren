@@ -77,7 +77,18 @@ h3{font-size:14px; margin:0 0 5px}
 .learn-note>span{color:var(--accent); font-size:20px}
 .learn-note p{margin:0}
 .learn-note strong{color:var(--text)}
-.withdraw-box{margin-top:25px; padding-top:20px; border-top:1px solid var(--border); display:flex; align-items:center; gap:12px; justify-content:space-between}
+.withdraw-box{margin-top:25px; padding-top:20px; border-top:1px solid var(--border)}
+.withdraw-box h3{margin:0}
+.withdraw-box .quote-details{margin:14px 0 4px}
+.withdraw-box .quote-details div{align-items:flex-start}
+.withdraw-box .quote-details dd span{display:block; white-space:nowrap}
+.withdraw-action{display:flex; align-items:center; gap:12px; justify-content:space-between; margin-top:14px}
+#lp-deposited-note{margin-bottom:4px}
+.sandbox-prompt{margin:0 0 18px}
+.sandbox-prompt:focus{outline:none}
+.learn-note.from-lesson{padding:12px 14px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); color:var(--text)}
+.sandbox-prompt-blocked{display:block; margin-top:6px; color:var(--muted)}
+.sandbox-prompt-blocked:empty{display:none}
 .withdraw-box p{font-size:11px; color:var(--muted); line-height:1.6; margin:0}
 .loss-card .body-copy{margin:17px 0 22px}
 .loss-result{display:flex; justify-content:space-between; margin-bottom:22px}

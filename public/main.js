@@ -12,6 +12,7 @@ import { initMotion } from './ui/motion.js';
 import { initPositionSnapshots } from './ui/positions.js';
 import { initSnapshotNavigation } from './ui/snapshot-navigation.js';
 import { initSandbox } from './ui/sandbox.js';
+import { initLessonArrival } from './ui/lesson-arrival.js';
 import { initLabNavigation } from './ui/lab-navigation.js';
 import { initFullRangeLab } from './ui/full-range.js';
 import { initRangeLab } from './ui/range.js';
@@ -19,12 +20,13 @@ import { initPoolSnapshots } from './ui/pools.js';
 import { initSavedExperiments } from './ui/saved-experiments.js';
 
 // Compose controllers explicitly. Data adapters and calculation models never initialize UI.
+const arrival = initLessonArrival();
 const pageAccess = initPageAccess();
 initMotion();
 const workspaces = initWorkspaces();
 const navigation = initLabNavigation({ activate: () => { workspaces.select('experiment'); pageAccess.refreshOffsets(); } });
 const snapshots = initSnapshotNavigation({ activate: () => workspaces.select('inspect') });
-initSandbox();
+initSandbox({ arrival });
 const fullRangeLab = initFullRangeLab({ navigation });
 const rangeLab = initRangeLab({ navigation });
 initLearnReturn({ fullRangeLab, rangeLab, navigation });

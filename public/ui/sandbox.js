@@ -1,8 +1,9 @@
 import { bindTablist } from '../lib/tablist.js';
-import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
+import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
+import { sandboxPrompt } from '../lib/lesson-arrival.js';
 import { loadSession, saveSession, clearSession, MAX_HISTORY } from '../storage.js';
 
-export function initSandbox() {
+export function initSandbox({ arrival } = {}) {
   const $ = (id) => document.getElementById(id);
   const fmt = (value, digits = 2) => value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const usd = (value) => `$${fmt(value)}`;
@@ -11,6 +12,15 @@ export function initSandbox() {
   let state = saved.state;
   let actions = saved.actions;
   let history = saved.history;
+  // What the open position put in, or null when it was added before deposits were recorded.
+  let deposited = saved.deposited;
+  // The lesson whose prompt this visit shows, if the reader came from one.
+  const lesson = arrival?.lab === 'sandbox' && location.hash === '#swap-sandbox' ? arrival.lesson : null;
+  // Two token amounts, one per line, so two pairs line up for comparison.
+  const showPair = (element, pair) => {
+    const lines = pair ? [`${fmt(pair.eth, 4)} ETH`, `${fmt(pair.usdc)} USDC`] : [];
+    element.replaceChildren(...lines.flatMap((line, index) => [index ? ' ' : '', Object.assign(document.createElement('span'), { textContent: line })]));
+  };
   let displayedQuote = null;
   const emptyActivity = $('activity').firstElementChild.cloneNode(true);
 
@@ -23,7 +33,7 @@ export function initSandbox() {
   }
 
   function persist() {
-    storageNotice(saveSession(state, actions, history) ? 'saved' : 'unavailable');
+    storageNotice(saveSession(state, actions, history, undefined, deposited) ? 'saved' : 'unavailable');
   }
 
   function renderCurve() {
@@ -55,21 +65,40 @@ export function initSandbox() {
       const minimum = quote.output * (1 - Number($('slippage').value));
       displayedQuote = { token, amount, minimum };
       $('swap-output').textContent = fmt(quote.output, other === 'eth' ? 6 : 2);
+      $('average-price').textContent = `${usd(quote.averagePrice)} per ETH`;
       $('fee').textContent = tokenFmt(quote.fee, token);
       $('impact').textContent = `${fmt(quote.priceImpact)}%`;
       $('minimum').textContent = tokenFmt(minimum, other);
       $('swap-button').disabled = amount > state.wallet[token];
       $('swap-error').textContent = amount > state.wallet[token] ? 'Not enough virtual funds.' : quote.priceImpact > 5 ? 'Large trade: price impact exceeds 5%.' : '';
     } catch (error) {
-      for (const id of ['swap-output', 'fee', 'impact', 'minimum']) $(id).textContent = '—';
+      for (const id of ['swap-output', 'average-price', 'fee', 'impact', 'minimum']) $(id).textContent = '—';
       $('swap-button').disabled = true;
       $('swap-error').textContent = error.message;
     }
   }
 
-  function renderDeposit() {
+  // What the reader owns now, shown while the position is open. Tokens only:
+  // a dollar value would compare with holding, which this sandbox does not model.
+  function renderPosition() {
+    const open = state.wallet.lp > 0;
     $('lp-balance').textContent = fmt(state.wallet.lp, 6);
-    $('withdraw').disabled = state.wallet.lp <= 0;
+    if (open) showPair($('lp-claim'), withdrawable(state)); else $('lp-claim').textContent = 'Nothing yet';
+    $('lp-deposited-row').hidden = !open;
+    if (open && deposited) showPair($('lp-deposited'), deposited); else $('lp-deposited').textContent = open ? 'Not recorded' : '—';
+    $('lp-deposited-note').hidden = !open || Boolean(deposited);
+    $('withdraw').disabled = !open;
+  }
+
+  function renderLessonPrompt() {
+    if (lesson !== 2) return;
+    const prompt = sandboxPrompt(2, state.wallet);
+    $('sandbox-lesson-liquidity-blocked').textContent = prompt.blocked;
+  }
+
+  function renderDeposit() {
+    renderPosition();
+    renderLessonPrompt();
     try {
       const quote = quoteDeposit(state.pool, Number($('deposit-amount').value));
       $('deposit-usdc').textContent = tokenFmt(quote.usdc, 'usdc');
@@ -159,6 +188,7 @@ export function initSandbox() {
       const amount = Number($('deposit-amount').value);
       const quote = quoteDeposit(state.pool, amount);
       state = deposit(state, amount);
+      if (deposited) deposited = { eth: deposited.eth + quote.eth, usdc: deposited.usdc + quote.usdc };
       logAction('Liquidity added', `${tokenFmt(amount, 'eth')} + ${tokenFmt(quote.usdc, 'usdc')}`, '+');
       render();
     } catch (error) { $('lp-error').textContent = error.message; }
@@ -168,6 +198,7 @@ export function initSandbox() {
       const next = withdraw(state, 1);
       const details = `${tokenFmt(next.wallet.eth - state.wallet.eth, 'eth')} + ${tokenFmt(next.wallet.usdc - state.wallet.usdc, 'usdc')}`;
       state = next;
+      deposited = { eth: 0, usdc: 0 };
       logAction('Liquidity withdrawn', details, '↓');
       render();
     } catch (error) { $('lp-error').textContent = error.message; }
@@ -181,6 +212,7 @@ export function initSandbox() {
     state = initialState();
     actions = 0;
     history = [];
+    deposited = { eth: 0, usdc: 0 };
     renderActivity();
     storageNotice(clearSession() ? 'new' : 'unavailable');
     $('swap-amount').value = '1';
@@ -204,4 +236,24 @@ export function initSandbox() {
   render();
   renderActivity();
   storageNotice(saved.status);
+
+  // Arriving from a lesson: its prompt sits beside the control the reader came
+  // to use, and the page lands there. Lesson 1's takes the place of the
+  // trade-size note, which asks for the same thing. The saved sandbox is kept.
+  if (lesson) {
+    const prompt = sandboxPrompt(lesson, state.wallet);
+    const name = lesson === 1 ? 'sandbox-try-size' : 'sandbox-lesson-liquidity', note = $(name);
+    $(name + '-label').textContent = prompt.label;
+    $(name + '-copy').textContent = prompt.copy;
+    if (lesson === 2) { selectTab('lp'); renderLessonPrompt(); }
+    note.hidden = false;
+    note.classList.add('from-lesson');
+    note.tabIndex = -1;
+    // Two frames: the workspace scrolls to the sandbox's heading in the first.
+    // Then once more: on a phone the header shrinks as the page scrolls, and the
+    // measured offset under it only settles after the first scroll.
+    const land = () => note.scrollIntoView({ block: 'start', behavior: 'instant' });
+    const frames = (count, then) => requestAnimationFrame(() => count > 1 ? frames(count - 1, then) : then());
+    frames(2, () => { land(); note.focus({ preventScroll: true }); frames(3, land); });
+  }
 }

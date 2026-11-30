@@ -334,7 +334,7 @@ export function initLearning() {
   // lab it opens. The challenge's link follows the reader's own example.
   function renderHandoff() {
     const handoff = lessonHandoff(lesson.id, outcome, draft.task);
-    const home = new URL('liquidity.html', location.href); home.hash = handoff.hash;
+    const home = new URL('liquidity.html', location.href); home.search = handoff.query; home.hash = handoff.hash;
     $('learn-explore-question').textContent = handoff.question;
     $('learn-explore').href = home.href; $('learn-explore').textContent = handoff.link;
     $('learn-explore-note').textContent = handoff.note;

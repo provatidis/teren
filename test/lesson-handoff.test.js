@@ -13,7 +13,11 @@ const outcomeFor = (id, variant) => runLesson(id, lessonSetup(id, variant), vari
 test('every lesson hands one question, one named lab and one instruction to a link that opens', () => {
   for (const id of LESSON_IDS) for (let variant = 0; variant < VARIANTS; variant++) {
     const handoff = lessonHandoff(id, outcomeFor(id, variant));
-    assert.deepEqual(Object.keys(handoff).sort(), ['hash', 'link', 'note', 'question']);
+    assert.deepEqual(Object.keys(handoff).sort(), ['hash', 'link', 'note', 'query', 'question']);
+    // Lessons whose lab places a prompt say which lesson the reader came from. The
+    // marker stays outside the lab's own link, which accepts no extra parts.
+    assert.equal(handoff.query, { 'swap-impact': '?from=lesson-1', 'pool-share': '?from=lesson-2' }[id] ?? '');
+    assert.doesNotMatch(handoff.hash, /from=/);
     assert.match(handoff.question, /\?$/); assert.match(handoff.link, / ↗$/);
     assert.match(handoff.note, /new tab/);
     assert.doesNotMatch(JSON.stringify(handoff), /NaN|undefined|Infinity/);
