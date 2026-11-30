@@ -113,7 +113,8 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   {
     const checked = await saved();
     const link = await evaluate("document.getElementById('learn-explore').href");
-    assert.equal(link, base + 'liquidity.html#swap-sandbox', 'Foundations retain their independent sandbox handoff.');
+    // The sandbox link stays its own address; the lesson is named beside it, not inside it.
+    assert.equal(link, base + 'liquidity.html?from=lesson-1#swap-sandbox', 'Foundations retain their independent sandbox handoff.');
     const asked = await text('learn-application-context');
     await fill('foundation-amount', '1');
     assert.equal(await text('learn-application-context'), asked, 'The question keeps its own trade while the scene explores a different one.');
@@ -212,7 +213,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
     assert.equal(await text('learn-feedback-title'), 'Lesson 2 done.');
     assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*You own a smaller share of a larger pool\./);
     const checked = await saved();
-    assert.equal(await evaluate("document.getElementById('learn-explore').href"), base + 'liquidity.html#swap-sandbox', 'Foundations retain their independent sandbox handoff.');
+    assert.equal(await evaluate("document.getElementById('learn-explore').href"), base + 'liquidity.html?from=lesson-2#swap-sandbox', 'Foundations retain their independent sandbox handoff.');
     assert.deepEqual([await text('learn-explore-question'), await text('learn-explore')], ['What do I own now?', 'Open the swap sandbox ↗']);
     await fill('foundation-amount', '1');
     assert.equal(await saved(), checked);

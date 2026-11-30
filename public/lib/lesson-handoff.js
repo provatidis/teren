@@ -1,10 +1,12 @@
 import { usd } from './format.js';
 import { scenarioHash } from './scenario-links.js';
 import { rangeHash } from './range-links.js';
+import { arrivalQuery } from './lesson-arrival.js';
 
 // A price times a width leaves float noise (1650.0000000000002). The link
 // carries clean prices; the lesson's own maths keeps the exact ones.
 const tidy = value => Number(value.toPrecision(12));
+const LESSON_NUMBERS = { 'swap-impact': 1, 'pool-share': 2, 'token-balances': 3, 'loss-vs-profit': 4, 'fee-break-even': 5, 'range-boundaries': 6, 'final-challenge': 7 };
 
 // "Look closer": one question to take into a lab, and a link that names the
 // lab it opens. Each instruction is one the reader can carry out from the
@@ -32,5 +34,6 @@ export function lessonHandoff(id, outcome, task) {
     'range-boundaries': () => ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move its ends and the price there, and see where it runs out of a token. It opens in a new tab.'],
     'final-challenge': () => ['Does your example still match holding once costs are counted?', 'Open your example in the full-range lab ↗', 'Opens ETH at ' + usd(own.futurePrice) + ' with ' + usd(own.fees) + ' in fees, in a new tab. Add the costs there.'],
   }[id]();
-  return { question, link, note, hash };
+  // Says which lesson the reader came from, for labs that place its prompt.
+  return { question, link, note, hash, query: arrivalQuery(LESSON_NUMBERS[id]) };
 }

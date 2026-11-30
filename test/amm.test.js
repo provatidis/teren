@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, impermanentLoss, portfolioValue } from '../public/amm.js';
+import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue } from '../public/amm.js';
 
 const close = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 
@@ -98,4 +98,42 @@ test('impermanent loss matches reference scenarios and reciprocal symmetry', () 
   close(impermanentLoss(4), -20);
   close(impermanentLoss(0.25), impermanentLoss(4));
   assert.throws(() => impermanentLoss(0), /positive/);
+});
+
+test('the average price is USDC per ETH for the whole trade, fee included, in both directions', () => {
+  const pool = initialState().pool;
+  // Selling ETH: what each ETH brought in. Lesson 1's 10 ETH trade averages $1,813.22.
+  for (const amount of [.01, 1, 5, 10, 50]) {
+    const quote = quoteSwap(pool, 'eth', amount);
+    close(quote.averagePrice, quote.output / amount);
+    assert.ok(quote.averagePrice < 2000 * (1 - 0.003) + 1e-9, 'A seller never averages more than the pool price less the fee.');
+  }
+  assert.equal(quoteSwap(pool, 'eth', 1).averagePrice.toFixed(2), '1974.32');
+  assert.equal(quoteSwap(pool, 'eth', 10).averagePrice.toFixed(2), '1813.22');
+  // A larger sale averages less; a larger purchase averages more.
+  assert.ok(quoteSwap(pool, 'eth', 10).averagePrice < quoteSwap(pool, 'eth', 1).averagePrice);
+  for (const amount of [20, 2000, 20000]) {
+    const quote = quoteSwap(pool, 'usdc', amount);
+    close(quote.averagePrice, amount / quote.output);
+    assert.ok(quote.averagePrice > 2000 / (1 - 0.003) - 1e-9, 'A buyer never averages less than the pool price plus the fee.');
+  }
+  assert.ok(quoteSwap(pool, 'usdc', 20000).averagePrice > quoteSwap(pool, 'usdc', 2000).averagePrice);
+});
+
+test('the tokens that could be withdrawn are what a withdrawal then pays, without changing anything', () => {
+  assert.deepEqual(withdrawable(initialState()), { eth: 0, usdc: 0 });
+  let state = deposit(initialState(), 5);
+  // Straight after a deposit the claim is the deposit.
+  close(withdrawable(state).eth, 5); close(withdrawable(state).usdc, 10000, 1e-6);
+  for (const step of [state => swap(state, 'eth', 2), state => swap(state, 'usdc', 3000), state => deposit(state, 1)]) {
+    state = step(state);
+    const frozen = JSON.stringify(state), preview = withdrawable(state), after = withdraw(state, 1);
+    assert.equal(JSON.stringify(state), frozen, 'Looking does not withdraw.');
+    close(after.wallet.eth - state.wallet.eth, preview.eth);
+    close(after.wallet.usdc - state.wallet.usdc, preview.usdc, 1e-6);
+  }
+  // A trade by anyone leaves the share alone and changes the tokens behind it.
+  const before = deposit(initialState(), 5), traded = swap(before, 'eth', 2);
+  close(traded.wallet.lp / traded.pool.supply, before.wallet.lp / before.pool.supply);
+  assert.ok(withdrawable(traded).eth > 5 && withdrawable(traded).usdc < 10000);
 });

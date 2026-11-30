@@ -31,8 +31,20 @@ function validSession(session) {
     && typeof item.time === 'string' && item.time.length <= 40 && Number.isFinite(Date.parse(item.time)));
 }
 
+// What the open liquidity position put in: known only for deposits recorded by
+// this field. A session saved before it existed, or one where it does not fit
+// the position, keeps its balances and reports the deposits as unknown (null).
+// It never makes a session invalid: a saved sandbox is not reset over a record.
+const nothingDeposited = () => ({ eth: 0, usdc: 0 });
+function depositedFor(state, deposited) {
+  if (state.wallet.lp <= 0) return nothingDeposited();
+  const known = deposited && typeof deposited === 'object'
+    && [deposited.eth, deposited.usdc].every((value) => Number.isFinite(value) && value > 0);
+  return known ? { eth: deposited.eth, usdc: deposited.usdc } : null;
+}
+
 function emptySession(status) {
-  return { state: initialState(), actions: 0, history: [], status };
+  return { state: initialState(), actions: 0, history: [], deposited: nothingDeposited(), status };
 }
 
 export function loadSession(getStorage = getBrowserStorage) {
@@ -46,16 +58,19 @@ export function loadSession(getStorage = getBrowserStorage) {
       storage.removeItem(STORAGE_KEY);
       return emptySession('invalid');
     }
-    return { state: session.state, actions: session.actions, history: session.history, status: 'restored' };
+    return { state: session.state, actions: session.actions, history: session.history,
+      deposited: depositedFor(session.state, session.deposited), status: 'restored' };
   } catch {
     return emptySession('unavailable');
   }
 }
 
-export function saveSession(state, actions, history, getStorage = getBrowserStorage) {
+export function saveSession(state, actions, history, getStorage = getBrowserStorage, deposited = null) {
   try {
     const session = { version: 1, state, actions, history: history.slice(0, MAX_HISTORY) };
     if (!validSession(session)) return false;
+    const record = depositedFor(state, deposited);
+    if (record && state.wallet.lp > 0) session.deposited = record;
     getStorage().setItem(STORAGE_KEY, JSON.stringify(session));
     return true;
   } catch {

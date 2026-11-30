@@ -111,3 +111,51 @@ test('blocked storage getters, reads, writes, and resets do not throw', () => {
   assert.equal(clearSession(blocked), false);
   assert.equal(clearSession(() => ({ removeItem: blocked })), false);
 });
+
+test('what the open position put in is saved with it, and cleared when nothing is in the pool', () => {
+  const storage = memoryStorage();
+  // Nothing in the pool: nothing was put in, whatever is passed.
+  assert.deepEqual(loadSession(() => memoryStorage()).deposited, { eth: 0, usdc: 0 });
+  saveSession(initialState(), 0, [], () => storage, { eth: 3, usdc: 6000 });
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).deposited, undefined);
+  assert.deepEqual(loadSession(() => storage).deposited, { eth: 0, usdc: 0 });
+  // An open position keeps its record through a save and a reload.
+  const open = swap(deposit(initialState(), 5), 'eth', 2);
+  assert.equal(saveSession(open, 2, [activity('Liquidity added'), activity()], () => storage, { eth: 5, usdc: 10000 }), true);
+  const loaded = loadSession(() => storage);
+  assert.equal(loaded.status, 'restored');
+  assert.deepEqual(loaded.deposited, { eth: 5, usdc: 10000 });
+  assert.deepEqual(loaded.state, open);
+  // After a full withdrawal the record is empty again.
+  const closed = withdraw(open, 1);
+  saveSession(closed, 3, [activity('Liquidity withdrawn'), activity('Liquidity added'), activity()], () => storage, { eth: 5, usdc: 10000 });
+  assert.deepEqual(loadSession(() => storage).deposited, { eth: 0, usdc: 0 });
+});
+
+test('a session saved before deposits were recorded keeps its balances and reports the deposits as unknown', () => {
+  const open = deposit(initialState(), 5), history = [activity('Liquidity added')];
+  // Exactly what an earlier version wrote: no record at all.
+  const older = memoryStorage();
+  older.setItem(STORAGE_KEY, JSON.stringify({ version: 1, state: open, actions: 1, history }));
+  const loaded = loadSession(() => older);
+  assert.equal(loaded.status, 'restored');
+  assert.deepEqual(loaded.state, open);
+  assert.equal(loaded.deposited, null);
+  assert.notEqual(older.getItem(STORAGE_KEY), null, 'The saved sandbox is not reset.');
+  // Saving it again without a record writes none, so an earlier version can still read it.
+  assert.equal(saveSession(open, 1, history, () => older), true);
+  assert.deepEqual(Object.keys(JSON.parse(older.getItem(STORAGE_KEY))).sort(), ['actions', 'history', 'state', 'version']);
+  // A record that does not fit the position is ignored. It never makes the session invalid.
+  for (const deposited of [null, 5, 'all', [], {}, { eth: 5 }, { eth: 0, usdc: 0 }, { eth: -5, usdc: 10000 }, { eth: NaN, usdc: 10000 }, { eth: '5', usdc: '10000' }, { eth: Infinity, usdc: 1 }]) {
+    const storage = memoryStorage();
+    storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, state: open, actions: 1, history, deposited }));
+    const read = loadSession(() => storage);
+    assert.equal(read.status, 'restored', JSON.stringify(deposited));
+    assert.equal(read.deposited, null, JSON.stringify(deposited));
+    assert.deepEqual(read.state, open);
+  }
+  // Extra keys on a record are dropped, not passed on.
+  const extra = memoryStorage();
+  extra.setItem(STORAGE_KEY, JSON.stringify({ version: 1, state: open, actions: 1, history, deposited: { eth: 5, usdc: 10000, note: '<b>x</b>' } }));
+  assert.deepEqual(loadSession(() => extra).deposited, { eth: 5, usdc: 10000 });
+});

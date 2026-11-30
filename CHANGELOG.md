@@ -1,5 +1,15 @@
 # Release history
 
+## 1.71.0 · 2026-11-30
+
+A walk through each lab with its lesson’s question found that the swap sandbox could not show what you own without withdrawing it. This release is the sandbox half of the fix; the full-range lab follows.
+
+- **See what you could withdraw.** Under **Provide liquidity**, **Your liquidity** now shows the ETH and USDC your position could withdraw right now, beside what you put in. Before, the only way to find out was to withdraw everything and read the activity log.
+- What you put in is recorded from now on. A sandbox saved earlier keeps its balances and says “Not recorded” until you withdraw and add again.
+- **Average price.** A swap quote now shows the average price per ETH, fee included: $1,813.22 for selling 10 ETH into the starting pool, the number lesson 1 ends on. Two trade sizes can be compared without dividing.
+- The note “compare swapping 1 ETH with 5 ETH” moved from under the curve to beside the amount you pay.
+- **From a lesson, you land where the task is.** Lesson 1’s link lands beside the amount, lesson 2’s opens **Provide liquidity**, and each shows the lesson’s prompt once, right there. Reloading or sharing the address does not bring it back, and your saved sandbox is never reset for you.
+
 ## 1.70.1 · 2026-11-27
 
 - **Lesson 7** now says which goal failed and which control changes it. With ETH at $1,980 and $500 in fees, holding is $25 below your start but your claim is $474.94 above it. The goal line showed “−$25.00” and the check told you to find another price. It now shows “+$474.94”, the amount that decides the goal, and says: “Holding is already $25.00 below your start. Your fees put your claim $474.94 above it. Lower the fees until your claim meets holding.”
