@@ -35,18 +35,22 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
   await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   assert.equal(await evaluate('document.activeElement.id'), 'learn-lesson-title');
-  // The browser restores the scroll position itself, while the page is still
-  // replacing its startup placeholder with the lesson. That race can leave the
-  // reader a line off: 420 instead of 400 was measured about one run in five.
-  // What this guards is being pulled back to the lesson's title (about 490 at
-  // this width) or to the top, so it allows that line of drift.
-  // Known gap, not covered here: from further down the lesson (1200 and beyond)
-  // a reload does not keep the position, because the placeholder page is too
-  // short to restore into.
-  await evaluate('scrollTo(0,400)'); await settle(evaluate);
-  await reload(); await settle(evaluate);
-  const reloadedScroll = await evaluate('scrollY');
-  assert.ok(Math.abs(reloadedScroll - 400) <= 40, 'Reload keeps the reading position: expected about 400, got ' + reloadedScroll);
+  // The browser restores a scroll position only as far as the short startup
+  // placeholder is tall, and can be a line off near the top. The page therefore
+  // returns to the saved position itself once it has started: near the top and
+  // well down the lesson alike. A fresh visit still lands on the lesson's title.
+  const lessonTop = await evaluate('Math.max(0, document.documentElement.scrollHeight - innerHeight)');
+  for (const target of [400, 1200, Math.min(2500, lessonTop)]) {
+    await evaluate('scrollTo(0,' + target + ')'); await settle(evaluate);
+    await reload(); await settle(evaluate); await settle(evaluate);
+    const reloadedScroll = await evaluate('scrollY');
+    assert.ok(Math.abs(reloadedScroll - target) <= 3, 'Reload keeps the reading position: expected ' + target + ', got ' + reloadedScroll);
+    assert.equal(await evaluate("document.getElementById('foundation-amount') ? 'lesson' : 'missing'"), 'lesson');
+  }
+  assert.equal(await evaluate("sessionStorage.getItem('teren-reading-position-v1')"), null, 'A restored position is used once.');
+  await navigate(base + 'learn.html#lesson=swap-impact'); await settle(evaluate);
+  assert.equal(await evaluate('document.activeElement.id'), 'learn-lesson-title', 'Opening the lesson again lands on its title, not on the saved position.');
+  assert.ok(await evaluate("(top => top >= 0 && top < 260)(document.getElementById('learn-lesson-title').getBoundingClientRect().top)"));
   assert.equal(await text('learn-lesson-number'), 'LESSON 1 OF 7');
   await navigate(base + 'learn.html#lesson=final-challenge'); await settle(evaluate);
   assert.equal(await text('learn-lesson-number'), 'FINAL CHALLENGE · 7 OF 7');

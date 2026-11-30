@@ -1,5 +1,9 @@
 # Release history
 
+## 1.72.1 · 2026-11-30
+
+- **Reloading keeps your place.** On a phone, reloading a lesson from further down used to land you somewhere else: from 1,200 pixels down you ended up near 530. The browser restores the position while the page still shows its short startup placeholder, so anything further down was lost. The page now returns to where you were once it has started. This applies to every page, on reload and when stepping back or forward. Opening a lesson from a link still lands on its title.
+
 ## 1.72.0 · 2026-11-30
 
 The second half of the lab work: the full-range lab, and the remaining lesson links.
