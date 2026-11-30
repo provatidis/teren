@@ -151,6 +151,8 @@ git remote set-url origin https://github.com/provatidis/teren.git
 
 Historical names remain in the changelog and compatibility identifiers. There is no separately maintained legacy website or redirect repository. Existing scenario fragments can be appended to `https://teren.sh/`; newly shared links use the current page address. Local checkout directories can keep their names.
 
+Every page saves its scroll position for the current tab under `teren-reading-position-v1` (session storage) when it is left, and returns to it once after a reload or a step through history. Native scroll restoration alone only reaches as far as the startup placeholder is tall. The saved value holds the address and a pixel offset, is used once, and is ignored for any other address.
+
 The sandbox key remains `defi-sandbox-v1`. The `degenerator-*` keys, `passiko-applied-liquidity-v1` and `passiko-range-learning-v1` also stay unchanged. Exported experiment libraries retain their version-1 `degenerator-experiments` kind, so earlier backups still import. Visible names and new download filenames use Teren.
 
 These unchanged identifiers preserve saved work on the same origin. **Moving to `teren.sh` creates a different browser-storage origin:** lesson progress, sandbox balances, working drafts and snapshots do not move automatically. Export saved experiments and any pool/position JSON you want to keep before changing the published domain; import those files on Teren afterward. Exported experiments do not include lesson progress or sandbox balances. These instructions apply to any future origin change; the Teren cutover is complete.

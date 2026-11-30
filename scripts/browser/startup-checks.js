@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 
 export async function checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup }) {
   const state = () => evaluate("document.getElementById('app-startup').dataset.state");
-  const storage = () => evaluate('JSON.stringify([localStorage, sessionStorage])');
+  // Saved work: everything but the reading position, which a page writes whenever it is left.
+  const storage = () => evaluate("JSON.stringify([localStorage, Object.fromEntries(Object.entries(sessionStorage).filter(([key]) => key !== 'teren-reading-position-v1'))])");
   const waitForFailure = () => evaluate(`new Promise((resolve, reject) => {
     const deadline = Date.now() + 5000;
     const check = () => {
