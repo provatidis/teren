@@ -131,7 +131,10 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     assert.deepEqual((await state()).flow.batches, beforeScene.flow.batches);
     const calculated = calculateFeeFlow(parsed.inputs, parsed.flow);
     await evaluate("document.querySelector('[data-fee-apply=\"a\"]').click()");
-    assert.equal(Number(await value('cl-fees')), calculated.ranges[0].feeValue);
+    // The field shows cents; the range lab keeps and shares the exact amount.
+    assert.equal(await value('cl-fees'), (Math.round(calculated.ranges[0].feeValue * 100) / 100).toFixed(2));
+    await click('cl-share');
+    assert.ok((await value('cl-share-url')).includes('&fees=' + calculated.ranges[0].feeValue + '&'), 'The shared range keeps the exact fee amount.');
     assert.equal(Number(await value('cl-lower')), calculated.ranges[0].lowerPrice);
     await navigate(shared);
     await click('width-balances-view');

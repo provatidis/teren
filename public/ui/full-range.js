@@ -13,14 +13,20 @@ import { downloadBlob } from '../lib/download.js';
 import { resultCardBlob } from '../lib/result-card.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { experimentOriginLabel } from '../lib/saved-experiments.js';
+import { exactField } from '../lib/exact-field.js';
+import { SLIDER_STEPS, sliderSpan, priceAt, positionOf } from '../lib/price-slider.js';
+import { labPrompt } from '../lib/lesson-arrival.js';
+import { showLessonPrompt } from '../lib/lesson-landing.js';
 
-export function initFullRangeLab({ navigation }) {
+export function initFullRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
   const $ = (id) => document.getElementById(id);
   const fields = { investment: 'scenario-investment', initialPrice: 'scenario-start', futurePrice: 'scenario-future', fees: 'scenario-fees', ...economicsFields('scenario') };
   const economics = initEconomics('scenario');
-  const feedback = labFeedback({ prefix: 'scenario', fields, limits: LIMITS, optional: ['fees', ...optionalEconomics] });
+  const feedback = labFeedback({ prefix: 'scenario', fields, limits: LIMITS, optional: ['fees', ...optionalEconomics], invested: true });
   const feeContext = createFeeContext('scenario');
+  // The fee field shows cents; the exact amount is kept until the reader edits it.
+  const exactFees = exactField($('scenario-fees'));
   $('scenario-results').append(feeContext.element);
   let current = null;
   let startingSource = null;
@@ -28,14 +34,17 @@ export function initFullRangeLab({ navigation }) {
   let cardGeneration = 0;
 
   function readInputs() {
-    return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : $(id).value.trim() ? Number($(id).value) : NaN])) };
+    return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : key === 'fees' ? exactFees.read() : $(id).value.trim() ? Number($(id).value) : NaN])) };
   }
 
   function fillInputs(input) {
     const scenario = upgradeScenario(input);
     economics.mode.value = scenario.feeMode;
     economics.sync();
-    for (const [key, id] of Object.entries(fields)) $(id).value = key === 'feeDays' && !scenario[key] ? '' : scenario[key];
+    for (const [key, id] of Object.entries(fields)) {
+      if (key === 'fees') exactFees.fill(scenario[key]);
+      else $(id).value = key === 'feeDays' && !scenario[key] ? '' : scenario[key];
+    }
   }
 
   function renderChart(result) {
@@ -101,6 +110,26 @@ export function initFullRangeLab({ navigation }) {
     }
   }
 
+  // The slider beside the token amounts moves the same price as the field. Each
+  // position is another ending price: nothing is traded and no fees are earned.
+  function renderExplorer(result) {
+    const span = sliderSpan(result.initialPrice, LIMITS.futurePrice), change = (result.ratio - 1) * 100;
+    // The thumb moves only when it does not already stand for this price, so it
+    // stays under the finger while dragging and never steps back under the keys.
+    const slider = $('scenario-price-slider');
+    if (priceAt(Number(slider.value), result.initialPrice, LIMITS.futurePrice) !== result.futurePrice) slider.value = positionOf(result.futurePrice, result.initialPrice);
+    $('scenario-explorer-price').textContent = usd(result.futurePrice);
+    $('scenario-explorer-low').textContent = compactUSD(span.low);
+    $('scenario-explorer-high').textContent = compactUSD(span.high);
+    $('scenario-explorer-change').textContent = change === 0 ? 'Starting price' : percent(change) + ' from the start';
+    const tied = Math.abs(result.difference) < 0.005;
+    $('scenario-explorer-gap').textContent = tied ? 'Matches holding' : signedUSD(result.difference) + ' vs holding';
+    $('scenario-explorer-gap').className = tied || result.difference >= 0 ? 'gain' : 'loss';
+    $('scenario-explorer-start').disabled = result.futurePrice === result.initialPrice;
+    $('scenario-price-slider').setAttribute('aria-valuetext', usd(result.futurePrice) + ', ' + (change === 0 ? 'the starting price' : percent(change) + ' from the starting price')
+      + '. LP holds ' + fmt(result.pooled.eth, 6) + ' ETH and ' + fmt(result.pooled.usdc) + ' USDC.');
+  }
+
   function renderPricePresets(input, valid = true) {
     const validStart = Number.isFinite(input.initialPrice)
       && input.initialPrice >= LIMITS.initialPrice.min && input.initialPrice <= LIMITS.initialPrice.max;
@@ -113,6 +142,7 @@ export function initFullRangeLab({ navigation }) {
 
   function render() {
     $('scenario-save-status').textContent = '';
+    $('scenario-match-status').textContent = '';
     cardGeneration++;
     if (cardURL) { URL.revokeObjectURL(cardURL); cardURL = null; }
     $('scenario-card-preview').hidden = true;
@@ -158,6 +188,7 @@ export function initFullRangeLab({ navigation }) {
       $('scenario-lp-before-fees').textContent = usd(result.lpBeforeFees);
       $('scenario-cash-fees').textContent = `${usd(result.feeIncome)} assumed USD cash`;
       renderPricePresets(result);
+      renderExplorer(result);
       renderChart(result);
       renderTable(result);
     } catch (error) {
@@ -178,8 +209,27 @@ export function initFullRangeLab({ navigation }) {
     }
   }
 
-  for (const id of Object.values(fields)) $(id).addEventListener('input', render);
-  economics.mode.addEventListener('change', render);
+  for (const id of Object.values(fields)) $(id).addEventListener('input', () => render());
+  economics.mode.addEventListener('change', () => render());
+  $('scenario-price-slider').addEventListener('input', () => {
+    const start = Number($('scenario-start').value);
+    if (!(start > 0)) return;
+    $('scenario-future').value = priceAt(Number($('scenario-price-slider').value), start, LIMITS.futurePrice);
+    render();
+  });
+  $('scenario-explorer-start').addEventListener('click', () => {
+    $('scenario-future').value = $('scenario-start').value; render();
+    $('scenario-price-slider').focus({ preventScroll: true });
+  });
+  // The fee amount that matches holding at this price, applied once. It then
+  // stays fixed: moving the price shows whether the match holds.
+  $('scenario-match-fees').addEventListener('click', () => {
+    try {
+      fillInputs(experimentScenario(readInputs(), 'break-even'));
+      render();
+      $('scenario-match-status').textContent = 'Assumed fees set to ' + usd(current.feeIncome) + '. They stay fixed when the price moves.';
+    } catch (error) { $('scenario-match-status').textContent = error.message; }
+  });
   $('scenario-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
   for (const button of document.querySelectorAll('[data-price-multiple]')) button.addEventListener('click', () => {
     const price = Number($('scenario-start').value) * Number(button.dataset.priceMultiple);
@@ -259,6 +309,7 @@ export function initFullRangeLab({ navigation }) {
       if (shared) { startingSource = null; fillInputs(shared); }
       render();
       if (shared) $('scenario-link-status').textContent = 'Shared scenario loaded. Your saved swap sandbox is unchanged.';
+      return Boolean(shared);
     } catch (error) {
       startingSource = null;
       fillInputs(DEFAULT_SCENARIO);
@@ -267,7 +318,14 @@ export function initFullRangeLab({ navigation }) {
     }
   }
   fillInputs(DEFAULT_SCENARIO);
-  loadShared();
+  const opened = loadShared();
+  // Arriving from a lesson: its prompt goes beside the control it names, and the
+  // page lands there. Only for the scenario the lesson's own link opened.
+  if (opened && arrival?.lab === 'full' && current) {
+    const beside = { 3: $('scenario-explorer'), 4: document.querySelector('#lp-lab .lp-fee-mode'), 5: document.querySelector('#lp-lab .scenario-metrics'), 7: $('scenario-cost-details') }[arrival.lesson];
+    if (arrival.lesson === 7) $('scenario-cost-details').open = true;
+    if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
+  }
   window.addEventListener('hashchange', loadShared);
 
   function getExperimentDraft() {

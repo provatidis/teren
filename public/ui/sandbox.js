@@ -1,6 +1,7 @@
 import { bindTablist } from '../lib/tablist.js';
 import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
 import { sandboxPrompt } from '../lib/lesson-arrival.js';
+import { showLessonPrompt } from '../lib/lesson-landing.js';
 import { loadSession, saveSession, clearSession, MAX_HISTORY } from '../storage.js';
 
 export function initSandbox({ arrival } = {}) {
@@ -242,18 +243,7 @@ export function initSandbox({ arrival } = {}) {
   // trade-size note, which asks for the same thing. The saved sandbox is kept.
   if (lesson) {
     const prompt = sandboxPrompt(lesson, state.wallet);
-    const name = lesson === 1 ? 'sandbox-try-size' : 'sandbox-lesson-liquidity', note = $(name);
-    $(name + '-label').textContent = prompt.label;
-    $(name + '-copy').textContent = prompt.copy;
     if (lesson === 2) { selectTab('lp'); renderLessonPrompt(); }
-    note.hidden = false;
-    note.classList.add('from-lesson');
-    note.tabIndex = -1;
-    // Two frames: the workspace scrolls to the sandbox's heading in the first.
-    // Then once more: on a phone the header shrinks as the page scrolls, and the
-    // measured offset under it only settles after the first scroll.
-    const land = () => note.scrollIntoView({ block: 'start', behavior: 'instant' });
-    const frames = (count, then) => requestAnimationFrame(() => count > 1 ? frames(count - 1, then) : then());
-    frames(2, () => { land(); note.focus({ preventScroll: true }); frames(3, land); });
+    showLessonPrompt($(lesson === 1 ? 'sandbox-try-size' : 'sandbox-lesson-liquidity'), prompt);
   }
 }

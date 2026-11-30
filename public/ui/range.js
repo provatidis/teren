@@ -15,8 +15,11 @@ import { rangeCardBlob } from '../lib/range-card.js';
 import { downloadBlob } from '../lib/download.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { experimentOriginLabel } from '../lib/saved-experiments.js';
+import { exactField } from '../lib/exact-field.js';
+import { labPrompt } from '../lib/lesson-arrival.js';
+import { showLessonPrompt } from '../lib/lesson-landing.js';
 
-export function initRangeLab({ navigation }) {
+export function initRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
   const $ = (id) => document.getElementById(id);
   const fields = {
@@ -26,6 +29,8 @@ export function initRangeLab({ navigation }) {
   const economics = initEconomics('cl');
   const feedback = labFeedback({ prefix: 'cl', fields, limits: LIMITS, optional: ['fees', 'fullRangeFees', ...optionalEconomics], range: true });
   const feeContext = createFeeContext('cl');
+  // Fee fields show cents; the exact amounts are kept until the reader edits them.
+  const exact = { fees: exactField($('cl-fees')), fullRangeFees: exactField($('cl-full-fees')) };
   $('cl-results').append(feeContext.element);
   let current = null;
   let domain = null;
@@ -43,13 +48,16 @@ export function initRangeLab({ navigation }) {
   function readInputs() {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => {
       const text = $(id).value.trim();
-      return [key, !text && ['fees', 'fullRangeFees', ...optionalEconomics].includes(key) ? 0 : text ? Number(text) : NaN];
+      return [key, !text && ['fees', 'fullRangeFees', ...optionalEconomics].includes(key) ? 0 : exact[key] ? exact[key].read() : text ? Number(text) : NaN];
     })) };
   }
   function fillInputs(raw) {
     const input = upgradeRange(raw);
     economics.mode.value = input.feeMode; economics.sync();
-    for (const [key, id] of Object.entries(fields)) $(id).value = key === 'feeDays' && !input[key] ? '' : input[key];
+    for (const [key, id] of Object.entries(fields)) {
+      if (exact[key]) exact[key].fill(input[key]);
+      else $(id).value = key === 'feeDays' && !input[key] ? '' : input[key];
+    }
   }
   const sourceApplies = result => source && result.initialPrice === source.price && (!source.range || ['investment', 'lowerPrice', 'upperPrice'].every(key => result[key] === source.range[key]));
   function setText(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
@@ -90,6 +98,8 @@ export function initRangeLab({ navigation }) {
     $('cl-explorer').value = result.futurePrice;
     $('cl-explorer').setAttribute('aria-valuetext', usd(result.futurePrice) + ', ' + STATE_COPY[result.state].title);
     $('cl-explorer-value').textContent = usd(result.futurePrice);
+    // What the range holds at this price, beside the control that moves it.
+    setText('cl-explorer-holds', STATE_COPY[result.state].title + ' · ' + assetAmounts(result.pooled));
     $('cl-explorer-low').textContent = compactUSD(domain.low);
     $('cl-explorer-high').textContent = compactUSD(domain.high);
   }
@@ -323,13 +333,18 @@ export function initRangeLab({ navigation }) {
       if (isRangeModel(shared?.model)) { source = null; fillInputs(shared.scenario); }
       render();
       if (shared) { $('cl-link-status').textContent = 'Shared range scenario loaded. Your saved swap sandbox is unchanged.'; $('cl-link-status').hidden = false; }
+      return isRangeModel(shared?.model);
     } catch (error) {
       source = null; fillInputs(DEFAULT_RANGE); render();
       $('cl-link-status').textContent = error.message + ' Showing the default range scenario.';
       $('cl-link-status').hidden = false;
     }
   }
-  fillInputs(DEFAULT_RANGE); loadShared();
+  fillInputs(DEFAULT_RANGE);
+  // Arriving from lesson 6: its prompt sits beside the price slider, and the page lands there.
+  if (loadShared() && arrival?.lab === 'range' && current) {
+    showLessonPrompt($('cl-lesson-prompt'), labPrompt(arrival.lesson, current), document.querySelector('#range-lab .cl-explorer-heading'));
+  }
   window.addEventListener('hashchange', loadShared);
 
   function setScenario(input, label, origin = null, { navigate = true } = {}) {

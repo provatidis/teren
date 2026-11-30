@@ -1,5 +1,19 @@
 # Release history
 
+## 1.72.0 · 2026-11-30
+
+The second half of the lab work: the full-range lab, and the remaining lesson links.
+
+- **A price slider beside the token amounts.** In the full-range lab the price field used to sit almost three screens above the ETH and USDC amounts on a phone. **Explore the future price** now sits directly above them. Drag ETH away from its starting price and back, and watch both amounts move and return. It moves the same price as the field, and **Back to starting price** returns to the start exactly.
+- Sliding shows other ending prices. It makes no trades and earns no fees: assumed fees and costs stay fixed, and the lab says so beside the slider.
+- **Match holding** is now a button beside “Fees needed to match holding”. It sets the fees once; move the price afterwards to see whether the match holds.
+- Fee fields show cents. “Match holding” used to leave 428.93218813452404 in the field. The exact amount is still what the lab uses, shares and reopens.
+- The summary beside the inputs now also shows the amount invested, so “ahead of holding” and “up on what I put in” can be read together.
+- The chart moved below the token amounts, so the fees-needed figure, the slider and the amounts are together.
+- In the range lab, the price slider now says what the range holds at that price, for example “Above range · 0 ETH · 5,116.06 USDC”.
+- **Lessons 3 to 7 land where the task is.** Lesson 3 opens at the slider, lesson 4 beside the fees, lesson 5 beside Match holding, lesson 7 beside the opened LP costs, and lesson 6 at the range lab’s slider. Each shows the lesson’s prompt once, in the lab’s own words.
+- Lesson 6’s note now asks for what its lab prompt asks: move the price past each edge.
+
 ## 1.71.0 · 2026-11-30
 
 A walk through each lab with its lesson’s question found that the swap sandbox could not show what you own without withdrawing it. This release is the sandbox half of the fix; the full-range lab follows.
