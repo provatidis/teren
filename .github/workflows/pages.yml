@@ -56,7 +56,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -69,14 +69,15 @@ jobs:
         with:
           path: dist
       # GitHub can take a few seconds to list a fresh upload, and the publish
-      # step fails at once if it cannot see it. Wait until it is listed.
+      # step fails at once if it cannot see it. Wait until it is listed here,
+      # then a little longer: the publish step reads a slower list than this one.
       - name: Wait until the upload is listed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in $(seq 1 30); do
             if gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --jq '.artifacts[].name' | grep -qx github-pages; then
-              echo "Listed after $attempt check(s)."; exit 0
+              echo "Listed after $attempt check(s)."; sleep 20; exit 0
             fi
             sleep 5
           done
@@ -84,4 +85,13 @@ jobs:
           exit 1
       - name: Publish the website
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # One more try if the upload was still not visible to the publish step.
+      - name: Wait before publishing again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Publish the website, second try
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
