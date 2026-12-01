@@ -75,7 +75,8 @@ test('corrective feedback names what each wrong answer overlooks', () => {
   assert.match(copy('fee-break-even').feedbackByChoice.rate, /^The 0\.3% is what each trade pays\. Ten times the trading pays ten times the fees/);
   assert.match(copy('fee-break-even').feedbackByChoice.gap, /^The gap comes from where ETH’s price ended[\s\S]*Trading adds fees\. It does not widen the gap\.$/);
   assert.match(copy('fee-break-even').feedback, /^The price move sets the fees your claim needs: \$428\.93 in both pools\. Trading sets the fees it earns[\s\S]*yours to choose\. The price move cannot tell you what a pool will pay\.$/);
-  assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /the two paths did not have the same trades/);
+  assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /paid by the trades on the way, and the weeks of moves had more of them\.$/);
+  assert.match(copy('range-boundaries').feedbackByChoice.direct, /^Getting there sooner pays nothing\./);
   // With no example yet, the challenge's feedback makes no claim about one.
   assert.equal(copy('final-challenge').feedbackByChoice['capital-restored'], 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.');
 });

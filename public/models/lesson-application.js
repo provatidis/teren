@@ -9,7 +9,7 @@ import { checkLiquidityChallenge } from './liquidity-challenge.js';
 export function essentialQuestionRevisions(id, variant) {
   return {
     prediction: id === 'fee-break-even' ? 5 : id === 'final-challenge' ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
-    application: id === 'final-challenge' ? 2 : id === 'fee-break-even' ? 6 : 5,
+    application: id === 'final-challenge' ? 2 : ['fee-break-even', 'range-boundaries'].includes(id) ? 6 : 5,
   };
 }
 

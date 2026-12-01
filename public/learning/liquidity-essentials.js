@@ -54,7 +54,7 @@ export const LESSONS = [
     prediction: 'ETH moves against your range. What does your claim hold then?',
     predictions: [['eth', 'Only ETH'], ['both', 'ETH and USDC'], ['usdc', 'Only USDC']],
     explanation: 'Inside your range your claim trades as it would in a pool that covers every price, only faster: a rising price turns your ETH into USDC, and a falling price does the reverse. At either end of the range it runs out of one token. Outside the range your claim does not trade: its amounts stay as they are and no new fees come in.',
-    takeaway: 'Where ETH ends tells you which tokens your claim holds. What it earned on the way needs records.',
+    takeaway: 'Where ETH ends tells you which tokens your claim holds. What it earned depends on the trading on the way.',
   },
   {
     id: 'final-challenge', completion: 'You built an example where matching holding still leaves a dollar loss.', protocol: 'Uniswap v2-style', title: 'Can you match holding and still lose dollars?', short: 'Final challenge', concept: 'Apply what you learned', skill: 'Build your own example.',

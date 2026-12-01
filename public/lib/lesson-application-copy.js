@@ -75,23 +75,27 @@ export function lessonApplicationCopy(id, outcome, task) {
       feedback: 'The price move sets the fees your claim needs: ' + gap + ' in both pools. Trading sets the fees it earns: ten times the trading pays your share ten times as much. That is why the fees in this figure are yours to choose. The price move cannot tell you what a pool will pay.'};
   }
   if (id === 'range-boundaries') {
-    // The end state fixes the tokens. It says nothing about the trades on the way,
-    // so the question asks what the end can tell you, not which path paid more.
-    const pooled = outcome.result.pooled, at = usd(s.futurePrice);
+    // The end state fixes the tokens, and both paths share it. The fees do not:
+    // a claim is paid by the trades that move the price inside its range, and
+    // one direct move is the least of those that any path to this end can have.
+    // So the question asks which path earned more. It credits the moves, not the weeks.
+    const pooled = outcome.result.pooled, at = usd(s.futurePrice), still = s.futurePrice === s.initialPrice;
     const ends = pooled.eth === 0 ? fmt(pooled.usdc, 2) + ' USDC' : pooled.usdc === 0 ? fmt(pooled.eth, 4) + ' ETH' : fmt(pooled.eth, 4) + ' ETH + ' + fmt(pooled.usdc, 2) + ' USDC';
     return {...base,
-      context: (s.futurePrice === s.initialPrice ? 'ETH can stay at ' + at + ', or return to it after weeks of moving up and down inside your range.'
+      context: (still ? 'ETH can stay at ' + at + ', or return to it after weeks of moving up and down inside your range.'
         : 'ETH can reach ' + at + ' in one move, or after weeks of moving up and down inside your range.') + ' Either way your claim ends as ' + ends + '.',
-      question: 'Does ending with the same tokens tell you it earned the same fees?',
-      choices: [['path', 'No. The end does not record the trades on the way.'], ['same-end', 'Yes. The same end means the same fees.'], ['range-only', 'Yes. Fees depend on the range, not on the path.']],
+      question: 'Which path earned your claim more in fees?',
+      choices: [['path', 'The weeks of moves. More trades went through your range.'],
+        ['direct', still ? 'The steady price. Staying in range is what pays.' : 'The one move. It got there sooner.'],
+        ['same-end', 'Neither. The same end tokens mean the same fees.']],
       hint: 'Fees are paid by trades. Ask how much trading each path sends through your range.',
       feedbackByChoice: {
-        'same-end': 'The end fixes which tokens your claim holds. Its fees were paid by the trades on the way, and the two paths did not have the same trades.',
-        'range-only': 'The range decides at which prices your claim can earn. How much it earns there depends on how much trading happens inside it.',
+        direct: still ? 'A price that stays still has no trades moving it, and only trades pay fees. Being in range lets a claim earn. It does not pay by itself.'
+          : 'Getting there sooner pays nothing. Fees come from the trades that move the price inside your range, and one move has the fewest of them.',
+        'same-end': 'The end fixes which tokens your claim holds. Its fees were paid by the trades on the way, and the weeks of moves had more of them.',
       },
-      // It says what the end can and cannot show. Which path paid more is not
-      // settled by time alone, so it makes no claim about that.
-      feedback: 'Fees come from trades, and only trades inside your range pay your claim. The tokens you end with show what your claim holds, not the trades that paid it. To know what it earned, you need a record of its fees over that time.'};
+      feedback: 'Fees come from trades, and only trades inside your range pay your claim. Each move of the price inside your range is made by trades, and those trades pay it. Weeks of moving up and down add up to more of them than '
+        + (still ? 'a price that stays still' : 'one move') + '. The tokens at the end are the same either way. They show what your claim holds, not what it earned.'};
   }
   // The reader's own example can sit anywhere when they answer: solved, not yet
   // matching, or at a price where holding has lost nothing. The feedback on the
@@ -109,5 +113,5 @@ export function lessonApplicationCopy(id, outcome, task) {
     choices: [['relative-gap', 'The gap to holding. A dollar loss remains on both sides.'], ['capital-restored', 'The whole loss since the start, because the claim now matches holding.']],
     hint: 'When the two bars line up, where are they relative to the dashed starting line?',
     feedbackByChoice: {'capital-restored': restored},
-    feedback: 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars. The fees in this task are an amount you chose, not recorded earnings.'};
+    feedback: 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars.'};
 }
