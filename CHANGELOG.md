@@ -1,5 +1,15 @@
 # Release history
 
+## 1.72.5 · 2026-12-01
+
+- **An older sandbox tab no longer erases newer work.** Lessons 1 and 2 each open the swap sandbox in a new tab, and every tab shares one saved sandbox. A tab left open used to write its own older copy over a deposit made in another tab. Each tab now catches up when another one saves or resets. If it has not caught up when you act, it shows the current amounts and asks you to confirm again.
+- **Lesson 6 credits volume, not the number of trades.** Its right answer said “More trades went through your range”. Fees are a cut of the volume traded: one move split into ten swaps pays the same. The answer now reads “The up-and-down path. More volume went through your range.”, and the feedback follows.
+- **Lesson 5’s first question asks for no sum.** Its answers were exact amounts such as “$328.93 behind holding”. They are now “Still $428.93 behind holding”, “Behind holding, by less” and “Ahead of holding”, and the result gives the cents. Its second question says “ten times the trading volume”.
+- **A lesson’s note in a lab goes when you load a different example.** “Keep ETH at $750.00” no longer stays beside an example at $2,000. It still stays while you explore the lesson’s own example.
+- Lesson 7’s lab question no longer assumes your example matched holding: “What do costs do to your example?”
+- Docs corrected: the user guide listed retired questions and said the pool type is shown beside the lesson heading; the learning guide’s overview and hand-off notes described older questions and misstated which fees a claim includes; the README described prediction choices and completion as they were before.
+- Saved answers to lesson 5’s first question and lesson 6’s second are cleared. Finished lessons stay finished.
+
 ## 1.72.4 · 2026-12-01
 
 - **Lesson 4 asks what the pool changed.** Its question after the figure showed two readings of one claim and asked “Can both be right?”, with one “Yes” against two “No” answers. It now gives your claim’s change and holding’s change in dollars and asks what being in the pool changed: it left you short of holding by the gap, it made the whole gain, or nothing. When ETH falls the same three answers are about the loss.

@@ -100,5 +100,5 @@ test('lesson 4’s lab prompt follows the direction of the price move it opens',
   assert.equal(labPrompt(3, {}).copy, 'Move ETH away from its starting price, then bring it back. What happens to the ETH and USDC you can withdraw?');
   assert.equal(labPrompt(5, {}).copy, 'Match holding, then move the price. Does the match hold?');
   assert.equal(labPrompt(6, {}).copy, 'Move the price past each edge. Where does your range run out of a token?');
-  assert.equal(labPrompt(7, {}).copy, 'Add the costs. Does your example still match holding?');
+  assert.equal(labPrompt(7, {}).copy, 'Add a cost. How does your example compare with holding now?');
 });

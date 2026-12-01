@@ -79,7 +79,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   assert.equal(await saved(), revealed, 'Exploration must not change the fixed question or progress.');
   assert.match(await text('learn-prediction-feedback'), /ETH at \$2,400\.00: Only USDC\./, 'The verdict stays with the question’s price.');
 
-  // The question: two paths end on the same tokens, and the one with more moves inside the range earned more.
+  // The question: two paths end on the same tokens, and the one that sent more volume through the range earned more.
   // The slider shows end states only, so it cannot answer this.
   const asked = await text('learn-application-context');
   assert.equal(asked, 'ETH can reach $2,400.00 in one move, or after weeks of moving up and down inside your range. Either way your claim ends as 5,116.06 USDC.');
@@ -92,14 +92,14 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   // The recorded case follows the feedback on any answer, and waits again while the answer changes.
   const record = "(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))";
   assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
-  assert.match(await text('learn-applications-feedback'), /The end fixes which tokens your claim holds[\s\S]*the weeks of moves had more of them\.$/);
+  assert.match(await text('learn-applications-feedback'), /The end fixes which tokens your claim holds[\s\S]*the up-and-down path had more of it\.$/);
   await choose('learn-application', 'direct');
   assert.equal(await evaluate("document.getElementById('learn-record').checkVisibility()"), false);
   await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /Getting there sooner pays nothing\.[\s\S]*one move has the fewest of them\.$/);
+  assert.match(await text('learn-applications-feedback'), /Getting there sooner pays nothing\.[\s\S]*one move takes the least of it\.$/);
   await choose('learn-application', 'path'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Lesson 6 done.');
-  assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*only trades inside your range pay your claim\.[\s\S]*more of them than one move\. The tokens at the end are the same either way\. They show what your claim holds, not what it earned\.$/);
+  assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*only volume inside your range pays your claim\.[\s\S]*far more volume than one move\. The tokens at the end are the same either way\. They show what your claim holds, not what it earned\.$/);
   await evaluate("document.querySelector('.scene-prediction-recap button').click()");
   await choose('learn-prediction', 'usdc');
   assert.match(await text('learn-prediction-feedback'), /^Your prediction matches/);

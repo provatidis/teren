@@ -81,7 +81,9 @@ test('the challenge’s link follows the reader’s own example', () => {
     assert.deepEqual([worked.futurePrice, worked.fees], [s.futurePrice, s.fees]);
     const task = matchChallengeHolding(s, s.initialPrice * .75), own = lessonHandoff('final-challenge', outcome, task), opened = scenarioFromHash(own.hash);
     assert.deepEqual([opened.futurePrice, opened.fees], [task.price, task.fees]);
-    assert.equal(own.note, 'Opens ETH at ' + usd(task.price) + ' with ' + usd(task.fees) + ' in fees, in a new tab. Add the costs there.');
+    assert.equal(own.note, 'Opens ETH at ' + usd(task.price) + ' with ' + usd(task.fees) + ' in fees, in a new tab. Add a cost there.');
+    // The link shows before the challenge is solved, so its question fits an example that never matched holding.
+    assert.equal(own.question, 'What do costs do to your example?');
     // The fee amount that matches holding stays exact, so the lab opens on a match.
     assert.ok(Math.abs(calculateScenario(opened).difference) < 1e-8);
     // No other lesson reads a task.

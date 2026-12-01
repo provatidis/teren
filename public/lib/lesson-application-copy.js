@@ -66,37 +66,38 @@ export function lessonApplicationCopy(id, outcome, task) {
     const gap = usd(application.gap);
     return {...base,
       context: 'Two pools charge the same 0.3% fee. You own the same share of each. Before fees, your claim is ' + gap + ' behind holding in both.',
-      question: 'One pool sees ten times the trading. What changes for your claim there?',
+      question: 'One pool sees ten times the trading volume. What changes for your claim there?',
       choices: [['earned', 'The fees it earns. The gap stays ' + gap + '.'], ['rate', 'Nothing. The same 0.3% fee pays the same.'], ['gap', 'The gap. More trading leaves it further behind.']],
       hint: 'One number comes from the price move. The other comes from trades.',
       feedbackByChoice: {
-        rate: 'The 0.3% is what each trade pays. Ten times the trading pays ten times the fees, and your share of them grows with it.',
+        rate: 'The 0.3% is taken from every dollar traded. Ten times the volume pays ten times the fees, and your share of them grows with it.',
         gap: 'The gap comes from where ETH’s price ended, and that is the same in both pools. Trading adds fees. It does not widen the gap.',
       },
-      feedback: 'The price move sets the fees your claim needs: ' + gap + ' in both pools. Trading sets the fees it earns: ten times the trading pays your share ten times as much. That is why the fees in this figure are yours to choose. The price move cannot tell you what a pool will pay.'};
+      feedback: 'The price move sets the fees your claim needs: ' + gap + ' in both pools. Trading volume sets the fees it earns: ten times the volume pays your share ten times as much. That is why the fees in this figure are yours to choose. The price move cannot tell you what a pool will pay.'};
   }
   if (id === 'range-boundaries') {
     // The end state fixes the tokens, and both paths share it. The fees do not:
-    // a claim is paid by the trades that move the price inside its range, and
-    // one direct move is the least of those that any path to this end can have.
-    // So the question asks which path earned more. It credits the moves, not the weeks.
+    // a claim is paid a cut of the volume traded inside its range, and one direct
+    // move takes the least volume of any path to this end. So the question asks
+    // which path earned more. It credits the volume: not the weeks, and not the
+    // number of trades, since one move split into ten swaps pays the same.
     const pooled = outcome.result.pooled, at = usd(s.futurePrice), still = s.futurePrice === s.initialPrice;
     const ends = pooled.eth === 0 ? fmt(pooled.usdc, 2) + ' USDC' : pooled.usdc === 0 ? fmt(pooled.eth, 4) + ' ETH' : fmt(pooled.eth, 4) + ' ETH + ' + fmt(pooled.usdc, 2) + ' USDC';
     return {...base,
       context: (still ? 'ETH can stay at ' + at + ', or return to it after weeks of moving up and down inside your range.'
         : 'ETH can reach ' + at + ' in one move, or after weeks of moving up and down inside your range.') + ' Either way your claim ends as ' + ends + '.',
       question: 'Which path earned your claim more in fees?',
-      choices: [['path', 'The weeks of moves. More trades went through your range.'],
+      choices: [['path', 'The up-and-down path. More volume went through your range.'],
         ['direct', still ? 'The steady price. Staying in range is what pays.' : 'The one move. It got there sooner.'],
         ['same-end', 'Neither. The same end tokens mean the same fees.']],
-      hint: 'Fees are paid by trades. Ask how much trading each path sends through your range.',
+      hint: 'Fees are a cut of what is traded. Ask how much trading each path sends through your range.',
       feedbackByChoice: {
-        direct: still ? 'A price that stays still has no trades moving it, and only trades pay fees. Being in range lets a claim earn. It does not pay by itself.'
-          : 'Getting there sooner pays nothing. Fees come from the trades that move the price inside your range, and one move has the fewest of them.',
-        'same-end': 'The end fixes which tokens your claim holds. Its fees were paid by the trades on the way, and the weeks of moves had more of them.',
+        direct: still ? 'A price that stays still has no trading moving it, and only trading pays fees. Being in range lets a claim earn. It does not pay by itself.'
+          : 'Getting there sooner pays nothing. Fees are a cut of the volume traded inside your range, and one move takes the least of it.',
+        'same-end': 'The end fixes which tokens your claim holds. Its fees were a cut of the volume traded on the way, and the up-and-down path had more of it.',
       },
-      feedback: 'Fees come from trades, and only trades inside your range pay your claim. Each move of the price inside your range is made by trades, and those trades pay it. Weeks of moving up and down add up to more of them than '
-        + (still ? 'a price that stays still' : 'one move') + '. The tokens at the end are the same either way. They show what your claim holds, not what it earned.'};
+      feedback: 'Fees are a cut of the volume traded, and only volume inside your range pays your claim. Moving the price up and down inside it takes '
+        + (still ? 'volume, and a price that stays still takes none' : 'far more volume than one move') + '. The tokens at the end are the same either way. They show what your claim holds, not what it earned.'};
   }
   // The reader's own example can sit anywhere when they answer: solved, not yet
   // matching, or at a price where holding has lost nothing. The feedback on the

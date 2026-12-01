@@ -96,8 +96,18 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     assert.equal(await covered('scenario-lesson-prompt'), false, 'The sticky summary does not cover the prompt.');
     await fill('scenario-fees', fees);
     assert.deepEqual([await text('scenario-quick-gap'), await text('scenario-quick-values')], summary, 'The prompt can be answered yes from the summary beside it.');
+    assert.equal(await prompt('scenario-lesson-prompt'), expected, 'Exploring the lesson’s own example keeps its note.');
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   }
+  // The note is about the example the lesson opened. It goes when the reader loads a different one:
+  // "Keep ETH at $750.00" must not sit beside an example at $2,000.
+  await evaluate("location.hash = '#scenario=cp50-v1&investment=5000&start=2000&future=2000&fees=0'"); await frames();
+  assert.equal(await evaluate("document.getElementById('scenario-future').value"), '2000');
+  assert.equal(await prompt('scenario-lesson-prompt'), null, 'Another example carries no lesson note.');
+  await arrive(await lessonLink('loss-vs-profit', 1));
+  assert.match(await prompt('scenario-lesson-prompt'), /Keep ETH at \$750\.00/);
+  await click('scenario-reset');
+  assert.equal(await prompt('scenario-lesson-prompt'), null, 'Resetting the scenario leaves the lesson’s example too.');
 
   // Lesson 5: Match holding sits beside the figure it uses; the slider then shows whether the match holds.
   const fifth = await lessonLink('fee-break-even');
@@ -131,7 +141,7 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   const seventh = await lessonLink('final-challenge', 0, () => click('liquidity-task-example'));
   assert.match(seventh, /\?from=lesson-7#scenario=cp50-v1&investment=5000&start=2000&future=1500&fees=44\.8729810778068$/, 'The link keeps the exact amount.');
   await arrive(seventh);
-  assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 7: Add the costs. Does your example still match holding?');
+  assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 7: Add a cost. How does your example compare with holding now?');
   assert.deepEqual([await evaluate("document.getElementById('scenario-cost-details').open"), await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.id")], [true, 'scenario-cost-details']);
   assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['44.87', 'Matches holding']);
   assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-opening-cost', 'scenario-closing-cost', 'scenario-quick-result']), []);
@@ -153,6 +163,9 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     assert.equal(await text('cl-explorer-holds'), (await evaluate("document.getElementById('cl-state').textContent.trim()")) + ' · ' + await text('cl-final-assets'), 'The slider’s line agrees with the result below it.');
   }
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+  assert.match(await prompt('cl-lesson-prompt'), /^✦From lesson 6:/, 'Moving the price is the task, so the note stays.');
+  await click('cl-reset');
+  assert.equal(await prompt('cl-lesson-prompt'), null, 'Resetting the range scenario leaves the lesson’s example.');
 
   // A lesson's marker on the wrong lab's link shows nothing in either lab.
   for (const wrong of ['liquidity.html?from=lesson-6#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0', 'liquidity.html?from=lesson-3#scenario=cl-range-v1&investment=5000&start=2000&future=2400&fees=0&lower=1800&upper=2200&fullfees=0', 'liquidity.html?from=lesson-3#lp-lab', 'liquidity.html?from=lesson-5#swap-sandbox']) {

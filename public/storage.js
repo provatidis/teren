@@ -87,3 +87,13 @@ export function clearSession(getStorage = getBrowserStorage) {
     return false;
   }
 }
+
+// What is saved right now, as written. A tab compares it with what it last read
+// or wrote to tell whether another tab has changed the sandbox since.
+export function savedStamp(getStorage = getBrowserStorage) {
+  try {
+    return getStorage().getItem(STORAGE_KEY);
+  } catch {
+    return undefined;
+  }
+}

@@ -72,10 +72,10 @@ test('corrective feedback names what each wrong answer overlooks', () => {
   const copy = id => lessonApplicationCopy(id, runLesson(id, lessonSetup(id)));
   assert.match(copy('pool-share').feedbackByChoice['follow-pool'], /back their own claim, not yours/);
   // Each wrong answer lets the fees needed and the fees earned stand in for one another.
-  assert.match(copy('fee-break-even').feedbackByChoice.rate, /^The 0\.3% is what each trade pays\. Ten times the trading pays ten times the fees/);
+  assert.match(copy('fee-break-even').feedbackByChoice.rate, /^The 0\.3% is taken from every dollar traded\. Ten times the volume pays ten times the fees/);
   assert.match(copy('fee-break-even').feedbackByChoice.gap, /^The gap comes from where ETH’s price ended[\s\S]*Trading adds fees\. It does not widen the gap\.$/);
-  assert.match(copy('fee-break-even').feedback, /^The price move sets the fees your claim needs: \$428\.93 in both pools\. Trading sets the fees it earns[\s\S]*yours to choose\. The price move cannot tell you what a pool will pay\.$/);
-  assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /paid by the trades on the way, and the weeks of moves had more of them\.$/);
+  assert.match(copy('fee-break-even').feedback, /^The price move sets the fees your claim needs: \$428\.93 in both pools\. Trading volume sets the fees it earns[\s\S]*yours to choose\. The price move cannot tell you what a pool will pay\.$/);
+  assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /a cut of the volume traded on the way, and the up-and-down path had more of it\.$/);
   assert.match(copy('range-boundaries').feedbackByChoice.direct, /^Getting there sooner pays nothing\./);
   // With no example yet, the challenge's feedback makes no claim about one.
   assert.equal(copy('final-challenge').feedbackByChoice['capital-restored'], 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.');

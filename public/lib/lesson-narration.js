@@ -114,19 +114,16 @@ const feeStanding = behind => level(behind) ? 'Level with holding' : usd(Math.ab
 // Lesson 5 starts where lesson 4 ended: the price has moved and the claim trails holding.
 // The question says its starting point has no fees in it yet, then asks where
 // the fees leave the claim. That is the lesson's subject: fees count against the
-// gap, dollar for dollar. Each wrong answer drops one side of that sum: the fees
-// (as if holding earned them too) or the gap (as if any fees were a lead).
+// gap. The answers ask for no sum: still behind by the whole gap (as if holding
+// earned the fees too), behind by less, or ahead. The verdict gives the cents.
 export function feePrediction(setup, result) {
-  const gap = result.breakEvenFees, flat = level(gap);
+  const gap = result.breakEvenFees, flat = level(gap), exact = !flat && level(gap - setup.fees);
   return {
     question: 'ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + (flat ? 'level with holding' : usd(gap) + ' behind holding') + '. Then it earns '
       + usd(setup.fees) + ' in trading fees. Where does that leave it?',
-    // Listed from furthest behind to furthest ahead, so the place in the list says nothing.
-    choices: [['unchanged', -gap, flat ? 'Still level with holding' : 'Still ' + usd(gap) + ' behind holding'],
-      ['net', setup.fees - gap, feeStanding(gap - setup.fees)],
-      // Without a gap the fees are the lead, so the third answer takes them the other way.
-      ['fees-only', flat ? -setup.fees : setup.fees, usd(setup.fees) + (flat ? ' behind holding' : ' ahead of holding')]]
-      .sort((a, b) => a[1] - b[1]).map(([value, , label]) => [value, label]),
+    // Listed from furthest behind to furthest ahead. Which one is right depends on the variation.
+    choices: flat ? [['closer', 'Behind holding'], ['unchanged', 'Still level with holding'], ['ahead', 'Ahead of holding']]
+      : [['unchanged', 'Still ' + usd(gap) + ' behind holding'], ['closer', exact ? 'Level with holding' : 'Behind holding, by less'], ['ahead', 'Ahead of holding']],
   };
 }
 
@@ -221,10 +218,12 @@ export function predictionNote(id, outcome, selected) {
     return selected === 'less' ? '“Less than holding” would be true at any other price.' : '';
   }
   if (id === 'fee-break-even') {
-    const gap = outcome.result.breakEvenFees, flat = level(gap);
+    const gap = outcome.result.breakEvenFees, flat = level(gap), exact = !flat && level(gap - s.fees);
+    if (selected === outcome.prediction) return '';
     if (selected === 'unchanged') return (flat ? '“Still level”' : '“Still ' + usd(gap) + ' behind”') + ' would be true if holding earned the same fees.';
-    if (selected === 'fees-only') return flat ? '“' + usd(s.fees) + ' behind” would be true if your claim paid the fees. Traders pay them.'
-      : '“' + usd(s.fees) + ' ahead” would be true with no gap to cover first.';
+    if (selected === 'ahead') return '“Ahead of holding” would be true with more than ' + usd(gap) + ' in fees.';
+    if (selected === 'closer') return flat ? '“Behind holding” would be true if your claim paid the fees. Traders pay them.'
+      : '“' + (exact ? 'Level with holding' : 'Behind holding, by less') + '” would be true with ' + (exact ? 'exactly ' : 'less than ') + usd(gap) + ' in fees.';
     return '';
   }
   if (id === 'range-boundaries') return { eth: '“Only ETH” would be true at or below the lower end of your range.', usdc: '“Only USDC” would be true at or above the upper end of your range.',

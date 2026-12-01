@@ -2,7 +2,7 @@ import { bindTablist } from '../lib/tablist.js';
 import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
 import { sandboxPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
-import { loadSession, saveSession, clearSession, MAX_HISTORY } from '../storage.js';
+import { loadSession, saveSession, clearSession, savedStamp, STORAGE_KEY, MAX_HISTORY } from '../storage.js';
 
 export function initSandbox({ arrival } = {}) {
   const $ = (id) => document.getElementById(id);
@@ -15,6 +15,9 @@ export function initSandbox({ arrival } = {}) {
   let history = saved.history;
   // What the open position put in, or null when it was added before deposits were recorded.
   let deposited = saved.deposited;
+  // The saved sandbox as this tab last read or wrote it. Every tab of this browser
+  // shares one sandbox, so a difference means another tab has changed it since.
+  let seen = savedStamp();
   // The lesson whose prompt this visit shows, if the reader came from one.
   const lesson = arrival?.lab === 'sandbox' && location.hash === '#swap-sandbox' ? arrival.lesson : null;
   // Two token amounts, one per line, so two pairs line up for comparison.
@@ -30,11 +33,34 @@ export function initSandbox({ arrival } = {}) {
       ? 'Browser storage is unavailable. Changes may not survive refresh; Reset may not clear a previous saved session.'
       : status === 'invalid'
         ? 'The saved sandbox was invalid and has been reset. New actions will be saved in this browser.'
-        : 'Your sandbox is saved in this browser. Reset clears the saved session.';
+        : status === 'synced'
+          ? 'Updated to match the sandbox in your other tab. Your sandbox is saved in this browser. Reset clears the saved session.'
+          : 'Your sandbox is saved in this browser. Reset clears the saved session.';
   }
 
   function persist() {
     storageNotice(saveSession(state, actions, history, undefined, deposited) ? 'saved' : 'unavailable');
+    seen = savedStamp();
+  }
+
+  // Another tab traded, added liquidity or reset. Take its sandbox as it is saved
+  // now: writing this tab's older copy over it would erase that work.
+  function changedElsewhere() { return savedStamp() !== seen; }
+  function adoptSaved() {
+    const latest = loadSession();
+    seen = savedStamp();
+    ({ state, actions, history, deposited } = latest);
+    renderActivity();
+    render();
+    storageNotice(latest.status === 'unavailable' || latest.status === 'invalid' ? latest.status : 'synced');
+  }
+  // An action is quoted against the sandbox on screen. If the saved sandbox has
+  // moved on, the quote is stale: show the current one and let the reader confirm it.
+  function staleAction(errorId) {
+    if (!changedElsewhere()) return false;
+    adoptSaved();
+    $(errorId).textContent = 'Your sandbox changed in another tab. The amounts here are now up to date. Check them, then try again.';
+    return true;
   }
 
   function renderCurve() {
@@ -165,6 +191,7 @@ export function initSandbox({ arrival } = {}) {
 
   $('swap-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (staleAction('swap-error')) return;
     if (!displayedQuote) return;
     try {
       const { token, amount, minimum } = displayedQuote;
@@ -185,6 +212,7 @@ export function initSandbox({ arrival } = {}) {
   $('deposit-amount').addEventListener('input', renderDeposit);
   $('deposit-form').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (staleAction('lp-error')) return;
     try {
       const amount = Number($('deposit-amount').value);
       const quote = quoteDeposit(state.pool, amount);
@@ -195,6 +223,7 @@ export function initSandbox({ arrival } = {}) {
     } catch (error) { $('lp-error').textContent = error.message; }
   });
   $('withdraw').addEventListener('click', () => {
+    if (staleAction('lp-error')) return;
     try {
       const next = withdraw(state, 1);
       const details = `${tokenFmt(next.wallet.eth - state.wallet.eth, 'eth')} + ${tokenFmt(next.wallet.usdc - state.wallet.usdc, 'usdc')}`;
@@ -216,6 +245,7 @@ export function initSandbox({ arrival } = {}) {
     deposited = { eth: 0, usdc: 0 };
     renderActivity();
     storageNotice(clearSession() ? 'new' : 'unavailable');
+    seen = savedStamp();
     $('swap-amount').value = '1';
     $('input-token').value = 'eth';
     $('deposit-amount').value = '1';
@@ -237,6 +267,12 @@ export function initSandbox({ arrival } = {}) {
   render();
   renderActivity();
   storageNotice(saved.status);
+  // Keep an open tab current: when another tab saves or resets, and when this
+  // tab comes back to the front or out of the back-forward cache.
+  const catchUp = () => { if (changedElsewhere()) adoptSaved(); };
+  addEventListener('storage', (event) => { if (event.key === STORAGE_KEY || event.key === null) catchUp(); });
+  addEventListener('pageshow', catchUp);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUp(); });
 
   // Arriving from a lesson: its prompt sits beside the control the reader came
   // to use, and the page lands there. Lesson 1's takes the place of the

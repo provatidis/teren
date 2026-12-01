@@ -25,7 +25,9 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"),
     'ETH is at $4,000.00. Before any fees, your claim is $428.93 behind holding. Then it earns $100.00 in trading fees. Where does that leave it?');
-  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"), ['Still $428.93 behind holding', '$328.93 behind holding', '$100.00 ahead of holding']);
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"), ['Still $428.93 behind holding', 'Behind holding, by less', 'Ahead of holding']);
+  // No answer holds an amount the question did not give, so nothing asks for a sum.
+  assert.equal(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent).join(' ').includes('328.93')"), false);
   // The figure opens where lesson 4 ended, with no fees.
   assert.deepEqual(await evaluate(figureText), ['ETH at $4,000.00', '$7,500.00', '$7,071.07', '0.8839 ETH + 3,535.53 USDC', 'Gap covered: $0.00 of $428.93', 'Against holding: −$428.93']);
   assert.equal(await gapBar(), '0%');
@@ -72,7 +74,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   // The question: two pools share the price move, so they share the fees needed. Only the fees earned differ.
   const asked = await text('learn-application-context');
   assert.equal(asked, 'Two pools charge the same 0.3% fee. You own the same share of each. Before fees, your claim is $428.93 behind holding in both.');
-  assert.equal(await text('learn-application-question'), 'One pool sees ten times the trading. What changes for your claim there?');
+  assert.equal(await text('learn-application-question'), 'One pool sees ten times the trading volume. What changes for your claim there?');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-applications label'), label => label.textContent.trim()).sort()"),
     ['Nothing. The same 0.3% fee pays the same.', 'The fees it earns. The gap stays $428.93.', 'The gap. More trading leaves it further behind.']);
   assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form fieldset').length"), 1);
@@ -85,12 +87,12 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   assert.deepEqual(await evaluate("(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))"),
     [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
   await choose('learn-application', 'rate'); await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /The 0\.3% is what each trade pays\. Ten times the trading pays ten times the fees/);
+  assert.match(await text('learn-applications-feedback'), /The 0\.3% is taken from every dollar traded\. Ten times the volume pays ten times the fees/);
   await choose('learn-application', 'earned'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Lesson 5 done.');
   assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*The price move sets the fees your claim needs: \$428\.93 in both pools\.[\s\S]*The price move cannot tell you what a pool will pay\.$/);
   await evaluate("document.querySelector('.scene-prediction-recap button').click()");
-  await choose('learn-prediction', 'net');
+  await choose('learn-prediction', 'closer');
   assert.match(await text('learn-prediction-feedback'), /^Your prediction matches/);
   assert.equal(await text('learn-feedback-title'), 'Lesson 5 done.', 'A prediction chosen afterwards keeps the checked answer.');
   const link = await evaluate("document.getElementById('learn-explore').href");
@@ -98,7 +100,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   await reload();
   assert.equal(await text('learn-feedback-title'), 'Lesson 5 done.');
   assert.deepEqual([await evaluate("document.getElementById('fee-amount').value"), await text('fee-earned'), await evaluate("document.querySelector('input[name=learn-prediction]:checked').value")],
-    ['100', 'Gap covered: $100.00 of $428.93', 'net'], 'A restored lesson shows its outcome and the slider at the question’s fees.');
+    ['100', 'Gap covered: $100.00 of $428.93', 'closer'], 'A restored lesson shows its outcome and the slider at the question’s fees.');
 
   // Every variation shows the model's own values. In the third, the question's fees pass the gap.
   for (let variant = 0; variant < 3; variant++) {

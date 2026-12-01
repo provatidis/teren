@@ -8,8 +8,8 @@ import { checkLiquidityChallenge } from './liquidity-challenge.js';
 // saved answer and the reader's own example stay.
 export function essentialQuestionRevisions(id, variant) {
   return {
-    prediction: id === 'fee-break-even' ? 5 : ['pool-share', 'final-challenge'].includes(id) ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
-    application: id === 'final-challenge' ? 2 : ['loss-vs-profit', 'fee-break-even', 'range-boundaries'].includes(id) ? 6 : 5,
+    prediction: id === 'fee-break-even' ? 6 : ['pool-share', 'final-challenge'].includes(id) ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
+    application: id === 'final-challenge' ? 2 : id === 'range-boundaries' ? 7 : ['loss-vs-profit', 'fee-break-even'].includes(id) ? 6 : 5,
   };
 }
 

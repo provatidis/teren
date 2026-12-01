@@ -64,7 +64,9 @@ export function runLesson(id, input, variant = 0) {
     'token-balances': result.pooled.eth < result.held.eth ? 'less' : result.pooled.eth > result.held.eth ? 'more' : 'same',
     // Before fees the claim is worth less than holding at every price but the starting one.
     'loss-vs-profit': result.lpBeforeFees < result.holdValue ? 'less' : 'same',
-    'fee-break-even': 'net',
+    // Fees that fall short leave the claim behind by less. Fees past the gap put it ahead.
+    // Half a cent is where the page's amounts round to level.
+    'fee-break-even': setup.fees - result.breakEvenFees >= .005 ? 'ahead' : 'closer',
     'final-challenge': 'lower-price',
   };
   return { setup, variant, result, prediction: predictions[id] };

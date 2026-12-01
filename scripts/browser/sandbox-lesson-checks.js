@@ -115,7 +115,38 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0);
   assert.equal(await text('scenario-quick-gap'), '−$428.93 vs holding', 'The scenario still opens.');
 
+  // Every tab of this browser shares one sandbox, and lessons 1 and 2 each open it in a new tab.
+  // A tab left open must not write its older copy over what another tab saved since.
+  await navigate(base + 'liquidity.html#swap-sandbox'); await click('reset');
+  await click('lp-tab'); await fill('deposit-amount', '5'); await click('deposit-button');
+  assert.deepEqual([await text('share'), await text('activity-count')], ['4.76%', '1 action']);
+  const withDeposit = await evaluate("localStorage.getItem('defi-sandbox-v1')");
+  // This tab goes back to an empty sandbox, as a tab opened before the deposit would still show...
+  await click('reset');
+  assert.deepEqual([await text('share'), await text('lp-claim')], ['0.00%', 'Nothing yet']);
+  // ...and the deposit is saved again without this tab hearing of it, as when a background tab is frozen.
+  await evaluate(`localStorage.setItem('defi-sandbox-v1', ${JSON.stringify(withDeposit)})`);
+  await fill('swap-amount', '1'); await click('swap-button');
+  assert.equal(await text('swap-error'), 'Your sandbox changed in another tab. The amounts here are now up to date. Check them, then try again.');
+  assert.deepEqual([await text('share'), await text('activity-count')], ['4.76%', '1 action'], 'The stale swap is not made, and the deposit is on screen.');
+  assert.equal(await evaluate("localStorage.getItem('defi-sandbox-v1')"), withDeposit, 'Nothing was written over the newer sandbox.');
+  assert.match(await text('storage-status'), /^Updated to match the sandbox in your other tab\./);
+  // The same swap, confirmed against the current amounts, goes through and keeps the deposit.
+  await click('swap-button');
+  assert.deepEqual([await text('share'), await text('activity-count'), await text('swap-error')], ['4.76%', '2 actions', '']);
+  assert.equal(await evaluate("JSON.parse(localStorage.getItem('defi-sandbox-v1')).state.wallet.lp > 0"), true);
+  // When the other tab's save does reach this one, the page catches up before the reader does anything.
+  await click('reset');
+  await evaluate(`(raw => { localStorage.setItem('defi-sandbox-v1', raw); dispatchEvent(new StorageEvent('storage', { key: 'defi-sandbox-v1', newValue: raw })); })(${JSON.stringify(withDeposit)})`);
+  assert.deepEqual([await text('share'), await text('activity-count')], ['4.76%', '1 action']);
+  assert.match(await text('lp-claim'), /^5\.0000 ETH 10,000\.00 USDC$/);
+  // A reset in another tab arrives the same way, and so does a key this page does not own.
+  await evaluate("dispatchEvent(new StorageEvent('storage', { key: 'another-app', newValue: 'x' }))");
+  assert.equal(await text('share'), '4.76%');
+  await evaluate("localStorage.removeItem('defi-sandbox-v1'); dispatchEvent(new StorageEvent('storage', { key: 'defi-sandbox-v1', newValue: null }))");
+  assert.deepEqual([await text('share'), await text('lp-claim'), await text('activity-count')], ['0.00%', 'Nothing yet', '0 actions']);
+
   await navigate(base + 'liquidity.html#swap-sandbox'); await click('reset');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
-  console.log('PASS: lessons 1 and 2 land beside their control in the sandbox, which shows the average price and what could be withdrawn');
+  console.log('PASS: lessons 1 and 2 land beside their control in the sandbox, which shows the average price and what could be withdrawn, and an older tab does not erase a newer one');
 }
