@@ -153,9 +153,9 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   assert.equal(await stage(), '0');
   assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await evaluate("Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The pool comes before its question.');
-  assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'After the deposit, what share of the pool will you own?');
+  assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'The pool holds 100 ETH. You add 5 ETH, with USDC to match. What share of the pool will you own?');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"),
-    ['4.76%, my 5 ETH out of the 105 ETH it will hold', '5%, my 5 ETH out of the 100 ETH it holds now'], 'The prediction is asked in the setup’s own numbers.');
+    ['Less than 5%', 'Exactly 5%', 'More than 5%'], 'The prediction is asked in the setup’s own numbers, and no answer shows its working.');
   assert.deepEqual(await evaluate("['#learn-run', '#learn-setup', '#foundation-amount', '#foundation-invite', '#foundation-replay', '#foundation-later', '#foundation-claim', '#foundation-ownership'].filter(id => document.querySelector(id)?.checkVisibility())"), [],
     'Before the deposit is shown there is one thing to do: answer or skip the question.');
   assert.equal(await text('foundation-pool-share'), 'Your share: 0% · before deposit');
@@ -166,7 +166,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   assert.equal(await text('foundation-pool-price'), 'Pool price: $2,000.00 per ETH');
   assert.equal(await text('foundation-pool-share'), 'Your share: 4.76% · striped');
   assert.equal(await text('foundation-claim'), 'Your claim: 5 ETH + 10,000 USDC');
-  assert.match(await text('learn-prediction-feedback'), /The pool holds 105 ETH after your deposit, and 5 of them came from you\. You own 4\.76% of the pool/);
+  assert.match(await text('learn-prediction-feedback'), /5 ETH deposit: Less than 5%\. The pool holds 105 ETH after your deposit, and 5 of them came from you\. You own 4\.76% of the pool/);
   assert.deepEqual(await evaluate("[document.querySelector('.scene-prediction').dataset.folded, document.querySelector('.scene-prediction-recap span').textContent]"), ['true', 'Your prediction for the 5 ETH deposit']);
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.scene-player button, .scene-player summary, .scene-step-label')).filter(element => element.checkVisibility()).map(element => element.textContent)"), ['Replay the deposit ↻']);
   assert.deepEqual([await text('foundation-later-copy'), await text('foundation-later-show')], ['Next, another trader sells 10 ETH to this pool. Watch your share and your claim.', 'Show the trade →']);
@@ -227,8 +227,8 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
     assert.equal(await text('learn-feedback-title'), 'Lesson 2 done.', 'Revising an expectation does not erase the answered question.');
   }
   // Every variation asks the same idea: a provider joins or leaves, and the tokens stay.
-  for (const [variant, price, choice, asked] of [[1, '$1,500.00', '16.67%, my 10 ETH out of the 60 ETH it will hold', /^Another provider withdraws their share of both tokens\. Nobody trades\. Your share gets larger\.$/],
-    [2, '$3,000.00', '9.09%, my 20 ETH out of the 220 ETH it will hold', /^Another provider adds both tokens in the pool’s current ratio\. Nobody trades\. Your share gets smaller\.$/]]) {
+  for (const [variant, price, choice, asked] of [[1, '$1,500.00', 'Less than 20%', /^Another provider withdraws their share of both tokens\. Nobody trades\. Your share gets larger\.$/],
+    [2, '$3,000.00', 'Less than 10%', /^Another provider adds both tokens in the pool’s current ratio\. Nobody trades\. Your share gets smaller\.$/]]) {
     await click('learn-variation');
     assert.match(await text('learn-variation-label'), new RegExp('Variation ' + (variant + 1)));
     assert.equal(await evaluate("document.getElementById('learn-results').hidden"), true);

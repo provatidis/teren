@@ -24,7 +24,7 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').checkVisibility()"), true);
   // The first step has one true answer: holding falls below the start only when ETH falls.
   assert.deepEqual(await evaluate("[document.querySelector('.scene-prediction-question').textContent, ...Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())]"),
-    ['Which price move can leave holding worth less than your start?', 'A fall in ETH', 'A rise in ETH', 'Either one']);
+    ['Which price move can leave holding worth less than your start?', 'A rise in ETH', 'A fall in ETH', 'Either one']);
   assert.equal(await evaluate("document.querySelectorAll('#learn-controls input[type=range]').length"), 0, 'The question has no sliders of its own.');
   assert.equal(await evaluate("document.getElementById('learn-worked-comparison').checkVisibility()"), false, 'The worked example waits until the answer is shown.');
   await reveal();

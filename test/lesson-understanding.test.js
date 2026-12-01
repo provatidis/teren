@@ -72,35 +72,28 @@ test('each question is built from the selected setup and its wrong answers are f
     for (const multiplier of [.5,.75,1,1.5,2]) {
       const futurePrice=start.initialPrice*multiplier;
       assert.equal(lessonApplication('token-balances',runLesson('token-balances',{futurePrice},variant)).expected,'rebalance');
-      // Lesson 4: two true readings of one claim.
-      const original=runLesson('loss-vs-profit',{futurePrice},variant), views=lessonApplication('loss-vs-profit',original);
-      const copy=lessonApplicationCopy('loss-vs-profit',original), r=views.result, invested=views.setup.investment;
-      assert.deepEqual([views.kind,views.expected],['two-views','both-right']);
-      // At the starting price there is nothing to compare, so the question borrows the variation's own move.
-      assert.equal(views.setup.futurePrice,multiplier===1?lessonSetup('loss-vs-profit',variant).futurePrice:futurePrice);
-      assert.ok(Math.abs(views.returnPercent-(r.lpBeforeFees/invested-1)*100)<1e-12);
-      assert.ok(Math.abs(views.behindPercent-r.breakEvenFees/r.holdValue*100)<1e-12);
-      const up=views.setup.futurePrice>views.setup.initialPrice, change=fmt(Math.abs(views.returnPercent),2)+'%', behind=fmt(views.behindPercent,2)+'%';
-      assert.equal(copy.context,'Your dashboard says you are '+(up?'up ':'down ')+change+' on what you started with. Another view says you are '+behind+' behind holding.');
-      assert.equal(copy.question,'Can both be right?');
-      const text=Object.fromEntries(copy.choices);
-      assert.equal(text['both-right'],'Yes. One compares with what I started with, the other with holding.');
-      assert.ok(views.behindPercent>0 && r.lpBeforeFees<r.holdValue,'Behind holding either way.');
-      if (up) {
-        // Up and behind at once, and no money lost: both "No" answers are false.
-        assert.ok(r.lpBeforeFees>invested);
-        assert.equal(text['profit-only'],'No. A claim that is up '+change+' cannot be behind.');
-        assert.equal(text['gap-only'],'No. A claim that is behind holding has lost money.');
-        assert.ok(copy.feedbackByChoice['gap-only'].includes(usd(r.lpBeforeFees-invested)+' more than you started with'));
-      } else {
-        // Holding fell too, so the fall and the gap are different sizes: both "No" answers are false.
-        assert.ok(r.lpBeforeFees<invested && r.holdValue<invested);
-        assert.ok(Math.abs(views.returnPercent)>views.behindPercent && change!==behind);
-        assert.equal(text['profit-only'],'No. A claim that is down '+change+' is '+change+' behind holding.');
-        assert.equal(text['gap-only'],'No. A claim that is '+behind+' behind holding has lost only '+behind+'.');
-        assert.ok(copy.feedbackByChoice['profit-only'].includes(usd(r.holdValue)+', down from '+usd(invested)));
-      }
-      assert.ok(copy.feedback.includes(usd(r.holdValue)) && copy.feedback.includes(usd(r.breakEvenFees)+' behind'));
+      // Lesson 4: one result, split into what the price did and what the pool did.
+      const original=runLesson('loss-vs-profit',{futurePrice},variant), split=lessonApplication('loss-vs-profit',original);
+      const copy=lessonApplicationCopy('loss-vs-profit',original), r=split.result, invested=split.setup.investment;
+      assert.deepEqual([split.kind,split.expected],['pool-effect','gap']);
+      // At the starting price there is nothing to split, so the question borrows the variation's own move.
+      assert.equal(split.setup.futurePrice,multiplier===1?lessonSetup('loss-vs-profit',variant).futurePrice:futurePrice);
+      const up=split.setup.futurePrice>split.setup.initialPrice, way=up?'up ':'down ';
+      const claim=usd(Math.abs(r.lpBeforeFees-invested)), holding=usd(Math.abs(r.holdValue-invested)), gap=usd(r.breakEvenFees);
+      assert.equal(copy.context,'Before any fees, your claim is '+way+claim+' on what you started with. Holding would be '+way+holding+'.');
+      assert.equal(copy.question,'What did being in the pool change?');
+      // The three answers give the result to the pool's gap, to the pool as a whole, or to the price as a whole.
+      assert.deepEqual(copy.choices,[['gap','It left you '+gap+' short of holding.'],['pool',up?'It made you the '+claim+' gain.':'It lost you the '+claim+'.'],['price','Nothing. ETH’s '+(up?'rise':'fall')+' did all of it.']]);
+      // The claim and holding move the same way, and the claim is behind either way: both wrong answers are false.
+      assert.equal(r.lpBeforeFees>invested,r.holdValue>invested);
+      assert.ok(r.lpBeforeFees<r.holdValue && r.breakEvenFees>=.005,'Behind holding either way.');
+      // The gap named is exactly what holding's change has over the claim's.
+      assert.ok(Math.abs((r.holdValue-invested)-(r.lpBeforeFees-invested)-r.breakEvenFees)<1e-9);
+      assert.ok(copy.feedbackByChoice.pool.includes('Holding the same tokens would be '+way+holding));
+      assert.ok(copy.feedbackByChoice.price.includes(gap+' short of holding'));
+      assert.ok(copy.feedback.includes('left your claim '+gap+' short. That gap is impermanent loss.'));
+      // No screens, and no lone Yes or No.
+      assert.doesNotMatch(JSON.stringify(copy),/dashboard|another view|^Yes|"Yes\.|"No\./i);
       // Lesson 5: two pools share the price move, so they share the fees needed. Only the fees earned differ.
       for (const fees of [0,100,start.investment/2]) {
         const priced={...runLesson('fee-break-even',{futurePrice,fees},variant),variant}, needed=lessonApplication('fee-break-even',priced);
@@ -168,8 +161,8 @@ test('answers to replaced questions are cleared without erasing completion, and 
     assert.equal(draft.applicationRevision,revisions.application);
     // The second question's answer is not carried anywhere.
     assert.equal('reason' in draft,false); assert.equal('reasonRevision' in draft,false);
-    // Lessons 1, 3, 5 and 7 ask a reworded prediction, so theirs is cleared too.
-    assert.equal(draft.prediction,['swap-impact','token-balances','fee-break-even','final-challenge'].includes(id)?'':result.prediction,id);
+    // Lessons 1, 2, 3, 5 and 7 ask a reworded prediction, so theirs is cleared too.
+    assert.equal(draft.prediction,['swap-impact','pool-share','token-balances','fee-break-even','final-challenge'].includes(id)?'':result.prediction,id);
     assert.equal(draft.predictionRevision,revisions.prediction);
     assert.equal(draft.answer,'123');
     assert.equal(draft.ran,true);
@@ -247,9 +240,13 @@ test('lesson 2 asks its share prediction in each variation’s numbers and never
     const setup = lessonSetup('pool-share', variant), result = { ...runLesson('pool-share', setup, variant), variant };
     const prediction = depositPrediction(setup), choice = Object.fromEntries(prediction.choices);
     assert.equal(result.prediction, 'less');
-    // The correct choice is the deposit against the enlarged pool; the other is against the pool before it.
-    assert.equal(choice.less, fmt(result.share, 2) + '%, my ' + setup.depositEth + ' ETH out of the ' + (setup.reserveEth + setup.depositEth) + ' ETH it will hold');
-    assert.equal(choice.same, setup.depositEth / setup.reserveEth * 100 + '%, my ' + setup.depositEth + ' ETH out of the ' + setup.reserveEth + ' ETH it holds now');
+    // The question names the pool and the deposit. The answers are the tempting share, or less, or more, with no working shown.
+    const naive = setup.depositEth / setup.reserveEth * 100 + '%';
+    assert.equal(prediction.question, 'The pool holds ' + setup.reserveEth + ' ETH. You add ' + setup.depositEth + ' ETH, with USDC to match. What share of the pool will you own?');
+    assert.deepEqual(prediction.choices, [['less', 'Less than ' + naive], ['same', 'Exactly ' + naive], ['more', 'More than ' + naive]]);
+    assert.doesNotMatch(JSON.stringify(prediction), /it will hold|holds now|out of/);
+    assert.deepEqual(prediction.choices.map(([value]) => value), LESSONS.find(item => item.id === 'pool-share').predictions.map(([value]) => value), 'Saved answers are checked against the lesson’s own values.');
+    assert.ok(lessonFinding('pool-share', result).startsWith('Less than ' + naive + '. The pool holds '));
     assert.match(lessonFinding('pool-share', result), new RegExp('holds ' + (setup.reserveEth + setup.depositEth) + ' ETH after your deposit, and ' + setup.depositEth + ' of them came from you\\. You own ' + fmt(result.share, 2).replace('.', '\\.') + '% of the pool'));
     // Every variation asks the same idea: another provider changes the share, and the tokens stay.
     const copy = lessonApplicationCopy('pool-share', result), leaves = variant === 1;
@@ -257,8 +254,10 @@ test('lesson 2 asks its share prediction in each variation’s numbers and never
       : 'Another provider adds both tokens in the pool’s current ratio. Nobody trades. Your share gets smaller.');
     assert.equal(copy.question, 'What happens to the tokens you could withdraw right now?');
     assert.deepEqual(copy.choices.map(([id]) => id), ['same-tokens', 'follow-share', 'follow-pool']);
-    assert.deepEqual(copy.choices.map(([, text]) => text), leaves ? ['They stay the same.', 'They grow with my share.', 'They shrink with the pool.']
-      : ['They stay the same.', 'They shrink with my share.', 'They grow with the pool.']);
+    assert.deepEqual(copy.choices.map(([, text]) => text), leaves ? ['They stay the same.', 'They grow.', 'They shrink.']
+      : ['They stay the same.', 'They shrink.', 'They grow.']);
+    // No answer carries its reason, so none stands out by having one.
+    for (const [, text] of copy.choices) assert.match(text, /^They [a-z ]+\.$/);
     assert.match(copy.feedback, leaves ? /^You own a larger share of a smaller pool\./ : /^You own a smaller share of a larger pool\./);
     assert.doesNotMatch(JSON.stringify(copy), /trader|swap\b/i, 'The scene already shows a trade.');
     for (const [, text] of copy.choices) assert.doesNotMatch(text, /percentage|fraction|reserves/, 'Use “share” in the choices.');

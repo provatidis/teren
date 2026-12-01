@@ -46,8 +46,11 @@ test('each note’s condition is one where that answer is the right one', () => 
     assert.deepEqual(tradePrediction(swap.setup).choices.map(([, label]) => label), ['Less than ' + worth, 'Exactly ' + worth, 'More than ' + worth]);
     // Lesson 2 quotes the share against the pool as it stood.
     const share = runLesson('pool-share', lessonSetup('pool-share', variant), variant), naive = share.setup.depositEth / share.setup.reserveEth * 100;
-    assert.equal(predictionNote('pool-share', share, 'same'), '“' + naive + '%” would be true if the pool stayed the size it was.');
-    assert.ok(depositPrediction(share.setup).choices[1][1].startsWith(naive + '%,'));
+    assert.equal(predictionNote('pool-share', share, 'same'), '“Exactly ' + naive + '%” would be true if the pool stayed the size it was.');
+    // More than that would need a smaller pool than the one the reader joined.
+    assert.equal(predictionNote('pool-share', share, 'more'), '“More than ' + naive + '%” would be true only if the pool got smaller as you joined.');
+    assert.deepEqual(depositPrediction(share.setup).choices.map(([, label]) => label), ['Less than ' + naive + '%', 'Exactly ' + naive + '%', 'More than ' + naive + '%']);
+    assert.ok(share.share < naive);
     // Lesson 3: the other direction is where the other answer holds.
     const base = lessonSetup('token-balances', variant);
     for (const factor of [.5, 1, 2]) {

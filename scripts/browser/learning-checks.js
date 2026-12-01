@@ -25,7 +25,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     ['swap-impact','less','deeper','Lesson 1 done.'],
     ['pool-share','less','same-tokens','Lesson 2 done.'],
     ['token-balances','less','rebalance','Lesson 3 done.'],
-    ['loss-vs-profit','less','both-right','Lesson 4 done.'],
+    ['loss-vs-profit','less','gap','Lesson 4 done.'],
     ['fee-break-even','net','earned','Lesson 5 done.'],
     ['range-boundaries','usdc','path','Lesson 6 done.'],
     ['final-challenge','lower-price','relative-gap','Challenge done.'],

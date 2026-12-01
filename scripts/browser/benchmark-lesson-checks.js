@@ -24,8 +24,8 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
   assert.equal(await evaluate("Boolean(document.querySelector('.benchmark-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"),
-    'ETH rises from $2,000.00 to $4,000.00. Holding would then be worth $7,500.00. Will your claim be worth more, less, or the same?');
-  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"), ['More than holding', 'Less than holding', 'The same as holding']);
+    'ETH rises from $2,000.00 to $4,000.00. Holding would then be worth $7,500.00. Will your claim be worth less, the same, or more?');
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"), ['Less than holding', 'The same as holding', 'More than holding']);
   assert.doesNotMatch(await text('learn-intro'), /behind holding|fall behind/, 'The introduction does not answer the question.');
   // At the start, holding and the claim are the same tokens and the same value.
   assert.deepEqual(await evaluate(figureText), ['ETH at $2,000.00', '$5,000.00', '1.25 ETH + 2,500 USDC', '$5,000.00', '1.25 ETH + 2,500 USDC', 'Against your start: $0.00', 'Against holding: $0.00']);
@@ -73,26 +73,28 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
   assert.equal(await saved(), revealed, 'Exploration must not change the fixed question or progress.');
   assert.match(await text('learn-prediction-feedback'), /ETH at \$4,000\.00/, 'The verdict stays with the question’s price.');
 
-  // The question: two true readings of one claim. Each wrong answer folds them into one.
+  // The question: one result, split into what the price did and what the pool did. Each wrong answer gives it all to one of them.
   const asked = await text('learn-application-context');
-  assert.equal(asked, 'Your dashboard says you are up 41.42% on what you started with. Another view says you are 5.72% behind holding.');
-  assert.equal(await text('learn-application-question'), 'Can both be right?');
+  assert.equal(asked, 'Before any fees, your claim is up $2,071.07 on what you started with. Holding would be up $2,500.00.');
+  assert.equal(await text('learn-application-question'), 'What did being in the pool change?');
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-applications label'), label => label.textContent.trim()).sort()"),
+    ['It left you $428.93 short of holding.', 'It made you the $2,071.07 gain.', 'Nothing. ETH’s rise did all of it.']);
   assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form fieldset').length"), 1);
   await fill('benchmark-price', '3000');
   assert.equal(await text('learn-application-context'), asked, 'Exploring a price must not rewrite the question.');
-  await choose('learn-application', 'gap-only'); await click('learn-check');
+  await choose('learn-application', 'price'); await click('learn-check');
   assert.equal(await evaluate("document.getElementById('learn-feedback').hidden"), true, 'A wrong answer is answered under the answer, with no second box.');
-  assert.match(await text('learn-applications-feedback'), /Being behind holding is not a loss of money\. Your claim is worth \$2,071\.07 more than you started with\. Holding would be worth \$428\.93 more still\./);
-  await choose('learn-application', 'profit-only'); await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /rose from \$5,000\.00 to \$7,071\.07\. Holding the same tokens rose further, to \$7,500\.00\./);
-  await choose('learn-application', 'both-right'); await click('learn-check');
+  assert.match(await text('learn-applications-feedback'), /ETH’s rise did most of it, and the pool changed the rest\. Traders bought ETH from it on the way up, so your claim holds less ETH and is \$428\.93 short of holding\.$/);
+  await choose('learn-application', 'pool'); await click('learn-check');
+  assert.match(await text('learn-applications-feedback'), /The gain came from ETH’s rise, not from the pool\. Holding the same tokens would be up \$2,500\.00, which is \$428\.93 more\.$/);
+  await choose('learn-application', 'gap'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Lesson 4 done.');
-  assert.match(await text('learn-applications-feedback'), /^That’s right\.\s*Against the \$5,000\.00 you started with, your claim is up \$2,071\.07\. Against holding, worth \$7,500\.00, it is \$428\.93 behind\. Say what you compare with: your start, or holding\.$/);
+  assert.match(await text('learn-applications-feedback'), /^That’s right\.\s*ETH’s rise did the lifting: holding the same tokens would be up \$2,500\.00\. Being in the pool sold some of that ETH on the way up, which left your claim \$428\.93 short\. That gap is impermanent loss\. Say what you compare with: your start, or holding\.$/);
   // A prediction chosen afterwards keeps the checked answer.
   await evaluate("document.querySelector('.scene-prediction-recap button').click()");
   await choose('learn-prediction', 'less');
   assert.match(await text('learn-prediction-feedback'), /^Your prediction matches/);
-  assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked').value"), 'both-right');
+  assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked').value"), 'gap');
   assert.equal(await text('learn-feedback-title'), 'Lesson 4 done.');
   const link = await evaluate("document.getElementById('learn-explore').href");
   assert.match(link, /future=4000/); assert.match(link, /fees=0/);
@@ -113,22 +115,22 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
     assert.match(await text('learn-prediction-feedback'), /: Less\. Your claim is worth/);
     const copy = lessonApplicationCopy('loss-vs-profit', question), wrong = Object.fromEntries(copy.choices);
     assert.equal(await text('learn-application-context'), copy.context);
-    assert.match(copy.context, variant === 1 ? /^Your dashboard says you are down 29\.29% on what you started with\. Another view says you are 5\.72% behind holding\.$/ : /^Your dashboard says you are up /);
+    assert.match(copy.context, variant === 1 ? /^Before any fees, your claim is down \$878\.68 on what you started with\. Holding would be down \$750\.00\.$/ : /^Before any fees, your claim is up /);
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-applications label'), label => label.textContent.trim()).sort()"), copy.choices.map(([, label]) => label).sort());
     // The lab instruction is one the reader can carry out. After a fall no fee amount gives a gain that trails holding.
     assert.equal(await text('learn-explore-note'), variant === 1 ? 'Keep ETH at $750.00. Can fees put your claim ahead of holding while you’re still down on your start? It opens in a new tab.'
       : 'Add fees there and find a gain on your start that still trails holding. It opens in a new tab.');
     if (variant === 1) {
-      // ETH fell: the claim is down and behind, by different amounts. Holding fell too.
-      assert.equal(wrong['profit-only'], 'No. A claim that is down 29.29% is 29.29% behind holding.');
-      await choose('learn-application', 'profit-only'); await click('learn-check');
-      assert.match(await text('learn-applications-feedback'), /Holding fell too: it is worth \$2,250\.00, down from \$3,000\.00\. Your claim, at \$2,121\.32, is \$128\.68 behind that, which is 5\.72%\./);
-      await choose('learn-application', 'both-right'); await click('learn-check');
+      // ETH fell: holding fell too, so only part of the loss is the pool's doing.
+      assert.equal(wrong.pool, 'It lost you the $878.68.');
+      await choose('learn-application', 'pool'); await click('learn-check');
+      assert.match(await text('learn-applications-feedback'), /Most of that loss came from ETH’s fall, not from the pool\. Holding the same tokens would be down \$750\.00\. Being in the pool added \$128\.68 to it\.$/);
+      await choose('learn-application', 'gap'); await click('learn-check');
       assert.equal(await text('learn-feedback-title'), 'Lesson 4 done.');
-      assert.match(await text('learn-applications-feedback'), /your claim is down \$878\.68\. Against holding, worth \$2,250\.00, it is \$128\.68 behind\./);
+      assert.match(await text('learn-applications-feedback'), /holding the same tokens would be down \$750\.00\. Being in the pool bought more ETH on the way down, which left your claim \$128\.68 short\./);
     } else if (variant === 2) {
-      await choose('learn-application', 'both-right'); await click('learn-check');
-      assert.match(await text('learn-applications-feedback'), /your claim is up \$1,348\.47\. Against holding, worth \$7,500\.00, it is \$151\.53 behind\./);
+      await choose('learn-application', 'gap'); await click('learn-check');
+      assert.match(await text('learn-applications-feedback'), /holding the same tokens would be up \$1,500\.00\.[\s\S]*left your claim \$151\.53 short\./);
     }
   }
   console.log('PASS: lesson 4 shows holding and the claim first, reveals in place, never lets the claim beat holding before fees, keeps exploration apart from the question and restores completion');
