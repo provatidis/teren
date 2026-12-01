@@ -79,11 +79,11 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   assert.equal(await saved(), revealed, 'Exploration must not change the fixed question or progress.');
   assert.match(await text('learn-prediction-feedback'), /ETH at \$2,400\.00: Only USDC\./, 'The verdict stays with the question’s price.');
 
-  // The question: the end fixes the tokens, not the fees earned on the way. The slider
-  // shows end states only, so it cannot answer this.
+  // The question: two paths end on the same tokens, and the one with more moves inside the range earned more.
+  // The slider shows end states only, so it cannot answer this.
   const asked = await text('learn-application-context');
   assert.equal(asked, 'ETH can reach $2,400.00 in one move, or after weeks of moving up and down inside your range. Either way your claim ends as 5,116.06 USDC.');
-  assert.equal(await text('learn-application-question'), 'Does ending with the same tokens tell you it earned the same fees?');
+  assert.equal(await text('learn-application-question'), 'Which path earned your claim more in fees?');
   assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form fieldset').length"), 1);
   await fill('boundary-price', '2100');
   assert.equal(await text('learn-application-context'), asked, 'Exploring a price must not rewrite the question.');
@@ -92,14 +92,14 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   // The recorded case follows the feedback on any answer, and waits again while the answer changes.
   const record = "(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))";
   assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
-  assert.match(await text('learn-applications-feedback'), /The end fixes which tokens your claim holds[\s\S]*the two paths did not have the same trades/);
-  await choose('learn-application', 'range-only');
+  assert.match(await text('learn-applications-feedback'), /The end fixes which tokens your claim holds[\s\S]*the weeks of moves had more of them\.$/);
+  await choose('learn-application', 'direct');
   assert.equal(await evaluate("document.getElementById('learn-record').checkVisibility()"), false);
   await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /The range decides at which prices your claim can earn[\s\S]*how much trading happens inside it/);
+  assert.match(await text('learn-applications-feedback'), /Getting there sooner pays nothing\.[\s\S]*one move has the fewest of them\.$/);
   await choose('learn-application', 'path'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Lesson 6 done.');
-  assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*only trades inside your range pay your claim\. The tokens you end with show what your claim holds, not the trades that paid it\. To know what it earned, you need a record of its fees over that time\.$/);
+  assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*only trades inside your range pay your claim\.[\s\S]*more of them than one move\. The tokens at the end are the same either way\. They show what your claim holds, not what it earned\.$/);
   await evaluate("document.querySelector('.scene-prediction-recap button').click()");
   await choose('learn-prediction', 'usdc');
   assert.match(await text('learn-prediction-feedback'), /^Your prediction matches/);
@@ -127,7 +127,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
     assert.deepEqual(await evaluate(figureText), ['ETH at ' + usd(setup.futurePrice), expected[variant][0], fmt(result.pooled.eth, 4) + ' ETH', fmt(result.pooled.usdc, 2) + ' USDC']);
     assert.match(await text('learn-prediction-feedback'), expected[variant][1]);
     assert.equal(await text('learn-application-context'), expected[variant][2]);
-    assert.equal(await text('learn-application-question'), 'Does ending with the same tokens tell you it earned the same fees?');
+    assert.equal(await text('learn-application-question'), 'Which path earned your claim more in fees?');
     // The lab opens on clean edges: 1650, not 1650.0000000000002.
     const opens = await evaluate("document.getElementById('learn-explore').href");
     assert.match(opens, new RegExp('lower=' + [1800, 1350, 2700][variant] + '&upper=' + [2200, 1650, 3300][variant] + '&'));

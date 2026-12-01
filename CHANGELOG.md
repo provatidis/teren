@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.3 · 2026-12-01
+
+- **Lesson 6 asks which path earned more.** Its question after the figure asked whether ending with the same tokens tells you a claim earned the same fees. That was about what the end can prove, and its one “No” stood out against two “Yes” answers. It now asks which of the two paths earned your claim more in fees: the weeks of moving up and down, the one move, or neither. The moves earn more, because a claim is paid by the trades that move the price inside its range.
+- The takeaway now reads “What it earned depends on the trading on the way.”
+- Lesson 7’s feedback no longer ends on a line about recorded earnings.
+- A saved answer to lesson 6’s old question is cleared. A finished lesson stays finished.
+
 ## 1.72.2 · 2026-12-01
 
 - **Lesson 5 asks about fees.** Its first question asked “Which bar grows?”, which was about the drawing and gave its own answer away. It now gives the gap and the fees and asks where that leaves your claim: for example $328.93 behind holding, still $428.93 behind, or $100.00 ahead. Each wrong answer leaves out either the fees or the gap.

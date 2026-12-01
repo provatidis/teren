@@ -102,12 +102,12 @@ test('lesson 6 uses the names of lessons 3 to 5, and its question cannot be read
     // The same idea in every variation: the end fixes the tokens, not the fees
     // earned on the way. The slider shows end states only, so it cannot answer this.
     assert.equal(copy.application.kind, 'path-fees');
-    // It asks what the end can tell you, not which path paid more.
-    assert.equal(copy.question, 'Does ending with the same tokens tell you it earned the same fees?');
-    assert.equal(Object.fromEntries(copy.choices).path, 'No. The end does not record the trades on the way.');
-    // The feedback says what the end can show. Time alone does not settle which path paid more.
-    assert.equal(copy.feedback, 'Fees come from trades, and only trades inside your range pay your claim. The tokens you end with show what your claim holds, not the trades that paid it. To know what it earned, you need a record of its fees over that time.');
-    assert.doesNotMatch(JSON.stringify(copy), /Weeks of trading|pay more than/);
+    // It asks about the fees, not about what the end can prove. Three answers, three different positions.
+    assert.equal(copy.question, 'Which path earned your claim more in fees?');
+    assert.deepEqual(copy.choices, [['path', 'The weeks of moves. More trades went through your range.'], ['direct', 'The one move. It got there sooner.'], ['same-end', 'Neither. The same end tokens mean the same fees.']]);
+    // The moves earn more, not the weeks: a claim is paid by the trades that move the price inside its range.
+    assert.equal(copy.feedback, 'Fees come from trades, and only trades inside your range pay your claim. Each move of the price inside your range is made by trades, and those trades pay it. Weeks of moving up and down add up to more of them than one move. The tokens at the end are the same either way. They show what your claim holds, not what it earned.');
+    assert.doesNotMatch(JSON.stringify(copy), /Weeks of trading|longer|more time|record/);
     const { pooled } = outcome.result;
     const ends = variant === 0 ? fmt(pooled.usdc, 2) + ' USDC' : variant === 1 ? fmt(pooled.eth, 4) + ' ETH' : fmt(pooled.eth, 4) + ' ETH + ' + fmt(pooled.usdc, 2) + ' USDC';
     assert.equal(copy.context, 'ETH can reach ' + usd(outcome.setup.futurePrice) + ' in one move, or after weeks of moving up and down inside your range. Either way your claim ends as ' + ends + '.');
@@ -271,4 +271,19 @@ test('lesson 7 is a challenge in the lesson’s names: its first step has one tr
     + await readFile(new URL('../public/lib/comparison-bars.js', import.meta.url), 'utf8');
   assert.doesNotMatch(copy, /starting capital|starting budget|LP \+ fees|LP \+ assumed|pool position|principal shortfall|hypothetical/i);
   assert.match(copy, /Your claim/);
+});
+
+test('lesson 6 asks which path earned more at a price that has not moved, and lesson 7 ends on its own subject', () => {
+  const base = lessonSetup('range-boundaries');
+  const still = lessonApplicationCopy('range-boundaries', { ...runLesson('range-boundaries', { ...base, futurePrice: base.initialPrice }), variant: 0 });
+  assert.match(still.context, /^ETH can stay at \$2,000\.00, or return to it after weeks of moving up and down inside your range\./);
+  assert.equal(still.question, 'Which path earned your claim more in fees?');
+  // There is no "one move" to a price that stays, so the second answer is the belief that being in range pays.
+  assert.deepEqual(still.choices.map(([, label]) => label), ['The weeks of moves. More trades went through your range.', 'The steady price. Staying in range is what pays.', 'Neither. The same end tokens mean the same fees.']);
+  assert.match(still.feedbackByChoice.direct, /^A price that stays still has no trades moving it, and only trades pay fees\./);
+  assert.match(still.feedback, /more of them than a price that stays still\. The tokens at the end are the same either way\./);
+  const lesson = LESSONS.find(item => item.id === 'range-boundaries');
+  assert.equal(lesson.takeaway, 'Where ETH ends tells you which tokens your claim holds. What it earned depends on the trading on the way.');
+  const challenge = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));
+  assert.equal(challenge.feedback, 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars.');
 });
