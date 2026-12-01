@@ -104,7 +104,7 @@ test('each question is built from the selected setup and its wrong answers are f
         assert.ok(needed.gap>=.005);
         const asked=lessonApplicationCopy('fee-break-even',priced);
         assert.equal(asked.context,'Two pools charge the same 0.3% fee. You own the same share of each. Before fees, your claim is '+usd(needed.gap)+' behind holding in both.');
-        assert.equal(asked.question,'One pool sees ten times the trading. What changes for your claim there?');
+        assert.equal(asked.question,'One pool sees ten times the trading volume. What changes for your claim there?');
         assert.deepEqual(asked.choices,[['earned','The fees it earns. The gap stays '+usd(needed.gap)+'.'],['rate','Nothing. The same 0.3% fee pays the same.'],['gap','The gap. More trading leaves it further behind.']]);
         // The fees the reader explores do not rewrite the question.
         assert.deepEqual(asked,lessonApplicationCopy('fee-break-even',{...runLesson('fee-break-even',{futurePrice,fees:fees/2+1},variant),variant}));

@@ -104,10 +104,11 @@ test('lesson 6 uses the names of lessons 3 to 5, and its question cannot be read
     assert.equal(copy.application.kind, 'path-fees');
     // It asks about the fees, not about what the end can prove. Three answers, three different positions.
     assert.equal(copy.question, 'Which path earned your claim more in fees?');
-    assert.deepEqual(copy.choices, [['path', 'The weeks of moves. More trades went through your range.'], ['direct', 'The one move. It got there sooner.'], ['same-end', 'Neither. The same end tokens mean the same fees.']]);
+    assert.deepEqual(copy.choices, [['path', 'The up-and-down path. More volume went through your range.'], ['direct', 'The one move. It got there sooner.'], ['same-end', 'Neither. The same end tokens mean the same fees.']]);
     // The moves earn more, not the weeks: a claim is paid by the trades that move the price inside its range.
-    assert.equal(copy.feedback, 'Fees come from trades, and only trades inside your range pay your claim. Each move of the price inside your range is made by trades, and those trades pay it. Weeks of moving up and down add up to more of them than one move. The tokens at the end are the same either way. They show what your claim holds, not what it earned.');
-    assert.doesNotMatch(JSON.stringify(copy), /Weeks of trading|longer|more time|record/);
+    assert.equal(copy.feedback, 'Fees are a cut of the volume traded, and only volume inside your range pays your claim. Moving the price up and down inside it takes far more volume than one move. The tokens at the end are the same either way. They show what your claim holds, not what it earned.');
+    // It credits the volume. Not the time, and not the number of trades: one move split into ten swaps pays the same.
+    assert.doesNotMatch(JSON.stringify(copy), /Weeks of trading|longer|more time|record|more trades|fewest|more of them/i);
     const { pooled } = outcome.result;
     const ends = variant === 0 ? fmt(pooled.usdc, 2) + ' USDC' : variant === 1 ? fmt(pooled.eth, 4) + ' ETH' : fmt(pooled.eth, 4) + ' ETH + ' + fmt(pooled.usdc, 2) + ' USDC';
     assert.equal(copy.context, 'ETH can reach ' + usd(outcome.setup.futurePrice) + ' in one move, or after weeks of moving up and down inside your range. Either way your claim ends as ' + ends + '.');
@@ -203,42 +204,47 @@ test('lesson 4 asks about holding in the lesson’s own numbers and names the ca
   assert.doesNotMatch(lesson.intro, /fall behind|behind holding|trails/);
 });
 
-test('lesson 5 asks where the fees leave the claim, in the lesson’s own numbers, and each wrong answer drops one side of the sum', () => {
+test('lesson 5 asks where the fees leave the claim, in the lesson’s own numbers, and no answer asks for a sum', () => {
   const lesson = LESSONS.find(item => item.id === 'fee-break-even');
   const where = behind => Math.abs(behind) < .005 ? 'Level with holding' : usd(Math.abs(behind)) + (behind > 0 ? ' behind holding' : ' ahead of holding');
   for (const variant of [0, 1, 2]) {
     const outcome = runLesson('fee-break-even', lessonSetup('fee-break-even', variant), variant), { result, setup } = outcome;
     const { question, choices } = feePrediction(setup, result), gap = result.breakEvenFees, after = gap - setup.fees;
     assert.equal(question, 'ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + usd(gap) + ' behind holding. Then it earns ' + usd(setup.fees) + ' in trading fees. Where does that leave it?');
-    // The gap less the fees, the gap alone, the fees alone.
-    // Listed from furthest behind to furthest ahead: the right answer is not the first one.
-    assert.deepEqual(choices, [['unchanged', 'Still ' + usd(gap) + ' behind holding'], ['net', where(after)], ['fees-only', usd(setup.fees) + ' ahead of holding']]);
-    assert.equal(new Set(choices.map(([, label]) => label)).size, 3);
+    // Still behind by the whole gap, behind by less, or ahead: listed from furthest behind to furthest ahead.
+    assert.deepEqual(choices, [['unchanged', 'Still ' + usd(gap) + ' behind holding'], ['closer', 'Behind holding, by less'], ['ahead', 'Ahead of holding']]);
     assert.deepEqual(choices.map(([value]) => value), lesson.predictions.map(([value]) => value), 'Saved answers are checked against the lesson’s own values.');
-    assert.equal(outcome.prediction, 'net');
+    // The only amounts in the answers are ones the question gave: nothing to subtract.
+    for (const [, label] of choices) for (const amount of label.match(/\$[\d,.]+\d/g) || []) assert.ok(question.includes(amount), label);
+    assert.equal(outcome.prediction, after > 0 ? 'closer' : 'ahead');
+    // The verdict gives the cents the answers left out.
     const finding = lessonFinding('fee-break-even', outcome);
     assert.ok(finding.startsWith(where(after) + '. Traders pay fees into the pool, so your share of them is part of your claim. ' + usd(setup.fees)
       + (after > 0 ? ' covers part of the ' + usd(gap) + ' gap.' : ' covers the ' + usd(gap) + ' gap and leaves ' + usd(-after) + ' over.')), finding);
     assert.match(finding, /Holding is tokens in a wallet: it earns no fees\.$/);
+    // Each note names a condition under which that answer would be the right one.
     assert.equal(predictionNote('fee-break-even', outcome, 'unchanged'), '“Still ' + usd(gap) + ' behind” would be true if holding earned the same fees.');
-    assert.equal(predictionNote('fee-break-even', outcome, 'fees-only'), '“' + usd(setup.fees) + ' ahead” would be true with no gap to cover first.');
-    assert.equal(predictionNote('fee-break-even', outcome, 'net'), '');
+    assert.equal(predictionNote('fee-break-even', outcome, after > 0 ? 'ahead' : 'closer'),
+      after > 0 ? '“Ahead of holding” would be true with more than ' + usd(gap) + ' in fees.' : '“Behind holding, by less” would be true with less than ' + usd(gap) + ' in fees.');
+    assert.equal(predictionNote('fee-break-even', outcome, outcome.prediction), '');
   }
-  // Variations cover fees that fall short of the gap and fees that pass it.
-  const sides = [0, 1, 2].map(variant => { const { result, setup } = runLesson('fee-break-even', lessonSetup('fee-break-even', variant), variant); return Math.sign(result.breakEvenFees - setup.fees); });
-  assert.ok(sides.includes(1) && sides.includes(-1), String(sides));
+  // The right answer is not the same one in every variation: fees fall short in some and pass the gap in another.
+  const right = [0, 1, 2].map(variant => runLesson('fee-break-even', lessonSetup('fee-break-even', variant), variant).prediction);
+  assert.ok(right.includes('closer') && right.includes('ahead'), String(right));
   // Fees that exactly close the gap read as level.
   const base = lessonSetup('fee-break-even'), gap = runLesson('fee-break-even', base).result.breakEvenFees;
   const exact = runLesson('fee-break-even', { ...base, fees: gap });
-  assert.deepEqual(feePrediction(exact.setup, exact.result).choices[1], ['net', 'Level with holding']);
+  assert.deepEqual(feePrediction(exact.setup, exact.result).choices[1], ['closer', 'Level with holding']);
+  assert.equal(exact.prediction, 'closer');
   assert.match(lessonFinding('fee-break-even', exact), /^Level with holding\.[\s\S]*covers the \$428\.93 gap exactly\./);
-  // A saved setup at the starting price has no gap: the fees are the lead, and the answers stay three different ones.
+  // A saved setup at the starting price has no gap: any fees are a lead, and the answers stay three different ones.
   const flat = runLesson('fee-break-even', { ...base, futurePrice: base.initialPrice });
   const level = feePrediction(flat.setup, flat.result);
   assert.match(level.question, /Before any fees, your claim is level with holding\. Then it earns \$100\.00 in trading fees\. Where does that leave it\?$/);
-  assert.deepEqual(level.choices.map(([, label]) => label), ['$100.00 behind holding', 'Still level with holding', '$100.00 ahead of holding']);
+  assert.deepEqual(level.choices, [['closer', 'Behind holding'], ['unchanged', 'Still level with holding'], ['ahead', 'Ahead of holding']]);
+  assert.equal(flat.prediction, 'ahead');
   assert.match(lessonFinding('fee-break-even', flat), /^\$100\.00 ahead of holding\.[\s\S]*There was no gap to cover, so all \$100\.00 is a lead\./);
-  assert.equal(predictionNote('fee-break-even', flat, 'fees-only'), '“$100.00 behind” would be true if your claim paid the fees. Traders pay them.');
+  assert.equal(predictionNote('fee-break-even', flat, 'closer'), '“Behind holding” would be true if your claim paid the fees. Traders pay them.');
   // The question is about the claim, not about the drawing of it.
   assert.doesNotMatch(level.question + lesson.prediction, /\bbars?\b/);
   // An older setup saved without fees takes the variation's own amount, so the question has something to ask.
@@ -282,9 +288,9 @@ test('lesson 6 asks which path earned more at a price that has not moved, and le
   assert.match(still.context, /^ETH can stay at \$2,000\.00, or return to it after weeks of moving up and down inside your range\./);
   assert.equal(still.question, 'Which path earned your claim more in fees?');
   // There is no "one move" to a price that stays, so the second answer is the belief that being in range pays.
-  assert.deepEqual(still.choices.map(([, label]) => label), ['The weeks of moves. More trades went through your range.', 'The steady price. Staying in range is what pays.', 'Neither. The same end tokens mean the same fees.']);
-  assert.match(still.feedbackByChoice.direct, /^A price that stays still has no trades moving it, and only trades pay fees\./);
-  assert.match(still.feedback, /more of them than a price that stays still\. The tokens at the end are the same either way\./);
+  assert.deepEqual(still.choices.map(([, label]) => label), ['The up-and-down path. More volume went through your range.', 'The steady price. Staying in range is what pays.', 'Neither. The same end tokens mean the same fees.']);
+  assert.match(still.feedbackByChoice.direct, /^A price that stays still has no trading moving it, and only trading pays fees\./);
+  assert.match(still.feedback, /takes volume, and a price that stays still takes none\. The tokens at the end are the same either way\./);
   const lesson = LESSONS.find(item => item.id === 'range-boundaries');
   assert.equal(lesson.takeaway, 'Where ETH ends tells you which tokens your claim holds. What it earned depends on the trading on the way.');
   const challenge = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));

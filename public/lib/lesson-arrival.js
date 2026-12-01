@@ -46,7 +46,8 @@ export function labPrompt(lesson, scenario) {
         : 'Change the future price, then add fees. Compare the result with your initial investment and with holding.',
     5: () => 'Match holding, then move the price. Does the match hold?',
     6: () => 'Move the price past each edge. Where does your range run out of a token?',
-    7: () => 'Add the costs. Does your example still match holding?',
+    // Asked of any example the link opens, whether or not it matched holding in the lesson.
+    7: () => 'Add a cost. How does your example compare with holding now?',
   }[lesson];
   return copy ? { label: 'From lesson ' + lesson + ':', copy: copy() } : null;
 }

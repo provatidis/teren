@@ -213,7 +213,7 @@ The lessons cover swap impact, proportional pool ownership, changing token balan
 
 [Loss versus profit](https://teren.sh/learn.html#lesson=loss-vs-profit) shows holding and your claim as two bars on one dollar scale, with the tokens behind each. Answer or skip its question to watch the price move, then drag the price to see dollar profit and the gap to holding separately. [Fees & break-even](https://teren.sh/learn.html#lesson=fee-break-even) and the [Final challenge](https://teren.sh/learn.html#lesson=final-challenge) use the same two bars. The fee lesson holds the price where it moved to and starts with no fees. Answer or skip its question to watch fees arrive as a striped part of your claim, then drag the fees. A third bar shows how much of the gap to holding they cover, and **Match holding** sets the exact break-even fees. That amount says nothing about achievable earnings. The final challenge starts with the task: choose a price and a fee income until both goals under the bars are ticked. Its question is an optional first step below the sliders. After you solve the challenge or show that answer, **See a worked example** under **Go further** lets you vary the price and fees of one fixed case.
 
-The prediction stays visible and optional. Observation exploration does not edit saved answers or Experiment inputs. The explanation names the original price and fees and leaves your exploration in place. **Show the outcome again** returns to that example; a revealed lesson also restores it on reload. Revising a prediction keeps later answers and feedback. The follow-up questions ask whether a gain on what you started with and a gap to holding can both be right, what you would need before saying a real claim beat holding, and whether two paths to the same end earn the same fees. Each states its case in one sentence, has a hint, and explains every answer. No arithmetic is required.
+The prediction is optional. Its choices fold into one line once the outcome shows, and **Change** opens them again. Observation exploration does not edit saved answers or Experiment inputs. The explanation names the original price and fees and leaves your exploration in place. **Show the outcome again** returns to that example; a revealed lesson also restores it on reload. Revising a prediction keeps later answers and feedback. The follow-up questions ask what being in the pool changed about your result, what changes for your claim in a pool with ten times the trading volume, and which of two paths to the same end earned your claim more in fees. Each states its case in one sentence, has a hint, and explains every answer. No arithmetic is required.
 
 The final challenge has a price slider with **Lower**, **Start** and **Higher** shortcuts and a fee slider with **Match holding for me**. **Show an example** supplies a working setup when needed; the explanation still matters. Checking requires a setup that meets both conditions and a correct answer to the question, with no required number of clicks. This task saves separately from the worked example. Its result card and copied scenario link describe the worked example. The **Look closer** link opens your own example in the full-range lab, where you can add the costs the lesson leaves out.
 
@@ -255,6 +255,7 @@ Applied progress uses `passiko-applied-liquidity-v1`, independently of the uncha
 - Deposit matching ETH and USDC to receive LP tokens, then make a swap and withdraw your pool share.
 - Move the impermanent-loss slider to compare liquidity provision with holding the initial assets.
 - Reset to restore the initial pool and virtual wallet.
+- Every tab of this browser shares one sandbox. A tab left open catches up when another tab trades, adds liquidity or resets. If it has not caught up when you act, it shows the current amounts and asks you to confirm again, so an older tab cannot erase newer work.
 
 ## Methods and feedback
 
@@ -264,7 +265,7 @@ On mobile, use **Explore experiment tools** or **Explore inspect tools** to reve
 
 ## Which Uniswap version am I exploring?
 
-- **Full range · V2-style** and the virtual pool use Uniswap v2-style mechanics. The early lessons identify this scope beside the lesson heading.
+- **Full range · V2-style** and the virtual pool use Uniswap v2-style mechanics. Each lesson names its pool type under **About this example**, below its figure.
 - **Price range · V3-style** and practical range exercises use simplified Uniswap v3-style concentrated liquidity math. Price bounds are continuous inputs here; native v3 positions use tick boundaries.
 - **Inspect** labels real v2 pool snapshots separately from v3 positions. All three historical cases use real v3 positions.
 

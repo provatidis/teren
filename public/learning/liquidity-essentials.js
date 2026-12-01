@@ -42,7 +42,7 @@ export const LESSONS = [
     intro: 'A price move leaves your claim behind holding. See how much in trading fees it takes to catch up.',
     // The question carries the lesson's own price, gap and fees: see feePrediction.
     prediction: 'Your claim is behind holding, then earns trading fees. Where does that leave it?',
-    predictions: [['unchanged', 'Still behind by the whole gap'], ['net', 'Behind or ahead by the gap less the fees'], ['fees-only', 'Ahead by the fees']],
+    predictions: [['unchanged', 'Still behind by the whole gap'], ['closer', 'Behind holding, by less'], ['ahead', 'Ahead of holding']],
     // The scene puts the lesson's own break-even amount in front of this sentence.
     explanation: 'Whether a pool pays that much depends on how much trading it sees and for how long. The fees here are an amount you choose, not a record of earnings.',
     takeaway: 'Break-even fees say what would be needed. They do not say what you will earn.',

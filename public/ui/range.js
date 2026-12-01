@@ -281,7 +281,11 @@ export function initRangeLab({ navigation, arrival }) {
     try { fillInputs(matchHoldingFees(readInputs())); render(); $('cl-fee-details').open = true; }
     catch (error) { $('cl-error').textContent = error.message; }
   });
+  // A lesson's note asks about the example its link opened. It stays while the
+  // reader explores that example and goes when they load a different one.
+  const leaveLesson = () => { $('cl-lesson-prompt').hidden = true; };
   $('cl-reset').addEventListener('click', () => {
+    leaveLesson();
     source = null; fillInputs(DEFAULT_RANGE); render();
     if (isRangeModel(new URLSearchParams(location.hash.replace(/^#/, '')).get('scenario'))) history.replaceState(null, '', location.pathname + location.search + '#range-lab');
   });
@@ -322,6 +326,7 @@ export function initRangeLab({ navigation, arrival }) {
       fees: 0, fullRangeFees: 0,
     });
     calculateRange(input);
+    leaveLesson();
     source = { price, label, origin }; fillInputs(input); render();
     selectLab('range', { scroll: true });
   }
@@ -345,10 +350,11 @@ export function initRangeLab({ navigation, arrival }) {
   if (loadShared() && arrival?.lab === 'range' && current) {
     showLessonPrompt($('cl-lesson-prompt'), labPrompt(arrival.lesson, current), document.querySelector('#range-lab .cl-explorer-heading'));
   }
-  window.addEventListener('hashchange', loadShared);
+  window.addEventListener('hashchange', () => { leaveLesson(); loadShared(); });
 
   function setScenario(input, label, origin = null, { navigate = true } = {}) {
     const result = calculateRange(upgradeRange(input));
+    leaveLesson();
     source = { price: result.initialPrice, label, origin, range: { investment: result.investment, lowerPrice: result.lowerPrice, upperPrice: result.upperPrice } };
     fillInputs(result); render();
     if (navigate) selectLab('range', { scroll: true });

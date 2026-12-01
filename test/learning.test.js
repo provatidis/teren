@@ -65,7 +65,7 @@ test('a rally gives dollar profit while still losing to holding the starting tok
 test('total break-even target differs from additional fees and assumptions never change principal', () => {
   const r = runLesson('fee-break-even', { futurePrice: 4000, fees: 100 });
   close(r.result.breakEvenFees, 428.932188134524);
-  assert.equal(r.prediction, 'net');
+  assert.equal(r.prediction, 'closer');
   const final = runLesson('final-challenge', { futurePrice: 4000, fees: 100 });
   close(final.result.difference, -328.932188134524);
   const covered = runLesson('final-challenge', { futurePrice: 4000, fees: 600 });

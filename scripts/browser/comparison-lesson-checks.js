@@ -106,8 +106,8 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   const link = await evaluate("document.getElementById('learn-explore').href");
   assert.match(link, /future=1500/);
   assert.equal(await text('learn-explore'), 'Open your example in the full-range lab ↗');
-  assert.equal(await text('learn-explore-question'), 'Does your example still match holding once costs are counted?');
-  assert.match(await text('learn-explore-note'), /^Opens ETH at \$1,500\.00 with \$44\.87 in fees, in a new tab\. Add the costs there\.$/);
+  assert.equal(await text('learn-explore-question'), 'What do costs do to your example?');
+  assert.match(await text('learn-explore-note'), /^Opens ETH at \$1,500\.00 with \$44\.87 in fees, in a new tab\. Add a cost there\.$/);
   await fill('comparison-price', '1000');
   assert.deepEqual([await text('learn-application-context'), await text('learn-application-question')], asked);
   assert.equal(await evaluate("document.getElementById('learn-explore').href"), link);

@@ -159,3 +159,26 @@ test('a session saved before deposits were recorded keeps its balances and repor
   extra.setItem(STORAGE_KEY, JSON.stringify({ version: 1, state: open, actions: 1, history, deposited: { eth: 5, usdc: 10000, note: '<b>x</b>' } }));
   assert.deepEqual(loadSession(() => extra).deposited, { eth: 5, usdc: 10000 });
 });
+
+test('a tab can tell that the saved sandbox changed since it last read or wrote it', async () => {
+  const { savedStamp } = await import('../public/storage.js');
+  const storage = memoryStorage();
+  // Nothing saved yet: the stamp is null, and it stays the same until something is written.
+  assert.equal(savedStamp(() => storage), null);
+  const first = loadSession(() => storage), seen = savedStamp(() => storage);
+  // Another tab adds liquidity and saves.
+  const added = deposit(first.state, 5);
+  assert.equal(saveSession(added, 1, [{ title: 'Liquidity added', details: '5 ETH', icon: '+', time: new Date(0).toISOString() }], () => storage, { eth: 5, usdc: 10000 }), true);
+  assert.notEqual(savedStamp(() => storage), seen, 'The first tab sees that the sandbox moved on.');
+  // Reading the newer session gives the deposit, so an action taken next builds on it instead of erasing it.
+  const latest = loadSession(() => storage);
+  assert.equal(latest.state.wallet.lp, added.wallet.lp);
+  assert.deepEqual(latest.deposited, { eth: 5, usdc: 10000 });
+  // A reset in another tab is a change too.
+  const before = savedStamp(() => storage);
+  assert.equal(clearSession(() => storage), true);
+  assert.notEqual(savedStamp(() => storage), before);
+  // Unavailable storage never reads as a change.
+  const blocked = () => { throw new Error('blocked'); };
+  assert.equal(savedStamp(blocked), savedStamp(blocked));
+});

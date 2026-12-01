@@ -237,7 +237,11 @@ export function initFullRangeLab({ navigation, arrival }) {
     $('scenario-future').value = price;
     render();
   });
+  // A lesson's note asks about the example its link opened. It stays while the
+  // reader explores that example and goes when they load a different one.
+  const leaveLesson = () => { $('scenario-lesson-prompt').hidden = true; };
   $('scenario-reset').addEventListener('click', () => {
+    leaveLesson();
     startingSource = null;
     fillInputs(DEFAULT_SCENARIO);
     if (location.hash.startsWith('#scenario=')) history.replaceState(null, '', location.pathname + location.search);
@@ -295,6 +299,7 @@ export function initFullRangeLab({ navigation, arrival }) {
       ? input.investment : DEFAULT_SCENARIO.investment;
     const scenario = validateScenario(upgradeScenario({ investment, initialPrice: price, futurePrice: price * 2, fees: 0 }));
     startingSource = { price, label, origin };
+    leaveLesson();
     fillInputs(scenario);
     render();
     selectLab('full', { scroll: true });
@@ -326,7 +331,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     if (arrival.lesson === 7) $('scenario-cost-details').open = true;
     if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
   }
-  window.addEventListener('hashchange', loadShared);
+  window.addEventListener('hashchange', () => { leaveLesson(); loadShared(); });
 
   function getExperimentDraft() {
     if (!current) return null;
@@ -337,6 +342,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     const draft = validateExperimentDraft(entry);
     if (!isFullModel(draft.model)) throw new Error('Choose a full-range experiment for this lab.');
     startingSource = draft.origin ? { price: draft.inputs.initialPrice, origin: draft.origin, label: experimentOriginLabel(draft.origin, MODEL) } : null;
+    leaveLesson();
     fillInputs(draft.inputs); render();
   }
   function setExperiment(entry) {
