@@ -8,8 +8,8 @@ import { checkLiquidityChallenge } from './liquidity-challenge.js';
 // saved answer and the reader's own example stay.
 export function essentialQuestionRevisions(id, variant) {
   return {
-    prediction: id === 'fee-break-even' ? 4 : id === 'final-challenge' ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
-    application: id === 'final-challenge' ? 2 : 5,
+    prediction: id === 'fee-break-even' ? 5 : id === 'final-challenge' ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
+    application: id === 'final-challenge' ? 2 : id === 'fee-break-even' ? 6 : 5,
   };
 }
 
@@ -32,7 +32,14 @@ export function lessonApplication(id, outcome) {
       returnPercent: (moved.result.lpBeforeFees / moved.setup.investment - 1) * 100,
       behindPercent: gapShare(moved.result) * 100, expected: 'both-right'};
   }
-  if (id === 'fee-break-even') return {kind: 'fee-evidence', gap: outcome.result.breakEvenFees, expected: 'record'};
+  if (id === 'fee-break-even') {
+    // Two pools, one price move: the fees a claim needs are the same in both,
+    // and the fees it earns are not. A saved setup at the starting price has no
+    // gap to name, so it borrows the variation's own price move.
+    const gap = outcome.result.breakEvenFees;
+    return {kind: 'needed-or-earned', expected: 'earned',
+      gap: gap >= .005 ? gap : runLesson(id, lessonSetup(id, variant), variant).result.breakEvenFees};
+  }
   if (id === 'range-boundaries') return {kind: 'path-fees', state: outcome.result.state, expected: 'path'};
   if (id === 'final-challenge') return {kind: 'construct-example', expected: 'relative-gap'};
   throw new Error('Choose a supported application exercise.');

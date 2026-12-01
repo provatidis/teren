@@ -69,10 +69,10 @@ export async function checkLessonConsistency({ evaluate, click, fill, text, navi
   }
   await restoreQuestion(evaluate,'fee-break-even',{futurePrice:4000,fees:100});
   await navigate(base + 'learn.html#lesson=fee-break-even');
-  await choose('learn-prediction','toward-target'); await click('learn-reveal');
-  assert.match(await text('learn-prediction-feedback'),/Only your claim\.[\s\S]*\$100\.00 takes it from \$428\.93 behind holding to \$328\.93 behind/);
+  await choose('learn-prediction','net'); await click('learn-reveal');
+  assert.match(await text('learn-prediction-feedback'),/\$328\.93 behind holding\.[\s\S]*\$100\.00 covers part of the \$428\.93 gap\./);
   assert.match(await text('fee-why'),/break-even fees: \$428\.93 at this price/);
-  await choose('learn-application','record'); await click('learn-check');
+  await choose('learn-application','earned'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'),'Lesson 5 done.');
   const checkedFeeDraft = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
   await evaluate("document.querySelector('#learn-deeper > summary').click();document.querySelector('#learn-math > summary').click()");

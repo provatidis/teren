@@ -1,5 +1,5 @@
 // Keep legacy storage and format identifiers so existing work survives rebranding.
-import { LESSON_IDS, VARIANTS, validateLessonInputs } from '../models/lesson-experiments.js';
+import { LESSON_IDS, VARIANTS, validateLessonInputs, lessonSetup } from '../models/lesson-experiments.js';
 import { validChoiceSeed } from '../lib/learning-choices.js';
 import { essentialQuestionRevisions } from '../models/lesson-application.js';
 import { challengeSetup } from '../models/liquidity-challenge.js';
@@ -15,6 +15,9 @@ export function parseProgress(value) {
     if (!draft || !Number.isInteger(draft.variant) || draft.variant < 0 || draft.variant >= VARIANTS) continue;
     try {
       const inputs = validateLessonInputs(id, draft.inputs, draft.variant);
+      // Lesson 5 asks where its fees leave the claim. An older setup saved without
+      // fees has nothing to ask about, so it takes the variation's own amount.
+      if (id === 'fee-break-even' && !(inputs.fees >= .005)) inputs.fees = lessonSetup(id, draft.variant).fees;
       const revisions = essentialQuestionRevisions(id, draft.variant);
       const samePrediction = (draft.predictionRevision ?? 1) === revisions.prediction;
       const sameApplication = (draft.applicationRevision ?? 1) === revisions.application;

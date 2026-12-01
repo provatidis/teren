@@ -101,12 +101,22 @@ test('each question is built from the selected setup and its wrong answers are f
         assert.ok(copy.feedbackByChoice['profit-only'].includes(usd(r.holdValue)+', down from '+usd(invested)));
       }
       assert.ok(copy.feedback.includes(usd(r.holdValue)) && copy.feedback.includes(usd(r.breakEvenFees)+' behind'));
-      // Lesson 5: the figure's fees are an amount the reader sets.
+      // Lesson 5: two pools share the price move, so they share the fees needed. Only the fees earned differ.
       for (const fees of [0,100,start.investment/2]) {
-        const priced=runLesson('fee-break-even',{futurePrice,fees},variant), evidence=lessonApplication('fee-break-even',priced);
-        assert.deepEqual([evidence.kind,evidence.expected],['fee-evidence','record']);
-        assert.equal(evidence.gap,priced.result.breakEvenFees);
-        assert.ok(lessonApplicationCopy('fee-break-even',priced).context.startsWith(multiplier===1?'Enter any fees and':'Enter more than '+usd(evidence.gap)+' in fees and'));
+        const priced={...runLesson('fee-break-even',{futurePrice,fees},variant),variant}, needed=lessonApplication('fee-break-even',priced);
+        assert.deepEqual([needed.kind,needed.expected],['needed-or-earned','earned']);
+        // At the starting price there is no gap to name, so the question borrows the variation's own move.
+        const own=runLesson('fee-break-even',lessonSetup('fee-break-even',variant),variant).result.breakEvenFees;
+        assert.equal(needed.gap,multiplier===1?own:priced.result.breakEvenFees);
+        assert.ok(needed.gap>=.005);
+        const asked=lessonApplicationCopy('fee-break-even',priced);
+        assert.equal(asked.context,'Two pools charge the same 0.3% fee. You own the same share of each. Before fees, your claim is '+usd(needed.gap)+' behind holding in both.');
+        assert.equal(asked.question,'One pool sees ten times the trading. What changes for your claim there?');
+        assert.deepEqual(asked.choices,[['earned','The fees it earns. The gap stays '+usd(needed.gap)+'.'],['rate','Nothing. The same 0.3% fee pays the same.'],['gap','The gap. More trading leaves it further behind.']]);
+        // The fees the reader explores do not rewrite the question.
+        assert.deepEqual(asked,lessonApplicationCopy('fee-break-even',{...runLesson('fee-break-even',{futurePrice,fees:fees/2+1},variant),variant}));
+        // The answer is about fees, not about evidence for them.
+        assert.doesNotMatch(JSON.stringify(asked),/record|figure already|real claim/i);
       }
       // Lesson 6: the same idea whatever the range and wherever the price ends.
       for (const width of [.05,.1,.5]) {
@@ -158,8 +168,8 @@ test('answers to replaced questions are cleared without erasing completion, and 
     assert.equal(draft.applicationRevision,revisions.application);
     // The second question's answer is not carried anywhere.
     assert.equal('reason' in draft,false); assert.equal('reasonRevision' in draft,false);
-    // Lessons 1, 3 and 7 ask a reworded prediction, so theirs is cleared too.
-    assert.equal(draft.prediction,['swap-impact','token-balances','final-challenge'].includes(id)?'':result.prediction,id);
+    // Lessons 1, 3, 5 and 7 ask a reworded prediction, so theirs is cleared too.
+    assert.equal(draft.prediction,['swap-impact','token-balances','fee-break-even','final-challenge'].includes(id)?'':result.prediction,id);
     assert.equal(draft.predictionRevision,revisions.prediction);
     assert.equal(draft.answer,'123');
     assert.equal(draft.ran,true);

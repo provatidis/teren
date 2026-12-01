@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
-import { lessonFinding, rangePrediction, priceMovePrediction, untradedMarketQuestion, benchmarkPrediction, feePrediction, tradePrediction } from '../public/lib/lesson-narration.js';
+import { lessonFinding, rangePrediction, priceMovePrediction, untradedMarketQuestion, benchmarkPrediction, feePrediction, tradePrediction, predictionNote } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
+import { parseProgress } from '../public/data/learning-progress.js';
 import { rangePositionState, rangeSceneState } from '../public/lib/liquidity-scene-state.js';
 import { managementCase } from '../public/models/range-decisions.js';
 import { lendingCase, checkLendingUnderstanding } from '../public/models/lending-lessons.js';
@@ -200,30 +201,47 @@ test('lesson 4 asks about holding in the lesson’s own numbers and names the ca
   assert.doesNotMatch(lesson.intro, /fall behind|behind holding|trails/);
 });
 
-test('lesson 5 asks which bar fees grow, in the lesson’s own numbers, and says where they leave the claim', () => {
+test('lesson 5 asks where the fees leave the claim, in the lesson’s own numbers, and each wrong answer drops one side of the sum', () => {
   const lesson = LESSONS.find(item => item.id === 'fee-break-even');
+  const where = behind => Math.abs(behind) < .005 ? 'Level with holding' : usd(Math.abs(behind)) + (behind > 0 ? ' behind holding' : ' ahead of holding');
   for (const variant of [0, 1, 2]) {
     const outcome = runLesson('fee-break-even', lessonSetup('fee-break-even', variant), variant), { result, setup } = outcome;
-    const { question, choices } = feePrediction(setup, result);
-    assert.ok(question.startsWith('ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + usd(result.breakEvenFees) + ' behind holding. Then it earns ' + usd(setup.fees) + ' in trading fees.'), question);
-    assert.deepEqual(choices, lesson.predictions);
-    assert.equal(outcome.prediction, 'toward-target');
-    assert.equal(choices[0][0], outcome.prediction);
-    const finding = lessonFinding('fee-break-even', outcome), after = result.breakEvenFees - setup.fees;
-    assert.ok(finding.startsWith('Only your claim. Traders pay fees into the pool, so your share of them is part of your claim. ' + usd(setup.fees) + ' takes it from ' + usd(result.breakEvenFees) + ' behind holding to ' + usd(Math.abs(after)) + (after > 0 ? ' behind.' : ' ahead.')), finding);
+    const { question, choices } = feePrediction(setup, result), gap = result.breakEvenFees, after = gap - setup.fees;
+    assert.equal(question, 'ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + usd(gap) + ' behind holding. Then it earns ' + usd(setup.fees) + ' in trading fees. Where does that leave it?');
+    // The gap less the fees, the gap alone, the fees alone.
+    // Listed from furthest behind to furthest ahead: the right answer is not the first one.
+    assert.deepEqual(choices, [['unchanged', 'Still ' + usd(gap) + ' behind holding'], ['net', where(after)], ['fees-only', usd(setup.fees) + ' ahead of holding']]);
+    assert.equal(new Set(choices.map(([, label]) => label)).size, 3);
+    assert.deepEqual(choices.map(([value]) => value), lesson.predictions.map(([value]) => value), 'Saved answers are checked against the lesson’s own values.');
+    assert.equal(outcome.prediction, 'net');
+    const finding = lessonFinding('fee-break-even', outcome);
+    assert.ok(finding.startsWith(where(after) + '. Traders pay fees into the pool, so your share of them is part of your claim. ' + usd(setup.fees)
+      + (after > 0 ? ' covers part of the ' + usd(gap) + ' gap.' : ' covers the ' + usd(gap) + ' gap and leaves ' + usd(-after) + ' over.')), finding);
     assert.match(finding, /Holding is tokens in a wallet: it earns no fees\.$/);
+    assert.equal(predictionNote('fee-break-even', outcome, 'unchanged'), '“Still ' + usd(gap) + ' behind” would be true if holding earned the same fees.');
+    assert.equal(predictionNote('fee-break-even', outcome, 'fees-only'), '“' + usd(setup.fees) + ' ahead” would be true with no gap to cover first.');
+    assert.equal(predictionNote('fee-break-even', outcome, 'net'), '');
   }
   // Variations cover fees that fall short of the gap and fees that pass it.
   const sides = [0, 1, 2].map(variant => { const { result, setup } = runLesson('fee-break-even', lessonSetup('fee-break-even', variant), variant); return Math.sign(result.breakEvenFees - setup.fees); });
   assert.ok(sides.includes(1) && sides.includes(-1), String(sides));
-  // Fees that exactly close the gap read as level, and a setup without a gap or fees still reads plainly.
+  // Fees that exactly close the gap read as level.
   const base = lessonSetup('fee-break-even'), gap = runLesson('fee-break-even', base).result.breakEvenFees;
-  assert.match(lessonFinding('fee-break-even', runLesson('fee-break-even', { ...base, fees: gap })), /to level with it\./);
-  const flat = runLesson('fee-break-even', { ...base, futurePrice: base.initialPrice, fees: 0 });
-  assert.match(feePrediction(flat.setup, flat.result).question, /Before any fees, your claim is level with holding\. Then it earns trading fees\. Which bar grows\?$/);
-  // A claim includes the fees its pool has taken in, so no answer may mark that true statement wrong.
-  assert.doesNotMatch(JSON.stringify(lesson.predictions), /already in my claim/);
-  assert.deepEqual(lesson.predictions.map(([, label]) => label), ['Only my claim', 'Both bars', 'Neither. The fees go to whoever runs the pool.']);
+  const exact = runLesson('fee-break-even', { ...base, fees: gap });
+  assert.deepEqual(feePrediction(exact.setup, exact.result).choices[1], ['net', 'Level with holding']);
+  assert.match(lessonFinding('fee-break-even', exact), /^Level with holding\.[\s\S]*covers the \$428\.93 gap exactly\./);
+  // A saved setup at the starting price has no gap: the fees are the lead, and the answers stay three different ones.
+  const flat = runLesson('fee-break-even', { ...base, futurePrice: base.initialPrice });
+  const level = feePrediction(flat.setup, flat.result);
+  assert.match(level.question, /Before any fees, your claim is level with holding\. Then it earns \$100\.00 in trading fees\. Where does that leave it\?$/);
+  assert.deepEqual(level.choices.map(([, label]) => label), ['$100.00 behind holding', 'Still level with holding', '$100.00 ahead of holding']);
+  assert.match(lessonFinding('fee-break-even', flat), /^\$100\.00 ahead of holding\.[\s\S]*There was no gap to cover, so all \$100\.00 is a lead\./);
+  assert.equal(predictionNote('fee-break-even', flat, 'fees-only'), '“$100.00 behind” would be true if your claim paid the fees. Traders pay them.');
+  // The question is about the claim, not about the drawing of it.
+  assert.doesNotMatch(level.question + lesson.prediction, /\bbars?\b/);
+  // An older setup saved without fees takes the variation's own amount, so the question has something to ask.
+  const restored = parseProgress({ version: 1, completed: [], drafts: { 'fee-break-even': { variant: 1, inputs: { ...lessonSetup('fee-break-even', 1), fees: 0 }, ran: true } } });
+  assert.equal(restored.drafts['fee-break-even'].inputs.fees, lessonSetup('fee-break-even', 1).fees);
 });
 
 test('lesson 7 is a challenge in the lesson’s names: its first step has one true answer and the verdict says why a fall is needed', async () => {
