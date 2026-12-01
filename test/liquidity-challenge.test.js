@@ -71,9 +71,10 @@ test('checked task state survives reload independently from the worked question'
 test('corrective feedback names what each wrong answer overlooks', () => {
   const copy = id => lessonApplicationCopy(id, runLesson(id, lessonSetup(id)));
   assert.match(copy('pool-share').feedbackByChoice['follow-pool'], /back their own claim, not yours/);
-  // It stays with the reader's claim. It does not switch to what a pool paid.
-  assert.equal(copy('fee-break-even').feedbackByChoice.figure, 'The figure is ahead because of the fee amount you entered. It cannot show what a real claim earned.');
-  assert.match(copy('fee-break-even').feedback, /an amount you chose[\s\S]*Its costs count too, and this figure leaves them out\.$/);
+  // Each wrong answer lets the fees needed and the fees earned stand in for one another.
+  assert.match(copy('fee-break-even').feedbackByChoice.rate, /^The 0\.3% is what each trade pays\. Ten times the trading pays ten times the fees/);
+  assert.match(copy('fee-break-even').feedbackByChoice.gap, /^The gap comes from where ETH’s price ended[\s\S]*Trading adds fees\. It does not widen the gap\.$/);
+  assert.match(copy('fee-break-even').feedback, /^The price move sets the fees your claim needs: \$428\.93 in both pools\. Trading sets the fees it earns[\s\S]*yours to choose\. The price move cannot tell you what a pool will pay\.$/);
   assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /the two paths did not have the same trades/);
   // With no example yet, the challenge's feedback makes no claim about one.
   assert.equal(copy('final-challenge').feedbackByChoice['capital-restored'], 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.');

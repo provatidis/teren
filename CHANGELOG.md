@@ -1,5 +1,11 @@
 # Release history
 
+## 1.72.2 · 2026-12-01
+
+- **Lesson 5 asks about fees.** Its first question asked “Which bar grows?”, which was about the drawing and gave its own answer away. It now gives the gap and the fees and asks where that leaves your claim: for example $328.93 behind holding, still $428.93 behind, or $100.00 ahead. Each wrong answer leaves out either the fees or the gap.
+- **The question after the figure is about pools, not proof.** It asked what you would need before saying a real claim beat holding, and the answer was “a record of the fees”. It now puts your claim in two pools with the same fee and the same gap, one with ten times the trading, and asks what changes. The price move sets the fees a claim needs. Trading sets the fees it earns.
+- Saved answers to the two old questions are cleared. A finished lesson 5 stays finished.
+
 ## 1.72.1 · 2026-11-30
 
 - **Reloading keeps your place.** On a phone, reloading a lesson from further down used to land you somewhere else: from 1,200 pixels down you ended up near 530. The browser restores the position while the page still shows its short startup placeholder, so anything further down was lost. The page now returns to where you were once it has started. This applies to every page, on reload and when stepping back or forward. Opening a lesson from a link still lands on its title.

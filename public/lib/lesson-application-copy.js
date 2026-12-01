@@ -59,16 +59,21 @@ export function lessonApplicationCopy(id, outcome, task) {
       },
       feedback: 'Against the ' + usd(start) + ' you started with, your claim is ' + (up ? 'up ' : 'down ') + moved + '. Against holding, worth ' + usd(r.holdValue) + ', it is ' + gap + ' behind. Say what you compare with: your start, or holding.'};
   }
-  if (id === 'fee-break-even') return {...base,
-    context: (application.gap >= .005 ? 'Enter more than ' + usd(application.gap) + ' in fees' : 'Enter any fees') + ' and the figure shows your claim ahead of holding.',
-    question: 'What would you need before saying a real claim beat holding?',
-    choices: [['record', 'A record of the fees it actually earned.'], ['figure', 'Nothing more. The figure already shows it ahead.'], ['fee-rate', 'The pool’s 0.3% fee. It fixes what a claim earns.']],
-    hint: 'Ask where the fee amount in this figure came from.',
-    feedbackByChoice: {
-      figure: 'The figure is ahead because of the fee amount you entered. It cannot show what a real claim earned.',
-      'fee-rate': 'The 0.3% fee is the rate each trade pays. What a claim earns also depends on how much trading the pool saw and on the claim’s share of the pool.',
-    },
-    feedback: 'The fees in this figure are an amount you chose. To say a real claim beat holding, you need the fees it actually earned over that time. Its costs count too, and this figure leaves them out.'};
+  if (id === 'fee-break-even') {
+    // The price move fixes what the claim needs. Trading fixes what it earns.
+    // Each wrong answer lets one of the two stand in for the other.
+    const gap = usd(application.gap);
+    return {...base,
+      context: 'Two pools charge the same 0.3% fee. You own the same share of each. Before fees, your claim is ' + gap + ' behind holding in both.',
+      question: 'One pool sees ten times the trading. What changes for your claim there?',
+      choices: [['earned', 'The fees it earns. The gap stays ' + gap + '.'], ['rate', 'Nothing. The same 0.3% fee pays the same.'], ['gap', 'The gap. More trading leaves it further behind.']],
+      hint: 'One number comes from the price move. The other comes from trades.',
+      feedbackByChoice: {
+        rate: 'The 0.3% is what each trade pays. Ten times the trading pays ten times the fees, and your share of them grows with it.',
+        gap: 'The gap comes from where ETH’s price ended, and that is the same in both pools. Trading adds fees. It does not widen the gap.',
+      },
+      feedback: 'The price move sets the fees your claim needs: ' + gap + ' in both pools. Trading sets the fees it earns: ten times the trading pays your share ten times as much. That is why the fees in this figure are yours to choose. The price move cannot tell you what a pool will pay.'};
+  }
   if (id === 'range-boundaries') {
     // The end state fixes the tokens. It says nothing about the trades on the way,
     // so the question asks what the end can tell you, not which path paid more.

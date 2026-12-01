@@ -41,8 +41,8 @@ export const LESSONS = [
     id: 'fee-break-even', completion: 'You separated the fees a claim would need from the fees it earns.', protocol: 'Uniswap v2-style', title: 'Fees needed to match holding', short: 'Fees & break-even', concept: 'Fee income', skill: 'Distinguish a fee target from assumed and earned fees.',
     intro: 'A price move leaves your claim behind holding. See how much in trading fees it takes to catch up.',
     // The question carries the lesson's own price, gap and fees: see feePrediction.
-    prediction: 'Your claim earns trading fees. Which bar grows?',
-    predictions: [['toward-target', 'Only my claim'], ['both-earn', 'Both bars'], ['runner-keeps', 'Neither. The fees go to whoever runs the pool.']],
+    prediction: 'Your claim is behind holding, then earns trading fees. Where does that leave it?',
+    predictions: [['unchanged', 'Still behind by the whole gap'], ['net', 'Behind or ahead by the gap less the fees'], ['fees-only', 'Ahead by the fees']],
     // The scene puts the lesson's own break-even amount in front of this sentence.
     explanation: 'Whether a pool pays that much depends on how much trading it sees and for how long. The fees here are an amount you choose, not a record of earnings.',
     takeaway: 'Break-even fees say what would be needed. They do not say what you will earn.',

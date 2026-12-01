@@ -28,12 +28,16 @@ export function lessonFinding(id, outcome) {
     : 'Less. Your claim is worth ' + usd(r.lpBeforeFees) + ', which is ' + usd(r.breakEvenFees) + ' less than holding'
       + (r.lpBeforeFees > s.investment ? '. It is still ' + usd(r.lpBeforeFees - s.investment) + ' more than the ' + usd(s.investment) + ' you started with.'
         : ' and ' + usd(s.investment - r.lpBeforeFees) + ' less than the ' + usd(s.investment) + ' you started with.');
-  // Lesson 5's verdict answers which bar grew, then says where the fees leave the claim.
+  // Lesson 5's verdict is where the fees leave the claim, then why they count for the claim alone.
   if (id === 'fee-break-even') {
-    const after = r.breakEvenFees - s.fees, level = Math.abs(after) < .005;
+    const gap = r.breakEvenFees, after = gap - s.fees;
     // Fees are not paid out beside the claim: they land in the pool the claim is a share of.
-    return 'Only your claim. Traders pay fees into the pool, so your share of them is part of your claim. ' + usd(s.fees) + ' takes it from ' + (r.breakEvenFees ? usd(r.breakEvenFees) + ' behind holding' : 'level with holding')
-      + ' to ' + (level ? 'level with it' : usd(Math.abs(after)) + (after > 0 ? ' behind' : ' ahead')) + '. Holding is tokens in a wallet: it earns no fees.';
+    return feeStanding(after) + '. Traders pay fees into the pool, so your share of them is part of your claim. '
+      + (level(gap) ? 'There was no gap to cover, so all ' + usd(s.fees) + ' is a lead.'
+        : level(after) ? usd(s.fees) + ' covers the ' + usd(gap) + ' gap exactly.'
+          : after > 0 ? usd(s.fees) + ' covers part of the ' + usd(gap) + ' gap.'
+            : usd(s.fees) + ' covers the ' + usd(gap) + ' gap and leaves ' + usd(-after) + ' over.')
+      + ' Holding is tokens in a wallet: it earns no fees.';
   }
   return 'A fall in ETH. Only a lower price takes holding below your ' + usd(s.investment) + ' start. Fees can then bring your claim level with holding, and both are still worth less than you started with.';
 }
@@ -103,17 +107,26 @@ export function priceMovePrediction(setup) {
   return move + '. Will your claim hold less, more, or the same ETH?';
 }
 
+// Amounts below half a cent print as $0.00, so they read as level.
+const level = value => Math.abs(value) < .005;
+const feeStanding = behind => level(behind) ? 'Level with holding' : usd(Math.abs(behind)) + (behind > 0 ? ' behind holding' : ' ahead of holding');
+
 // Lesson 5 starts where lesson 4 ended: the price has moved and the claim trails holding.
-// The question says its starting point has no fees in it yet. A claim includes
-// every fee the pool has taken in, so without that the reader cannot tell whether
-// the fees are new. Each wrong answer is a belief that is false, not a true
-// statement about pools attached to the wrong bar.
+// The question says its starting point has no fees in it yet, then asks where
+// the fees leave the claim. That is the lesson's subject: fees count against the
+// gap, dollar for dollar. Each wrong answer drops one side of that sum: the fees
+// (as if holding earned them too) or the gap (as if any fees were a lead).
 export function feePrediction(setup, result) {
-  const gap = result.breakEvenFees;
+  const gap = result.breakEvenFees, flat = level(gap);
   return {
-    question: 'ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + (gap ? usd(gap) + ' behind holding' : 'level with holding') + '. Then it earns '
-      + (setup.fees ? usd(setup.fees) + ' in ' : '') + 'trading fees. Which bar grows?',
-    choices: [['toward-target', 'Only my claim'], ['both-earn', 'Both bars'], ['runner-keeps', 'Neither. The fees go to whoever runs the pool.']],
+    question: 'ETH is at ' + usd(setup.futurePrice) + '. Before any fees, your claim is ' + (flat ? 'level with holding' : usd(gap) + ' behind holding') + '. Then it earns '
+      + usd(setup.fees) + ' in trading fees. Where does that leave it?',
+    // Listed from furthest behind to furthest ahead, so the place in the list says nothing.
+    choices: [['unchanged', -gap, flat ? 'Still level with holding' : 'Still ' + usd(gap) + ' behind holding'],
+      ['net', setup.fees - gap, feeStanding(gap - setup.fees)],
+      // Without a gap the fees are the lead, so the third answer takes them the other way.
+      ['fees-only', flat ? -setup.fees : setup.fees, usd(setup.fees) + (flat ? ' behind holding' : ' ahead of holding')]]
+      .sort((a, b) => a[1] - b[1]).map(([value, , label]) => [value, label]),
   };
 }
 
@@ -209,8 +222,13 @@ export function predictionNote(id, outcome, selected) {
     if (selected === 'same') return '“The same as holding” would be true at the starting price.';
     return selected === 'less' ? '“Less than holding” would be true at any other price.' : '';
   }
-  if (id === 'fee-break-even') return selected === 'both-earn' ? '“Both bars” would be true if holding earned fees too.'
-    : selected === 'runner-keeps' ? '“Neither” would be true if the pool kept its fees for whoever runs it.' : '';
+  if (id === 'fee-break-even') {
+    const gap = outcome.result.breakEvenFees, flat = level(gap);
+    if (selected === 'unchanged') return (flat ? '“Still level”' : '“Still ' + usd(gap) + ' behind”') + ' would be true if holding earned the same fees.';
+    if (selected === 'fees-only') return flat ? '“' + usd(s.fees) + ' behind” would be true if your claim paid the fees. Traders pay them.'
+      : '“' + usd(s.fees) + ' ahead” would be true with no gap to cover first.';
+    return '';
+  }
   if (id === 'range-boundaries') return { eth: '“Only ETH” would be true at or below the lower end of your range.', usdc: '“Only USDC” would be true at or above the upper end of your range.',
     both: '“ETH and USDC” would be true inside your range.' }[selected] || '';
   if (id === 'final-challenge') return selected === 'higher-price' ? 'A rise in ETH takes holding above your start, not below it.'

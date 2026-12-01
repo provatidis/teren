@@ -64,7 +64,7 @@ export function runLesson(id, input, variant = 0) {
     'token-balances': result.pooled.eth < result.held.eth ? 'less' : result.pooled.eth > result.held.eth ? 'more' : 'same',
     // Before fees the claim is worth less than holding at every price but the starting one.
     'loss-vs-profit': result.lpBeforeFees < result.holdValue ? 'less' : 'same',
-    'fee-break-even': 'toward-target',
+    'fee-break-even': 'net',
     'final-challenge': 'lower-price',
   };
   return { setup, variant, result, prediction: predictions[id] };
