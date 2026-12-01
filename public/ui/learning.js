@@ -24,7 +24,7 @@ import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
 import { resultCardBlob } from '../lib/result-card.js';
 import { appliedLessonFromHash } from '../lib/applied-lessons.js';
-import { rangePrediction, benchmarkNarration, lessonFinding, predictionNote, tradePrediction, depositPrediction, priceMovePrediction, benchmarkPrediction, feePrediction } from '../lib/lesson-narration.js';
+import { benchmarkNarration, lessonFinding, predictionNote, lessonPrediction } from '../lib/lesson-narration.js';
 
 export function initLearning() {
   const $ = id => document.getElementById(id);
@@ -37,13 +37,7 @@ export function initLearning() {
   const POOL_FIRST = ['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge'];
   let poolFirst = false;
   // Lessons 1 to 6 ask their prediction in the setup's own numbers.
-  const predictionCopy = () => lesson.id === 'swap-impact' ? tradePrediction(draft.inputs)
-    : lesson.id === 'pool-share' ? depositPrediction(draft.inputs)
-    : lesson.id === 'token-balances' ? { question: priceMovePrediction(draft.inputs), choices: lesson.predictions }
-      : lesson.id === 'loss-vs-profit' ? benchmarkPrediction(draft.inputs)
-        : lesson.id === 'fee-break-even' ? feePrediction(draft.inputs, runLesson(lesson.id, draft.inputs, draft.variant).result)
-          : lesson.id === 'range-boundaries' ? { question: rangePrediction(draft.inputs, runLesson(lesson.id, draft.inputs, draft.variant).result), choices: lesson.predictions }
-            : { question: lesson.prediction, choices: lesson.predictions };
+  const predictionCopy = () => lessonPrediction(lesson, draft.inputs, () => runLesson(lesson.id, draft.inputs, draft.variant).result);
   const pitfallElement = $('learn-pitfall');
   const foundationLesson = () => ['swap-impact', 'pool-share'].includes(lesson?.id);
   const comparisonLesson = () => ['loss-vs-profit', 'fee-break-even', 'final-challenge'].includes(lesson?.id);

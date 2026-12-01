@@ -21,20 +21,21 @@ test('each variation’s default quote is the one its questions name', () => {
   }
 });
 
-test('two views of one claim are worded for each variation’s direction, in its own values', () => {
+test('lesson 4 splits one result between the price and the pool, worded for each variation’s direction, in its own values', () => {
   const expected = [
-    ['Your dashboard says you are up 41.42% on what you started with. Another view says you are 5.72% behind holding.',
-      'No. A claim that is up 41.42% cannot be behind.', 'No. A claim that is behind holding has lost money.'],
-    ['Your dashboard says you are down 29.29% on what you started with. Another view says you are 5.72% behind holding.',
-      'No. A claim that is down 29.29% is 29.29% behind holding.', 'No. A claim that is 5.72% behind holding has lost only 5.72%.'],
-    ['Your dashboard says you are up 22.47% on what you started with. Another view says you are 2.02% behind holding.',
-      'No. A claim that is up 22.47% cannot be behind.', 'No. A claim that is behind holding has lost money.'],
+    ['Before any fees, your claim is up $2,071.07 on what you started with. Holding would be up $2,500.00.',
+      'It left you $428.93 short of holding.', 'It made you the $2,071.07 gain.', 'Nothing. ETH’s rise did all of it.'],
+    ['Before any fees, your claim is down $878.68 on what you started with. Holding would be down $750.00.',
+      'It left you $128.68 short of holding.', 'It lost you the $878.68.', 'Nothing. ETH’s fall did all of it.'],
+    ['Before any fees, your claim is up $1,348.47 on what you started with. Holding would be up $1,500.00.',
+      'It left you $151.53 short of holding.', 'It made you the $1,348.47 gain.', 'Nothing. ETH’s rise did all of it.'],
   ];
   for (let variant = 0; variant < 3; variant++) {
     const result = runLesson('loss-vs-profit', lessonSetup('loss-vs-profit', variant), variant);
     const copy = lessonApplicationCopy('loss-vs-profit', result), text = Object.fromEntries(copy.choices);
-    assert.equal(copy.expected, 'both-right');
-    assert.deepEqual([copy.context, text['profit-only'], text['gap-only']], expected[variant]);
+    assert.equal(copy.expected, 'gap');
+    assert.equal(copy.question, 'What did being in the pool change?');
+    assert.deepEqual([copy.context, text.gap, text.pool, text.price], expected[variant]);
     // The verdict above the question gives the same two comparisons in dollars.
     const finding = lessonFinding('loss-vs-profit', result);
     assert.match(finding, variant === 1 ? /less than holding and \$878\.68 less than the \$3,000\.00 you started with\.$/ : /less than holding\. It is still \$[\d,.]+ more than the \$[\d,.]+ you started with\.$/);

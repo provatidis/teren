@@ -8,8 +8,8 @@ import { checkLiquidityChallenge } from './liquidity-challenge.js';
 // saved answer and the reader's own example stay.
 export function essentialQuestionRevisions(id, variant) {
   return {
-    prediction: id === 'fee-break-even' ? 5 : id === 'final-challenge' ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
-    application: id === 'final-challenge' ? 2 : ['fee-break-even', 'range-boundaries'].includes(id) ? 6 : 5,
+    prediction: id === 'fee-break-even' ? 5 : ['pool-share', 'final-challenge'].includes(id) ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
+    application: id === 'final-challenge' ? 2 : ['loss-vs-profit', 'fee-break-even', 'range-boundaries'].includes(id) ? 6 : 5,
   };
 }
 
@@ -23,14 +23,11 @@ export function lessonApplication(id, outcome) {
   if (id === 'pool-share') return {kind: variant === 1 ? 'later-withdrawal' : 'later-deposit', expected: 'same-tokens'};
   if (id === 'token-balances') return {kind: 'untraded-market', expected: 'rebalance'};
   if (id === 'loss-vs-profit') {
-    // Two true readings of one claim: against the deposit and against holding.
-    // A saved setup at the starting price has neither to show, so it borrows
-    // the variation's own price move.
-    const gapShare = result => result.breakEvenFees / result.holdValue;
-    const moved = gapShare(outcome.result) >= 5e-5 ? outcome : runLesson(id, {futurePrice: lessonSetup(id, variant).futurePrice}, variant);
-    return {kind: 'two-views', setup: moved.setup, result: moved.result,
-      returnPercent: (moved.result.lpBeforeFees / moved.setup.investment - 1) * 100,
-      behindPercent: gapShare(moved.result) * 100, expected: 'both-right'};
+    // One result, split into what the price did and what the pool did. A saved
+    // setup at the starting price has nothing to split, so it borrows the
+    // variation's own price move.
+    const moved = outcome.result.breakEvenFees / outcome.result.holdValue >= 5e-5 ? outcome : runLesson(id, {futurePrice: lessonSetup(id, variant).futurePrice}, variant);
+    return {kind: 'pool-effect', setup: moved.setup, result: moved.result, expected: 'gap'};
   }
   if (id === 'fee-break-even') {
     // Two pools, one price move: the fees a claim needs are the same in both,

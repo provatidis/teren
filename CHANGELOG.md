@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.4 · 2026-12-01
+
+- **Lesson 4 asks what the pool changed.** Its question after the figure showed two readings of one claim and asked “Can both be right?”, with one “Yes” against two “No” answers. It now gives your claim’s change and holding’s change in dollars and asks what being in the pool changed: it left you short of holding by the gap, it made the whole gain, or nothing. When ETH falls the same three answers are about the loss.
+- **Lesson 2 asks for the share without showing the sum.** Its first question offered “4.76%, my 5 ETH out of the 105 ETH it will hold” against “5%, my 5 ETH out of the 100 ETH it holds now”, so the wording picked the answer. It now names the pool and the deposit and offers less than 5%, exactly 5% or more than 5%.
+- Lesson 2’s second question lists a plain scale: they shrink, they stay the same, they grow.
+- Lessons 1 to 4 list less-or-more answers in one order: less, the same, more. Lesson 7’s first question no longer lists its right answer first.
+- New automatic checks on all seven lessons in every variation: no question about the drawing or about a record, no lone “Yes” or “No”, and no right answer that is always listed first outside a less-or-more scale.
+- Saved answers to lesson 2’s first question and lesson 4’s second are cleared. Finished lessons stay finished.
+
 ## 1.72.3 · 2026-12-01
 
 - **Lesson 6 asks which path earned more.** Its question after the figure asked whether ending with the same tokens tells you a claim earned the same fees. That was about what the end can prove, and its one “No” stood out against two “Yes” answers. It now asks which of the two paths earned your claim more in fees: the weeks of moving up and down, the one move, or neither. The moves earn more, because a claim is paid by the trades that move the price inside its range.

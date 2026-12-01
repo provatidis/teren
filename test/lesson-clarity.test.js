@@ -152,9 +152,9 @@ test('the historical contrast preserves the full record and its final assessed e
 test('lesson 3 names its price move in the question and checks an idea its scene cannot show', () => {
   const questions = [0, 1, 2].map(variant => priceMovePrediction(lessonSetup('token-balances', variant)));
   assert.deepEqual(questions, [
-    'ETH rises from $2,000.00 to $4,000.00, and traders bring the pool’s price up with it. Will your claim hold less, more, or the same ETH?',
-    'ETH falls from $1,500.00 to $750.00, and traders bring the pool’s price down with it. Will your claim hold less, more, or the same ETH?',
-    'ETH rises from $3,000.00 to $4,500.00, and traders bring the pool’s price up with it. Will your claim hold less, more, or the same ETH?',
+    'ETH rises from $2,000.00 to $4,000.00, and traders bring the pool’s price up with it. Will your claim hold less, the same, or more ETH?',
+    'ETH falls from $1,500.00 to $750.00, and traders bring the pool’s price down with it. Will your claim hold less, the same, or more ETH?',
+    'ETH rises from $3,000.00 to $4,500.00, and traders bring the pool’s price up with it. Will your claim hold less, the same, or more ETH?',
   ]);
   // The condition now sits in the question, so the intro does not repeat it.
   assert.equal(LESSONS.find(item => item.id === 'token-balances').intro, 'Watch what a price move does to your claim, the tokens behind your share.');
@@ -184,7 +184,9 @@ test('lesson 4 asks about holding in the lesson’s own numbers and names the ca
     // The question's holding value is the model's own.
     assert.ok(question.includes(usd(result.holdValue)), question);
     assert.match(question, factor > 1 ? /^ETH rises from / : factor < 1 ? /^ETH falls from / : /^ETH stays at /);
-    assert.deepEqual(choices.map(([id]) => id), ['more', 'less', 'same']);
+    // One order for every less-or-more question in the course.
+    assert.deepEqual(choices.map(([id]) => id), ['less', 'same', 'more']);
+    assert.match(question, /Will your claim be worth less, the same, or more\?$/);
     assert.deepEqual(choices, lesson.predictions);
     assert.equal(outcome.prediction, factor === 1 ? 'same' : 'less');
     const finding = lessonFinding('loss-vs-profit', outcome);
@@ -248,7 +250,8 @@ test('lesson 7 is a challenge in the lesson’s names: its first step has one tr
   const lesson = LESSONS.find(item => item.id === 'final-challenge');
   // "Which would you try first" had no wrong answer, so it could not be marked.
   assert.equal(lesson.prediction, 'Which price move can leave holding worth less than your start?');
-  assert.deepEqual(lesson.predictions, [['lower-price', 'A fall in ETH'], ['higher-price', 'A rise in ETH'], ['either', 'Either one']]);
+  // The right answer is the same in every variation, so it is not listed first.
+  assert.deepEqual(lesson.predictions, [['higher-price', 'A rise in ETH'], ['lower-price', 'A fall in ETH'], ['either', 'Either one']]);
   assert.match(lesson.intro, /^Use what you know\. Pick a price and a fee income so that your claim matches holding, and both are worth less than you started with\.$/);
   assert.match(lesson.explanation, /^Matching holding and making money are two different results\./);
   for (const variant of [0, 1, 2]) {

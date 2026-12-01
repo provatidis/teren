@@ -7,7 +7,7 @@ export function lessonFinding(id, outcome) {
   // a phone screen with the pool, with or without a note on the prediction.
   if (id === 'swap-impact') return 'Less. The pool pays ' + fmt(outcome.out, 2) + ' USDC, not ' + fmt(s.amount * s.initialPrice, 0)
     + ': an average price of ' + usd(outcome.out / s.amount) + ' per ETH.';
-  if (id === 'pool-share') return 'The pool holds ' + fmt(s.reserveEth + s.depositEth, 0) + ' ETH after your deposit, and ' + fmt(s.depositEth, 0) + ' of them came from you. You own '
+  if (id === 'pool-share') return 'Less than ' + depositShare(s) + '. The pool holds ' + fmt(s.reserveEth + s.depositEth, 0) + ' ETH after your deposit, and ' + fmt(s.depositEth, 0) + ' of them came from you. You own '
     + fmt(outcome.share, 2) + '% of the pool: the same share of its ETH and of its USDC.';
   if (id === 'token-balances') return tokenBalanceNarration(outcome).finding;
   // Lesson 6's verdict answers what the claim holds, then says where the trading stopped.
@@ -104,7 +104,7 @@ export function priceMovePrediction(setup) {
   const move = setup.futurePrice > setup.initialPrice ? 'ETH rises from ' + start + ' to ' + end + ', and traders bring the pool’s price up with it'
     : setup.futurePrice < setup.initialPrice ? 'ETH falls from ' + start + ' to ' + end + ', and traders bring the pool’s price down with it'
       : 'ETH stays at ' + start;
-  return move + '. Will your claim hold less, more, or the same ETH?';
+  return move + '. Will your claim hold less, the same, or more ETH?';
 }
 
 // Amounts below half a cent print as $0.00, so they read as level.
@@ -139,8 +139,8 @@ export function benchmarkPrediction(setup) {
     : setup.futurePrice < setup.initialPrice ? 'ETH falls from ' + start + ' to ' + end + '. Holding would then be worth ' + holding
       : 'ETH stays at ' + start + '. Holding is still worth ' + holding;
   return {
-    question: move + '. Will your claim be worth more, less, or the same?',
-    choices: [['more', 'More than holding'], ['less', 'Less than holding'], ['same', 'The same as holding']],
+    question: move + '. Will your claim be worth less, the same, or more?',
+    choices: [['less', 'Less than holding'], ['same', 'The same as holding'], ['more', 'More than holding']],
   };
 }
 
@@ -153,17 +153,17 @@ export function rangePrediction(setup, result) {
   return move + ', ' + where + '. What does your claim hold then?';
 }
 
-// The share question in the lesson's own numbers: the deposit against the pool
-// before it, or against the pool that includes it.
+// The tempting share: the deposit against the pool as it stands, before it is added.
+const depositShare = setup => (value => fmt(value, Number.isInteger(value) ? 0 : 2) + '%')(setup.depositEth / setup.reserveEth * 100);
+
+// Lesson 2's prediction in the pool's own numbers. It names the pool and the
+// deposit and leaves the sum to the reader: the tempting share, or less, or more.
+// The answers do not show their working, because the working is the answer.
 export function depositPrediction(setup) {
-  const deposit = fmt(setup.depositEth, 0) + ' ETH';
-  const percent = value => fmt(value, Number.isInteger(value) ? 0 : 2) + '%';
+  const share = depositShare(setup);
   return {
-    question: 'After the deposit, what share of the pool will you own?',
-    choices: [
-      ['less', percent(setup.depositEth / (setup.reserveEth + setup.depositEth) * 100) + ', my ' + deposit + ' out of the ' + fmt(setup.reserveEth + setup.depositEth, 0) + ' ETH it will hold'],
-      ['same', percent(setup.depositEth / setup.reserveEth * 100) + ', my ' + deposit + ' out of the ' + fmt(setup.reserveEth, 0) + ' ETH it holds now'],
-    ],
+    question: 'The pool holds ' + fmt(setup.reserveEth, 0) + ' ETH. You add ' + fmt(setup.depositEth, 0) + ' ETH, with USDC to match. What share of the pool will you own?',
+    choices: [['less', 'Less than ' + share], ['same', 'Exactly ' + share], ['more', 'More than ' + share]],
   };
 }
 
@@ -206,10 +206,8 @@ export function predictionNote(id, outcome, selected) {
     return selected === 'same' ? '“Exactly ' + worth + '” would be true at one fixed price with no fee.'
       : selected === 'more' ? '“More than ' + worth + '” would be true at an average above ' + usd(s.initialPrice) + ' per ETH, fee included.' : '';
   }
-  if (id === 'pool-share') {
-    const naive = s.depositEth / s.reserveEth * 100;
-    return selected === 'same' ? '“' + fmt(naive, Number.isInteger(naive) ? 0 : 2) + '%” would be true if the pool stayed the size it was.' : '';
-  }
+  if (id === 'pool-share') return selected === 'same' ? '“Exactly ' + depositShare(s) + '” would be true if the pool stayed the size it was.'
+    : selected === 'more' ? '“More than ' + depositShare(s) + '” would be true only if the pool got smaller as you joined.' : '';
   if (id === 'token-balances') {
     const still = s.futurePrice === s.initialPrice ? ' Here the price has not moved.' : '';
     if (selected === 'more') return '“More ETH” would be true if ETH had fallen.' + still;
@@ -242,4 +240,18 @@ export function benchmarkNarration(id, outcome) {
   if (id === 'fee-break-even') return 'The total fee target is ' + usd(r.breakEvenFees) + '. This example includes ' + usd(s.fees) + ', leaving ' + usd(Math.max(0, r.breakEvenFees - s.fees)) + ' additional fees needed. The total target and remaining hurdle are different quantities. These endpoint inputs do not estimate how much the position will earn.';
   if (id === 'final-challenge') return 'LP principal ' + usd(r.lpBeforeFees) + ' plus ' + usd(s.fees) + ' assumed fees gives ' + usd(r.lpValue) + ', compared with ' + usd(r.holdValue) + ' from holding the same starting tokens. LP minus holding is ' + signedUSD(r.difference) + '. This is conditional on the supplied prices and cash-fee assumption; gas, incentives and the trading path are excluded.';
   return null;
+}
+
+// The first question of a lesson as the page asks it: its text and its answers,
+// in the lesson's own numbers. Lessons 5 and 6 need the model's result, which
+// the caller may pass as a function so the others never compute it.
+export function lessonPrediction(lesson, setup, result) {
+  const computed = () => typeof result === 'function' ? result() : result;
+  return lesson.id === 'swap-impact' ? tradePrediction(setup)
+    : lesson.id === 'pool-share' ? depositPrediction(setup)
+      : lesson.id === 'token-balances' ? { question: priceMovePrediction(setup), choices: lesson.predictions }
+        : lesson.id === 'loss-vs-profit' ? benchmarkPrediction(setup)
+          : lesson.id === 'fee-break-even' ? feePrediction(setup, computed())
+            : lesson.id === 'range-boundaries' ? { question: rangePrediction(setup, computed()), choices: lesson.predictions }
+              : { question: lesson.prediction, choices: lesson.predictions };
 }

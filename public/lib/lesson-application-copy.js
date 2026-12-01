@@ -18,7 +18,7 @@ export function lessonApplicationCopy(id, outcome, task) {
   if (id === 'pool-share' && application.kind === 'later-deposit') return {...base,
     context: 'Another provider adds both tokens in the pool’s current ratio. Nobody trades. Your share gets smaller.',
     question: 'What happens to the tokens you could withdraw right now?',
-    choices: [['same-tokens', 'They stay the same.'], ['follow-share', 'They shrink with my share.'], ['follow-pool', 'They grow with the pool.']],
+    choices: [['same-tokens', 'They stay the same.'], ['follow-share', 'They shrink.'], ['follow-pool', 'They grow.']],
     hint: 'The new provider receives new LP tokens for the tokens they add.',
     feedbackByChoice: {
       'follow-share': 'Your smaller share applies to a larger pool. A proportional deposit adds tokens and LP tokens together, so the tokens behind your claim stay the same.',
@@ -28,7 +28,7 @@ export function lessonApplicationCopy(id, outcome, task) {
   if (id === 'pool-share') return {...base,
     context: 'Another provider withdraws their share of both tokens. Nobody trades. Your share gets larger.',
     question: 'What happens to the tokens you could withdraw right now?',
-    choices: [['same-tokens', 'They stay the same.'], ['follow-share', 'They grow with my share.'], ['follow-pool', 'They shrink with the pool.']],
+    choices: [['same-tokens', 'They stay the same.'], ['follow-share', 'They grow.'], ['follow-pool', 'They shrink.']],
     hint: 'The leaving provider returns LP tokens and takes the tokens behind them.',
     feedbackByChoice: {
       'follow-share': 'Your larger share applies to a smaller pool. The leaving provider takes only the tokens behind their own claim, so yours stay the same.',
@@ -37,27 +37,28 @@ export function lessonApplicationCopy(id, outcome, task) {
     feedback: 'You own a larger share of a smaller pool. A withdrawal removes tokens and ownership together, so the tokens you could withdraw are unchanged.'};
   if (id === 'token-balances') return {...base, ...untradedMarketQuestion(outcome)};
   if (id === 'loss-vs-profit') {
-    // Both numbers are true. Each wrong answer folds the two comparisons into one,
-    // and which fold is false depends on whether the claim is up or down.
-    const r = application.result, start = application.setup.investment, up = application.returnPercent > 0;
-    const change = fmt(Math.abs(application.returnPercent), 2) + '%', behind = fmt(application.behindPercent, 2) + '%';
-    const moved = usd(Math.abs(r.lpBeforeFees - start)), gap = usd(r.breakEvenFees);
+    // The reader splits one result in two: what ETH's price did, which holding
+    // shows, and what the pool did, which is the gap to holding. Each wrong
+    // answer gives the whole result to one of them.
+    const r = application.result, start = application.setup.investment, up = r.lpBeforeFees > start;
+    const claim = usd(Math.abs(r.lpBeforeFees - start)), holding = usd(Math.abs(r.holdValue - start)), gap = usd(r.breakEvenFees);
+    const way = up ? 'up ' : 'down ', move = up ? 'rise' : 'fall';
     return {...base,
-      context: 'Your dashboard says you are ' + (up ? 'up ' : 'down ') + change + ' on what you started with. Another view says you are ' + behind + ' behind holding.',
-      question: 'Can both be right?',
-      choices: [['both-right', 'Yes. One compares with what I started with, the other with holding.'],
-        ['profit-only', up ? 'No. A claim that is up ' + change + ' cannot be behind.' : 'No. A claim that is down ' + change + ' is ' + change + ' behind holding.'],
-        ['gap-only', up ? 'No. A claim that is behind holding has lost money.' : 'No. A claim that is ' + behind + ' behind holding has lost only ' + behind + '.']],
-      hint: 'Ask what each number is measured against.',
+      context: 'Before any fees, your claim is ' + way + claim + ' on what you started with. Holding would be ' + way + holding + '.',
+      question: 'What did being in the pool change?',
+      choices: [['gap', 'It left you ' + gap + ' short of holding.'],
+        ['pool', up ? 'It made you the ' + claim + ' gain.' : 'It lost you the ' + claim + '.'],
+        ['price', 'Nothing. ETH’s ' + move + ' did all of it.']],
+      hint: 'Holding is the same tokens with no pool. Compare your claim with it.',
       feedbackByChoice: {
-        'profit-only': up
-          ? 'Up and behind are measured against different things. Your claim rose from ' + usd(start) + ' to ' + usd(r.lpBeforeFees) + '. Holding the same tokens rose further, to ' + usd(r.holdValue) + '.'
-          : 'Holding fell too: it is worth ' + usd(r.holdValue) + ', down from ' + usd(start) + '. Your claim, at ' + usd(r.lpBeforeFees) + ', is ' + gap + ' behind that, which is ' + behind + '.',
-        'gap-only': up
-          ? 'Being behind holding is not a loss of money. Your claim is worth ' + moved + ' more than you started with. Holding would be worth ' + gap + ' more still.'
-          : 'The ' + behind + ' compares your claim with holding, and holding itself has fallen. Against the ' + usd(start) + ' you started with, your claim is down ' + moved + '.',
+        pool: up ? 'The gain came from ETH’s rise, not from the pool. Holding the same tokens would be up ' + holding + ', which is ' + gap + ' more.'
+          : 'Most of that loss came from ETH’s fall, not from the pool. Holding the same tokens would be down ' + holding + '. Being in the pool added ' + gap + ' to it.',
+        price: up ? 'ETH’s rise did most of it, and the pool changed the rest. Traders bought ETH from it on the way up, so your claim holds less ETH and is ' + gap + ' short of holding.'
+          : 'ETH’s fall did most of it, and the pool changed the rest. Traders sold ETH to it on the way down, so your claim holds more ETH and is ' + gap + ' short of holding.',
       },
-      feedback: 'Against the ' + usd(start) + ' you started with, your claim is ' + (up ? 'up ' : 'down ') + moved + '. Against holding, worth ' + usd(r.holdValue) + ', it is ' + gap + ' behind. Say what you compare with: your start, or holding.'};
+      feedback: (up ? 'ETH’s rise did the lifting: holding the same tokens would be up ' + holding + '. Being in the pool sold some of that ETH on the way up'
+        : 'ETH’s fall did most of it: holding the same tokens would be down ' + holding + '. Being in the pool bought more ETH on the way down')
+        + ', which left your claim ' + gap + ' short. That gap is impermanent loss. Say what you compare with: your start, or holding.'};
   }
   if (id === 'fee-break-even') {
     // The price move fixes what the claim needs. Trading fixes what it earns.

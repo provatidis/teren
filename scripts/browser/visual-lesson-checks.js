@@ -17,7 +17,7 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   await resetVariation('learn');
   // Lesson 3 shows the claim first. Before the outcome there is one thing to do: answer or skip.
   const shownParts = "['#learn-run', '#learn-setup', '#token-scene-price', '#token-scene-invite', '#token-scene-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
-  assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'ETH rises from $2,000.00 to $4,000.00, and traders bring the pool’s price up with it. Will your claim hold less, more, or the same ETH?');
+  assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'ETH rises from $2,000.00 to $4,000.00, and traders bring the pool’s price up with it. Will your claim hold less, the same, or more ETH?');
   assert.equal(await evaluate("Boolean(document.querySelector('.scene-token-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The claim comes before its question.');
   assert.deepEqual(await evaluate(shownParts), []);
   assert.deepEqual([await text('token-scene-at'), await text('token-scene-eth'), await text('token-scene-usdc'), await text('token-scene-eth-change')],
