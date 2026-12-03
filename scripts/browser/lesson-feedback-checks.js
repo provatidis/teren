@@ -4,11 +4,11 @@ import { motionSettled } from './motion-settled.js';
 export async function checkLessonFeedback({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const choose = (prefix, group, value) => evaluate(`document.querySelector('input[name="${prefix}-${group}"][value="${value}"]').click()`);
   const cases = [
-    // The liquidity essentials ask one question after the figure; the other chapters still ask two.
+    // The liquidity and lending essentials ask one question after the figure; the other chapters still ask two.
     ['learn.html#lesson=swap-impact', 'learn', 'same', 'less', null, 'deeper', null, 'learn-applications', 'learn-reveal'],
     ['learn.html#manage=fee-tiers', 'manage', 'pool-deposits', 'active-volume', 'active-swaps', 'more-volume', 'manage-reasons', 'manage-applications', 'manage-reveal'],
     ['learn.html#applied=period-vs-holding', 'applied', 'start-dollars', 'two-values', 'price-returned', 'smaller-lead', 'applied-reasons', 'applied-applications', 'applied-reveal'],
-    ['lending.html#lesson=conditions', 'lend', 'higher', 'lower', 'interest', 'backing-faster', 'lend-reason-choices', 'lend-application-choices', 'lend-reveal'],
+    ['lending.html#lesson=conditions', 'lend', 'higher', 'lower', null, 'backing-faster', null, 'lend-application-choices', 'lend-reveal'],
   ];
   const ready = () => evaluate(`new Promise(resolve => {
     const check = () => document.getElementById('learn-applied')?.getAttribute('aria-busy') === 'true' ? setTimeout(check, 25) : resolve(); check();
@@ -56,7 +56,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       await choose(prefix, 'application', application);
       assert.equal(await evaluate(`document.querySelector('[data-check="${prefix}"]') === null`), true, 'Changing an answer clears stale feedback.');
       await click(prefix + '-check');
-      const done = reason ? 'Both answers are correct.' : 'Lesson 1 done.';
+      const done = reason ? 'Both answers are correct.' : prefix === 'lend' ? 'Lesson 3 done.' : 'Lesson 1 done.';
       assert.equal(await text(prefix + '-feedback-title'), done);
       if (!reason) assert.match(await text(applications + '-feedback'), /^That’s right\./);
       await reload(); await ready();

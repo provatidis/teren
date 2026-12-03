@@ -106,25 +106,34 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
 
   const choose = (name, value) => evaluate(`document.querySelector('input[name="lend-${name}"][value="${value}"]').click()`);
   const cases = [
-    ['supply', 'neither', 'separate', 'withdraw', '5.10 ETH'],
-    ['borrow', 'more', 'liability', 'opening-limit', '$10,000.00'],
-    ['conditions', 'same', 'interest', 'backing-faster', '$5,500.00'],
-    ['respond', 'same', 'tradeoff', 'remaining-backing', '1.36'],
+    ['supply', 'same', 'sold', 'keep', '5.10 ETH'],
+    ['borrow', 'more', 'solvent', 'liquidatable', '$10,000.00'],
+    ['conditions', 'same', 'debt-exists', 'backing-faster', '$5,500.00'],
+    ['respond', 'same', 'repaid', 'added-eth', '1.36'],
   ];
   const oldLiquidity = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
-  for (const [index, [id, prediction, reason, application, metric]] of cases.entries()) {
+  for (const [index, [id, prediction, wrong, application, metric]] of cases.entries()) {
     await navigate(base + 'lending.html#lesson=' + id);
     assert.equal(await evaluate("document.getElementById('lending-experiment').hidden"), true);
     assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
     await choose('prediction', prediction); await click('lend-reveal');
     assert.match(await text('lend-prediction-feedback'), /^The result differs from your prediction\./);
     assert.ok((await text('lend-metrics')).includes(metric));
+    // One question follows the figure. Its own feedback says what to review;
+    // the box under it appears only to mark the lesson done.
+    assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-application]').length, document.getElementById('lend-check').textContent]"), [true, 3, 'Check answer →']);
     await click('lend-check');
-    assert.equal(await text('lend-feedback-title'), 'Review your answers.');
-    await choose('reason', reason); await choose('application', application); await click('lend-check');
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'unanswered');
+    assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true);
+    await choose('application', wrong); await click('lend-check');
+    assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');
+    assert.deepEqual(await evaluate("[document.getElementById('lend-feedback').hidden, document.getElementById('lend-continue').hidden]"), [true, true]);
+    assert.equal(await text('lend-progress'), index + ' of 4 done');
+    await choose('application', application); await click('lend-check');
+    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.');
     assert.equal(await text('lend-progress'), (index + 1) + ' of 4 done');
-    assert.equal(await evaluate('document.activeElement.id'), 'lend-feedback');
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback');
+    assert.match(await text('lend-application-choices-feedback'), /^That’s right\./);
     assert.match(await evaluate("document.getElementById('lend-explore').href"), /loan=collateral-loan-v1/);
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');
   }
@@ -189,9 +198,11 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     await navigate(base + 'lending.html#lesson=respond');
     assert.equal(await evaluate("document.getElementById('lend-course').open"), false);
     await click('lend-retry'); await choose('prediction', 'same'); await click('lend-reveal');
-    await choose('reason', 'tradeoff'); await choose('application', 'remaining-backing'); await click('lend-check'); await settle(evaluate);
-    assert.equal(await evaluate('document.activeElement.id'), 'lend-feedback');
-    assert.ok(await evaluate("document.getElementById('lend-next').getBoundingClientRect().bottom <= innerHeight"), 'The next step stays with the takeaway on mobile.');
+    await choose('application', 'added-eth'); await click('lend-check'); await settle(evaluate);
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback');
+    // A right answer stays with its explanation: the reader sees why before the done box below it.
+    assert.ok(await evaluate("(() => { const verdict = document.getElementById('lend-application-choices-feedback-title').getBoundingClientRect(), header = document.querySelector('.topbar').getBoundingClientRect().bottom; return verdict.top >= header && verdict.bottom <= innerHeight; })()"), 'The verdict on a right answer is on screen on mobile.');
+    assert.equal(await evaluate("document.getElementById('lend-feedback').compareDocumentPosition(document.getElementById('lend-answer-evidence')) & Node.DOCUMENT_POSITION_PRECEDING") > 0, true, 'The done box follows the answer and its lab link.');
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     await click('lend-topics');
     assert.equal(await evaluate("document.getElementById('lend-course').open"), true);

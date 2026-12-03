@@ -15,8 +15,11 @@ export function learningChapter(chapter, completed, total) {
   document.getElementById('learn-current-progress').textContent = completed + ' of ' + total + ' done';
 }
 
-export function focusLearningFeedback(prefix) {
-  const feedback = document.querySelector('[data-check="' + prefix + '"][data-state="different"], [data-check="' + prefix + '"][data-state="unanswered"]')
+// A lesson with one question passes `answer`: the reader stays with that
+// question's feedback, right or not, and the done box follows below it.
+export function focusLearningFeedback(prefix, answer = false) {
+  const feedback = document.querySelector(answer ? '[data-check="' + prefix + '"]'
+    : '[data-check="' + prefix + '"][data-state="different"], [data-check="' + prefix + '"][data-state="unanswered"]')
     || document.getElementById(prefix + '-feedback');
   feedback.focus({ preventScroll: true });
   const field = feedback.closest('fieldset');

@@ -170,14 +170,14 @@ test('lending progress rejects unrelated chapters and malformed values', () => {
 });
 
 test('lending resumes a known lesson while preserving older progress and explicit lesson choices', () => {
-  const legacy = parseLendingProgress({ version: 1, completed: ['supply'], drafts: { supply: { prediction: 'earn', seed: 2 } } });
+  const legacy = parseLendingProgress({ version: 1, completed: ['supply'], drafts: { conditions: { prediction: 'lower', seed: 2 } } });
   assert.equal(legacy.currentLesson, 'supply');
   assert.deepEqual(legacy.completed, ['supply']);
   const storage = memory();
   saveLendingProgress({ ...legacy, currentLesson: 'conditions' }, () => storage);
   const restored = readLendingProgress(() => storage).progress;
   assert.equal(restored.currentLesson, 'conditions');
-  assert.equal(restored.drafts.supply.prediction, 'earn');
+  assert.equal(restored.drafts.conditions.prediction, 'lower');
   assert.equal(parseLendingProgress({ ...restored, currentLesson: 'unsupported' }).currentLesson, 'supply');
   assert.equal(lendingLessonFromHash('#lesson=borrow'), 'borrow');
 });
@@ -191,16 +191,21 @@ test('the four lessons reproduce their independent numerical reference cases', (
   close(lendingCase('respond').result.responses.add.healthFactor, 1.36);
 });
 
-test('all lending answer combinations check understanding independently of predictions', () => {
-  const expected = { supply: ['separate', 'withdraw'], borrow: ['liability', 'opening-limit'], conditions: ['interest', 'backing-faster'], respond: ['tradeoff', 'remaining-backing'] };
+test('each lending lesson is checked on its one question after the figure, independently of the prediction', () => {
+  const expected = { supply: ['more', 'keep'], borrow: ['same', 'liquidatable'], conditions: ['lower', 'backing-faster'], respond: ['repay', 'added-eth'] };
   for (const lesson of LENDING_LESSONS) {
-    for (const [reason] of [...lesson.reasons, ['']]) for (const [application] of [...lesson.applications, ['']]) {
+    const [prediction, answer] = expected[lesson.id];
+    // The "why" questions are gone: no reason is asked, and none can fail a lesson.
+    for (const key of ['reasoning', 'reasons', 'reasonFeedback', 'reasonContext']) assert.equal(lesson[key], undefined);
+    for (const reason of ['', 'separate', 'anything']) for (const [application] of [...lesson.applications, ['']]) {
       const result = checkLendingUnderstanding(lesson.id, reason, application);
-      assert.equal(result.passed, reason === expected[lesson.id][0] && application === expected[lesson.id][1]);
-      assert.equal(result.reasoning, reason === expected[lesson.id][0]);
-      assert.equal(result.application, application === expected[lesson.id][1]);
+      assert.equal(result.passed, application === answer);
+      assert.equal(result.application, application === answer);
     }
-    assert.ok(lesson.predictions.some(([id]) => id === lendingCase(lesson.id).prediction));
-    assert.ok(lesson.reasons.every(([id]) => lesson.reasonFeedback[id]));
+    assert.equal(lendingCase(lesson.id).prediction, prediction);
+    assert.ok(lesson.predictions.some(([id]) => id === prediction));
+    // A different first answer is told what it would need to be true; the right one needs no note.
+    assert.deepEqual(Object.keys(lesson.predictionNotes).sort(), lesson.predictions.map(([id]) => id).filter(id => id !== prediction).sort());
+    assert.ok(lesson.hint && lesson.accomplishment);
   }
 });

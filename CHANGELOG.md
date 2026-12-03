@@ -1,5 +1,19 @@
 # Release history
 
+## 1.72.7 · 2026-12-03
+
+- **The four lending lessons ask one question after the figure.** Each used to ask why its result happened and then gave another case. The “why” question repeated the explanation printed above it, so it is gone. Each lesson now has one prediction before its figure and one question after it, as the liquidity lessons do. A lesson is done when that question is answered.
+- **Lesson 1** asks how much ETH is supplied after a year: less than 5 ETH, exactly 5, or more. Its second question turns collateral on with no loan and halves ETH’s price: with no debt, nothing can be liquidated, and all 5.1 ETH is yours at half the dollar value.
+- **Lesson 2** asks what borrowing 5,000 USDC does to assets minus debt. Its second question borrows the 7,500 USDC maximum and lets ETH fall 10%. The ETH is worth $9,000 against $7,500 owed, and the loan can still be liquidated, because the rule counts 80% of the ETH’s value. The panel with the price room now opens with the answer. It used to sit above the question and show the 6.25% that answered it.
+- **Lesson 3** states its case in the question: ETH and the supplied ETH stay as they are, and interest adds 500 USDC to the debt. Both of its questions offer one scale: it falls, it stays the same, it rises.
+- **Lesson 4** asks which raises the health factor more, repaying $1,000 or adding $1,000 of ETH. Its second question takes both loans through a further 10% fall: the one with added ETH loses $850 and the repaid one $750. The lab link opens with the answer and says what the lab can show: it works a response out at the price you set, so it does not run a second fall. The old question about a recovery after liquidation is now a caution in “Watch for this”.
+- A first answer that differs from the result is told what it would need to be true, as in the liquidity lessons.
+- A right answer stays on screen with its explanation, and “Lesson 2 done.” follows below it. A wrong answer no longer gets a second “Review your answers” box.
+- Two explanations no longer answer the question printed under them: lesson 1’s said a loan with no debt has no liquidation boundary, and lesson 4’s said adding collateral leaves more ETH exposed.
+- The automatic question checks now cover lending: no lone “Yes” or “No”, no question about the drawing, no right answer far longer than the others, scales listed in one order, and no answer stated above its question.
+- Saved answers to the replaced questions are cleared: lesson 1’s first question, and the second questions of lessons 1, 2 and 4. Finished lessons stay finished.
+- Docs: the learning guide, the user guide, the roadmap and the review describe the lending lessons as they are now.
+
 ## 1.72.6 · 2026-12-03
 
 - **One pattern for lesson labels.** Every lesson now says “LESSON 2 OF 4” above its title, counted within its chapter. Before, chapters used their own words: “LENDING 2 OF 4”, “LOOPING 1 OF 3”, “LST LOOPS 1 OF 1”, “RANGE CHOICES 1 OF 3”, “APPLIED 1 OF 3” and “FINAL CHALLENGE · 7 OF 7”.

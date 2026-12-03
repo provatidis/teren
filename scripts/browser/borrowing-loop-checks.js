@@ -286,8 +286,10 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
         const evidence = document.getElementById('lend-application-evidence');
         const question = document.getElementById('lend-application-question').closest('fieldset');
         const hint = document.getElementById('lend-hint');
+        // The panel that follows an answer belongs to the essentials: it stays closed here.
+        const after = [...question.parentElement.children].slice([...question.parentElement.children].indexOf(question) + 1).find(node => !node.hidden);
         return Boolean(evidence.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING)
-          && question.nextElementSibling === hint;
+          && after === hint && document.getElementById('lend-answer-evidence').hidden;
       })()`), true, 'Evidence leads directly to the question and all its choices, then the hint.');
       assert.equal(await evaluate("document.getElementById('unwind-application')"), null, 'The last-pass cost question has no unrelated first-pass recap.');
       await choose('application', 'same-repayment');

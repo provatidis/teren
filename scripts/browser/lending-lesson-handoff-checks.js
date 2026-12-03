@@ -63,7 +63,10 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
     await navigate(lab + '#lesson=borrow');
     await click('lend-reveal');
     const borrow = await exampleLink('#lend-explore');
-    const maximum = await exampleLink('#lend-application-evidence .learn-explore');
+    // The maximum-borrowing link opens with the answer's figures.
+    await evaluate("document.querySelector('input[name=lend-application][value=liquidatable]').click()");
+    await click('lend-check');
+    const maximum = await exampleLink('#lend-answer-evidence .learn-explore');
     assert.equal(readLoanHash(borrow.hash).input.borrow, 5000);
     assert.equal(readLoanHash(maximum.hash).input.borrow, 7500);
     await checkIsolated(borrow, 'loan-borrow', '5000', '3300');

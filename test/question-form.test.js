@@ -4,6 +4,8 @@ import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../public/models/l
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
 import { lessonPrediction } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
+import { LENDING_LESSONS } from '../public/learning/lending-essentials.js';
+import { lendingCase, checkLendingUnderstanding } from '../public/models/lending-lessons.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -14,11 +16,20 @@ for (const id of LESSON_IDS) for (let variant = 0; variant < VARIANTS; variant++
   asked.push({ id, variant, which: 'first', text: [first.question], choices: first.choices, right: outcome.prediction });
   asked.push({ id, variant, which: 'second', text: [second.context, second.question], choices: second.choices, right: second.expected });
 }
+// The four lending lessons ask the same two kinds of question, in one variation.
+const lending = [];
+for (const lesson of LENDING_LESSONS) {
+  const right = lesson.applications.filter(([value]) => checkLendingUnderstanding(lesson.id, '', value).passed).map(([value]) => value);
+  lending.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: lendingCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
+  lending.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
+}
+const everyQuestion = [...asked, ...lending];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
   assert.equal(asked.length, LESSON_IDS.length * VARIANTS * 2);
-  for (const item of asked) {
+  assert.equal(lending.length, LENDING_LESSONS.length * 2);
+  for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
     assert.equal(new Set(item.choices.map(([, label]) => label)).size, item.choices.length, name(item));
@@ -27,13 +38,13 @@ test('every lesson has two questions in every variation, each with one right ans
 
 test('a question is about its subject: none asks about the drawing, or about a record of what happened', () => {
   // "Which bar grows?" asked about the chart. "A record of the fees" asked about evidence.
-  for (const item of asked) for (const text of [...item.text, ...item.choices.map(([, label]) => label)])
+  for (const item of everyQuestion) for (const text of [...item.text, ...item.choices.map(([, label]) => label)])
     assert.doesNotMatch(text, /\b(bars?|charts?|figures?|dashboards?|record(s|ed)?)\b/i, name(item) + ': ' + text);
 });
 
 test('no answer stands alone as the only Yes or the only No', () => {
   // One "No" against two "Yes" answers, or the reverse, gives the answer away by its form.
-  for (const item of asked) {
+  for (const item of everyQuestion) {
     const starts = word => item.choices.filter(([, label]) => new RegExp('^' + word + '\\b').test(label)).length;
     const yes = starts('Yes'), no = starts('No');
     assert.ok(!(yes === 1 && no > 1) && !(no === 1 && yes > 1), name(item) + ': ' + item.choices.map(([, label]) => label).join(' / '));
@@ -56,3 +67,47 @@ test('the less-or-more questions list their answers in one order', () => {
     assert.match(item.text[0], /less, the same, or more|What share of the pool will you own\?$/, name(item));
   }
 });
+
+test('the right answer is never the longest by a wide margin', () => {
+  // A right answer that is plainly longer than the others can be picked without reading them.
+  for (const item of everyQuestion) {
+    const right = item.choices.find(([value]) => value === item.right)[1].length;
+    const wrong = Math.max(...item.choices.filter(([value]) => value !== item.right).map(([, label]) => label.length));
+    assert.ok(right - wrong <= 15, name(item) + ': the right answer is ' + (right - wrong) + ' characters longer than any other');
+  }
+});
+
+test('the lending lessons ask one prediction and one question after the figure, with no “why” question', () => {
+  for (const lesson of LENDING_LESSONS) {
+    for (const key of ['reasoning', 'reasons', 'reasonFeedback']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
+    assert.equal(lesson.predictions.length, 3, lesson.id);
+    assert.equal(lesson.applications.length, 3, lesson.id);
+    // Sentences end with a full stop; a bare amount or action does not.
+    for (const [, label] of [...lesson.predictions, ...lesson.applications]) assert.equal(/^(It|You|Part|The|Neither)\b/.test(label), label.endsWith('.'), lesson.id + ': ' + label);
+  }
+});
+
+test('lending answers on a falling-to-rising scale are listed in that order, and the rest are shuffled', () => {
+  const scale = item => /^(Less\b|It falls)/.test(item.choices[0][1]) && /^(More\b|It rises)/.test(item.choices.at(-1)[1]) && /^(Exactly\b|It stays the same)/.test(item.choices[1][1]);
+  for (const item of lending) assert.equal(item.listed, scale(item), name(item) + ': ' + item.choices.map(([, label]) => label).join(' / '));
+  assert.deepEqual(lending.filter(item => item.listed).map(item => item.id + ' ' + item.which), ['supply first', 'borrow first', 'conditions first', 'conditions second']);
+  // Listed as written, the right answer must not sit in one place every time.
+  const places = lending.filter(item => item.listed).map(item => item.choices.findIndex(([value]) => value === item.right));
+  assert.deepEqual(places, [2, 1, 0, 2]);
+  // Lesson 3 asks its scale twice, and the two right answers differ.
+  const [first, second] = lending.filter(item => item.id === 'conditions');
+  assert.deepEqual(first.choices.map(([, label]) => label), second.choices.map(([, label]) => label));
+  assert.notEqual(first.choices.findIndex(([value]) => value === first.right), second.choices.findIndex(([value]) => value === second.right));
+});
+
+test('what a lending lesson says before its second question leaves that answer to the reader', () => {
+  const before = id => { const lesson = LENDING_LESSONS.find(item => item.id === id); return [lesson.intro, lesson.question, lesson.finding, ...Object.values(lesson.predictionNotes), lesson.takeaway, lesson.explanation]; };
+  // Each pattern is the idea its question asks for. Each was found on the page above the question.
+  for (const copy of before('supply')) assert.doesNotMatch(copy, /liquidat/i, copy);
+  for (const copy of before('conditions')) assert.doesNotMatch(copy, /faster/i, copy);
+  for (const copy of before('respond')) assert.doesNotMatch(copy, /expos/i, copy);
+  // Lesson 2 gives the rule and leaves the sum: the counted value appears only with the answer.
+  for (const copy of before('borrow')) assert.doesNotMatch(copy, /7,200|6\.25|1,875/, copy);
+  assert.match(before('borrow').join(' '), /80% liquidation threshold/);
+});
+
