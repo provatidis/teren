@@ -165,7 +165,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   for (const [index, [id, prediction, reason, application]] of lessons.entries()) {
     await navigate(base + 'lending.html#loop-lesson=' + id);
     assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
-    assert.equal(await text('lend-number'), 'LOOPING ' + (index + 1) + ' OF 3');
+    assert.equal(await text('lend-number'), 'LESSON ' + (index + 1) + ' OF 3');
     assert.equal(await evaluate("document.getElementById('lend-visual').hidden"), false);
     if (id !== 'stress') {
       // Exploration stays optional; the explicit outcome button restores the question frame.
@@ -315,7 +315,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');
   }
   await navigate(base + 'lending.html#learn');
-  assert.equal(await text('lend-number'), 'LOOPING 3 OF 3');
+  assert.equal(await text('lend-number'), 'LESSON 3 OF 3');
   await click('lending-nav-experiment');
   assert.equal(await evaluate('location.hash'), '#loops');
   assert.equal(await evaluate("document.getElementById('loop-days').value"), '365');

@@ -47,7 +47,7 @@ Choose **Liquidity**, **Lending** or **Yield trading** in the topic switch. Each
 
 | Topic | Experiment | Learn | Inspect |
 | --- | --- | --- | --- |
-| Liquidity | [Full-range and price-range labs](https://teren.sh/liquidity.html#experiment) | [Foundations, range choices and recorded cases](https://teren.sh/learn.html) | [Pool snapshots and position history](https://teren.sh/liquidity.html#inspect) |
+| Liquidity | [Full-range and price-range labs](https://teren.sh/liquidity.html#experiment) | [Essentials, range choices and recorded cases](https://teren.sh/learn.html) | [Pool snapshots and position history](https://teren.sh/liquidity.html#inspect) |
 | Lending | [Collateralized-loan lab](https://teren.sh/lending.html#experiment) | [Supply, borrow, change conditions and respond](https://teren.sh/lending.html#learn) | — |
 | Yield trading | [Split the yield](https://teren.sh/yield.html) | [From one deposit to an early sale](https://teren.sh/yield-learn.html) | [March 2024 sDAI market](https://teren.sh/yield-inspect.html) |
 

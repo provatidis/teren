@@ -31,13 +31,13 @@ export function initLendingLearning() {
   const courses = {
     essentials: { lessons: LENDING_LESSONS, example: lendingCase, check: checkLendingUnderstanding,
       metrics: lendingMetrics, hash: loanHash, save: saveLendingProgress, progress: readLendingProgress().progress,
-      route: '#lesson=', label: 'LENDING', experiment: '#experiment', revisions: LENDING_QUESTION_REVISIONS },
+      route: '#lesson=', name: 'Essentials', experiment: '#experiment', revisions: LENDING_QUESTION_REVISIONS },
     loops: { lessons: LOOP_LESSONS, example: loopCase, check: checkLoopUnderstanding,
       metrics: loopLessonMetrics, hash: loopHash, save: saveLoopProgress, progress: readLoopProgress().progress,
-      route: '#loop-lesson=', label: 'LOOPING', experiment: '#loops', revisions: LOOP_QUESTION_REVISIONS },
+      route: '#loop-lesson=', name: 'Borrowing loops', experiment: '#loops', revisions: LOOP_QUESTION_REVISIONS },
     lst: { lessons: [LST_DISCOUNT_LESSON], example: lstDiscountCase, check: checkLSTDiscountUnderstanding,
       save: saveLSTLessonProgress, progress: readLSTLessonProgress().progress,
-      route: '#lst-lesson=', label: 'LST LOOPS', experiment: '#lst-loops', revisions: {} },
+      route: '#lst-lesson=', name: 'wstETH discounts', experiment: '#lst-loops', revisions: {} },
   };
   let chapter = 'essentials', course = courses.essentials, progress = course.progress;
   let lesson, draft, example, lessonScene, loopScene;
@@ -64,6 +64,7 @@ export function initLendingLearning() {
   }
   function navigation() {
     $('lend-progress').textContent = progress.completed.length + ' of ' + course.lessons.length + ' done';
+    $('lend-current-chapter').textContent = course.name;
     for (const name of Object.keys(courses)) $('lend-chapter-' + name).setAttribute('aria-current', name === chapter ? 'true' : 'false');
     for (const link of document.querySelectorAll('[data-lending-lesson]')) {
       const id = link.dataset.lendingLesson;
@@ -138,8 +139,8 @@ export function initLendingLearning() {
       if (!choices.some(([value]) => value === draft[key])) draft[key] = '';
     }
     const index = course.lessons.indexOf(lesson);
-    document.title = lesson.short + ' · Teren Learn';
-    $('lend-number').textContent = course.label + ' ' + (index + 1) + ' OF ' + course.lessons.length;
+    document.title = lesson.short + ' · Lending lessons · Teren';
+    $('lend-number').textContent = 'LESSON ' + (index + 1) + ' OF ' + course.lessons.length;
     const discount = chapter === 'lst';
     if (discount) renderLSTMarketFollowup($('lst-lesson-followup'), example.stages.market, example.liquidations);
     else $('lst-lesson-followup').replaceChildren();

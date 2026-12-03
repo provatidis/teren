@@ -30,6 +30,8 @@ export function initWorkspaces() {
     document.getElementById('workspace-eyebrow').textContent = copy[key][0];
     title.textContent = copy[key][1];
     document.getElementById('workspace-subtitle').textContent = copy[key][2];
+    // The tab says which mode it holds, as the lending and yield pages do.
+    document.title = (['inspect', 'replay'].includes(key) ? 'Inspect liquidity' : 'Liquidity lab') + ' · Teren';
     if (key === 'replay' && location.hash === '#fee-comparison') {
       title.textContent = 'Compare recorded fee income';
       document.getElementById('workspace-subtitle').textContent = 'Two real ranges, the same pool and the same week.';

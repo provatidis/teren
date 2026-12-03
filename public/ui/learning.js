@@ -363,8 +363,8 @@ export function initLearning() {
     if (!lesson.predictions.some(([value]) => value === draft.prediction)) draft.prediction = '';
 
     $('learn-level').textContent = lesson.protocol + ' · ' + stageForLesson(lesson.id).title;
-    $('learn-lesson-title').textContent = lesson.title; document.title = lesson.short + ' · Teren Learn';
-    $('learn-lesson-number').textContent = index === 6 ? 'FINAL CHALLENGE · 7 OF 7' : 'LESSON ' + (index + 1) + ' OF 7';
+    $('learn-lesson-title').textContent = lesson.title; document.title = lesson.short + ' · Liquidity lessons · Teren';
+    $('learn-lesson-number').textContent = 'LESSON ' + (index + 1) + ' OF 7';
     $('learn-concept').textContent = lesson.concept; $('learn-skill').textContent = lesson.skill;
     $('learn-intro').textContent = lesson.intro; $('learn-prediction-question').textContent = lesson.prediction;
     $('learn-hint').open = false;

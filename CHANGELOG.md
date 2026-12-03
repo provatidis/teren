@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.6 · 2026-12-03
+
+- **One pattern for lesson labels.** Every lesson now says “LESSON 2 OF 4” above its title, counted within its chapter. Before, chapters used their own words: “LENDING 2 OF 4”, “LOOPING 1 OF 3”, “LST LOOPS 1 OF 1”, “RANGE CHOICES 1 OF 3”, “APPLIED 1 OF 3” and “FINAL CHALLENGE · 7 OF 7”.
+- **The lesson menu names its chapter.** Lending’s menu said “Lessons and chapters”. It now reads like Liquidity’s: “All lessons”, then the chapter (Essentials, Borrowing loops or wstETH discounts) and how many lessons are done.
+- **One pattern for tab titles.** A lesson’s tab reads “Fees & break-even · Liquidity lessons · Teren” or “Repay or add collateral · Lending lessons · Teren”, as yield lessons already did. Liquidity and lending lessons used to end in “Teren Learn”.
+- The liquidity lab’s tab says “Inspect liquidity · Teren” while Inspect is open. It used to say “Liquidity lab” there too.
+- On the Learn page, the first chapter link says **Essentials**, the name the menu uses. It said “Foundations”, which is the name of the chapter’s first stage.
+- Docs: the roadmap and the review are brought up to 1.72.6.
+
 ## 1.72.5 · 2026-12-01
 
 - **An older sandbox tab no longer erases newer work.** Lessons 1 and 2 each open the swap sandbox in a new tab, and every tab shares one saved sandbox. A tab left open used to write its own older copy over a deposit made in another tab. Each tab now catches up when another one saves or resets. If it has not caught up when you act, it shows the current amounts and asks you to confirm again.
