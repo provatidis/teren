@@ -66,7 +66,7 @@ function borrowFlow(result) {
         copy: 'Borrowing capacity is permission to borrow under the assumed rules. It is not money already in your wallet.' },
       { action: 'borrow', label: 'After borrowing', group: 'One loan', playLabel: 'Show borrowing USDC', position: after, changed: ['wallet', 'debt', 'capacity'],
         cue: 'Pool → wallet: ' + fmt(input.borrow, 0) + ' USDC. Matching debt is recorded.',
-        copy: 'Cash and debt increase together. Your supplied ETH stays put, and assets minus debt stay the same before costs.' },
+        copy: 'Cash and debt increase together. Your supplied ETH stays put, and assets minus debt stays the same before costs.' },
     ],
   };
 }

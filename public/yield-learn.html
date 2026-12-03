@@ -59,6 +59,15 @@
             <summary><span>All lessons</span><strong id="yl-progress">0 of 4 done</strong><span class="learn-course-chevron" aria-hidden="true">⌄</span></summary>
             <nav aria-label="Yield trading lessons"><ol id="learn-lesson-list"></ol></nav>
             <a class="learn-sidebar-link" href="yield.html">Open the yield experiment →</a>
+            <div class="learn-reset" data-progress-reset="yield">
+              <button type="button" class="learn-text-button learn-reset-open" data-reset-open>Reset progress</button>
+              <div class="learn-reset-confirm" data-reset-confirm role="group" aria-label="Reset lesson progress" hidden>
+                <p data-reset-copy></p>
+                <button type="button" class="button secondary" data-reset-yes>Clear progress</button>
+                <button type="button" class="learn-text-button" data-reset-no>Cancel</button>
+              </div>
+              <p class="fine-print" data-reset-note role="status" hidden></p>
+            </div>
           </details>
         </aside>
         <article id="yl-lesson" class="learn-lesson" aria-labelledby="yl-title">

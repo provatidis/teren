@@ -134,6 +134,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.equal(await text('lend-progress'), (index + 1) + ' of 4 done');
     assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback');
     assert.match(await text('lend-application-choices-feedback'), /^That’s right\./);
+    assert.deepEqual(await evaluate("['lend-hint', 'lend-check'].map(id => document.getElementById(id).checkVisibility())"), [false, false], 'A finished lesson offers no hint and no second check.');
     assert.match(await evaluate("document.getElementById('lend-explore').href"), /loan=collateral-loan-v1/);
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');
   }

@@ -110,6 +110,8 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   // The answer's own feedback says it is right; the box under it says where the lesson stands.
   assert.equal(await text('learn-feedback-title'), 'Lesson 1 done.');
   assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*10% of this pool’s ETH and 1% of the deeper pool’s[\s\S]*19,743\.16 USDC/);
+  assert.equal(await evaluate('document.activeElement.id'), 'learn-applications-feedback', 'A right answer stays with its explanation; the done box follows.');
+  assert.deepEqual(await evaluate("['learn-hint', 'learn-check'].map(id => document.getElementById(id).checkVisibility())"), [false, false], 'A finished lesson offers no hint and no second check.');
   {
     const checked = await saved();
     const link = await evaluate("document.getElementById('learn-explore').href");

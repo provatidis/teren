@@ -124,8 +124,9 @@ test('the maximum-borrowing question takes its figures from the model and leaves
   assert.deepEqual(evidence, {
     title: 'How much room did the maximum leave?',
     rows: [['You owe', '7,500 USDC'], ['ETH value after the fall', '$9,000'], ['Counted as backing (80%)', '$7,200'],
-      ['ETH price after the fall', '$1,800'], ['Fall that reaches the boundary', '6.25%']],
-    priceMargin: { startPrice: 2000, boundaryPrice: 1875, label: 'ETH price and liquidation boundary' },
+      ['Fall that reaches the boundary', '6.25%']],
+    // The picture carries the question's own price beside the boundary it has passed.
+    priceMargin: { startPrice: 2000, boundaryPrice: 1875, laterPrice: 1800, laterLabel: 'Price after the fall', label: 'ETH price and liquidation boundary' },
     note: 'No interest accrues here. USDC stays at $1, and the collateral rules stay unchanged.',
   });
   assert.equal(explore.text, 'Try a lower loan amount in the lab ↗');

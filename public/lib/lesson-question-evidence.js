@@ -26,19 +26,27 @@ export function appendQuestionComparison(container, comparison) {
 function appendPriceMargin(container, margin) {
   const figure = node('figure', undefined, 'learn-price-margin');
   figure.append(node('figcaption', margin.label));
+  // A question may be about one later price. It gets its own label and a solid
+  // line, so the reader's case is on the picture beside the boundary.
+  const later = Number.isFinite(margin.laterPrice);
   const labels = node('div', undefined, 'learn-evidence-label');
+  if (later) labels.append(node('span', margin.laterLabel + ': ' + usd(margin.laterPrice), 'learn-price-later-label'), ' ');
   labels.append(node('span', 'Liquidation boundary: ' + usd(margin.boundaryPrice)),
     ' ', node('strong', 'Starting price: ' + usd(margin.startPrice)));
   const track = node('div', undefined, 'learn-price-track');
   track.setAttribute('aria-hidden', 'true');
-  const boundary = Math.min(100, Math.max(0, margin.boundaryPrice / margin.startPrice * 100));
-  track.style.setProperty('--price-boundary', boundary + '%');
+  const place = price => Math.min(100, Math.max(0, price / margin.startPrice * 100));
+  track.style.setProperty('--price-boundary', place(margin.boundaryPrice) + '%');
   track.append(node('span', undefined, 'learn-price-room'), node('span', undefined, 'learn-price-boundary'));
+  if (later) {
+    track.style.setProperty('--price-later', place(margin.laterPrice) + '%');
+    track.append(node('span', undefined, 'learn-price-later'));
+  }
   const axis = node('div', undefined, 'learn-price-axis');
   axis.setAttribute('aria-hidden', 'true');
   axis.append(node('span', '$0'), node('span', usd(margin.startPrice)));
   figure.append(labels, track, axis,
-    node('p', 'The shaded strip is the price room left above the boundary.', 'learn-evidence-detail'));
+    node('p', 'The shaded strip is the price room left above the boundary.' + (later ? ' The solid line is the ' + margin.laterLabel.toLowerCase() + '.' : ''), 'learn-evidence-detail'));
   container.append(figure);
 }
 

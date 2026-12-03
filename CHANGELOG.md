@@ -1,5 +1,16 @@
 # Release history
 
+## 1.72.8 · 2026-12-03
+
+- **Reset progress.** Each topic’s **All lessons** menu ends with a small **Reset progress**. It asks first. It then clears your answers and done marks in that topic’s lessons only (thirteen in Liquidity, eight in Lending, four in Yield trading) and reopens the topic on its first lesson. Saved experiments, working drafts, the sandbox and the other topics are not touched. Other open tabs of that topic reload themselves, so an older tab does not save the cleared answers back.
+- **A right answer stays with its explanation in the liquidity lessons too.** The page used to jump to “Lesson 2 done.” and leave “That’s right” and its reasons above the screen. It now stays on them, as the lending lessons do, and the done box follows.
+- **A finished lesson shows no hint.** “Need a hint?” used to stay under an answer already marked right. It now goes with the check button, in every chapter.
+- Lending lesson 2’s chart marks the price after the fall with a solid line, past the dashed boundary. The same price no longer has a row of its own above the chart.
+- The case above a question had cramped lines in Lending, Range choices and Recorded cases. It now has the spacing it has in the liquidity essentials.
+- The lending essentials header no longer says “no calculations required”. Lesson 2’s question turns on 80% of a stated value.
+- Lending lesson 2’s figure said “assets minus debt stay the same”. It now says “stays”, as the rest of the lesson does.
+- Docs: the user guide describes Reset progress and where the page lands after an answer.
+
 ## 1.72.7 · 2026-12-03
 
 - **The four lending lessons ask one question after the figure.** Each used to ask why its result happened and then gave another case. The “why” question repeated the explanation printed above it, so it is gone. Each lesson now has one prediction before its figure and one question after it, as the liquidity lessons do. A lesson is done when that question is answered.

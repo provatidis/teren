@@ -29,6 +29,14 @@
 .learn-step-done .learn-step-number{border-color:var(--accent);color:var(--accent)}
 .learn-step-done .learn-step-state{color:var(--accent)}
 .learn-sidebar-link{display:block;padding:14px 0 0;border-top:1px solid var(--border);color:var(--accent);font-size:11px;line-height:1.8}
+/* Reset progress: quiet until asked, then a plain choice with full-size targets. */
+.learn-reset{margin-top:6px}
+.learn-reset .learn-reset-open{min-height:44px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.learn-reset-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:8px;padding:14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface)}
+.learn-reset-confirm[hidden]{display:none}
+.learn-reset-confirm p{flex:0 0 100%;margin:0;line-height:1.6}
+.learn-reset-confirm .button,.learn-reset-confirm .learn-text-button{min-height:44px}
+.learn-reset [data-reset-note]{margin:8px 0 0}
 .learn-independence{font-size:11px;line-height:1.8;color:var(--muted);margin:16px 8px}
 .learn-lesson{min-width:0;max-width:850px}
 .learn-lesson-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -93,7 +101,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-feedback .learn-continue{display:grid;gap:8px;margin-top:16px}
 .learn-feedback .learn-continue .primary{justify-content:center;text-align:center;line-height:1.6}
 .learn-feedback .learn-continue .learn-text-button{justify-self:start;min-height:44px}
-.learn-assessment:has(.learn-pass:not([hidden])) button[type=submit]{display:none}
+.learn-assessment:has(.learn-pass:not([hidden])) button[type=submit],.learn-assessment:has(.learn-pass:not([hidden])) .learn-hint{display:none}
 .learn-share-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}
 .learn-share-url{font-size:12px}
 #learn-card-image{display:block;width:100%;height:auto;margin:20px 0}
@@ -180,7 +188,8 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 
 .learn-application-setup{margin:26px 0 14px;padding:18px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
 .learn-application-setup .eyebrow{margin:0 0 8px}
-.learn-application-setup p:last-child{margin:0;font-size:14px;line-height:1.8;color:var(--text)}
+/* The case is the box's last paragraph of its own. A figure can follow it, so "last child" alone missed it. */
+.learn-application-setup p:last-child,.learn-application-setup>p:last-of-type{margin:0;font-size:14px;line-height:1.8;color:var(--text)}
 
 .learn-pitfall{margin:20px 0 24px;padding:16px 18px;border-left:3px solid #ae9969;background:var(--surface);border-radius:0 10px 10px 0;font-size:13px;line-height:1.85}
 .learn-pitfall strong{font-weight:600;color:var(--text)}.learn-pitfall p{margin:8px 0;color:var(--muted)}.learn-pitfall a{color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:3px}
@@ -220,5 +229,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-price-track { position: relative; height: 22px; margin-top: 12px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); }
 .learn-price-room { position: absolute; left: var(--price-boundary); right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--accent) 0 3px, var(--hover) 3px 6px); }
 .learn-price-boundary { position: absolute; left: var(--price-boundary); height: calc(100% + 10px); top: -5px; border-left: 2px dashed var(--text); }
+.learn-price-later { position: absolute; left: var(--price-later); height: calc(100% + 10px); top: -5px; border-left: 3px solid #e5bd85; }
+.learn-price-later-label { padding-left: 8px; border-left: 3px solid #e5bd85; }
 .learn-price-axis { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .learn-question-evidence > .learn-explore { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 8px 0; font-size: 14px; line-height: 1.6; }
