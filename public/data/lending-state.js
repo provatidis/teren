@@ -6,10 +6,12 @@ export const LOAN_DRAFT_KEY = 'teren-lending-draft-v1';
 export const LOAN_LEARNING_KEY = 'teren-lending-learning-v1';
 export const LIQUIDATION_DRAFT_KEY = 'teren-liquidation-draft-v1';
 export const LENDING_LESSON_IDS = ['supply', 'borrow', 'conditions', 'respond'];
+// Raise a number when its question changes: the saved answer to the old question
+// is cleared, and a finished lesson stays finished.
 export const LENDING_QUESTION_REVISIONS = Object.freeze({
-  supply: Object.freeze({ application: 1 }),
-  borrow: Object.freeze({ application: 2 }),
-  respond: Object.freeze({ reason: 1, application: 1 }),
+  supply: Object.freeze({ prediction: 1, application: 2 }),
+  borrow: Object.freeze({ application: 3 }),
+  respond: Object.freeze({ reason: 1, application: 2 }),
 });
 
 export function readLoanDraft(getStorage = () => globalThis.sessionStorage) {

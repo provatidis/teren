@@ -70,18 +70,24 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   assert.equal(await evaluate("document.getElementById('condition-time').value"), '365');
   assert.equal(await text('condition-health'), '1.45');
   assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked')===null"), true);
-  await choose('reason', 'interest'); await choose('application', 'backing-faster'); await click('lend-check');
-  assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+  // Both questions use one scale, listed from falling to rising.
+  assert.deepEqual(await evaluate("['prediction', 'application'].map(key => Array.from(document.querySelectorAll('input[name=lend-' + key + ']')).map(input => input.closest('label').textContent.trim()).join(' / '))"),
+    ['It falls. / It stays the same. / It rises.', 'It falls. / It stays the same. / It rises.']);
+  assert.equal(await evaluate("document.getElementById('lend-reason-field').hidden"), true);
+  await choose('application', 'backing-faster'); await click('lend-check');
+  assert.equal(await text('lend-feedback-title'), 'Lesson 3 done.');
   await click('condition-mode-price'); await fill('condition-price', '1000');
   await reload();
   assert.equal(await mode(), 'time');
   assert.equal(await evaluate("document.getElementById('condition-time').value"), '365');
-  assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+  assert.equal(await text('lend-feedback-title'), 'Lesson 3 done.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction input').checkVisibility()"), true);
   await choose('prediction', 'higher'); await click('lend-reveal');
   assert.match(await text('lend-prediction-feedback'), /^The result differs from your prediction\./);
-  await choose('reason', 'interest'); await choose('application', 'backing-faster'); await click('lend-check');
-  assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+  assert.match(await text('lend-prediction-feedback'), /“It rises” would be true if the debt had shrunk\. It grew by 500 USDC\.$/);
+  assert.doesNotMatch(await text('lend-prediction-feedback'), /faster/, 'The note leaves the next question’s answer to the reader.');
+  await choose('application', 'backing-faster'); await click('lend-check');
+  assert.equal(await text('lend-feedback-title'), 'Lesson 3 done.');
   assert.deepEqual(await working(), drafts);
   await navigate(base + 'lending.html#loop-lesson=stress');
   assert.equal(await evaluate("document.getElementById('lend-prediction-field').closest('.scene-prediction')===null"), false);

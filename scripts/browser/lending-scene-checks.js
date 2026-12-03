@@ -17,17 +17,19 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
   const completed = JSON.parse(await saved()).completed;
   await evaluate(`(() => {
     const key = 'teren-lending-learning-v1', progress = JSON.parse(localStorage.getItem(key));
-    progress.drafts.borrow = { prediction: 'same', reason: 'liability', application: 'borrowing-blocked', revealed: true, seed: 17, questionRevisions: { application: 1 } };
+    // Saved before the lessons moved to one question: right for the question asked then.
+    progress.drafts.borrow = { prediction: 'same', reason: 'liability', application: 'opening-limit', revealed: true, seed: 17, questionRevisions: { application: 2 } };
     localStorage.setItem(key, JSON.stringify(progress));
   })()`);
   await navigate(base + 'lending.html#lesson=borrow');
   assert.equal(await evaluate("document.querySelector('input[name=lend-application]:checked')"), null);
-  assert.equal(await evaluate("document.querySelector('input[name=lend-reason]:checked').value"), 'liability');
+  assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-reason]').length]"), [true, 0], 'The essentials no longer ask why.');
+  assert.deepEqual(await evaluate("[document.getElementById('lend-check-title').textContent, document.getElementById('lend-check').textContent]"), ['Apply the idea', 'Check answer →']);
   assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked').value"), 'same');
   assert.deepEqual(JSON.parse(await saved()).completed, completed);
-  assert.equal(JSON.parse(await saved()).drafts.borrow.questionRevisions.application, 2);
-  for (const [id, questionStage, reason, application] of [
-    ['supply', '2', 'separate', 'withdraw'], ['borrow', '1', 'liability', 'opening-limit'],
+  assert.equal(JSON.parse(await saved()).drafts.borrow.questionRevisions.application, 3);
+  for (const [id, questionStage, application, done] of [
+    ['supply', '2', 'keep', 'Lesson 1 done.'], ['borrow', '1', 'liquidatable', 'Lesson 2 done.'],
   ]) {
     await navigate(base + 'lending.html#lesson=' + id);
     await click('lend-retry');
@@ -78,44 +80,56 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
     if (id === 'supply') assert.equal(await text('loan-scene-collateral'), 'Collateral off');
     if (id === 'borrow') {
       assert.equal(await text('lend-application-label'), 'Borrowing the maximum');
-      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-application-evidence dd')).map(value=>value.textContent)"), ['7,500 USDC', '5 ETH', '6.25%']);
-      assert.match(await text('lend-application-evidence'), /1,875/);
-      assert.match(await text('lend-application-evidence'), /2,000/);
-      assert.equal(await evaluate("document.querySelector('#lend-application-evidence .learn-price-track').style.getPropertyValue('--price-boundary')"), '93.75%');
-      assert.match(await evaluate("document.querySelector('#lend-application-evidence .learn-price-margin').textContent"), /Liquidation boundary: \$1,875\.00 Starting price: \$2,000\.00/);
-      assert.equal(await evaluate("document.querySelector('#lend-application-evidence .learn-price-track').getAttribute('aria-hidden')"), 'true', 'The decorative bar has equivalent readable price labels.');
-      assert.equal(await evaluate("document.querySelector('#lend-application-evidence .learn-explore').textContent"), 'Try a lower loan amount in the lab ↗');
-      assert.deepEqual(await evaluate("(() => { const link = document.querySelector('#lend-application-evidence .learn-explore'); const p = new URLSearchParams(new URL(link.href).hash.slice(1)); return [link.target, ...['borrow','start','future','days','maxLTV','threshold'].map(key=>Number(p.get(key)))]; })()"), ['_blank', 7500, 2000, 2000, 0, 75, 80]);
+      // The panel holds the answer, so it stays closed until an answer is checked.
+      assert.deepEqual(await evaluate("['lend-application-evidence', 'lend-answer-evidence'].map(id => document.getElementById(id).hidden)"), [true, true]);
+      assert.doesNotMatch(await text('lend-assessment'), /1,875|6\.25|7,200/);
       assert.match(await text('lend-explanation'), /borrowing limit.*liquidation threshold/);
-      await choose('application', 'price-buffer'); await click('lend-check');
+      await choose('application', 'solvent'); await click('lend-check');
       assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');
-      assert.match(await text('lend-application-choices-feedback'), /does not predict future price swings/);
+      assert.match(await text('lend-application-choices-feedback'), /Being worth more than the debt is not the test/);
+      assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true, 'One question: its own feedback says what to review.');
+      assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), false);
+      assert.ok(await evaluate("document.getElementById('lend-answer-evidence').compareDocumentPosition(document.getElementById('lend-application-choices-feedback')) & Node.DOCUMENT_POSITION_PRECEDING"), 'The panel follows the feedback.');
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-answer-evidence dd')).map(value=>value.textContent)"), ['7,500 USDC', '$9,000', '$7,200', '$1,800', '6.25%']);
+      assert.match(await text('lend-answer-evidence'), /1,875/);
+      assert.match(await text('lend-answer-evidence'), /2,000/);
+      assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-track').style.getPropertyValue('--price-boundary')"), '93.75%');
+      assert.match(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-margin').textContent"), /Liquidation boundary: \$1,875\.00 Starting price: \$2,000\.00/);
+      assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-track').getAttribute('aria-hidden')"), 'true', 'The decorative bar has equivalent readable price labels.');
+      assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-explore').textContent"), 'Try a lower loan amount in the lab ↗');
+      assert.deepEqual(await evaluate("(() => { const link = document.querySelector('#lend-answer-evidence .learn-explore'); const p = new URLSearchParams(new URL(link.href).hash.slice(1)); return [link.target, ...['borrow','start','future','days','maxLTV','threshold'].map(key=>Number(p.get(key)))]; })()"), ['_blank', 7500, 2000, 1800, 0, 75, 80]);
+      await choose('application', 'cushion');
+      assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), true, 'A changed answer closes the panel until it is checked.');
     }
     assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked')===null"), true);
-    await choose('reason', reason); await choose('application', application); await click('lend-check');
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    await choose('application', application); await click('lend-check');
+    assert.equal(await text('lend-feedback-title'), done);
+    assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'match');
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback', 'A right answer keeps its explanation in view; the done box follows.');
     const checked = await saved();
     const handoff = await evaluate("document.getElementById('lend-explore').href");
     assert.match(handoff, /loan=collateral-loan-v1/);
     assert.match(handoff, id === 'supply' ? /collateralEnabled=false/ : /borrow=5000/);
     assert.match(handoff, id === 'supply' ? /days=365/ : /days=0/);
     assert.equal(await text('lend-explore'), 'Explore the question setup in Experiment ↗');
-    const evidence = await text('lend-application-evidence');
+    assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), id === 'supply');
+    const evidence = await text('lend-answer-evidence');
     await click('loan-scene-next');
     assert.equal(await saved(), checked);
     assert.equal(await evaluate("document.getElementById('lend-explore').href"), handoff);
-    assert.equal(await text('lend-application-evidence'), evidence, 'Exploring Observe never changes the separate maximum-borrowing application.');
+    assert.equal(await text('lend-answer-evidence'), evidence, 'Exploring Observe never changes the separate maximum-borrowing application.');
     await reload();
     assert.equal(await stage(), questionStage);
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    assert.equal(await text('lend-feedback-title'), done);
+    assert.equal(await text('lend-answer-evidence'), evidence, 'A finished lesson reopens with its answer and the figures behind it.');
     assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked')===null"), true);
     assert.equal(await evaluate("document.querySelector('.scene-prediction input').checkVisibility()"), true);
     assert.equal(await evaluate("document.getElementById('lend-prediction-field').checkVisibility()"), true);
-    await choose('prediction', id === 'supply' ? 'earn' : 'same');
+    await choose('prediction', id === 'supply' ? 'more' : 'same');
     assert.equal(await evaluate("document.getElementById('lend-assessment').hidden"), false);
     assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), false);
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
-    assert.deepEqual(await evaluate("['reason', 'application'].map(key => document.querySelector('input[name=\"lend-' + key + '\"]:checked').value)"), [reason, application]);
+    assert.equal(await text('lend-feedback-title'), done);
+    assert.equal(await evaluate("document.querySelector('input[name=lend-application]:checked').value"), application);
     assert.equal(await stage(), questionStage, 'Choosing a prediction must not reset the explored scene.');
     await click('lend-reveal');
     assert.match(await text('lend-prediction-feedback'), /^Your prediction matches/);
@@ -136,9 +150,10 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
       await navigate(base + 'lending.html#lesson=' + id);
       if (id === 'borrow') {
         await click('lend-reveal');
+        await choose('application', 'liquidatable'); await click('lend-check');
         assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
-        assert.equal(await text('lend-application-evidence-value-2'), '6.25%');
-        assert.ok(await evaluate("document.getElementById('lend-application-evidence').getBoundingClientRect().width<=innerWidth"));
+        assert.equal(await text('lend-answer-evidence-value-4'), '6.25%');
+        assert.ok(await evaluate("document.getElementById('lend-answer-evidence').getBoundingClientRect().width<=innerWidth"));
       }
       await evaluate("document.querySelector('.scene-jump > summary').click()");
       const count = await evaluate("document.querySelectorAll('.scene-jump [data-stage]').length");
