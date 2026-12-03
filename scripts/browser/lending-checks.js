@@ -136,9 +136,9 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   assert.equal(await evaluate("document.getElementById('loan-days').value"), '30');
   assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"), oldLiquidity);
   await click('lending-nav-learn'); await settle(evaluate);
-  assert.equal(await text('lend-number'), 'LENDING 4 OF 4', 'Learn resumes the lesson that was open.');
+  assert.equal(await text('lend-number'), 'LESSON 4 OF 4', 'Learn resumes the lesson that was open.');
   await navigate(base + 'lending.html#learn');
-  assert.equal(await text('lend-number'), 'LENDING 4 OF 4', 'The current lesson also survives a reload.');
+  assert.equal(await text('lend-number'), 'LESSON 4 OF 4', 'The current lesson also survives a reload.');
   assert.equal(await evaluate("document.querySelector('.topic-current').tagName"), 'SPAN', 'The selected topic cannot silently change mode.');
   await navigate(base + 'lending.html#lesson=conditions');
   let loaded = nextEvent('Page.loadEventFired');
@@ -147,7 +147,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   loaded = nextEvent('Page.loadEventFired');
   await evaluate("document.querySelector('.topic-nav a[href=\"lending.html#learn\"]').click()");
   await loaded;
-  assert.equal(await text('lend-number'), 'LENDING 3 OF 4', 'Switching learning topics preserves the lending lesson.');
+  assert.equal(await text('lend-number'), 'LESSON 3 OF 4', 'Switching learning topics preserves the lending lesson.');
   await navigate(base + 'liquidity.html#range-lab'); await fill('cl-future', '2350');
   loaded = nextEvent('Page.loadEventFired');
   await evaluate("document.querySelector('.topic-nav a[href^=\"lending.html\"]').click()");

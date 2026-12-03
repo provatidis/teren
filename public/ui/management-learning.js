@@ -84,8 +84,8 @@ export function initManagementLearning() {
     if(!lesson.reasons.some(([value])=>value===draft.reason))draft.reason='';
     if(!application.choices.some(([value])=>value===draft.application))draft.application='';
     $('learn-page-title').textContent=MANAGEMENT_CHAPTER;$('learn-page-subtitle').textContent='Explore Uniswap v3-style price ranges after the essentials. All values are supplied; explain what they mean.';
-    document.title=lesson.short+' · Teren Learn';$('learn-route-note').hidden=true;
-    $('manage-number').textContent='RANGE CHOICES '+(MANAGEMENT_IDS.indexOf(id)+1)+' OF 3';$('manage-title').textContent=lesson.title;
+    document.title=lesson.short+' · Liquidity lessons · Teren';$('learn-route-note').hidden=true;
+    $('manage-number').textContent='LESSON '+(MANAGEMENT_IDS.indexOf(id)+1)+' OF 3';$('manage-title').textContent=lesson.title;
     $('manage-adds').textContent='Uniswap v3-style · '+lesson.adds;$('manage-intro').textContent=lesson.intro;
     renderLessonSetup($('manage-setup'), managementLessonSetup(outcome));
     $('manage-prediction-question').textContent=presentation.prediction;$('manage-variation-label').textContent='Situation '+(draft.variant+1)+' of '+MANAGEMENT_VARIANTS;

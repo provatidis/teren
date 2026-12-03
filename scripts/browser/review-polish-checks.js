@@ -53,7 +53,32 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
   assert.ok(await evaluate("(top => top >= 0 && top < 260)(document.getElementById('learn-lesson-title').getBoundingClientRect().top)"));
   assert.equal(await text('learn-lesson-number'), 'LESSON 1 OF 7');
   await navigate(base + 'learn.html#lesson=final-challenge'); await settle(evaluate);
-  assert.equal(await text('learn-lesson-number'), 'FINAL CHALLENGE · 7 OF 7');
+  assert.equal(await text('learn-lesson-number'), 'LESSON 7 OF 7');
+  // One pattern in every chapter of every topic: "LESSON n OF N" above the lesson, the chapter and progress on the
+  // lesson menu, and "<lesson> · <topic> lessons · Teren" on the tab.
+  const shown = id => evaluate(`(e => e && e.checkVisibility() ? e.textContent.replace(/\\s+/g, ' ').trim() : null)(document.getElementById('${id}'))`);
+  const menu = selector => evaluate(`Array.from(document.querySelectorAll('${selector} > summary span:not(:has(*)):not(.learn-course-chevron), ${selector} > summary strong'), e => e.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
+  for (const [route, number, label, title, course, summary] of [
+    ['learn.html#lesson=fee-break-even', 'learn-lesson-number', 'LESSON 5 OF 7', 'Fees & break-even · Liquidity lessons · Teren', '#learn-course', 'All lessons | Essentials | n of 7 done'],
+    ['learn.html#manage=fee-tiers', 'manage-number', 'LESSON 2 OF 3', 'Fee tiers and APR · Liquidity lessons · Teren', '#learn-course', 'All lessons | Range choices | n of 3 done'],
+    ['learn.html#applied=between-samples', 'applied-number', 'LESSON 2 OF 3', 'Between checkpoints · Liquidity lessons · Teren', '#learn-course', 'All lessons | Recorded cases | n of 3 done'],
+    ['lending.html#lesson=borrow', 'lend-number', 'LESSON 2 OF 4', 'Borrow without counting it as profit · Lending lessons · Teren', '#lend-course', 'All lessons | Essentials | n of 4 done'],
+    ['lending.html#loop-lesson=stress', 'lend-number', 'LESSON 2 OF 3', 'Repeat and change conditions · Lending lessons · Teren', '#lend-course', 'All lessons | Borrowing loops | n of 3 done'],
+    ['lending.html#lst-lesson=discount', 'lend-number', 'LESSON 1 OF 1', 'A discount on wstETH · Lending lessons · Teren', '#lend-course', 'All lessons | wstETH discounts | n of 1 done'],
+    ['yield-learn.html#lesson=buyers', 'yl-number', 'LESSON 2 OF 4', 'Why buy PT or YT? · Yield trading lessons · Teren', '#yl-course', 'All lessons | n of 4 done'],
+  ]) {
+    await navigate(base + route); await settle(evaluate);
+    assert.equal(await shown(number), label, route);
+    assert.equal(await evaluate('document.title'), title, route);
+    // Earlier checks in this run may have finished lessons, so the count itself is not fixed.
+    assert.equal((await menu(course)).replace(/\b\d of /, 'n of '), summary, route);
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, route);
+  }
+  // The lab page names its mode on the tab too.
+  for (const [route, title] of [['liquidity.html#experiment', 'Liquidity lab · Teren'], ['liquidity.html#swap-sandbox', 'Liquidity lab · Teren'], ['liquidity.html#inspect', 'Inspect liquidity · Teren'], ['liquidity.html#historical-case', 'Inspect liquidity · Teren']]) {
+    await navigate(base + route); await settle(evaluate);
+    assert.equal(await evaluate('document.title'), title, route);
+  }
   await navigate(base + 'learn.html'); await settle(evaluate);
   assert.ok(await evaluate('scrollY') <= 1, 'The generic Learn entry retains its overview.');
   const entries = await evaluate("Array.from(document.querySelectorAll('.learn-entry-links a')).map(a=>({top:a.getBoundingClientRect().top,height:a.getBoundingClientRect().height}))");

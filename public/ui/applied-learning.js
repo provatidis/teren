@@ -203,8 +203,8 @@ export function initAppliedLearning() {
     if (!lesson.reasons.some(([value]) => value === draft.reason)) draft.reason = '';
     $('learn-page-title').textContent = APPLIED_CHAPTER;
     $('learn-page-subtitle').textContent = 'Apply Uniswap v3 liquidity mechanics to two verified historical cases. Predict, observe, explain and apply.';
-    document.title = lesson.short + ' · Teren Learn';
-    $('applied-number').textContent = 'APPLIED ' + (APPLIED_LESSONS.indexOf(lesson) + 1) + ' OF 3';
+    document.title = lesson.short + ' · Liquidity lessons · Teren';
+    $('applied-number').textContent = 'LESSON ' + (APPLIED_LESSONS.indexOf(lesson) + 1) + ' OF 3';
     $('applied-title').textContent = lesson.title; $('applied-adds').textContent = 'Uniswap v3 · Recorded case · ' + lesson.adds; $('applied-intro').textContent = lesson.intro;
     $('applied-reason-question').textContent = lesson.reasoning;
     $('applied-prediction-question').textContent = lesson.prediction;

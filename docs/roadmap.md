@@ -2,11 +2,21 @@
 
 These are current discussion priorities, not commitments to build every item. See [the changelog](../CHANGELOG.md) for release history.
 
-## Next lab iteration
+## Lesson questions
 
-The lab-risk release added the ETH/USDC loop liquidation event, visible price boundaries and clearer oracle assumptions. Release 1.43.0 adds exact LST targets, the flash-assisted construction ledger and a comparison of full WETH exits with retaining unsold wstETH after repayment. Borrowing rounds and older scenarios remain available. The LTV ceiling is an accounting constraint, not proof that a transaction can execute.
+Between 1.62.0 and 1.72.5 the seven liquidity essentials moved to one layout: the figure first, one prediction under it, the outcome played in place, then one question that takes the idea to a case the figure does not show. Each question was then reread for three faults: asking about the drawing or the evidence where the lesson is about a mechanism, answering itself, and giving the answer away by its form. [Unit tests](../test/question-form.test.js) now read every one of those questions, in every variation, for the faults the rereads found.
 
-Release 1.44.0 makes single-loan interest explicit and consistent across balances, health, responses and liquidation, with a time visual and preserved legacy simple-interest setups. Release 1.45.0 adds optional LP costs, an assumed **position** fee APR and duration, and a principal → fees → costs comparison with holding. It never multiplies a pool APR by concentration; trading activity and competing liquidity remain unestimated. Next, test whether these controls help users distinguish a required fee target from attainable earnings. An atomic ETH/USDC exit and fee-aware sandbox arbitrage are later candidates.
+The other eighteen lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, the four lending lessons, the three borrowing-loop lessons, the wstETH lesson and the four yield lessons. The four lending lessons come first. They have been reread, and nothing in them has changed yet. The other fourteen have not been reread; they follow the same way. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+
+## Labs
+
+Each liquidity essential now hands one question to a lab. Its link opens the lab beside the control that answers the question, and the lab shows the lesson’s question there. The swap sandbox shows the average price of a quote and what a position could withdraw beside what it put in. The full-range lab has a price slider beside the token amounts and a **Match holding** button. [The changelog](../CHANGELOG.md) records these changes from 1.69.0 to 1.72.5.
+
+The sandbox, the full-range lab and the range lab were walked as a reader arriving from a lesson. The width comparison, the lending labs and the yield lab have not had that walk. One candidate for it is a link from **Fee tiers and APR** to **Follow the fees**, where that lesson’s question about competing liquidity can be tried.
+
+Earlier lab work stands as released. The lab-risk release added the ETH/USDC loop liquidation event, visible price boundaries and clearer oracle assumptions. Release 1.43.0 added exact LST targets, the flash-assisted construction ledger and a comparison of full WETH exits with retaining unsold wstETH after repayment. Borrowing rounds and older scenarios remain available. The LTV ceiling is an accounting constraint, not proof that a transaction can execute.
+
+Release 1.44.0 made single-loan interest explicit and consistent across balances, health, responses and liquidation, with a time visual and preserved legacy simple-interest setups. Release 1.45.0 added optional LP costs, an assumed **position** fee APR and duration, and a principal → fees → costs comparison with holding. It never multiplies a pool APR by concentration; trading activity and competing liquidity remain unestimated. Still open from that work: test whether these controls help users distinguish a required fee target from attainable earnings. An atomic ETH/USDC exit and fee-aware sandbox arbitrage are later candidates.
 
 ## Yield trading
 
@@ -14,7 +24,7 @@ The [yield lessons](https://teren.sh/yield-learn.html) and [Split the yield](htt
 
 ## Learning depth
 
-The lessons keep Predict → Observe → Check, with conceptual questions and optional worked calculations. Applications include constructing an example where matching holding still leaves a dollar loss, explaining why a sale cost leaves debt unpaid, and reasoning about a further price move from a recorded token mix. Next, use the [observation plan](learning.md#observation-plan): ask learners to explain an unfamiliar variation and note which hints they need before extending the patterns. [Learning design](learning.md) describes the current questions and visual interactions.
+Outside the liquidity essentials, the lessons keep Predict → Observe → Check, with two conceptual questions and optional worked calculations. The seven liquidity essentials ask one prediction and one question (see [Lesson questions](#lesson-questions)). Applications include constructing an example where matching holding still leaves a dollar loss, explaining why a sale cost leaves debt unpaid, and reasoning about a further price move from a recorded token mix. Next, use the [observation plan](learning.md#observation-plan): ask learners to explain an unfamiliar variation and note which hints they need before extending the patterns. [Learning design](learning.md) describes the current questions and visual interactions.
 
 The optional wstETH walkthrough covers debt repaid, collateral removed and the liquidation bonus. The first lending lesson stays focused on supply.
 
@@ -30,6 +40,7 @@ Candidates for a later release are an explicit utilization-to-rate experiment an
 
 - Shareable recorded-case cards, with the period, benchmark, exclusions and link to reproducible evidence. Extend the current hypothetical sharing and record exports rather than adding a monitoring dashboard.
 - Broader position discovery, chain coverage and lifetime accounting. Treat these as separately scoped work; a snapshot cannot establish acquisition cost or complete position PnL.
+- A way to reset lesson progress. Progress is saved in this browser, and today it can only be cleared with the browser’s own site data. Not decided.
 - Historical fee estimates for editable ranges. Require swap/path and changing-liquidity evidence; a single snapshot or hourly price series is insufficient. Keep this separate from the fixed-price fee allocation experiment.
 
 ## Before expanding
