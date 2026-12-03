@@ -198,9 +198,11 @@ export async function checkMobileLearning({ evaluate, click, fill, text, navigat
   assert.equal(await text('learn-feedback-title'),'Lesson 6 done.');
     assert.equal(await text('learn-current-chapter'), 'Essentials');
     assert.equal(await text('learn-current-progress'), await text('learn-progress-count'));
-    assert.equal(await evaluate('document.activeElement.id'), 'learn-feedback');
+    // A right answer stays with its explanation; the done box and the next lesson follow below it.
+    assert.equal(await evaluate('document.activeElement.id'), 'learn-applications-feedback');
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-    assert.ok(await evaluate("(()=>{const r=document.getElementById('learn-next').getBoundingClientRect();return r.top>=document.querySelector('.topbar').getBoundingClientRect().bottom&&r.bottom<=innerHeight})()"), 'The next exercise is visible with its feedback.');
+    assert.ok(await evaluate("(()=>{const r=document.getElementById('learn-applications-feedback-title').getBoundingClientRect();return r.top>=document.querySelector('.topbar').getBoundingClientRect().bottom&&r.bottom<=innerHeight})()"), 'The verdict on a right answer is on screen.');
+    assert.ok(await evaluate("document.getElementById('learn-feedback').compareDocumentPosition(document.getElementById('learn-applications-feedback')) & Node.DOCUMENT_POSITION_PRECEDING"), 'The done box follows the answer.');
 
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'),true);
   await navigate(base + 'liquidity.html');

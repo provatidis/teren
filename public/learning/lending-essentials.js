@@ -70,12 +70,12 @@ export const LENDING_LESSONS = [
         ['You owe', formatTokenQuantity(application.input.borrow, 2) + ' USDC'],
         ['ETH value after the fall', '$' + formatTokenQuantity(application.result.end.collateralValue, 2)],
         ['Counted as backing (' + application.input.threshold + '%)', '$' + formatTokenQuantity(application.countedBacking, 2)],
-        ['ETH price after the fall', '$' + formatTokenQuantity(application.input.future, 2)],
         ['Fall that reaches the boundary', formatTokenQuantity(application.priceFallPercent, 2) + '%'],
       ],
       priceMargin: {
         startPrice: application.input.start,
         boundaryPrice: application.result.end.boundaryPrice,
+        laterPrice: application.input.future, laterLabel: 'Price after the fall',
         label: 'ETH price and liquidation boundary',
       },
       note: 'No interest accrues here. USDC stays at $1, and the collateral rules stay unchanged.',

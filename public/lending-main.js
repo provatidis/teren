@@ -3,6 +3,7 @@ import { initPageAccess } from './ui/page-access.js';
 import { initMotion } from './ui/motion.js';
 import { initLending } from './ui/lending.js';
 import { initLendingLearning } from './ui/lending-learning.js';
+import { initProgressReset } from './ui/progress-reset.js';
 import { initBorrowingLoops } from './ui/borrowing-loops.js';
 import { initLoopLiquidation } from './ui/loop-liquidation.js';
 import { initLSTLoops } from './ui/lst-loops.js';
@@ -17,11 +18,12 @@ const loanLab = initLending();
 const loopLab = initBorrowingLoops({ initLiquidation: initLoopLiquidation });
 const lstLab = initLSTLoops();
 const learning = initLendingLearning();
+initProgressReset();
 let lastExperimentView = null;
 const discountLesson = '#lst-lesson=discount';
 const chapterTitles = { essentials: 'Lending essentials', loops: 'Borrowing loops', lst: 'Correlated-asset loops' };
 const chapterDescriptions = {
-  essentials: 'Supply, borrow, change conditions and compare responses. Open any lesson; no calculations required.',
+  essentials: 'Supply, borrow, change conditions and compare responses. Open any lesson.',
   loops: 'Build a loop, change conditions, then explore unwinding. No calculations required.',
   lst: 'Follow a wstETH market discount through a WETH loan.',
 };

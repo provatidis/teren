@@ -90,11 +90,14 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
       assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true, 'One question: its own feedback says what to review.');
       assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), false);
       assert.ok(await evaluate("document.getElementById('lend-answer-evidence').compareDocumentPosition(document.getElementById('lend-application-choices-feedback')) & Node.DOCUMENT_POSITION_PRECEDING"), 'The panel follows the feedback.');
-      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-answer-evidence dd')).map(value=>value.textContent)"), ['7,500 USDC', '$9,000', '$7,200', '$1,800', '6.25%']);
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-answer-evidence dd')).map(value=>value.textContent)"), ['7,500 USDC', '$9,000', '$7,200', '6.25%']);
       assert.match(await text('lend-answer-evidence'), /1,875/);
       assert.match(await text('lend-answer-evidence'), /2,000/);
       assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-track').style.getPropertyValue('--price-boundary')"), '93.75%');
-      assert.match(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-margin').textContent"), /Liquidation boundary: \$1,875\.00 Starting price: \$2,000\.00/);
+      // The question's own price is on the picture, past the boundary.
+      assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-track').style.getPropertyValue('--price-later')"), '90%');
+      assert.ok(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-later').getBoundingClientRect().left < document.querySelector('#lend-answer-evidence .learn-price-boundary').getBoundingClientRect().left"));
+      assert.match(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-margin').textContent"), /Price after the fall: \$1,800\.00 Liquidation boundary: \$1,875\.00 Starting price: \$2,000\.00/);
       assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-price-track').getAttribute('aria-hidden')"), 'true', 'The decorative bar has equivalent readable price labels.');
       assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-explore').textContent"), 'Try a lower loan amount in the lab ↗');
       assert.deepEqual(await evaluate("(() => { const link = document.querySelector('#lend-answer-evidence .learn-explore'); const p = new URLSearchParams(new URL(link.href).hash.slice(1)); return [link.target, ...['borrow','start','future','days','maxLTV','threshold'].map(key=>Number(p.get(key)))]; })()"), ['_blank', 7500, 2000, 1800, 0, 75, 80]);
@@ -152,7 +155,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
         await click('lend-reveal');
         await choose('application', 'liquidatable'); await click('lend-check');
         assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
-        assert.equal(await text('lend-answer-evidence-value-4'), '6.25%');
+        assert.equal(await text('lend-answer-evidence-value-3'), '6.25%');
         assert.ok(await evaluate("document.getElementById('lend-answer-evidence').getBoundingClientRect().width<=innerWidth"));
       }
       await evaluate("document.querySelector('.scene-jump > summary').click()");

@@ -1,6 +1,6 @@
 # Review status, evidence gaps and limitations
 
-Assessed against **Teren 1.72.7, 3 December 2026**. This maintainer assessment draws on the implementation, committed records and automated checks. This update re-read the seven liquidity essentials, the lab links they hand off to, the swap sandbox and the four lending lessons. The sections on recorded evidence and yield trading, and on the lending and loop models and labs, stand as assessed at 1.55.0 and were not re-read for this update.
+Assessed against **Teren 1.72.8, 3 December 2026**. This maintainer assessment draws on the implementation, committed records and automated checks. This update re-read the seven liquidity essentials, the lab links they hand off to, the swap sandbox and the four lending lessons. The sections on recorded evidence and yield trading, and on the lending and loop models and labs, stand as assessed at 1.55.0 and were not re-read for this update.
 
 [Project overview](../README.md) · [Models](models.md) · [Learning and observation plan](learning.md) · [Roadmap](roadmap.md) · [Historical reviews](review-history.md)
 

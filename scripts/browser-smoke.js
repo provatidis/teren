@@ -1,5 +1,6 @@
 import { checkLPEconomics } from './browser/lp-economics-checks.js';
 import { checkHomeProgress } from './browser/home-progress-checks.js';
+import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
@@ -339,6 +340,11 @@ try {
     await checkBorrowingLoops({ evaluate, click, fill, text, navigate, base, call });
     await checkVisualLessonPilots({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLessonFeedback({ evaluate, click, fill, text, navigate, reload, base, call });
+    assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
+  }
+  if (process.env.BROWSER_CHECKS === 'reset') {
+    await checkProgressReset({ evaluate, navigate, reload, base, call, nextEvent });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -836,6 +842,7 @@ try {
   await checkFeeContext({ evaluate, click, fill, text, navigate, base, call, nextEvent });
   await checkPredictions({ evaluate, click, text, navigate, reload, base, call });
   await checkLessonFeedback({ evaluate, click, fill, text, navigate, reload, base, call });
+  await checkProgressReset({ evaluate, navigate, reload, base, call, nextEvent });
   await checkExperiencedExperiments({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkMatchedComparison({ evaluate, click, fill, text, navigate, base, call, nextEvent, downloadFile });
   await checkWidthComparison({ evaluate, click, fill, text, navigate, reload, base, call });

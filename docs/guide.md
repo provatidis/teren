@@ -61,6 +61,10 @@ Clicking a same-tab Learn or Lending link temporarily retains valid liquidity ca
 
 In visual lessons, **Explain the question outcome** (or the explanation button naming a price or action) opens the original example’s explanation while leaving your explored diagram in place. **Show the outcome again** explicitly returns the diagram to the question. A revealed lesson also restores that question’s observation on reload. Revising a prediction preserves later answers and feedback; changing the actual question setup can clear answers that no longer apply.
 
+After you check an answer, the page stays with that answer and its explanation, right or wrong. When the lesson is done, the hint and the check button go, and the done box with the next lesson follows below.
+
+**Reset progress** is at the foot of each topic’s **All lessons** menu. It asks first, then clears your answers and done marks in that topic’s lessons only: thirteen in Liquidity, eight in Lending, four in Yield trading. The other topics, your saved experiments, your working drafts and the sandbox are not touched. The page then reopens on the topic’s first lesson. Other tabs showing that topic’s lessons reload themselves. A tab your browser has suspended can miss this and save its old answers again when you return to it.
+
 ## Lending: supply, borrow, change conditions, respond
 
 Open [the lending lab](https://teren.sh/lending.html#experiment) directly or start with [the first lesson](https://teren.sh/lending.html#lesson=supply). The four lessons add one idea at a time; every lesson can also be opened directly. Each asks one prediction before its figure and one question after it. Predictions are ungraded, and a prediction that differs from the result is told what it would need to be true. The question after the figure completes the lesson. None asks you to type or round a number; the second lesson’s turns on taking 80% of a stated value. Optional reading links to primary sources.

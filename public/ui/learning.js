@@ -423,9 +423,12 @@ export function initLearning() {
     updateProgress();
     if (save) {
       persist();
+      // Right or not, the reader stays with the answer and its explanation, and the
+      // done box follows below. In the challenge a right answer with an unfinished
+      // setup goes to the setup's feedback instead.
       if (!check.demonstration && check.application) {
         taskFeedback.focus({ preventScroll: true }); taskFeedback.scrollIntoView({ block: 'center', behavior: 'instant' });
-      } else focusLearningFeedback('learn');
+      } else focusLearningFeedback('learn', true);
     }
   }
   // The figure is already on screen: keep it there while the outcome plays, and
