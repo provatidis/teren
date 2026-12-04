@@ -59,7 +59,7 @@ export function createLSTDiscountScene(stages, prediction, onStage) {
     health.append(node('span', 'Health factor'), ' ', node('strong', healthLabel(balance.healthFactor)));
     const eligible = balance.status === 'eligible';
     figure.dataset.state = balance.status;
-    const note = eligible ? 'Eligible for liquidation below 1. These balances are before any liquidation.'
+    const note = eligible ? 'Below 1 the loan can be liquidated. These balances are before any liquidation.'
       : 'Above the liquidation boundary of 1.';
     figure.replaceChildren(caption, prices, sale, debt, equity, health, node('p', note, 'discount-status'));
     onStage(stage.href, stageLabels[key]);
@@ -74,17 +74,7 @@ export function createLSTDiscountScene(stages, prediction, onStage) {
   };
 }
 
-export function renderLSTMarketFollowup(container, stage, liquidations) {
-  const balance = stage.result.end;
-  const heading = node('h4', 'With the market-price lender');
-  const copy = node('p', 'The sale value is still ' + weth(balance.collateralValue) + ' and the debt is still ' +
-    weth(balance.debt) + '. The lender now counts ' + weth(balance.oraclePrice) + ' per wstETH. The health factor falls to ' +
-    healthLabel(balance.healthFactor) + ', below the liquidation boundary.');
-  const lab = node('a', 'Explore the market-price loan in Experiment ↗', 'learn-explore');
-  lab.href = stage.href;
-  lab.target = '_blank';
-  lab.rel = 'noopener noreferrer';
-  const comparison = node('div', undefined, 'learn-question-evidence');
-  comparison.append(heading, copy, lab);
-  container.replaceChildren(comparison, liquidationWalkthrough(liquidations));
+// After the lesson is done: one optional liquidation at the second lender.
+export function renderLSTLiquidationPanel(container, copy, scenario) {
+  container.replaceChildren(liquidationWalkthrough(copy, scenario));
 }

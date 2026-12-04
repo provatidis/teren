@@ -10,7 +10,9 @@ In 1.72.7 the four lending lessons moved to the same format. They were reread fo
 
 In 1.72.9 the three borrowing-loop lessons followed. Two of their nine questions did real work as they stood. One of those was a “why” question, so in the first loop lesson it is the question that stays. The form checks read the loop questions too.
 
-The other eleven lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, the wstETH lesson and the four yield lessons. They have not been reread. They follow the same way, starting with the wstETH lesson. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+In 1.72.11 the optional wstETH lesson followed. Its “why” question repeated the loops chapter and became one sentence. Its second question had printed its own answer above the choices; it now asks what a discount can do at a lender that reads the market price.
+
+The other ten lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, and the four yield lessons. They have not been reread. They follow the same way, starting with the yield lessons. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
 
 ## Labs
 

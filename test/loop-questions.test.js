@@ -85,7 +85,7 @@ test('lesson 3: repaying frees the next withdrawal, and a lower price makes the 
   const spare = (result.end.collateralValue - result.end.debt / (input.threshold / 100)) / input.future;
   assert.ok(withdraw.amount < spare && spare < lower.neededTokens);
   close(withdraw.amount, spare * .95);
-  assert.match(item.question, /Selling about 4\.4 ETH would repay the whole debt\. The loan lets less than that leave: this walkthrough withdraws 3\.70 ETH first\./);
+  assert.match(item.question, /Selling about 4\.4 ETH would raise enough USDC to repay the whole debt\. The loan lets less than that leave: this walkthrough withdraws 3\.70 ETH first\./);
   assert.deepEqual([fmt(lower.firstProceeds, 0), fmt(lower.debtAfterFirstRepayment, 0)], ['7,378', '1,357']);
   assert.equal(sell.position.debt, result.end.debt, 'Selling and holding the USDC leave the debt where it was.');
   assert.ok(repay.position.debt < result.end.debt);
@@ -124,6 +124,8 @@ test('lesson 3: repaying frees the next withdrawal, and a lower price makes the 
 test('lesson 3’s lab link opens the lower-price loop on its unwind', () => {
   const example = loopCase('unwind'), evidence = lesson('unwind').answerEvidence(example);
   assert.equal(evidence.explore.text, 'Step through the unwind at $1,500 in the lab ↗');
+  // The price control is two sections above the walkthrough, so the panel says where it is.
+  assert.equal(evidence.note, 'Opens the same loop at $1,500, on its unwind walkthrough. To try another price, change it under “Change conditions”, further up that page.');
   const link = new URL(evidence.explore.href, 'https://teren.sh/lending.html');
   assert.equal(link.pathname, '/lending.html');
   assert.equal(lessonLanding(link.search), 'unwind');

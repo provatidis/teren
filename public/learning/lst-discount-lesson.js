@@ -23,80 +23,117 @@ function liquidationView(scenario) {
 const start = stage(startingInput);
 const discount = stage({ ...startingInput, discount: 10 });
 const market = stage({ ...discount.input, oracleMode: 'market' });
+// The discount at which a sale pays the debt and nothing more. The lender's price has not moved.
+const nothingLeft = stage({ ...startingInput, discount: 25 });
 const liquidations = {
   withBonus: liquidationView(market),
-  zeroBonus: liquidationView(stage({ ...market.input, bonus: 0 })),
+  zeroBonus: stage({ ...market.input, bonus: 0 }),
 };
-const weth = value => formatTokenQuantity(value, 4) + ' WETH';
+const amount = (value, digits = 4) => formatTokenQuantity(value, digits);
+const weth = (value, digits) => amount(value, digits) + ' WETH';
+const percent = value => fmt(value, 0) + '%';
+
+const before = start.result.end, after = discount.result.end, second = market.result.end;
+const keptBefore = start.result.exit.cash, keptAfter = discount.result.exit.cash;
+const event = liquidations.withBonus.result.liquidation, plain = liquidations.zeroBonus.result.liquidation;
+const follows = ' follows buyers down, so a discount lowers its health factor. This ' + percent(discount.input.discount) + ' discount ';
+const crossed = 'from ' + fmt(before.healthFactor) + ' to ' + fmt(second.healthFactor) + ', and below 1 the loan can be liquidated.';
 
 export function lstDiscountCase(id = 'discount') {
   if (id !== 'discount') throw new RangeError('Choose the wstETH discount lesson.');
-  return { input: discount.input, result: discount.result, prediction: 'sale-only', stages: { start, discount, market }, liquidations };
+  return { input: discount.input, result: discount.result, prediction: 'sale-only', application: 'boundary',
+    stages: { start, discount, market }, nothingLeft, liquidations };
 }
 
-export function checkLSTDiscountUnderstanding(id, reason, application) {
+export function checkLSTDiscountUnderstanding(id, _reason, application) {
   if (id !== 'discount') throw new RangeError('Choose the wstETH discount lesson.');
-  const reasoning = reason === 'debt-fixed', transfer = application === 'health-only';
-  return { reasoning, application: transfer, passed: reasoning && transfer };
+  const right = application === 'boundary';
+  return { reasoning: true, application: right, passed: right };
 }
 
 export const LST_DISCOUNT_LESSON = {
   id: 'discount', short: 'A discount on wstETH', title: 'What is your wstETH worth when you close the loop?',
   adds: 'Compare two prices for the same collateral.',
-  intro: 'You started with 1 wstETH and borrowed WETH to buy more. You’re thinking of closing the loop. Your lender shows a health factor of ' + fmt(start.result.end.healthFactor) + '. What would a buyer pay for your wstETH?',
+  intro: 'wstETH wraps stETH, Lido’s staked ETH. In this example, 1 wstETH unwraps into ' + amount(startingInput.rate) +
+    ' stETH. Withdrawing ETH through Lido takes time. If you want WETH now, you sell at the price a buyer offers. You started with ' +
+    amount(startingInput.collateral) + ' wstETH and borrowed WETH to buy ' + amount(before.collateral - startingInput.collateral) +
+    ' more. Your lender shows a health factor of ' + fmt(before.healthFactor) + '.',
   setup: {
     title: 'Your open position',
     facts: [
-      ['Supplied to the lender', start.result.end.collateral + ' wstETH'],
-      ['WETH you owe', weth(start.result.end.debt)],
-      ['Starting market price', weth(start.result.end.marketPrice) + ' per wstETH'],
+      ['Supplied to the lender', before.collateral + ' wstETH'],
+      ['WETH you owe', weth(before.debt)],
+      ['Starting market price', weth(before.marketPrice) + ' per wstETH'],
     ],
-    action: 'Buyers now offer ' + discount.input.discount + '% less. Your lender keeps valuing each wstETH at its staking conversion value of ' + weth(start.result.end.oraclePrice) + '.',
+    action: 'Buyers now offer ' + discount.input.discount + '% less. Your lender keeps valuing each wstETH at its staking conversion value of ' + weth(before.oraclePrice) + '.',
     assumptions: 'No time passes. The token balances stay fixed. Assume zero trading costs, flash-loan fees and gas.',
   },
-  question: 'When buyers offer 10% less for wstETH, which number falls?',
+  question: 'Buyers now offer ' + percent(discount.input.discount) + ' less for your wstETH. Your lender still values each one at ' +
+    weth(after.oraclePrice) + '. What falls?',
+  // One, the other, then both: listed as written.
+  listedPredictions: true,
   predictions: [
-    ['sale-only', 'Only the amount of WETH you could sell the collateral for.'],
-    ['both', 'Both the sale proceeds and the health factor.'],
-    ['health-only', 'Only the health factor shown by the lender.'],
+    ['health-only', 'Your health factor.'],
+    ['sale-only', 'The WETH you would keep after selling and repaying.'],
+    ['both', 'Both.'],
   ],
-  finding: `The sale quote drops from ${weth(start.result.end.collateralValue)} to ${weth(discount.result.end.collateralValue)}. With the same lender price and debt, health factor stays at ${fmt(discount.result.end.healthFactor)}.`,
-  takeaway: 'The market sets what a sale brings in. The lender uses its own price source to decide when the loan can be liquidated.',
-  explanation: `If you close at the discounted price, ${weth(discount.result.end.debt)} still goes to repay the loan. You would keep ${weth(discount.result.exit.cash)}, down from ${weth(start.result.exit.cash)} at the original price.`,
+  finding: `The WETH you would keep. Buyers now offer ${weth(after.collateralValue)} for the four wstETH, down from ${amount(before.collateralValue)}, and you still owe ${amount(after.debt)}. ` +
+    `You would keep ${weth(keptAfter)} instead of ${amount(keptBefore)}. Your health factor stays at ${fmt(after.healthFactor)}, because the lender still counts ${weth(after.oraclePrice)} per wstETH.`,
+  takeaway: 'The discount applies to all four wstETH, and the debt does not shrink. So ' + percent(discount.input.discount) +
+    ' off the price takes ' + percent((keptBefore - keptAfter) / keptBefore * 100) + ' of what you would keep. A ' +
+    percent(nothingLeft.input.discount) + ' discount would leave you with zero WETH after repaying. Your health factor would still read ' +
+    fmt(nothingLeft.result.end.healthFactor) + '.',
+  explanation: `If you close at the discounted price, ${weth(after.debt)} still goes to repay the loan. You would keep ${weth(keptAfter)}, down from ${weth(keptBefore)} at the original price.`,
   pitfall: 'Unwrapping wstETH gives you stETH. To repay this loan you still need WETH.',
-  reasoning: 'The market price falls 10%. Why does the WETH you would keep after repayment fall by more than 10%?',
-  reasons: [
-    ['debt-fixed', 'All four wstETH sell for less, and you still owe the same WETH.'],
-    ['debt-grows', 'The lender adds WETH to your debt to cover the drop in the collateral price.'],
-    ['second-discount', 'The discount applies again when you repay the WETH you borrowed.'],
-  ],
-  reasonFeedback: {
-    'debt-fixed': 'All four wstETH sell for less. You absorb that whole drop in the smaller amount left over after repaying the loan.',
-    'debt-grows': 'You borrowed WETH and still owe ' + weth(discount.result.end.debt) + '. The drop comes from what the four wstETH would sell for.',
-    'second-discount': 'Repayment is in WETH. Once the collateral sale gives you WETH, paying back the loan requires no second swap.',
-  },
-  applicationLabel: 'The lender changes its price source',
-  applicationContext: 'Keep the discounted market quote. Imagine the lender now uses that quote to value your collateral. Its health factor reads ' + fmt(market.result.end.healthFactor) + '. No tokens have moved.',
-  applicationQuestion: 'What changes as soon as the lender uses the market price?',
+  applicationLabel: 'The same loan at a market-price lender',
+  applicationContext: 'Back at the ' + percent(discount.input.discount) + ' discount. A second lender values wstETH at what buyers offer for it. You have the same loan there: ' +
+    amount(second.collateral) + ' wstETH supplied, ' + weth(second.debt) + ' owed. Before the discount it showed a health factor of ' +
+    fmt(before.healthFactor) + ' too.',
+  applicationQuestion: 'What can a discount do at the second lender that it cannot do at the first?',
   applications: [
-    ['health-only', 'The loan becomes eligible for liquidation. The market still offers the same WETH.'],
-    ['quote-falls', 'The loan becomes eligible for liquidation and the sale quote drops again.'],
-    ['balance-covers', 'The loan stays above its boundary because the sale quote still covers the debt.'],
+    ['boundary', 'Push the loan below its liquidation boundary.'],
+    ['offer', 'Lower what buyers offer for your wstETH.'],
+    ['nothing', 'Nothing. The wstETH and the debt are the same.'],
   ],
-  applicationFeedback: 'The lender’s new price puts health factor below 1. The market already reflected the discount.',
+  applicationFeedback: 'The second lender’s count' + follows + 'is already enough: the health factor falls ' + crossed,
   applicationFeedbackByChoice: {
-    'health-only': 'The same four wstETH are still quoted at ' + weth(market.result.end.collateralValue) + '. The lender now allows liquidation. Seizing collateral would take a separate transaction.',
-    'quote-falls': 'Buyers were already offering the discounted price. Changing which price the lender reads changes the loan’s eligibility and leaves that offer in place.',
-    'balance-covers': 'The lender requires a cushion above the debt. Here its liquidation threshold is ' + market.input.threshold + '%, so even collateral worth more than the debt can cross the boundary.',
+    boundary: 'The second lender’s count' + follows + 'is already enough: the health factor falls ' + crossed + ' Buyers still offer the same ' +
+      weth(second.collateralValue) + ' for the four wstETH.',
+    offer: 'Buyers offer ' + weth(second.marketPrice) + ' per wstETH whichever lender holds it: ' + weth(second.collateralValue) +
+      ' for the four. What differs is the lender’s count. The second lender’s' + follows + 'takes it ' + crossed,
+    nothing: 'The wstETH and the debt are the same. The lender’s count is not. The second lender’s' + follows + 'takes it ' + crossed,
   },
-  hint: 'First follow what the buyer pays and what the lender is owed. Then check which price the lender uses for its health factor.',
-  accomplishment: 'You explained why a market discount can shrink your exit proceeds before the lender’s health factor moves.',
+  hint: 'The health factor uses the lender’s price. What happens to the second lender’s price when buyers offer less?',
+  accomplishment: 'You followed one discount through two prices. Which one a lender reads decides whether a discount can get your loan liquidated.',
+  // The answer's own loan, at the lender the question is about.
+  answerEvidence: () => ({
+    title: 'See it in the lab',
+    note: 'Opens this loan at the market-price lender.',
+    explore: { href: market.href, text: 'Open the market-price loan in the lab ↗' },
+  }),
+  // Optional, after the lesson is done: one liquidation at the second lender.
+  liquidation: {
+    summary: 'What if a liquidator acts?',
+    intro: 'A liquidator repays ' + percent(market.input.repayPercent) + ' of your debt for a ' + percent(market.input.bonus) +
+      ' bonus. The market and this lender both value each wstETH at ' + weth(second.marketPrice) + '.',
+    transfers: [
+      ['The liquidator pays the lender', weth(event.repay, 5)],
+      ['The liquidator takes from your collateral', amount(event.seized) + ' wstETH'],
+    ],
+    note: 'The collateral taken is worth ' + weth(event.marketValueTaken, 5) + '. Of that, ' + weth(event.repay, 5) +
+      ' clears debt. The other ' + weth(event.bonusAtOracle, 5) + ' is the liquidator’s bonus, and it is what the liquidation costs you. ' +
+      'With no bonus, the collateral taken would be worth exactly the debt it clears, and your position would still be worth ' +
+      weth(plain.remaining.net, 5) + ' after debt.',
+    link: 'Try a ' + percent(market.input.bonus) + ' bonus in the lab ↗',
+  },
   deeper: [
     'The conversion rate tells you how much stETH each wstETH represents. This example values each unit of that stETH at one WETH for the lender’s conversion-based price.',
-    'This hypothetical lender uses an ' + market.input.threshold + '% liquidation threshold. With the market price its health factor falls below 1. The lab stops the exit preview there. The sale quote still shows what the collateral is worth before any liquidation.',
+    'This hypothetical lender uses an ' + market.input.threshold + '% liquidation threshold. Where a loan is at or below its liquidation boundary, the lab stops the exit preview. The sale quote still shows what the collateral is worth before any liquidation.',
+    'Real lenders differ in which price they read for wstETH. A market’s documentation says which.',
   ],
   sources: [
     { title: 'Lido · What wstETH unwraps into', url: 'https://docs.lido.fi/contracts/wsteth/' },
+    { title: 'Lido · Two ways out: the withdrawal queue or a sale', url: 'https://lido.fi/how-lido-works/withdrawals' },
     { title: 'Aave · Health factor and liquidation eligibility', url: 'https://aave.com/help/borrowing/liquidations' },
   ],
 };

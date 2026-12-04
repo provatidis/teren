@@ -239,7 +239,7 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   async function runChecks() {
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lending-links') {
-    await checkLendingLessonHandoffs({ evaluate, navigate, reload, fill, click, text, base });
+    await checkLendingLessonHandoffs({ evaluate, navigate, reload, fill, click, text, call, base });
     await checkLendingShareLinks({ evaluate, click, fill, navigate, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Lending lesson handoffs or copied links');
     if (process.env.BROWSER_CHECKS === 'lending-links') return;

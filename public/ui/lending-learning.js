@@ -19,7 +19,7 @@ import { createLendingScene } from '../lib/lending-lesson-scenes.js';
 import { createLoanConditionScene } from '../lib/loan-condition-scene.js';
 import { createLoanResponseScene } from '../lib/loan-response-scene.js';
 import { createLoopStressScene } from '../lib/loop-stress-scene.js';
-import { createLSTDiscountScene, renderLSTMarketFollowup } from '../lib/lst-discount-scene.js';
+import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-discount-scene.js';
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningMetric, learningSources, focusLearningFeedback, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -45,8 +45,8 @@ export function initLendingLearning() {
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
   const visualLesson = () => foundationLesson() || chapter === 'lst' || chapter === 'loops' && ['build', 'stress', 'unwind'].includes(lesson?.id);
   const revealLabel = () => visualLesson() ? 'Explain the question outcome ↓' : 'Read the result ↓';
-  // The essentials and the borrowing loops ask one question after the figure.
-  // The wstETH lesson still asks two: why the result happened, then another case.
+  // Every lending lesson asks one question after its figure. A lesson that
+  // lists reasons would ask a second, "why" question before it.
   const oneQuestion = () => !lesson.reasons;
   const fresh = () => ({ prediction: '', reason: '', application: '', revealed: false, seed: newChoiceSeed() });
   function questionOutcome() {
@@ -156,7 +156,7 @@ export function initLendingLearning() {
     document.title = lesson.short + ' · Lending lessons · Teren';
     $('lend-number').textContent = 'LESSON ' + (index + 1) + ' OF ' + course.lessons.length;
     const discount = chapter === 'lst';
-    if (discount) renderLSTMarketFollowup($('lst-lesson-followup'), example.stages.market, example.liquidations);
+    if (discount) renderLSTLiquidationPanel($('lst-lesson-followup'), lesson.liquidation, example.liquidations.withBonus);
     else $('lst-lesson-followup').replaceChildren();
     $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' steps · Open any lesson';
     $('lend-own-question').href = course.experiment;

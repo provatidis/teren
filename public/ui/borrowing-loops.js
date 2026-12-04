@@ -316,16 +316,17 @@ export function initBorrowingLoops({ initLiquidation }) {
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
     : 'Working loop kept in this tab, separately from your single loan. Copy a link to keep or share it.';
   restore();
-  // A lesson about getting out opens the lab on the unwind, with its walkthrough open.
+  // A lesson about getting out opens the lab on the unwind walkthrough itself,
+  // open, with its first step on screen. The final balances sit above it.
   // The landing happens once: a reload keeps the reader where they were.
   if (lessonLanding() === 'unwind' && readLoopHash(location.hash).status === 'ready') {
     $('loop-unwind-visual').open = true; refreshFlow('unwind');
     const landed = new URL(location.href); landed.searchParams.delete('show');
     history.replaceState(history.state, '', landed.pathname + landed.search + landed.hash);
     requestAnimationFrame(() => {
-      const title = $('loop-unwind-title');
-      title.focus({ preventScroll: true });
-      title.closest('section').scrollIntoView({ block: 'start', behavior: 'instant' });
+      const walkthrough = $('loop-unwind-visual-summary');
+      walkthrough.focus({ preventScroll: true });
+      walkthrough.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   }
   for (const key of keys) $('loop-' + key).addEventListener(key === 'interestMode' ? 'change' : 'input', () => render(true));

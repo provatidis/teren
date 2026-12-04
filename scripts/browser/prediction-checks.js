@@ -83,9 +83,8 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
           assert.ok(label.trim().length > 4, route + ': name the next situation');
           assert.doesNotMatch(label, /APPLY|THOUGHT EXPERIMENT|CHANGE THE SITUATION/);
         }
-        // The lending essentials and the borrowing loops ask one question after the figure too; wstETH still asks two.
-        if (/^lending\.html#(loop-)?lesson=/.test(route)) assert.equal(await evaluate("[...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length"), 1, route + ': one question follows the figure');
-        else if (prefix === 'lend') assert.equal(await evaluate("[...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length"), 2, route + ': a “why” question and another case');
+        // Every lending lesson asks one question after the figure: the essentials, the loops and the wstETH lesson.
+        if (prefix === 'lend') assert.equal(await evaluate("[...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length"), 1, route + ': one question follows the figure');
         const evidenceFits = await evaluate(`Array.from(document.querySelectorAll('.learn-question-evidence')).filter(el => el.checkVisibility()).every(el => {
           const box = el.getBoundingClientRect();
           return box.left >= 0 && box.right <= innerWidth && !!document.getElementById(el.getAttribute('aria-labelledby'))?.textContent;

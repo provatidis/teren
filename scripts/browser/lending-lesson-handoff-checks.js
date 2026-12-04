@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readLoanHash } from '../../public/lib/lending-links.js';
 import { readLoopHash } from '../../public/lib/loop-links.js';
 
-export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, fill, click, base }) {
+export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, fill, click, call, base }) {
   const lab = base + 'lending.html';
   const resumeKey = 'teren-experiment-location-v1';
   const draftKeys = ['teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1'];
@@ -87,25 +87,39 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
     assert.deepEqual([unwind.searchParams.get('show'), readLoopHash(unwind.hash).input.future, readLoopHash(unwind.hash).input.rounds], ['unwind', 1500, 3]);
     await navigate(unwind.href);
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    // "Step through the unwind" lands where the stepping starts: the walkthrough's
+    // heading under the fixed bars, and its first action on the same screen.
     const landing = () => evaluate(`(() => {
-      const section = document.getElementById('loop-unwind-title').closest('section').getBoundingClientRect();
-      return { view: document.body.dataset.lendingView, focus: document.activeElement.id, open: document.getElementById('loop-unwind-visual').open,
-        onScreen: section.top >= 0 && section.top < innerHeight / 2, steps: document.getElementById('loop-unwind-caption').textContent,
+      const walk = document.getElementById('loop-unwind-visual');
+      const summary = document.getElementById('loop-unwind-visual-summary').getBoundingClientRect();
+      const first = Array.from(walk.querySelectorAll('button')).find(button => /^Show /.test(button.textContent));
+      return { view: document.body.dataset.lendingView, focus: document.activeElement.id, open: walk.open,
+        onScreen: summary.top >= 0 && summary.top < innerHeight / 2, firstAction: first.textContent,
+        actionOnScreen: first.getBoundingClientRect().bottom <= innerHeight, steps: document.getElementById('loop-unwind-caption').textContent,
         left: document.getElementById('loop-unwind-eth').textContent, walkthrough: document.getElementById('loop-unwind-flow').textContent.length > 100 };
     })()`);
-    assert.deepEqual(await landing(), { view: 'loops', focus: 'loop-unwind-title', open: true, onScreen: true, steps: 'Show the 3 unwind steps', left: '3.51354 ETH', walkthrough: true },
-      'The lab opens on the unwind, with its walkthrough open and the lesson’s figures in it.');
+    const landed = { view: 'loops', focus: 'loop-unwind-visual-summary', open: true, onScreen: true, firstAction: 'Show withdrawal →',
+      actionOnScreen: true, steps: 'Show the 3 unwind steps', left: '3.51354 ETH', walkthrough: true };
+    assert.deepEqual(await landing(), landed, 'The lab opens on the unwind walkthrough, open, with its first action on screen.');
+    await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await navigate(unwind.href);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.deepEqual(await landing(), landed, 'On a phone the first action is on the screen the reader lands on.');
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await navigate(unwind.href);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
     // The landing happens once. A reload leaves the walkthrough closed and focus where the page puts it.
     assert.equal(await evaluate('location.search'), '?from=lesson', 'The landing marker leaves the address.');
     await reload();
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    assert.deepEqual(await evaluate("[document.body.dataset.lendingView, document.activeElement.id === 'loop-unwind-title', document.getElementById('loop-unwind-eth').textContent]"),
+    assert.deepEqual(await evaluate("[document.body.dataset.lendingView, document.activeElement.id === 'loop-unwind-visual-summary', document.getElementById('loop-unwind-eth').textContent]"),
       ['loops', false, '3.51354 ETH'], 'A reload keeps the lesson’s loop and does not land again.');
     await checkIsolated(unwind, 'loop-future', '1500', '1300');
     // The same loop from an ordinary link opens at the top, as every loop link did before.
     await navigate(lab + '?from=lesson' + unwind.hash);
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
-    assert.deepEqual(await evaluate("[document.activeElement.id === 'loop-unwind-title', document.getElementById('loop-unwind-visual').open, scrollY]"), [false, false, 0]);
+    assert.deepEqual(await evaluate("[document.activeElement.id === 'loop-unwind-visual-summary', document.getElementById('loop-unwind-visual').open, scrollY]"), [false, false, 0]);
     await navigate(personal);
     assert.equal(await value('loan-borrow'), '4132');
     assert.equal(await value('liquidation-bonusPercent'), '7');
