@@ -95,6 +95,12 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
     })()`);
     assert.deepEqual(await landing(), { view: 'loops', focus: 'loop-unwind-title', open: true, onScreen: true, steps: 'Show the 3 unwind steps', left: '3.51354 ETH', walkthrough: true },
       'The lab opens on the unwind, with its walkthrough open and the lesson’s figures in it.');
+    // The landing happens once. A reload leaves the walkthrough closed and focus where the page puts it.
+    assert.equal(await evaluate('location.search'), '?from=lesson', 'The landing marker leaves the address.');
+    await reload();
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.deepEqual(await evaluate("[document.body.dataset.lendingView, document.activeElement.id === 'loop-unwind-title', document.getElementById('loop-unwind-eth').textContent]"),
+      ['loops', false, '3.51354 ETH'], 'A reload keeps the lesson’s loop and does not land again.');
     await checkIsolated(unwind, 'loop-future', '1500', '1300');
     // The same loop from an ordinary link opens at the top, as every loop link did before.
     await navigate(lab + '?from=lesson' + unwind.hash);

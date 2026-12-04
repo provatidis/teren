@@ -23,8 +23,8 @@ let lastExperimentView = null;
 const discountLesson = '#lst-lesson=discount';
 const chapterTitles = { essentials: 'Lending essentials', loops: 'Borrowing loops', lst: 'Correlated-asset loops' };
 const chapterDescriptions = {
-  essentials: 'Supply, borrow, change conditions and compare responses. Open any lesson.',
-  loops: 'Build a loop, change conditions, then explore unwinding. No calculations required.',
+  essentials: 'Supply, borrow, change conditions and compare responses.',
+  loops: 'Build a loop, change conditions, then explore unwinding.',
   lst: 'Follow a wstETH market discount through a WETH loan.',
 };
 

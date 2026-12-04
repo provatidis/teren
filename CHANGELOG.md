@@ -1,5 +1,11 @@
 # Release history
 
+## 1.72.10 · 2026-12-04
+
+- **“No calculations required” is gone.** The line stood under the liquidity lessons, in the borrowing-loops header and in one lesson’s footer. It described how the lessons were built, not what they teach.
+- The lending essentials header no longer says “Open any lesson” twice.
+- A lesson link that opens the loops lab on its unwind now lands once. A reload used to move keyboard focus back to the unwind heading; it now keeps the reader where they were.
+
 ## 1.72.9 · 2026-12-04
 
 - **The three borrowing-loop lessons ask one question after the figure.** Each now has one prediction before its figure and one question after it, as the liquidity and lending essentials do. Of the nine old questions, two did real work as they stood. The others were answered by a table, a setup line or an explanation above them, or by their own wording.

@@ -317,8 +317,11 @@ export function initBorrowingLoops({ initLiquidation }) {
     : 'Working loop kept in this tab, separately from your single loan. Copy a link to keep or share it.';
   restore();
   // A lesson about getting out opens the lab on the unwind, with its walkthrough open.
+  // The landing happens once: a reload keeps the reader where they were.
   if (lessonLanding() === 'unwind' && readLoopHash(location.hash).status === 'ready') {
     $('loop-unwind-visual').open = true; refreshFlow('unwind');
+    const landed = new URL(location.href); landed.searchParams.delete('show');
+    history.replaceState(history.state, '', landed.pathname + landed.search + landed.hash);
     requestAnimationFrame(() => {
       const title = $('loop-unwind-title');
       title.focus({ preventScroll: true });
