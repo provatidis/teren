@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.11 · 2026-12-04
+
+- **The wstETH lesson asks one question after the figure.** It had a prediction, a “why” question, a second question and a third inside its optional liquidation panel. It now has one prediction and one question, as the lending essentials and the borrowing loops do.
+- **The intro says what wstETH is and why it has two prices.** Unwrapping gives stETH, withdrawing ETH through Lido takes time, and a sale now happens at the price a buyer offers.
+- **The prediction** asks what falls when buyers offer 10% less: your health factor, the WETH you would keep after selling and repaying, or both. Under the figure the lesson gives the size: 10% off the price takes 40% of what you would keep. A 25% discount would leave nothing, with the health factor still at 1.10. The old “why” question asked for the reason, which the loops chapter already teaches.
+- **The question after the figure** takes the same loan to a second lender, one that values wstETH at what buyers offer, and asks what a discount can do there that it cannot do at the first. The old version printed the 0.99 health factor above its answers. The new one leaves it to the feedback: this 10% discount is already enough, and below 1 the loan can be liquidated. Buyers offer the same 4.5 WETH at either lender.
+- **“What if a liquidator acts?”** stays as an optional panel, shorter: one table, one lab link and one sentence for the zero-bonus case. It no longer asks a question of its own.
+- The figure’s note says “Below 1 the loan can be liquidated”, as the other lessons do. Go deeper no longer says what the second lender’s health factor does, and it adds that real lenders differ in which price they read. Sources add Lido’s page on its two ways out.
+- **Borrowing-loop lesson 3, three fixes.** Its first question says selling about 4.4 ETH would raise enough USDC to repay the debt; it used to say the sale would repay it, and the question turns on that difference. Its lab link now lands on the open walkthrough with the first step on screen; it used to land on the final balances above it. The panel under the answer says where the price control is.
+- Unit tests bind every figure in the wstETH lesson’s text to the model, and the question checks read its two questions.
+- Docs: the learning guide, the user guide, the roadmap, the review and the developer notes describe the lesson as it is now. Ten lessons still ask two questions; the yield lessons are next.
+
 ## 1.72.10 · 2026-12-04
 
 - **“No calculations required” is gone.** The line stood under the liquidity lessons, in the borrowing-loops header and in one lesson’s footer. It described how the lessons were built, not what they teach.

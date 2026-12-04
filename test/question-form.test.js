@@ -9,6 +9,7 @@ import { lendingCase, checkLendingUnderstanding } from '../public/models/lending
 import { LOOP_LESSONS } from '../public/learning/borrowing-loops.js';
 import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
 import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
+import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../public/learning/lst-discount-lesson.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -33,13 +34,23 @@ for (const lesson of LOOP_LESSONS) {
   loops.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: loopCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
   loops.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
 }
-const everyQuestion = [...asked, ...lending, ...loops];
+// The optional wstETH lesson, in the same shape. Its first question names two
+// things and then "Both", so its answers differ in length by what they name.
+const wsteth = [
+  { id: LST_DISCOUNT_LESSON.id, variant: 0, which: 'first', text: [LST_DISCOUNT_LESSON.question], choices: LST_DISCOUNT_LESSON.predictions,
+    right: lstDiscountCase().prediction, listed: LST_DISCOUNT_LESSON.listedPredictions === true, namesItsSubjects: true },
+  { id: LST_DISCOUNT_LESSON.id, variant: 0, which: 'second', text: [LST_DISCOUNT_LESSON.applicationContext, LST_DISCOUNT_LESSON.applicationQuestion],
+    choices: LST_DISCOUNT_LESSON.applications, listed: LST_DISCOUNT_LESSON.listedApplications === true,
+    right: LST_DISCOUNT_LESSON.applications.filter(([value]) => checkLSTDiscountUnderstanding('discount', '', value).passed).map(([value]) => value)[0] },
+];
+const everyQuestion = [...asked, ...lending, ...loops, ...wsteth];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
   assert.equal(asked.length, LESSON_IDS.length * VARIANTS * 2);
   assert.equal(lending.length, LENDING_LESSONS.length * 2);
   assert.equal(loops.length, LOOP_LESSONS.length * 2);
+  assert.equal(wsteth.length, 2);
   for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
@@ -81,7 +92,7 @@ test('the less-or-more questions list their answers in one order', () => {
 
 test('the right answer is never the longest by a wide margin', () => {
   // A right answer that is plainly longer than the others can be picked without reading them.
-  for (const item of everyQuestion) {
+  for (const item of everyQuestion.filter(item => !item.namesItsSubjects)) {
     const right = item.choices.find(([value]) => value === item.right)[1].length;
     const wrong = Math.max(...item.choices.filter(([value]) => value !== item.right).map(([, label]) => label.length));
     assert.ok(right - wrong <= 15, name(item) + ': the right answer is ' + (right - wrong) + ' characters longer than any other');
@@ -159,3 +170,11 @@ test('what a loop lesson says before its second question leaves that answer to t
   for (const copy of before('unwind')) assert.doesNotMatch(copy, /price fall|lower price|block/i, copy);
 });
 
+test('the wstETH lesson lists “one, the other, both” as written and shuffles its second question', () => {
+  const [first, second] = wsteth;
+  assert.deepEqual(first.choices.map(([, label]) => label), ['Your health factor.', 'The WETH you would keep after selling and repaying.', 'Both.']);
+  assert.equal(first.listed, true);
+  assert.equal(first.choices.findIndex(([value]) => value === first.right), 1, 'The right answer is not the first one listed.');
+  assert.equal(second.listed, false);
+  assert.equal(second.right, 'boundary');
+});

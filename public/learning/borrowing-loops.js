@@ -76,7 +76,7 @@ export const LOOP_LESSONS = [
     id: 'unwind', short: 'Explore unwinding', title: 'Collateral is not all available to sell at once',
     adds: 'Close the loan using the ETH in the loop.',
     intro: 'Your ETH is in the pool and your wallet is empty. The loan has to be repaid in USDC.',
-    question: 'Selling about 4.4 ETH would repay the whole debt. The loan lets less than that leave: this walkthrough withdraws 3.70 ETH first. After you sell it, what lets you withdraw more?',
+    question: 'Selling about 4.4 ETH would raise enough USDC to repay the whole debt. The loan lets less than that leave: this walkthrough withdraws 3.70 ETH first. After you sell it, what lets you withdraw more?',
     finding: 'Repaying. The sale brings 7,378 USDC, and paying it in cuts the debt to 1,357 USDC. Less debt needs less ETH behind it, so a second withdrawal can follow and clear the rest.',
     predictions: [['again', 'Nothing. You can withdraw again straight away.'], ['hold', 'Holding the USDC from the sale. It covers part of the debt.'], ['repaying', 'Repaying with that USDC. Less debt needs less ETH behind it.']],
     predictionNotes: {
@@ -102,7 +102,7 @@ export const LOOP_LESSONS = [
     hint: 'The debt is the same number of USDC. Ask how much ETH it takes to back it at each price.',
     answerEvidence: ({ application }) => ({
       title: 'See it in the lab',
-      note: 'Opens the same loop at $1,500, on its unwind walkthrough. Change the price there to see how the withdrawals change.',
+      note: 'Opens the same loop at $1,500, on its unwind walkthrough. To try another price, change it under “Change conditions”, further up that page.',
       explore: { href: 'lending.html?from=lesson&show=unwind' + loopHash(application.input), text: 'Step through the unwind at $1,500 in the lab ↗' },
     }),
     deeper: ['The preview withdraws at most 95% of the value available above health factor 1. It keeps the intermediate health factor above 1, sells at the selected price less the assumed swap loss, then repays. This 95% is a numerical teaching convention, not an Aave withdrawal parameter or a safety recommendation.', 'Some tools use a flash loan to repay first, release collateral, sell it and repay the flash loan in one transaction. The whole transaction must succeed or revert. This preview separates the actions so you can follow the balances; it does not simulate atomic execution.', 'It uses no flash loan or outside funds. It caps the illustration at 64 steps and never silently writes off unpaid debt. Gas, oracle changes, caps, liquidity limits, collateral-specific restrictions and competing liquidations are excluded.'],
