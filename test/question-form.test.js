@@ -6,6 +6,9 @@ import { lessonPrediction } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { LENDING_LESSONS } from '../public/learning/lending-essentials.js';
 import { lendingCase, checkLendingUnderstanding } from '../public/models/lending-lessons.js';
+import { LOOP_LESSONS } from '../public/learning/borrowing-loops.js';
+import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
+import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -23,12 +26,20 @@ for (const lesson of LENDING_LESSONS) {
   lending.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: lendingCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
   lending.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
 }
-const everyQuestion = [...asked, ...lending];
+// The three borrowing-loop lessons, in the same shape.
+const loops = [];
+for (const lesson of LOOP_LESSONS) {
+  const right = lesson.applications.filter(([value]) => checkLoopUnderstanding(lesson.id, '', value).passed).map(([value]) => value);
+  loops.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: loopCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
+  loops.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
+}
+const everyQuestion = [...asked, ...lending, ...loops];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
   assert.equal(asked.length, LESSON_IDS.length * VARIANTS * 2);
   assert.equal(lending.length, LENDING_LESSONS.length * 2);
+  assert.equal(loops.length, LOOP_LESSONS.length * 2);
   for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
@@ -109,5 +120,42 @@ test('what a lending lesson says before its second question leaves that answer t
   // Lesson 2 gives the rule and leaves the sum: the counted value appears only with the answer.
   for (const copy of before('borrow')) assert.doesNotMatch(copy, /7,200|6\.25|1,875/, copy);
   assert.match(before('borrow').join(' '), /80% liquidation threshold/);
+});
+
+test('the loop lessons ask one prediction and one question after the figure, with no “why” question', () => {
+  for (const lesson of LOOP_LESSONS) {
+    for (const key of ['reasoning', 'reasons', 'reasonFeedback']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
+    assert.equal(lesson.predictions.length, 3, lesson.id);
+    assert.equal(lesson.applications.length, 3, lesson.id);
+    assert.equal(lesson.applicationEvidence, undefined, lesson.id + ': no panel above a question shows its answer');
+  }
+});
+
+test('loop answers on a scale are listed in its order, and the rest are shuffled', () => {
+  const order = item => item.choices.map(([, label]) => label.replace(/[.,].*$/, ''));
+  assert.deepEqual(loops.filter(item => item.listed).map(item => item.id + ' ' + item.which), ['build first', 'stress first', 'unwind second']);
+  const [build, stress, unwind] = loops.filter(item => item.listed);
+  assert.deepEqual(order(build), ['It falls by $5', 'It stays the same', 'It rises by $5']);
+  assert.deepEqual(order(stress), ['About a quarter', 'About a third', 'About half']);
+  assert.deepEqual(order(unwind), ['Smaller', 'The same 3', 'Larger']);
+  // Listed as written, the right answer must not sit in one place every time.
+  assert.deepEqual([build, stress, unwind].map(item => item.choices.findIndex(([value]) => value === item.right)), [1, 2, 0]);
+  // The other three name steps, people or actions: no order to keep, so the page shuffles them.
+  for (const item of loops.filter(item => !item.listed)) assert.doesNotMatch(item.choices.map(([, label]) => label).join(' '), /^(Less|More|Smaller|Larger|It falls|It rises)\b/, name(item));
+});
+
+test('what a loop lesson says before its second question leaves that answer to the reader', () => {
+  // The lines a reader has passed by then: the text, and what the figure says at each step.
+  const before = id => {
+    const lesson = LOOP_LESSONS.find(item => item.id === id), flow = id === 'stress' ? null : loopFlowStages(loopCase(id).result, id);
+    return [lesson.intro, lesson.question, lesson.finding, ...Object.values(lesson.predictionNotes), lesson.takeaway, lesson.pitfall,
+      ...(id === 'stress' ? [lesson.explanation] : [flow.intro, flow.note, ...flow.stages.flatMap(stage => [stage.title, stage.copy])])];
+  };
+  // Lesson 1 asks when a fall starts to cost more. Nothing above may say it is the purchase.
+  for (const copy of before('build')) assert.doesNotMatch(copy, /costs? (you )?more|(once|after|when) you buy/i, copy);
+  // Lesson 2 asks who loses more dollars. Nothing above may say the debt adds none.
+  for (const copy of before('stress')) assert.doesNotMatch(copy, /friend|lose the same|whose money|not add to the loss/i, copy);
+  // Lesson 3 asks what a lower price does to a withdrawal. The old caution said a fall can block one.
+  for (const copy of before('unwind')) assert.doesNotMatch(copy, /price fall|lower price|block/i, copy);
 });
 

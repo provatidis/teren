@@ -8,7 +8,9 @@ Between 1.62.0 and 1.72.5 the seven liquidity essentials moved to one layout: th
 
 In 1.72.7 the four lending lessons moved to the same format. They were reread for the same three faults, and their new text was agreed before it was built. Each lost its “why” question, which repeated the explanation printed above it. The unit tests now read the lending questions too, with two checks this reread added: no right answer far longer than the others, and no answer stated above its question.
 
-The other fourteen lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, the three borrowing-loop lessons, the wstETH lesson and the four yield lessons. They have not been reread. They follow the same way, starting with the borrowing loops. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+In 1.72.9 the three borrowing-loop lessons followed. Two of their nine questions did real work as they stood. One of those was a “why” question, so in the first loop lesson it is the question that stays. The form checks read the loop questions too.
+
+The other eleven lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, the wstETH lesson and the four yield lessons. They have not been reread. They follow the same way, starting with the wstETH lesson. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
 
 ## Labs
 
