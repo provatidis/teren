@@ -45,8 +45,8 @@ export function initLendingLearning() {
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
   const visualLesson = () => foundationLesson() || chapter === 'lst' || chapter === 'loops' && ['build', 'stress', 'unwind'].includes(lesson?.id);
   const revealLabel = () => visualLesson() ? 'Explain the question outcome ↓' : 'Read the result ↓';
-  // The essentials ask one question after the figure. The other chapters still
-  // ask two: why the result happened, then another case.
+  // The essentials and the borrowing loops ask one question after the figure.
+  // The wstETH lesson still asks two: why the result happened, then another case.
   const oneQuestion = () => !lesson.reasons;
   const fresh = () => ({ prediction: '', reason: '', application: '', revealed: false, seed: newChoiceSeed() });
   function questionOutcome() {

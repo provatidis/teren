@@ -77,6 +77,29 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
     const loop = await exampleLink('#lend-explore');
     assert.equal(readLoopHash(loop.hash).input.rounds, 1);
     await checkIsolated(loop, 'loop-rounds', '1', '3');
+
+    // Lesson 3 asks about getting out at a lower price. Its link opens that loop on the unwind itself.
+    await navigate(lab + '#loop-lesson=unwind');
+    await click('lend-reveal');
+    await evaluate("document.querySelector('input[name=lend-application][value=smaller]').click()");
+    await click('lend-check');
+    const unwind = await exampleLink('#lend-answer-evidence .learn-explore');
+    assert.deepEqual([unwind.searchParams.get('show'), readLoopHash(unwind.hash).input.future, readLoopHash(unwind.hash).input.rounds], ['unwind', 1500, 3]);
+    await navigate(unwind.href);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    const landing = () => evaluate(`(() => {
+      const section = document.getElementById('loop-unwind-title').closest('section').getBoundingClientRect();
+      return { view: document.body.dataset.lendingView, focus: document.activeElement.id, open: document.getElementById('loop-unwind-visual').open,
+        onScreen: section.top >= 0 && section.top < innerHeight / 2, steps: document.getElementById('loop-unwind-caption').textContent,
+        left: document.getElementById('loop-unwind-eth').textContent, walkthrough: document.getElementById('loop-unwind-flow').textContent.length > 100 };
+    })()`);
+    assert.deepEqual(await landing(), { view: 'loops', focus: 'loop-unwind-title', open: true, onScreen: true, steps: 'Show the 3 unwind steps', left: '3.51354 ETH', walkthrough: true },
+      'The lab opens on the unwind, with its walkthrough open and the lesson’s figures in it.');
+    await checkIsolated(unwind, 'loop-future', '1500', '1300');
+    // The same loop from an ordinary link opens at the top, as every loop link did before.
+    await navigate(lab + '?from=lesson' + unwind.hash);
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+    assert.deepEqual(await evaluate("[document.activeElement.id === 'loop-unwind-title', document.getElementById('loop-unwind-visual').open, scrollY]"), [false, false, 0]);
     await navigate(personal);
     assert.equal(await value('loan-borrow'), '4132');
     assert.equal(await value('liquidation-bonusPercent'), '7');

@@ -1,5 +1,19 @@
 # Release history
 
+## 1.72.9 · 2026-12-04
+
+- **The three borrowing-loop lessons ask one question after the figure.** Each now has one prediction before its figure and one question after it, as the liquidity and lending essentials do. Of the nine old questions, two did real work as they stood. The others were answered by a table, a setup line or an explanation above them, or by their own wording.
+- **Lesson 1** keeps its first question, reworded: what one loop does to assets minus debt. Its question after the figure is the old “why” question, which was the one worth keeping: after which step does a price fall first cost you more? The answer is the purchase, not the moment the ETH becomes collateral. The question about which ETH backs the loan is gone. The table above it said “Supplied as collateral: 5 ETH”.
+- **Lesson 2** asks how much of its $10,000 the loop loses when holding loses a quarter: about a quarter, a third or half. The question states that the loop holds 9.375 ETH and owes 8,750 USDC, and the setup box shows it, so nobody has to add up three rounds. Its question after the figure gives a friend the same 9.375 ETH with no debt and asks who loses more dollars. Both lose $4,687.50. Debt decides whose money takes the loss.
+- **Lesson 3** asks what lets a second withdrawal follow the first: withdrawing again, holding the USDC from the sale, or repaying with it. Its question after the figure puts ETH at $1,500 and asks whether the first withdrawal is smaller, the same or larger. It is smaller, just when more ETH has to be sold. A link under the answer opens that loop in the lab at $1,500, on its unwind, with the walkthrough open.
+- Lesson 3’s caution is new: going in and out at an unchanged price returns 4.97 of your 5 ETH. The old caution, that a price fall can block the unwind, pointed at the new answer, so it now comes with the answer’s feedback.
+- Lesson 3 says the walkthrough withdraws 3.70 ETH first. It does not call that the limit: the loan allows about 3.90, and the walkthrough keeps a margin.
+- The lessons say a loan below its boundary can be liquidated. None says ETH is taken there.
+- A lesson link can now open the loops lab on its unwind. Other loop links open at the top as before.
+- The automatic question checks now cover the loops, and unit tests bind every figure in a question or its feedback to the model.
+- Saved answers to the replaced questions are cleared. Lesson 1’s saved prediction stays, because its first question is the same one. Finished lessons stay finished.
+- Docs: the learning guide, the user guide, the roadmap, the review and the developer notes describe the loop lessons as they are now.
+
 ## 1.72.8 · 2026-12-03
 
 - **Reset progress.** Each topic’s **All lessons** menu ends with a small **Reset progress**. It asks first. It then clears your answers and done marks in that topic’s lessons only (thirteen in Liquidity, eight in Lending, four in Yield trading) and reopens the topic on its first lesson. Saved experiments, working drafts, the sandbox and the other topics are not touched. Other open tabs of that topic reload themselves, so an older tab does not save the cleared answers back.

@@ -1,5 +1,5 @@
 import { saveExperimentLocation } from '../data/experiment-location.js';
-import { isLendingLessonExample } from '../lib/lending-links.js';
+import { isLendingLessonExample, lessonLanding } from '../lib/lending-links.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
 import { loopPriceDomain } from '../models/loop-risk.js';
@@ -316,6 +316,15 @@ export function initBorrowingLoops({ initLiquidation }) {
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
     : 'Working loop kept in this tab, separately from your single loan. Copy a link to keep or share it.';
   restore();
+  // A lesson about getting out opens the lab on the unwind, with its walkthrough open.
+  if (lessonLanding() === 'unwind' && readLoopHash(location.hash).status === 'ready') {
+    $('loop-unwind-visual').open = true; refreshFlow('unwind');
+    requestAnimationFrame(() => {
+      const title = $('loop-unwind-title');
+      title.focus({ preventScroll: true });
+      title.closest('section').scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
   for (const key of keys) $('loop-' + key).addEventListener(key === 'interestMode' ? 'change' : 'input', () => render(true));
   for (const [id, delta] of [['loop-round-down', -1], ['loop-round-up', 1]]) $(id).addEventListener('click', () => {
     const count = Number($('loop-rounds').value);

@@ -133,9 +133,8 @@ test('new lending and leverage follow-ups follow the existing financial models',
   const loop = loopCase('stress');
   assert.ok(loop.result.end.healthFactor > 1);
   assert.ok(loop.result.end.netAssets < loop.result.holdingValue);
-  assert.equal(checkLoopUnderstanding('stress', 'exposure', 'backing-not-profit').passed, true);
-  assert.equal(checkLoopUnderstanding('stress', 'exposure', 'loop-gain').passed, false);
-  assert.equal(checkLoopUnderstanding('stress', 'exposure', 'falls').passed, false);
+  assert.equal(checkLoopUnderstanding('stress', '', 'same').passed, true);
+  for (const old of ['backing-not-profit', 'loop-gain', 'falls']) assert.equal(checkLoopUnderstanding('stress', 'exposure', old).passed, false, 'An old answer cannot grade the new situation.');
 });
 
 test('the historical contrast preserves the full record and its final assessed endpoint', async () => {

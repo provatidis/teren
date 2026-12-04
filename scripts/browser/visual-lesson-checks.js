@@ -129,7 +129,7 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   await reload();
   assert.equal(await text('manage-feedback-title'),'Both answers are correct.','Current revision answers still restore.');
 
-  for (const [id, reason, application] of [['build', 'buy-eth', 'supplied'], ['unwind', 'backing', 'debt-remains']]) {
+  for (const [id, application, done] of [['build', 'buy-eth', 'Lesson 1 done.'], ['unwind', 'smaller', 'Lesson 3 done.']]) {
     await navigate(base + 'lending.html#loop-lesson=' + id);
     await click('lend-reveal'); await click('lend-retry');
     assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), await text('lend-question'));
@@ -145,9 +145,9 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
     assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '1', 'Explanation preserves the selected action.');
     await evaluate("document.querySelector('.scene-prediction-show').click()");
     assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '3');
-    await choose('lend-reason', reason); await choose('lend-application', application); await click('lend-check');
+    await choose('lend-application', application); await click('lend-check');
     await reload();
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    assert.equal(await text('lend-feedback-title'), done);
     assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '3');
     if (id === 'unwind') assert.equal(await evaluate("document.getElementById('loop-flow-health').checkVisibility()"), true);
   }

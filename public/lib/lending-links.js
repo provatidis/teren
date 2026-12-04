@@ -5,6 +5,13 @@ export function isLendingLessonExample() {
   return new URLSearchParams(location.search).get('from') === 'lesson';
 }
 
+// A lesson link can name the part of the lab its question is about, so the
+// reader arrives there. Anything else opens the lab at the top as before.
+export function lessonLanding(search = location.search) {
+  const params = new URLSearchParams(search);
+  return params.get('from') === 'lesson' && params.get('show') === 'unwind' ? 'unwind' : null;
+}
+
 export function loanHash(input, liquidation) {
   const { LOAN_MODEL, keys, validateLoan } = loanModelForInput(input);
   if (Object.keys(validateLoan(input)).length) throw new RangeError('Use a valid loan setup.');

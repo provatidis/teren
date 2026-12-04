@@ -228,19 +228,6 @@ test('a recovery after a completed hypothetical liquidation does not restore the
   assert.ok(atRecovery > liquidation.remainingHealth);
 });
 
-test('the paused build application derives wallet and collateral evidence from the actual purchase step', () => {
-  const lesson = LOOP_LESSONS.find(item => item.id === 'build');
-  const example = loopCase('build'), before = structuredClone(example);
-  assert.deepEqual(lesson.applicationEvidence(example).rows, [
-    ['Supplied as collateral', '5 ETH'], ['In the wallet', '2.5 ETH'], ['Debt still owed', '5,000 USDC'],
-  ]);
-  assert.deepEqual(example, before);
-  const bought = example.result.steps.find(step => step.action === 'swap').position;
-  assert.equal(bought.collateralTokens, example.input.collateral);
-  assert.equal(bought.walletETH, 2.5);
-  assert.equal(bought.cash, 0);
-});
-
 test('each lending application responds to the selected misconception with its own explanation', () => {
   for (const lesson of [...LENDING_LESSONS, ...LOOP_LESSONS]) {
     assert.ok(lesson.applicationLabel);
@@ -250,69 +237,49 @@ test('each lending application responds to the selected misconception with its o
   }
 });
 
-test('legacy loop drafts drop retired questions and preserve other answers and every completion', () => {
-  const legacy = {
-    version: 1, currentLesson: 'unwind', completed: ['build', 'stress', 'unwind'],
-    drafts: {
-      build: { prediction: 'same', reason: 'debt', application: 'supplied', revealed: true, seed: 2 },
-      stress: { prediction: 'loop', reason: 'exposure', application: 'loop-gain', revealed: true, seed: 3 },
-      unwind: { prediction: 'stages', reason: 'backing', application: 'blocked', revealed: true, seed: 4 },
-    },
-  };
-  const storage = memory();
-  storage.setItem(LOOP_LEARNING_KEY, JSON.stringify(legacy));
-  const parsed = readLoopProgress(() => storage).progress;
-  assert.deepEqual(parsed.completed, legacy.completed);
-  assert.equal(parsed.currentLesson, 'unwind');
-  assert.deepEqual(parsed.drafts.build, { ...legacy.drafts.build, reason: '', questionRevisions: { reason: 1 } });
-  for (const [id, answer] of [['stress', 'backing-not-profit'], ['unwind', 'debt-remains']]) {
-    const draft = parsed.drafts[id];
-    assert.equal(draft.reason, legacy.drafts[id].reason);
-    assert.equal(draft.prediction, id === 'unwind' ? '' : legacy.drafts[id].prediction);
-    assert.equal(draft.revealed, true);
-    assert.equal(draft.seed, legacy.drafts[id].seed);
-    assert.equal(draft.application, '');
-    assert.deepEqual(draft.questionRevisions, id === 'unwind' ? { prediction: 1, application: 2 } : { application: 2 });
-    assert.equal(checkLoopUnderstanding(id, draft.reason, draft.application).passed, false);
-    draft.application = answer;
-    assert.equal(checkLoopUnderstanding(id, draft.reason, draft.application).passed, true);
-  }
-  assert.equal(saveLoopProgress(parsed, () => storage), true);
-  assert.deepEqual(readLoopProgress(() => storage).progress, parsed);
-});
-
-test('the stress transfer has enough collateral and a larger loss than holding at the same time', () => {
-  const { result } = loopCase('stress');
-  assert.ok(result.end.healthFactor > 1);
-  assert.ok(result.end.netAssets < result.holdingValue);
-  assert.ok(result.end.netAssets < result.ownCapital);
-  assert.equal(result.end.debt, result.start.debt);
-  assert.equal(checkLoopUnderstanding('stress', 'exposure', 'backing-not-profit').passed, true);
-  assert.equal(checkLoopUnderstanding('stress', 'exposure', 'loop-gain').passed, false);
-  assert.equal(checkLoopUnderstanding('unwind', 'backing', 'blocked').passed, false);
-  assert.equal(checkLendingUnderstanding('respond', 'debt', 'none').passed, false);
-});
-
-
-test('revised loop questions retain the answered sale-cost application, revealed frame and completion', () => {
+test('the one-question loop lessons retire answers to the questions they replaced and keep every finished lesson', () => {
+  // Saved by 1.72.8: each answer below was right for the question it answered then.
   const saved = {
     version: 1, currentLesson: 'unwind', completed: ['build', 'stress', 'unwind'],
     drafts: {
-      build: { prediction: 'same', reason: 'debt', application: 'supplied', revealed: true, seed: 2 },
+      build: { prediction: 'same', reason: 'buy-eth', application: 'supplied', revealed: true, seed: 2, questionRevisions: { reason: 1 } },
       stress: { prediction: 'loop', reason: 'exposure', application: 'backing-not-profit', revealed: true, seed: 3, questionRevisions: { application: 2 } },
-      unwind: { prediction: 'stages', reason: 'backing', application: 'debt-remains', revealed: true, seed: 4, questionRevisions: { application: 2 } },
+      unwind: { prediction: 'repay', reason: 'backing', application: 'debt-remains', revealed: true, seed: 4, questionRevisions: { prediction: 1, application: 2 } },
     },
   };
-  const storage = memory();
+  const before = structuredClone(saved), storage = memory();
   storage.setItem(LOOP_LEARNING_KEY, JSON.stringify(saved));
   const parsed = readLoopProgress(() => storage).progress;
-  assert.deepEqual(parsed.completed, saved.completed);
-  assert.deepEqual(parsed.drafts.build, { ...saved.drafts.build, reason: '', questionRevisions: { reason: 1 } });
-  assert.deepEqual(parsed.drafts.stress, saved.drafts.stress);
-  assert.deepEqual(parsed.drafts.unwind, { ...saved.drafts.unwind, prediction: '', questionRevisions: { prediction: 1, application: 2 } });
-  assert.equal(checkLoopUnderstanding('unwind', 'backing', 'repay-wallet').passed, false);
-  parsed.drafts.build.reason = 'buy-eth';
-  parsed.drafts.unwind.prediction = 'repay';
+  assert.deepEqual(saved, before);
+  assert.deepEqual(parsed.completed, saved.completed, 'Completion belongs to the learner.');
+  assert.equal(parsed.currentLesson, 'unwind');
+  // Lesson 1 asks the same first question, reworded: its prediction stays. Its
+  // second question is the old "why" question, now saved under another name.
+  assert.deepEqual(parsed.drafts.build, { ...saved.drafts.build, application: '', questionRevisions: { reason: 1, application: 1 } });
+  // Lessons 2 and 3 ask new first questions and new second questions.
+  assert.deepEqual(parsed.drafts.stress, { ...saved.drafts.stress, prediction: '', application: '', questionRevisions: { prediction: 1, application: 3 } });
+  assert.deepEqual(parsed.drafts.unwind, { ...saved.drafts.unwind, prediction: '', application: '', questionRevisions: { prediction: 2, application: 3 } });
+  for (const id of ['build', 'stress', 'unwind']) {
+    assert.equal(parsed.drafts[id].revealed, true);
+    assert.equal(checkLoopUnderstanding(id, parsed.drafts[id].reason, parsed.drafts[id].application).passed, false);
+  }
+  // No retired answer is an answer to a current question.
+  for (const [id, retired] of [['build', ['supplied', 'wallet', 'both']], ['stress', ['backing-not-profit', 'protected-value', 'no-liquidation-loss', 'loop-gain', 'exposure']],
+    ['unwind', ['debt-remains', 'same-repayment', 'retained-eth', 'blocked', 'backing']]]) {
+    const lesson = LOOP_LESSONS.find(item => item.id === id);
+    for (const answer of retired) {
+      assert.equal(lesson.applications.some(([value]) => value === answer), false);
+      assert.equal(checkLoopUnderstanding(id, '', answer).passed, false);
+    }
+  }
+  // "repay" answered when the debt first falls. The new first question is another one, under another name.
+  assert.equal(LOOP_LESSONS.find(item => item.id === 'unwind').predictions.some(([value]) => value === 'repay'), false);
+  parsed.drafts.build.application = 'buy-eth'; parsed.drafts.stress.prediction = 'half'; parsed.drafts.stress.application = 'same';
+  parsed.drafts.unwind.prediction = 'repaying'; parsed.drafts.unwind.application = 'smaller';
+  for (const id of ['build', 'stress', 'unwind']) assert.equal(checkLoopUnderstanding(id, '', parsed.drafts[id].application).passed, true);
   assert.equal(saveLoopProgress(parsed, () => storage), true);
   assert.deepEqual(readLoopProgress(() => storage).progress, parsed);
+  parsed.drafts.unwind.questionRevisions.application = 4;
+  storage.setItem(LOOP_LEARNING_KEY, JSON.stringify(parsed));
+  assert.equal(readLoopProgress(() => storage).progress.drafts.unwind.application, '', 'An unknown revision cannot grade a current question.');
 });

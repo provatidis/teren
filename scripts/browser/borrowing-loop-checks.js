@@ -161,8 +161,9 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' });
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   };
-  const lessons = [['build', 'more', 'buy-eth', 'supplied'], ['stress', 'same', 'exposure', 'backing-not-profit'], ['unwind', 'sell', 'backing', 'debt-remains']];
-  for (const [index, [id, prediction, reason, application]] of lessons.entries()) {
+  // Each lesson asks one prediction before its figure and one question after it.
+  const lessons = [['build', 'more', 'supply-eth', 'buy-eth'], ['stress', 'quarter', 'loop', 'same'], ['unwind', 'hold', 'larger', 'smaller']];
+  for (const [index, [id, prediction, wrong, application]] of lessons.entries()) {
     await navigate(base + 'lending.html#loop-lesson=' + id);
     assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
     assert.equal(await text('lend-number'), 'LESSON ' + (index + 1) + ' OF 3');
@@ -183,11 +184,15 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await flowIndex(), '3');
       await moveFlow('Home');
     }
+    // One question follows the figure, and no panel above it shows its answer.
+    assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-reason]').length, document.querySelectorAll('input[name=lend-application]').length]"), [true, 0, 3]);
+    assert.deepEqual(await evaluate("[document.getElementById('lend-check-title').textContent, document.getElementById('lend-check').textContent]"), ['Apply the idea', 'Check answer →']);
+    assert.deepEqual(await evaluate("['lend-application-evidence', 'lend-answer-evidence'].map(id => document.getElementById(id).hidden)"), [true, true]);
     if (id === 'build') {
-      assert.equal(await text('lend-application-label'), 'After buying, before supplying');
-      assert.equal(await text('lend-application-evidence-title'), 'Where the ETH is now');
-      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-application-evidence dd')).map(value=>value.textContent)"), ['5 ETH', '2.5 ETH', '5,000 USDC']);
-      const questionEvidence = await text('lend-application-evidence');
+      assert.equal(await text('lend-application-label'), 'Partway through the loop');
+      assert.equal(await text('lend-application-question'), 'After which step does that fall first cost you more than it would have with only your original 5 ETH?');
+      assert.match(await text('lend-prediction-feedback'), /It stays the same: \$10,000\..*“It rises by \$5,000” would be true if the 2\.5 ETH had come without a debt\.$/);
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=lend-prediction]')).map(input => input.closest('label').textContent.trim())"), ['It falls by $5,000.', 'It stays the same.', 'It rises by $5,000.']);
       assert.equal(await text('loop-flow-supplied'), '5 ETH');
       assert.equal(await text('loop-flow-debt'), '0 USDC');
       assert.equal(await evaluate("document.querySelectorAll('.scene-jump [data-stage]').length"), 4);
@@ -204,7 +209,6 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('loop-flow-wallet-change'), '5,000 USDC → 2.5 ETH');
       assert.equal(await text('loop-flow-debt-change'), 'Unchanged');
       await moveFlow('End');
-      assert.equal(await text('lend-application-evidence'), questionEvidence, 'Exploring a completed round does not change the paused application balances.');
       assert.equal(await text('loop-flow-supplied'), '7.5 ETH');
       assert.equal(await text('loop-flow-debt'), '5,000 USDC');
       assert.ok(await evaluate("document.getElementById('loop-flow-next').checkVisibility()"));
@@ -272,46 +276,47 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.match(await text('loop-flow-costs'), /\$0.00/);
     }
     await click('lend-check');
-    assert.equal(await text('lend-feedback-title'), 'Review your answers.');
-    await choose('reason', reason); await choose('application', application); await click('lend-check');
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
-    if (id === 'unwind') {
-      assert.equal(await text('lend-application-label'), 'The same sale, with a cost');
-      assert.match(await text('lend-application-evidence'), /Before this sale/);
-      assert.match(await text('lend-application-evidence'), /Swap loss on this sale/);
-      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#lend-application-evidence dd')).map(value=>value.textContent)"), ['1,356.67 USDC', '1,356.67 USDC', '$2,000.00', '0.3%']);
-      const connection = /Selling about 0\.6783 ETH would leave 4\.07 USDC unpaid.*walkthrough sells about 0\.6804 ETH in its last repayment pass/;
-      assert.match(await text('lend-application-choices-feedback'), connection, 'Correct answers connect the hypothetical shortfall to the actual walkthrough.');
-      assert.equal(await evaluate(`(() => {
-        const evidence = document.getElementById('lend-application-evidence');
-        const question = document.getElementById('lend-application-question').closest('fieldset');
-        const hint = document.getElementById('lend-hint');
-        // The panel that follows an answer belongs to the essentials: it stays closed here.
-        const after = [...question.parentElement.children].slice([...question.parentElement.children].indexOf(question) + 1).find(node => !node.hidden);
-        return Boolean(evidence.compareDocumentPosition(question) & Node.DOCUMENT_POSITION_FOLLOWING)
-          && after === hint && document.getElementById('lend-answer-evidence').hidden;
-      })()`), true, 'Evidence leads directly to the question and all its choices, then the hint.');
-      assert.equal(await evaluate("document.getElementById('unwind-application')"), null, 'The last-pass cost question has no unrelated first-pass recap.');
-      await choose('application', 'same-repayment');
-      await click('lend-check');
-      assert.equal(await text('lend-feedback-title'), 'Review your answers.');
-      assert.match(await text('lend-application-choices-feedback'), /cost reduces.*USDC/);
-      assert.match(await text('lend-application-choices-feedback'), connection, 'A wrong answer gets the same numerical connection to Observe.');
-      await choose('application', 'retained-eth'); await click('lend-check');
-      assert.match(await text('lend-application-choices-feedback'), /not taken separately from the ETH you keep/);
-      assert.match(await text('lend-application-choices-feedback'), connection);
-      await choose('application', application); await click('lend-check');
-      assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'unanswered');
+    assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true, 'One question: its own feedback says what to review.');
+    await choose('application', wrong); await click('lend-check');
+    assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');
+    assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true);
+    assert.equal(await text('lend-progress'), index + ' of 3 done');
+    if (id === 'build') assert.match(await text('lend-application-choices-feedback'), /The 2\.5 ETH loses value in your wallet just as it does in the pool\./);
+    if (id === 'stress') {
+      assert.equal(await text('lend-application-label'), 'The same ETH, without the debt');
+      assert.match(await text('lend-application-context'), /A friend owns 9\.375 ETH outright, with no debt: \$18,750 of their own money\./);
+      assert.match(await text('lend-application-choices-feedback'), /you still owe 8,750 USDC\. Both hold 9\.375 ETH, so both lose \$4,687\.50\./);
+      assert.match(await text('lend-question'), /with 9\.375 ETH and 8,750 USDC of debt\?$/);
+      assert.match(await text('lend-setup'), /Loop after 3 rounds\s*9\.375 ETH · owes 8,750 USDC/, 'The setup shows what the loop holds and owes.');
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=lend-prediction]')).map(input => input.closest('label').textContent.trim())"), ['About a quarter', 'About a third', 'About half']);
     }
-    const priorAnswers = await evaluate(`['reason', 'application'].map(key => document.querySelector('input[name="lend-' + key + '"]:checked').value)`);
+    if (id === 'unwind') {
+      assert.equal(await text('lend-application-label'), 'The same loop at a lower price');
+      assert.equal(await text('lend-application-question'), 'At $2,000 the first withdrawal was 3.70 ETH. What is it at $1,500?');
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=lend-application]')).map(input => input.value)"), ['smaller', 'same', 'larger'], 'A scale is listed in its order.');
+      assert.match(await text('lend-application-choices-feedback'), /You do need to sell more ETH to raise the same USDC\. But less can leave/);
+      assert.match(await text('lend-pitfall'), /you get back 4\.97 of your 5 ETH: about \$52 less\.$/);
+      assert.doesNotMatch(await text('lend-observe'), /price fall|block/i, 'The old caution pointed at this answer; it now comes with the answer.');
+      // The lab runs this case, so its link follows the answer and opens on the unwind.
+      assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-explore').textContent"), 'Step through the unwind at $1,500 in the lab ↗');
+      assert.deepEqual(await evaluate("(() => { const link = new URL(document.querySelector('#lend-answer-evidence .learn-explore').href), p = new URLSearchParams(link.hash.slice(1)); return [link.searchParams.get('from'), link.searchParams.get('show'), p.get('future'), p.get('rounds'), document.querySelector('#lend-answer-evidence .learn-explore').target]; })()"), ['lesson', 'unwind', '1500', '3', '_blank']);
+    }
+    await choose('application', application);
+    assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), true, 'A changed answer closes the panel until it is checked.');
+    await click('lend-check');
+    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.');
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback', 'A right answer stays with its explanation; the done box follows.');
+    assert.match(await text('lend-application-choices-feedback'), /^That’s right\./);
+    if (id === 'unwind') assert.match(await text('lend-application-choices-feedback'), /It is 1\.97 ETH\..*three passes instead of two, and you finish with 3\.51 ETH instead of 4\.97\. At about \$1,167/);
     await evaluate(`Array.from(document.querySelectorAll('input[name="lend-prediction"]')).find(input => !input.checked).click()`);
-    assert.deepEqual(await evaluate(`['reason', 'application'].map(key => document.querySelector('input[name="lend-' + key + '"]:checked').value)`), priorAnswers);
+    assert.equal(await evaluate(`document.querySelector('input[name="lend-application"]:checked').value`), application, 'Revising a prediction keeps the checked answer.');
     assert.equal(await evaluate("document.getElementById('lend-assessment').hidden"), false);
     assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), false);
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.');
+    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.');
     assert.equal(await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').textContent"), 'Show the outcome again ↓');
     await click('lend-reveal');
-    assert.equal(await text('lend-feedback-title'), 'Both answers are correct.', 'Reading the explanation does not erase checked answers.');
+    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.', 'Reading the explanation does not erase checked answers.');
     assert.equal(await text('lend-progress'), (index + 1) + ' of 3 done');
     assert.match(await evaluate("document.getElementById('lend-explore').href"), /loop=borrowing-loop-v1/);
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');
@@ -404,9 +409,11 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('lend-progress'), progressBefore);
       assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     } finally { await call('Emulation.setTouchEmulationEnabled', { enabled: false }); }
-    await choose('reason', 'backing'); await choose('application', 'debt-remains'); await click('lend-check'); await settle(evaluate);
-    assert.equal(await evaluate('document.activeElement.id'), 'lend-feedback');
-    assert.ok(await evaluate("document.getElementById('lend-next').getBoundingClientRect().bottom<=innerHeight"));
+    await choose('application', 'smaller'); await click('lend-check'); await settle(evaluate);
+    // A right answer stays with its explanation: the reader sees why before the lab link and the done box below it.
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback');
+    assert.ok(await evaluate("(() => { const verdict = document.getElementById('lend-application-choices-feedback-title').getBoundingClientRect(), header = document.querySelector('.topbar').getBoundingClientRect().bottom; return verdict.top >= header && verdict.bottom <= innerHeight; })()"), 'The verdict on a right answer is on screen on mobile.');
+    assert.ok(await evaluate("document.getElementById('lend-answer-evidence').getBoundingClientRect().width <= innerWidth"));
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     assert.equal(await evaluate("document.getElementById('lend-application-scene')"), null);
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);

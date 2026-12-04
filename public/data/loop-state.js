@@ -6,10 +6,12 @@ import { LIQUIDATION_LIMITS, validateLiquidation } from '../models/single-liquid
 export const LOOP_DRAFT_KEY = 'teren-loop-draft-v1';
 export const LOOP_LEARNING_KEY = 'teren-loop-learning-v1';
 export const LOOP_LESSON_IDS = ['build', 'stress', 'unwind'];
+// Raise a number when its question changes: the saved answer to the old question
+// is cleared, and a finished lesson stays finished.
 export const LOOP_QUESTION_REVISIONS = Object.freeze({
-  build: Object.freeze({ reason: 1 }),
-  stress: Object.freeze({ application: 2 }),
-  unwind: Object.freeze({ prediction: 1, application: 2 }),
+  build: Object.freeze({ reason: 1, application: 1 }),
+  stress: Object.freeze({ prediction: 1, application: 3 }),
+  unwind: Object.freeze({ prediction: 2, application: 3 }),
 });
 const CHAPTER_KEY = 'teren-lending-chapter-v1';
 

@@ -99,7 +99,8 @@ export function lendingLessonSetup(id, { input: s, result: r }) {
     assumptions: 'Keep ETH’s price unchanged. USDC = $1; ignore interest and swap costs.',
   };
   if (id === 'stress') return {
-    facts: [['Each choice starts with', eth, 'eth'], ['Starting ETH price', usd(s.start)], ['Loop construction', s.rounds + ' rounds']],
+    facts: [['Each choice starts with', eth, 'eth'], ['Starting ETH price', usd(s.start)],
+      ['Loop after ' + s.rounds + ' rounds', fmt(r.end.collateralTokens, 3) + ' ETH · owes ' + fmt(r.end.debt, 0) + ' USDC']],
     action: 'In each round, borrow ' + s.borrowPercent + '% of the value just supplied, buy ETH and supply it. Then lower ETH’s price to ' + usd(s.future) + '.',
     assumptions: 'Compare with holding the original ETH. No interest or swap costs; balances are before liquidation. USDC = $1.',
   };

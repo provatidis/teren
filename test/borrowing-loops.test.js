@@ -263,19 +263,23 @@ test('loop storage and learning stay independent from existing single-loan draft
   assert.equal(saveLendingChapter('loops', blocked), false);
 });
 
-test('three conceptual lessons use the actual model and grade every answer combination', () => {
-  const expected = { build: ['buy-eth', 'supplied'], stress: ['exposure', 'backing-not-profit'], unwind: ['backing', 'debt-remains'] };
+test('three conceptual lessons use the actual model and are checked on their one question after the figure', () => {
+  const expected = { build: ['same', 'buy-eth'], stress: ['half', 'same'], unwind: ['repaying', 'smaller'] };
   for (const lesson of LOOP_LESSONS) {
-    const example = loopCase(lesson.id);
+    const example = loopCase(lesson.id), [prediction, answer] = expected[lesson.id];
     assert.deepEqual(example.result, calculateLoop(example.input));
-    assert.ok(lesson.predictions.some(([id]) => id === example.prediction));
-    for (const [reason] of [...lesson.reasons, ['']]) for (const [application] of [...lesson.applications, ['']]) {
+    assert.equal(example.prediction, prediction);
+    assert.ok(lesson.predictions.some(([id]) => id === prediction));
+    // The "why" questions are gone: no reason is asked, and none can hold a lesson back.
+    for (const key of ['reasoning', 'reasons', 'reasonFeedback', 'reasonContext']) assert.equal(lesson[key], undefined);
+    for (const reason of ['', 'exposure', 'anything']) for (const [application] of [...lesson.applications, ['']]) {
       const result = checkLoopUnderstanding(lesson.id, reason, application);
-      assert.equal(result.reasoning, reason === expected[lesson.id][0]);
-      assert.equal(result.application, application === expected[lesson.id][1]);
-      assert.equal(result.passed, result.reasoning && result.application);
+      assert.equal(result.application, application === answer);
+      assert.equal(result.passed, application === answer);
     }
-    assert.ok(lesson.reasons.every(([id]) => lesson.reasonFeedback[id]));
+    // A different first answer is told what it would need to be true; the right one needs no note.
+    assert.deepEqual(Object.keys(lesson.predictionNotes).sort(), lesson.predictions.map(([id]) => id).filter(id => id !== prediction).sort());
+    assert.ok(lesson.hint && lesson.accomplishment);
   }
   assert.equal(loopCase('build').result.end.netAssets, 10000);
   assert.equal(loopCase('stress').result.end.netAssets, 5312.5);
