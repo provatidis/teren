@@ -11,6 +11,7 @@ import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.
 import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
 import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../public/learning/lst-discount-lesson.js';
 import { YIELD_LESSONS } from '../public/learning/yield-lessons.js';
+import { MANAGEMENT_LESSONS } from '../public/learning/choosing-ranges.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -51,7 +52,14 @@ const yieldTrading = YIELD_LESSONS.flatMap(lesson => [
   { id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.application.question], choices: lesson.application.choices,
     right: lesson.application.correct, listed: lesson.application.listed === true },
 ]);
-const everyQuestion = [...asked, ...lending, ...loops, ...wsteth, ...yieldTrading];
+// The three range-choice lessons, in the same shape.
+const rangeChoices = MANAGEMENT_LESSONS.flatMap(lesson => [
+  { id: lesson.id, variant: 0, which: 'first', text: [lesson.prediction.question], choices: lesson.prediction.choices,
+    right: lesson.prediction.correct, listed: lesson.prediction.listed === true },
+  { id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.application.question], choices: lesson.application.choices,
+    right: lesson.application.correct, listed: lesson.application.listed === true },
+]);
+const everyQuestion = [...asked, ...lending, ...loops, ...wsteth, ...yieldTrading, ...rangeChoices];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
@@ -60,6 +68,7 @@ test('every lesson has two questions in every variation, each with one right ans
   assert.equal(loops.length, LOOP_LESSONS.length * 2);
   assert.equal(wsteth.length, 2);
   assert.equal(yieldTrading.length, YIELD_LESSONS.length * 2);
+  assert.equal(rangeChoices.length, MANAGEMENT_LESSONS.length * 2);
   for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
@@ -200,4 +209,18 @@ test('the yield lessons list a scale as written, shuffle the rest, and do not an
   for (const item of yieldTrading) for (const text of item.text) assert.doesNotMatch(text, /\bWhy\b|either way\. Why|, if anyone,/, name(item) + ': ' + text);
   // No yield lesson asks a "why" question, and none keeps a reason.
   for (const lesson of YIELD_LESSONS) assert.equal(lesson.reason, undefined, lesson.id);
+});
+
+test('the range-choice lessons list the less-or-more scale as written, shuffle the rest, and state no result in a question', () => {
+  assert.deepEqual(rangeChoices.filter(item => item.listed).map(item => item.id + ' ' + item.which), ['fee-tiers second']);
+  const [next] = rangeChoices.filter(item => item.listed);
+  assert.deepEqual(next.choices.map(([value]) => value), ['less', 'same', 'more']);
+  assert.match(next.text.at(-1), /less, the same, or more\?$/);
+  // The old questions gave their result and asked for the reason ("earns more here. What explains that result?").
+  for (const item of rangeChoices) for (const text of item.text) assert.doesNotMatch(text, /\bWhy\b|What explains|recover less/, name(item) + ': ' + text);
+  // Lesson 3 once offered two answers that both said leaving the claim alone ends ahead.
+  const moved = rangeChoices.find(item => item.id === 'range-management' && item.which === 'second');
+  assert.deepEqual(moved.choices.map(([, label]) => label), ['The one left alone is ahead by more than $15.', 'The one left alone is ahead by the $15 only.', 'The moved one is ahead.']);
+  // One case per lesson and no "why" question.
+  for (const lesson of MANAGEMENT_LESSONS) for (const key of ['situations', 'reasoning', 'reasons']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
 });

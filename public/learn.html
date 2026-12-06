@@ -61,7 +61,7 @@
           <progress id="learn-progress" max="7" value="0" aria-label="0 of 7 exercises done"></progress>
           <p id="learn-course-status" class="fine-print">Swaps and ownership, then comparisons and price ranges.</p>
           <nav aria-label="Liquidity essentials lessons"><ol id="learn-lesson-list"></ol></nav>
-          <section class="applied-course" aria-labelledby="manage-course-title"><div class="applied-course-heading"><h2 id="manage-course-title">Choosing and managing a range</h2><span id="manage-progress-count">0 of 3 done</span></div><p class="fine-print">Next: range width, fee rates, then exits and costs. Open any exercise.</p><nav aria-label="Practical range exercises"><ol id="manage-lesson-list"></ol></nav></section>
+          <section class="applied-course" aria-labelledby="manage-course-title"><div class="applied-course-heading"><h2 id="manage-course-title">Choosing and managing a range</h2><span id="manage-progress-count">0 of 3 done</span></div><p class="fine-print">Range width, fee rates, then exits. Open any lesson.</p><nav aria-label="Range choice lessons"><ol id="manage-lesson-list"></ol></nav></section>
           <section class="applied-course" aria-labelledby="applied-course-title">
             <div class="applied-course-heading"><h2 id="applied-course-title">Fees, time and range exits</h2><span id="applied-progress-count">0 of 3 done</span></div>
             <p class="fine-print">Next: apply the mechanics to verified history. Open any exercise.</p>
@@ -144,32 +144,34 @@
       </article>
       <article id="learn-management" class="learn-lesson management-lesson" aria-labelledby="manage-title" hidden>
         <div class="learn-lesson-heading"><p id="manage-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Hypothetical situation</span><button id="manage-topics" type="button" class="learn-text-button">All lessons ↑</button></div>
-        <p id="manage-adds" class="learn-level"></p><h2 id="manage-title" tabindex="-1"></h2><p id="manage-intro" class="learn-reading"></p>
-        <section class="card learn-experiment" aria-labelledby="manage-predict-title">
-          <div class="card-heading"><div><p id="manage-predict-label" class="eyebrow">01 · PREDICT</p><h3 id="manage-predict-title">Before opening the example</h3></div><button id="manage-variation" class="learn-text-button" type="button">Try another situation ↻</button></div>
+        <p class="learn-level">Uniswap v3-style</p><h2 id="manage-title" tabindex="-1"></h2><p id="manage-intro" class="learn-reading"></p>
+        <section id="manage-activity" class="card learn-experiment" aria-labelledby="manage-scene-title">
+          <h3 id="manage-scene-title"></h3>
           <div id="manage-setup" class="learn-setup"></div>
-          <div id="manage-range-scene" hidden></div>
-          <div id="manage-prediction-home"><fieldset id="manage-prediction-field" class="learn-fieldset"><legend id="manage-prediction-question"></legend><div id="manage-predictions" class="learn-choices"></div></fieldset></div>
-          <button id="manage-reveal" class="button primary" type="button" disabled>Reveal the example →</button><div class="learn-experiment-footer"><span id="manage-variation-label"></span><span>Hypothetical Uniswap v3-style</span></div>
-        </section>
-        <section id="manage-observe" class="card learn-results" aria-labelledby="manage-observe-title" hidden>
-          <p class="eyebrow">02 · OBSERVE</p><h3 id="manage-observe-title" tabindex="-1">Read the result</h3><p id="manage-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
-          <div id="manage-metrics" class="learn-metrics"></div><p id="manage-takeaway" class="learn-takeaway"></p><p id="manage-explanation" class="learn-reading"></p>
-          <aside class="learn-pitfall" aria-label="Common pitfall"><strong>Watch for this</strong><p id="manage-pitfall"></p></aside>
-          <div id="manage-handoffs" class="applied-handoffs"></div><p id="manage-explore-note" class="fine-print"></p>
-          <details id="manage-deeper" class="applied-deeper"><summary>Go deeper: mechanics and sources</summary><div id="manage-deeper-copy"></div><ul id="manage-sources"></ul></details>
+          <div id="manage-scene">
+            <fieldset id="manage-prediction-field" class="learn-fieldset"><legend id="manage-prediction-question"></legend><div id="manage-predictions" class="learn-choices"></div></fieldset>
+            <button id="manage-reveal" type="button"></button>
+            <p id="manage-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
+          </div>
+          <div id="manage-observe" hidden>
+            <p id="manage-takeaway" class="learn-takeaway" hidden></p>
+            <details id="manage-deeper" class="learn-deeper">
+              <summary><span><strong>Go deeper</strong> <span class="learn-deeper-subtitle">Mechanics and sources</span></span> <span class="learn-deeper-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M6 1v10M1 6h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></summary>
+              <div class="learn-deeper-content"><div id="manage-deeper-copy"></div><ul id="manage-sources"></ul></div>
+            </details>
+          </div>
         </section>
         <section id="manage-assessment" class="card learn-assessment" aria-labelledby="manage-check-title" hidden>
-          <p class="eyebrow">03 · CHECK YOUR UNDERSTANDING</p><h3 id="manage-check-title">Explain the result and apply the idea</h3>
+          <p class="eyebrow">CHECK YOUR UNDERSTANDING</p><h3 id="manage-check-title">Apply the idea</h3>
           <form id="manage-assessment-form" novalidate>
-            <p id="manage-reason-context" class="learn-reading" hidden></p>
-            <fieldset class="learn-fieldset"><legend id="manage-reason-question"></legend><div id="manage-reasons" class="learn-choices"></div></fieldset>
-            <div class="learn-application-setup"><p id="manage-application-label" class="eyebrow"></p><p id="manage-application-context"></p><section id="manage-application-evidence" class="learn-question-evidence" hidden></section></div>
+            <div class="learn-application-setup"><p id="manage-application-label" class="eyebrow"></p><p id="manage-application-context"></p></div>
             <fieldset class="learn-fieldset"><legend id="manage-application-question"></legend><div id="manage-applications" class="learn-choices"></div></fieldset>
-            <details id="manage-hint" class="learn-hint"><summary>Need a hint?</summary><p id="manage-hint-text"></p></details><button id="manage-check" class="button primary" type="submit">Check answers →</button>
+            <section id="manage-answer-evidence" class="learn-question-evidence" hidden></section>
+            <details id="manage-hint" class="learn-hint"><summary>Need a hint?</summary><p id="manage-hint-text"></p></details>
+            <button id="manage-check" class="button primary" type="submit">Check answer →</button>
           </form>
-          <div id="manage-feedback" class="learn-feedback" tabindex="-1" aria-labelledby="manage-feedback-title" hidden><div role="status"><strong id="manage-feedback-title"></strong><p id="manage-feedback-copy"></p></div>
-          <div id="manage-continue" class="learn-continue" hidden><a id="manage-next" class="button primary" href="#manage=fee-tiers">Next exercise →</a><button id="manage-fresh" class="learn-text-button" type="button">Test another situation ↻</button></div></div>
+          <div id="manage-feedback" class="learn-feedback learn-pass" tabindex="-1" aria-labelledby="manage-feedback-title" hidden><div role="status"><strong id="manage-feedback-title"></strong><p id="manage-feedback-copy"></p></div>
+          <div id="manage-continue" class="learn-continue" hidden><a id="manage-next" class="button primary" href="#manage=fee-tiers">Continue →</a><button id="manage-fresh" class="learn-text-button" type="button">Try this lesson again ↻</button></div></div>
         </section>
       </article>
       <article id="learn-applied" class="learn-lesson applied-lesson" aria-labelledby="applied-title" hidden>

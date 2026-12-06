@@ -94,26 +94,27 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   await evaluate(`localStorage.setItem('degenerator-learning-liquidity-v1',${JSON.stringify(completedTokens)})`);
 
   await navigate(base + 'learn.html#manage=range-width');
-  await resetVariation('manage');
-  assert.match(await evaluate("document.querySelector('#manage-range-scene .scene-prediction-question').textContent"), /\$2,300.00/);
-  assert.equal(await evaluate("document.querySelector('#manage-range-scene .scene-prediction-question').checkVisibility()"), true);
-  assert.equal(await evaluate("document.getElementById('manage-reveal').disabled"), false);
+  // The prediction sits in the figure, above the two ranges. The slider comes with the outcome.
+  assert.match(await evaluate("document.querySelector('#manage-scene .scene-prediction-question').textContent"), /How is the swap’s fee split between the two claims\?$/);
+  assert.equal(await evaluate("document.querySelector('#manage-scene .scene-prediction-question').checkVisibility()"), true);
+  assert.equal(await evaluate("document.getElementById('range-scene-price').checkVisibility()"), false);
+  await click('manage-reveal');
+  assert.equal(await evaluate("document.getElementById('range-scene-price').checkVisibility()"), true);
   const rangeSaved = await evaluate("localStorage.getItem('passiko-range-learning-v1')");
   for (const [price, narrow, wide] of [[1400, 'Outside range', 'Outside range'], [1900, 'At boundary', 'Inside range'], [2000, 'Inside range', 'Inside range'], [2300, 'Outside range', 'Inside range'], [2500, 'Outside range', 'At boundary'], [2800, 'Outside range', 'Outside range']]) {
     await fill('range-scene-price', String(price));
     assert.equal(await text('range-scene-narrow'), narrow);
     assert.equal(await text('range-scene-wide'), wide);
   }
-  assert.equal(await evaluate("localStorage.getItem('passiko-range-learning-v1')"), rangeSaved);
-  await click('manage-reveal');
-  assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2800', 'Explanation preserves the explored price.');
-  await choose('manage-reason', 'bounds'); await choose('manage-application', 'mix'); await click('manage-check');
-  assert.equal(await text('manage-feedback-title'), 'Both answers are correct.');
-  await fill('range-scene-price', '2000');
-  assert.match(await text('range-scene-price-scope'), /Prediction: ETH at \$2,300.00/);
+  assert.equal(await evaluate("localStorage.getItem('passiko-range-learning-v1')"), rangeSaved, 'An explored price is never saved.');
+  await choose('manage-application', 'narrow'); await click('manage-check');
+  assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2800', 'Checking an answer preserves the explored price.');
+  assert.equal(await text('manage-feedback-title'), 'Lesson 1 done.');
+  await fill('range-scene-price', '2090');
+  assert.match(await text('range-scene-price-scope'), /Prediction: ETH at \$2,000.00/);
   await reload();
-  assert.equal(await text('manage-feedback-title'), 'Both answers are correct.');
-  assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2300');
+  assert.equal(await text('manage-feedback-title'), 'Lesson 1 done.');
+  assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2000', 'A restored lesson shows the question’s own price.');
   const completedRange = await evaluate("localStorage.getItem('passiko-range-learning-v1')");
   await evaluate(`(() => {
     const key='passiko-range-learning-v1', progress=JSON.parse(localStorage.getItem(key));
@@ -121,13 +122,12 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
     draft.questionRevisions.application=1; localStorage.setItem(key,JSON.stringify(progress));
   })()`);
   await reload();
-  assert.equal(await evaluate("document.querySelector('input[name=manage-application]:checked')"),null,'A retired comparison answer cannot answer the new mechanism question.');
-  assert.equal(await evaluate("document.querySelector('input[name=manage-reason]:checked').value"),'bounds','The unchanged explanation remains answered.');
+  assert.equal(await evaluate("document.querySelector('input[name=manage-application]:checked')"),null,'An answer to an older question cannot answer the new one.');
   assert.equal(await evaluate("document.getElementById('manage-feedback').hidden"),true,'Retired answers must not restore success feedback.');
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('passiko-range-learning-v1')).completed.includes('range-width')"),true,'Earlier completion remains saved.');
   await evaluate(`localStorage.setItem('passiko-range-learning-v1',${JSON.stringify(completedRange)})`);
   await reload();
-  assert.equal(await text('manage-feedback-title'),'Both answers are correct.','Current revision answers still restore.');
+  assert.equal(await text('manage-feedback-title'),'Lesson 1 done.','Current revision answers still restore.');
 
   for (const [id, application, done] of [['build', 'buy-eth', 'Lesson 1 done.'], ['unwind', 'smaller', 'Lesson 3 done.']]) {
     await navigate(base + 'lending.html#loop-lesson=' + id);
@@ -158,8 +158,8 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
     for (let repetition = 0; repetition < 3; repetition++) {
       for (const [path, id, figure] of [['#lesson=token-balances', 'token-scene-price', '.scene-token-figure'], ['#manage=range-width', 'range-scene-price', '.scene-range-figure']]) {
         await navigate(base + 'learn.html' + path);
-        // Lesson 3's slider appears with the outcome.
-        if (path.endsWith('token-balances') && !await evaluate(`document.getElementById('${id}').checkVisibility()`)) await click('learn-reveal');
+        // Each slider appears with its lesson's outcome.
+        if (!await evaluate(`document.getElementById('${id}').checkVisibility()`)) await click(path.endsWith('token-balances') ? 'learn-reveal' : 'manage-reveal');
         assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
         assert.ok(await evaluate(`document.getElementById('${id}').getBoundingClientRect().bottom-document.querySelector('${figure}').getBoundingClientRect().top <= innerHeight-document.querySelector('.topbar').getBoundingClientRect().height`), 'The scene and slider must fit together on a phone.');
         await dragRangeToMax({ evaluate, call, fill }, id);

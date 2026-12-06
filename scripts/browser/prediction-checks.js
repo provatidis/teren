@@ -15,14 +15,14 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
       else setTimeout(check, 25);
     }; check();
   })`);
-  // The liquidity essentials ask one question after the figure; the other chapters ask two.
+  // The essentials and the range choices ask one question after the figure; the recorded cases ask two.
   const nonvisual = {
-    'range-boundaries': [null, 'path'], 'fee-tiers': ['active-swaps', 'more-volume'],
-    'range-management': ['asset', 'automatic'], 'fees-over-time': ['growth', 'same'],
+    'range-boundaries': [null, 'path'], 'fee-tiers': [null, 'less'],
+    'range-management': [null, 'far-ahead'], 'fees-over-time': ['growth', 'same'],
     'between-samples': ['returned', 'edge-placement'], 'period-vs-holding': ['price-returned', 'smaller-lead'],
     'final-challenge': [null, 'relative-gap'],
   };
-  const done = id => ({ 'range-boundaries': 'Lesson 6 done.', 'final-challenge': 'Challenge done.' })[id] || 'Both answers are correct.';
+  const done = id => ({ 'range-boundaries': 'Lesson 6 done.', 'final-challenge': 'Challenge done.', 'fee-tiers': 'Lesson 2 done.', 'range-management': 'Lesson 3 done.' })[id] || 'Both answers are correct.';
   try {
     for (const width of [1440, 390]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 750 });
@@ -83,6 +83,7 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
           assert.ok(label.trim().length > 4, route + ': name the next situation');
           assert.doesNotMatch(label, /APPLY|THOUGHT EXPERIMENT|CHANGE THE SITUATION/);
         }
+        if (prefix === 'manage') assert.equal(await evaluate("document.querySelectorAll('#manage-assessment-form fieldset').length"), 1, route + ': one question follows the figure');
         // Every lending lesson asks one question after the figure: the essentials, the loops and the wstETH lesson.
         if (prefix === 'lend') assert.equal(await evaluate("[...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length"), 1, route + ': one question follows the figure');
         const evidenceFits = await evaluate(`Array.from(document.querySelectorAll('.learn-question-evidence')).filter(el => el.checkVisibility()).every(el => {

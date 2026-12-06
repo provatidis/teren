@@ -104,6 +104,8 @@
 .scene-range-boundary { position: relative; height: 44px; }
 .scene-range-bound-label { position: absolute; display: flex; align-items: center; min-height: 44px; white-space: nowrap; font-size: 13px; line-height: 1.6; color: var(--text); }
 button.scene-range-bound-label { text-decoration: underline; text-underline-offset: 3px; }
+/* Before the outcome the boundaries are plain labels, not shortcuts. */
+button.scene-range-bound-label:disabled { text-decoration: none; color: var(--text); opacity: 1; cursor: default; }
 .scene-range-tick { position: absolute; height: 9px; width: 0; border-left: 1px solid var(--muted); }
 .scene-range-lower .scene-range-tick { bottom: 0; }
 .scene-range-upper .scene-range-tick { top: 0; }

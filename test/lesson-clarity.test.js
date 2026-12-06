@@ -5,7 +5,7 @@ import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { lessonFinding, rangePrediction, priceMovePrediction, untradedMarketQuestion, benchmarkPrediction, feePrediction, tradePrediction, predictionNote } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { parseProgress } from '../public/data/learning-progress.js';
-import { rangePositionState, rangeSceneState } from '../public/lib/liquidity-scene-state.js';
+import { rangePositionState } from '../public/lib/liquidity-scene-state.js';
 import { managementCase } from '../public/models/range-decisions.js';
 import { lendingCase, checkLendingUnderstanding } from '../public/models/lending-lessons.js';
 import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
@@ -46,13 +46,16 @@ test('findings track changed price directions and the average price rather than 
 });
 
 test('range scenes show token endpoints and the different gaps to each original basket', () => {
-  const { narrow, wide } = managementCase('range-width');
-  const frames = rangeSceneState(narrow, wide, 2090);
+  const { narrow, wide } = managementCase('range-width').start;
+  const frames = [narrow, wide].map(input => rangePositionState(input, 2090));
   assert.equal(frames[0].status, 'Inside range'); assert.equal(frames[1].status, 'Inside range');
   assert.ok(Math.abs(frames[0].result.breakEvenFees - 50.09763644) < 1e-7);
   assert.ok(Math.abs(frames[1].result.breakEvenFees - 10.33553199) < 1e-7);
   assert.notEqual(frames[0].result.holdValue, frames[1].result.holdValue);
+  // A figure that names amounts says them as a reader would.
+  assert.deepEqual(frames.map(frame => frame.amounts), ['0.1180 ETH + 4,813.08 USDC', '0.8746 ETH + 3,260.88 USDC']);
   assert.equal(rangePositionState(narrow, 2100).result.pooled.eth, 0);
+  assert.equal(rangePositionState(narrow, 2100).amounts, rangePositionState(narrow, 2300).amounts);
   assert.ok(rangePositionState(narrow, 2090).result.pooled.eth > 0);
   assert.equal(rangePositionState(narrow, 1900).result.pooled.usdc, 0);
 });

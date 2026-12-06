@@ -4,9 +4,9 @@ import { motionSettled } from './motion-settled.js';
 export async function checkLessonFeedback({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const choose = (prefix, group, value) => evaluate(`document.querySelector('input[name="${prefix}-${group}"][value="${value}"]').click()`);
   const cases = [
-    // The liquidity and lending essentials ask one question after the figure; the other chapters still ask two.
+    // The essentials, the range choices and the lending lessons ask one question after the figure; the recorded cases still ask two.
     ['learn.html#lesson=swap-impact', 'learn', 'same', 'less', null, 'deeper', null, 'learn-applications', 'learn-reveal'],
-    ['learn.html#manage=fee-tiers', 'manage', 'pool-deposits', 'active-volume', 'active-swaps', 'more-volume', 'manage-reasons', 'manage-applications', 'manage-reveal'],
+    ['learn.html#manage=fee-tiers', 'manage', 'pool-b', 'pool-a', null, 'less', null, 'manage-applications', 'manage-reveal'],
     ['learn.html#applied=period-vs-holding', 'applied', 'start-dollars', 'two-values', 'price-returned', 'smaller-lead', 'applied-reasons', 'applied-applications', 'applied-reveal'],
     ['lending.html#lesson=conditions', 'lend', 'higher', 'lower', null, 'backing-faster', null, 'lend-application-choices', 'lend-reveal'],
   ];
@@ -21,7 +21,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 750 });
     for (const [route, prefix, wrong, right, reason, application, reasons, applications, reveal] of cases) {
       await navigate(base + route); await ready();
-      if (prefix === 'learn' || prefix === 'manage') await resetVariation(prefix);
+      if (prefix === 'learn') await resetVariation(prefix);
       await choose(prefix, 'prediction', wrong);
       const neutral = await evaluate(`(() => { const choice = document.querySelector('#${prefix}-prediction-field input:checked').closest('label'); const style = getComputedStyle(choice); return style.borderTopColor === style.color; })()`);
       assert.equal(neutral, true, 'A selected guess has no green correctness cue.');
@@ -56,7 +56,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       await choose(prefix, 'application', application);
       assert.equal(await evaluate(`document.querySelector('[data-check="${prefix}"]') === null`), true, 'Changing an answer clears stale feedback.');
       await click(prefix + '-check');
-      const done = reason ? 'Both answers are correct.' : prefix === 'lend' ? 'Lesson 3 done.' : 'Lesson 1 done.';
+      const done = reason ? 'Both answers are correct.' : prefix === 'lend' ? 'Lesson 3 done.' : prefix === 'manage' ? 'Lesson 2 done.' : 'Lesson 1 done.';
       assert.equal(await text(prefix + '-feedback-title'), done);
       if (!reason) assert.match(await text(applications + '-feedback'), /^That’s right\./);
       await reload(); await ready();
@@ -99,9 +99,14 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       assert.equal(await guidesFit(), true, 'Narrow and wide boundary labels remain on screen.');
     }
     await navigate(base + 'learn.html#manage=range-width');
+    // The slider and the boundary shortcuts come with the outcome. A later width finds it already shown.
+    if (!await evaluate("document.getElementById('range-scene-price').checkVisibility()")) {
+      assert.equal(await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').disabled"), true);
+      await click('manage-reveal');
+    }
+    assert.equal(await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').disabled"), false);
     await fill('range-scene-price', '2090');
-    assert.match(await text('range-scene-gap-narrow'), /\$50.10/);
-    assert.match(await text('range-scene-gap-wide'), /\$10.34/);
+    assert.match(await text('range-scene-line'), /Both claims\. The narrow one earns \$4\.85 for each \$1 the wider one earns\./);
     assert.equal(await guidesFit(), true);
     await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').click()");
     assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2100');

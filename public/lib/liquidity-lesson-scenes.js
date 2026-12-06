@@ -1,5 +1,5 @@
 import { sceneNode as node, createPriceExplorer, createSceneExplorer, playRevealedBars, endPlayedBars } from './lesson-scene.js';
-import { tokenSceneState, rangeSceneState } from './liquidity-scene-state.js';
+import { tokenSceneState, rangePositionState } from './liquidity-scene-state.js';
 import { fmt, usd } from './format.js';
 import { createRangeGuide } from './range-scene-guide.js';
 
@@ -81,62 +81,69 @@ export function createTokenBalanceScene(input, prediction, { explanation = '' } 
     } };
 }
 
-export function createRangeWidthScene(outcome, prediction) {
+// One or two claims on one price line. The slider, its shortcuts and any
+// answer line come with the outcome, so the figure cannot answer a prediction
+// before it is made. Every frame is a fresh state at the shown price.
+export function createRangesScene({ prefix = 'range-scene', caption, rows: claims, min, max, step, start, target, shortcuts, amounts = false, line, note }, prediction) {
   const element = node('div', undefined, 'lesson-scene');
   const figure = node('figure', undefined, 'scene-range-figure');
-  figure.append(node('figcaption', 'One ETH price, two ranges', 'scene-figure-title'));
-  const priceLabel = node('p', undefined, 'scene-range-price'); priceLabel.id = 'range-scene-price-label';
+  figure.append(node('figcaption', caption, 'scene-figure-title'));
+  const priceLabel = node('p', undefined, 'scene-range-price'); priceLabel.id = prefix + '-price-label';
   figure.append('\n', priceLabel);
-  const { narrow, wide } = outcome;
-  const min = Math.round(wide.lowerPrice * .8), max = Math.round(wide.upperPrice * 1.12);
-  const rows = [narrow, wide].map((position, index) => {
+  const rows = claims.map(({ key, name, input }) => {
     const row = node('div', undefined, 'scene-range-row');
     const heading = node('div', undefined, 'scene-range-heading');
-    const name = node('strong', index === 0 ? 'Narrow' : 'Wider');
-    const status = node('span'); status.id = 'range-scene-' + (index === 0 ? 'narrow' : 'wide');
-    heading.append(name, ' ', status);
-    const guide = createRangeGuide({ min, max, lower: position.lowerPrice, upper: position.upperPrice,
-      price: position.initialPrice, name: index === 0 ? 'Narrow' : 'Wider', onBoundary: value => explorer.show(value, true) });
-    const tokens = node('p', undefined, 'scene-range-tokens');
-    const gap = node('p', undefined, 'scene-range-gap');
-    gap.id = 'range-scene-gap-' + (index === 0 ? 'narrow' : 'wide');
-    row.append(heading, '\n', guide.element, '\n', tokens, '\n', gap); figure.append('\n', row);
-    return { row, status, guide, tokens, gap };
+    const status = node('span'); status.id = prefix + '-' + key;
+    heading.append(node('strong', name), ' ', status);
+    const guide = createRangeGuide({ min, max, lower: input.lowerPrice, upper: input.upperPrice,
+      price: start, name, onBoundary: value => explorer.show(value, true) });
+    // The boundaries are price shortcuts too. They wait for the outcome with the slider.
+    const boundaries = [...guide.element.querySelectorAll('button')];
+    for (const button of boundaries) button.disabled = true;
+    const tokens = node('p', undefined, 'scene-range-tokens'); tokens.id = prefix + '-holds-' + key;
+    row.append(heading, '\n', guide.element, '\n', tokens);
+    // A figure that names amounts also says what they are worth.
+    const worth = amounts ? node('p', undefined, 'scene-range-gap') : null;
+    if (worth) { worth.id = prefix + '-worth-' + key; row.append('\n', worth); }
+    figure.append('\n', row);
+    return { name, input, row, status, guide, tokens, worth, boundaries };
   });
-  figure.append('\n', node('p', 'Marker = selected price. Tap a boundary to explore it.', 'scene-key'));
-  const consequence = node('p', undefined, 'scene-consequence'); consequence.id = 'range-scene-consequence';
-  const explorer = createPriceExplorer({
-    id: 'range-scene-price', min, max, step: 10, start: narrow.initialPrice,
-    target: outcome.price, format: usd,
-    shortcuts: [
-      { label: 'Start · ' + usd(narrow.initialPrice), value: narrow.initialPrice },
-      { label: 'Question · ' + usd(outcome.price), value: outcome.price },
-      { label: 'Both inside · $2,090', value: 2090 },
-      { label: 'Beyond both · ' + usd(max), value: max },
-    ],
+  const key = node('p', 'Marker = selected price.', 'scene-key');
+  figure.append('\n', key);
+  const answer = line ? node('p', undefined, 'scene-consequence') : null, answerText = node('span');
+  if (answer) { answer.id = prefix + '-line'; answer.hidden = true; answer.append(node('strong', line.label), ' ', answerText); }
+  const explorer = (prediction ? createPriceExplorer : createSceneExplorer)({
+    id: prefix + '-price', min, max, step, start, target, format: usd, shortcuts,
+    labelText: 'Explore an ETH price', valueText: price => usd(price) + ' per ETH', scopeText: () => '',
     onChange(price) {
       priceLabel.textContent = 'ETH at ' + usd(price);
-      const frames = rangeSceneState(narrow, wide, price);
-      rows.forEach(({ row, status, guide, tokens, gap }, index) => {
+      const frames = rows.map(({ input }) => rangePositionState(input, price));
+      rows.forEach(({ row, status, guide, tokens, worth }, index) => {
         const frame = frames[index];
         row.dataset.state = frame.result.state;
         status.textContent = frame.status;
         guide.showPrice(price);
-        tokens.textContent = 'Principal: ' + frame.tokens;
-        gap.textContent = 'Shortfall against its own starting tokens: ' + usd(frame.result.breakEvenFees) + ' before fees.';
+        tokens.textContent = 'Holds: ' + (amounts ? frame.amounts : frame.tokens);
+        if (worth) worth.textContent = 'Worth: ' + usd(frame.result.lpBeforeFees);
       });
-      const inside = frames.filter(frame => frame.result.state === 'inside').length;
-      const edge = frames.some(frame => frame.result.state.endsWith('edge'));
-      consequence.textContent = edge
-        ? 'At a boundary, that position has reached a single-token endpoint. Move just inside or outside to compare.'
-        : inside === 2 ? 'Both ranges include this price. The narrower position has less room before a boundary.'
-          : inside === 1 ? 'Only the wider range includes this price. The narrow position still holds its tokens.'
-            : 'Neither range includes this price. Both positions still hold their tokens.';
-      return frames.map((frame, i) => (i === 0 ? 'Narrow: ' : 'Wider: ') + frame.status + ', ' + frame.tokens).join('. ');
+      if (answer) answerText.textContent = line.text(frames.map(frame => frame.result.state));
+      return rows.map(({ name }, index) => name + ': ' + frames[index].status + ', ' + (amounts ? frames[index].amounts : frames[index].tokens)).join('. ');
     },
   });
-  element.append(prediction, '\n', figure, '\n', explorer.element, '\n', consequence, '\n',
-    node('p', 'Each range is compared with holding its own starting tokens. Being inside makes it eligible to earn from swaps, but it can still trail holding. No fee income is estimated.', 'scene-essential-note'));
-  explorer.show(narrow.initialPrice);
-  return { element, show: explorer.show };
+  explorer.element.hidden = true;
+  const footnote = note ? node('p', note, 'scene-essential-note') : null;
+  if (footnote) footnote.hidden = true;
+  element.append(...(prediction ? [prediction, '\n'] : []), figure, '\n', explorer.element, ...(answer ? ['\n', answer] : []), ...(footnote ? ['\n', footnote] : []));
+  explorer.show(start);
+  return {
+    element, show: explorer.show,
+    // The outcome is out: the reader may now move the price.
+    reveal() {
+      explorer.element.hidden = false;
+      for (const { boundaries } of rows) for (const button of boundaries) button.disabled = false;
+      key.textContent = 'Marker = selected price. Tap a boundary to explore it.';
+      if (answer) answer.hidden = false;
+      if (footnote) footnote.hidden = false;
+    },
+  };
 }

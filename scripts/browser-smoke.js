@@ -286,6 +286,13 @@ try {
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
+  if (process.env.BROWSER_CHECKS === 'range-lessons') {
+    await navigate(base + 'liquidity.html');
+    await checkManagementLearning({ evaluate, click, text, navigate, reload, base });
+    await checkMobileManagementLearning({ evaluate, click, text, navigate, base, call });
+    assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
+  }
   if (process.env.BROWSER_CHECKS === 'learning-tasks') {
     await checkComparisonLessons({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLearningApplications({ evaluate, click, fill, text, navigate, reload, base, call });
