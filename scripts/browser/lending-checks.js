@@ -121,7 +121,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.ok((await text('lend-metrics')).includes(metric));
     // One question follows the figure. Its own feedback says what to review;
     // the box under it appears only to mark the lesson done.
-    assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-application]').length, document.getElementById('lend-check').textContent]"), [true, 3, 'Check answer →']);
+    assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-application]').length, document.getElementById('lend-check').textContent]"), [1, 3, 'Check answer →']);
     await click('lend-check');
     assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'unanswered');
     assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true);

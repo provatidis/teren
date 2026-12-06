@@ -29,7 +29,7 @@ test('lesson 1: a price fall first costs more after the purchase, and assets min
   assert.deepEqual(steps.steps.map(step => [step.action, step.owned, step.backing, step.debt, step.costsMore]),
     [['borrow', 5, 5, 5000, false], ['swap', 7.5, 5, 5000, true], ['supply', 7.5, 7.5, 5000, true]]);
   assert.equal(steps.steps.find(step => step.costsMore).action, 'swap');
-  for (const [answer, right] of [['borrow', false], ['buy-eth', true], ['supply-eth', false]]) assert.equal(checkLoopUnderstanding('build', '', answer).passed, right);
+  for (const [answer, right] of [['borrow', false], ['buy-eth', true], ['supply-eth', false]]) assert.equal(checkLoopUnderstanding('build', answer).passed, right);
   // A small fall costs dollars in proportion to the ETH owned, with the USDC debt fixed.
   for (const step of steps.steps) {
     const fall = 100, cost = step.owned * fall;
@@ -63,7 +63,7 @@ test('lesson 2: the loop loses about half, and an outright holder of the same ET
   assert.match(item.applicationContext, /9\.375 ETH outright, with no debt: \$18,750 of their own money\. Your loop holds the same 9\.375 ETH on \$10,000 of yours\. ETH falls to \$1,500\./);
   for (const copy of Object.values(item.applicationFeedbackByChoice)) assert.match(copy, /both lose \$4,687\.50/);
   assert.match(item.applicationFeedbackByChoice.same, /nearly half of your money and a quarter of theirs/);
-  for (const [answer, right] of [['friend', false], ['loop', false], ['same', true]]) assert.equal(checkLoopUnderstanding('stress', '', answer).passed, right);
+  for (const [answer, right] of [['friend', false], ['loop', false], ['same', true]]) assert.equal(checkLoopUnderstanding('stress', answer).passed, right);
   // Below its boundary a loan can be liquidated. Nothing says it is, or that ETH is taken.
   assert.ok(result.end.healthFactor > 1);
   for (const copy of said(item)) assert.doesNotMatch(copy, /is liquidated|will be liquidated|ETH is taken|liquidation starts/i, copy);
@@ -110,7 +110,7 @@ test('lesson 3: repaying frees the next withdrawal, and a lower price makes the 
   assert.equal(fmt(result.end.boundaryPrice, 0), '1,167');
   assert.equal(calculateLoop({ ...input, future: 1167 }).unwind.status, 'blocked');
   assert.throws(() => lowerPriceUnwindCase(input, 1167), RangeError);
-  for (const [answer, right] of [['smaller', true], ['same', false], ['larger', false]]) assert.equal(checkLoopUnderstanding('unwind', '', answer).passed, right);
+  for (const [answer, right] of [['smaller', true], ['same', false], ['larger', false]]) assert.equal(checkLoopUnderstanding('unwind', answer).passed, right);
   // The caution: in and out at an unchanged price returns less than went in.
   assert.equal(input.future, input.start);
   assert.deepEqual([fmt(lower.reference.remainingTokens, 2), fmt(lower.roundTripCost, 0)], ['4.97', '52']);

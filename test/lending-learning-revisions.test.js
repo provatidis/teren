@@ -29,19 +29,20 @@ test('revised loan questions clear obsolete answers and retain compatible answer
   assert.deepEqual(parsed.completed, legacy.completed);
   assert.equal(parsed.currentLesson, 'respond');
   // The supply lesson asks a new first question: its old prediction goes too.
+  // No lesson asks why any more, so a saved reason is not kept.
   assert.deepEqual(parsed.drafts.supply, {
-    ...legacy.drafts.supply, prediction: '', application: '', questionRevisions: { prediction: 1, application: 2 },
+    prediction: '', application: '', revealed: true, seed: 3, questionRevisions: { prediction: 1, application: 2 },
   });
   assert.deepEqual(parsed.drafts.respond, {
-    prediction: 'repay', reason: '', application: '', revealed: true, seed: 7,
-    questionRevisions: { reason: 1, application: 2 },
+    prediction: 'repay', application: '', revealed: true, seed: 7,
+    questionRevisions: { application: 2 },
   });
-  assert.equal(checkLendingUnderstanding('respond', parsed.drafts.respond.reason, 'none').passed, false);
+  assert.equal(checkLendingUnderstanding('respond', 'none').passed, false);
   const storage = memory();
   parsed.drafts.respond.application = 'added-eth';
   assert.equal(saveLendingProgress(parsed, () => storage), true);
   assert.deepEqual(readLendingProgress(() => storage).progress, parsed);
-  assert.equal(checkLendingUnderstanding('respond', '', 'added-eth').passed, true);
+  assert.equal(checkLendingUnderstanding('respond', 'added-eth').passed, true);
   parsed.drafts.respond.questionRevisions.application = 3;
   assert.equal(parseLendingProgress(parsed).drafts.respond.application, '', 'An unknown revision cannot grade a current question.');
 });
@@ -65,8 +66,8 @@ test('the one-question lessons retire answers to the questions they replaced and
   // The same first questions, reworded: their saved predictions still stand.
   assert.deepEqual([parsed.drafts.borrow.prediction, parsed.drafts.borrow.application], ['same', '']);
   assert.deepEqual([parsed.drafts.respond.prediction, parsed.drafts.respond.application], ['repay', '']);
-  // Lesson 3 keeps its question after the figure, so its answer stays.
-  assert.deepEqual(parsed.drafts.conditions, saved.drafts.conditions);
+  // Lesson 3 keeps its question after the figure, so its answer stays. Its saved reason does not: no lesson asks why.
+  assert.deepEqual(parsed.drafts.conditions, { prediction: 'lower', application: 'backing-faster', revealed: true, seed: 12 });
   for (const id of ['supply', 'borrow', 'conditions', 'respond']) {
     const draft = parsed.drafts[id];
     assert.equal(draft.revealed, true);
@@ -78,10 +79,10 @@ test('the one-question lessons retire answers to the questions they replaced and
     const lesson = LENDING_LESSONS.find(item => item.id === id);
     for (const answer of retired) {
       assert.equal(lesson.applications.some(([value]) => value === answer), false);
-      assert.equal(checkLendingUnderstanding(id, '', answer).passed, false);
+      assert.equal(checkLendingUnderstanding(id, answer).passed, false);
     }
   }
-  assert.equal(checkLendingUnderstanding('supply', '', '').passed, false);
+  assert.equal(checkLendingUnderstanding('supply', '').passed, false);
   parsed.drafts.supply.prediction = 'more'; parsed.drafts.supply.application = 'keep';
   parsed.drafts.borrow.application = 'liquidatable'; parsed.drafts.respond.application = 'added-eth';
   const storage = memory();
@@ -142,7 +143,7 @@ test('the maximum-borrowing question takes its figures from the model and leaves
   for (const copy of [lesson.applicationContext, ...Object.values(lesson.applicationFeedbackByChoice), ...lesson.applications.map(([, text]) => text)]) {
     assert.doesNotMatch(copy, /liquidation starts|is liquidated|will be liquidated/i, 'Below the boundary a loan can be liquidated; nothing says it is.');
   }
-  assert.equal(checkLendingUnderstanding('borrow', '', 'liquidatable').passed, true);
+  assert.equal(checkLendingUnderstanding('borrow', 'liquidatable').passed, true);
   assert.deepEqual(example, before);
 });
 
@@ -181,7 +182,7 @@ test('collateral with no debt keeps every token through a fall and loses only do
   assert.match(lesson.applicationFeedbackByChoice.protected, /\$5,100, down from \$10,200/);
   // The lines read before the question leave its answer to the reader.
   for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation]) assert.doesNotMatch(copy, /liquidat/i);
-  assert.equal(checkLendingUnderstanding('supply', '', 'keep').passed, true);
+  assert.equal(checkLendingUnderstanding('supply', 'keep').passed, true);
   assert.deepEqual(example, before);
 });
 
@@ -212,7 +213,7 @@ test('a further fall takes more dollars from the loan that added ETH than from t
   assert.deepEqual(readLoanHash(new URL(evidence.explore.href, 'https://teren.sh/lending.html').hash).input, example.input);
   assert.match(evidence.note, /does not run this second fall/);
   assert.match(lesson.pitfall, /After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\./);
-  assert.equal(checkLendingUnderstanding('respond', '', 'added-eth').passed, true);
+  assert.equal(checkLendingUnderstanding('respond', 'added-eth').passed, true);
   assert.deepEqual(example, before);
 });
 
@@ -255,13 +256,16 @@ test('the one-question loop lessons retire answers to the questions they replace
   assert.equal(parsed.currentLesson, 'unwind');
   // Lesson 1 asks the same first question, reworded: its prediction stays. Its
   // second question is the old "why" question, now saved under another name.
-  assert.deepEqual(parsed.drafts.build, { ...saved.drafts.build, application: '', questionRevisions: { reason: 1, application: 1 } });
+  // A saved reason is not kept: no lesson asks why.
+  const kept = id => ({ prediction: saved.drafts[id].prediction, revealed: true, seed: saved.drafts[id].seed });
+  assert.deepEqual(parsed.drafts.build, { ...kept('build'), application: '', questionRevisions: { application: 1 } });
   // Lessons 2 and 3 ask new first questions and new second questions.
-  assert.deepEqual(parsed.drafts.stress, { ...saved.drafts.stress, prediction: '', application: '', questionRevisions: { prediction: 1, application: 3 } });
-  assert.deepEqual(parsed.drafts.unwind, { ...saved.drafts.unwind, prediction: '', application: '', questionRevisions: { prediction: 2, application: 3 } });
+  assert.deepEqual(parsed.drafts.stress, { ...kept('stress'), prediction: '', application: '', questionRevisions: { prediction: 1, application: 3 } });
+  assert.deepEqual(parsed.drafts.unwind, { ...kept('unwind'), prediction: '', application: '', questionRevisions: { prediction: 2, application: 3 } });
   for (const id of ['build', 'stress', 'unwind']) {
     assert.equal(parsed.drafts[id].revealed, true);
-    assert.equal(checkLoopUnderstanding(id, parsed.drafts[id].reason, parsed.drafts[id].application).passed, false);
+    assert.equal('reason' in parsed.drafts[id], false);
+    assert.equal(checkLoopUnderstanding(id, parsed.drafts[id].application).passed, false);
   }
   // No retired answer is an answer to a current question.
   for (const [id, retired] of [['build', ['supplied', 'wallet', 'both']], ['stress', ['backing-not-profit', 'protected-value', 'no-liquidation-loss', 'loop-gain', 'exposure']],
@@ -269,14 +273,14 @@ test('the one-question loop lessons retire answers to the questions they replace
     const lesson = LOOP_LESSONS.find(item => item.id === id);
     for (const answer of retired) {
       assert.equal(lesson.applications.some(([value]) => value === answer), false);
-      assert.equal(checkLoopUnderstanding(id, '', answer).passed, false);
+      assert.equal(checkLoopUnderstanding(id, answer).passed, false);
     }
   }
   // "repay" answered when the debt first falls. The new first question is another one, under another name.
   assert.equal(LOOP_LESSONS.find(item => item.id === 'unwind').predictions.some(([value]) => value === 'repay'), false);
   parsed.drafts.build.application = 'buy-eth'; parsed.drafts.stress.prediction = 'half'; parsed.drafts.stress.application = 'same';
   parsed.drafts.unwind.prediction = 'repaying'; parsed.drafts.unwind.application = 'smaller';
-  for (const id of ['build', 'stress', 'unwind']) assert.equal(checkLoopUnderstanding(id, '', parsed.drafts[id].application).passed, true);
+  for (const id of ['build', 'stress', 'unwind']) assert.equal(checkLoopUnderstanding(id, parsed.drafts[id].application).passed, true);
   assert.equal(saveLoopProgress(parsed, () => storage), true);
   assert.deepEqual(readLoopProgress(() => storage).progress, parsed);
   parsed.drafts.unwind.questionRevisions.application = 4;

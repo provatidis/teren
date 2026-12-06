@@ -82,7 +82,7 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked')===null"), true);
   assert.match(await text('lend-prediction-feedback'), /^What happens About half: \$4,687\.50\. Nearly twice the ETH takes nearly twice the loss/);
   assert.equal(await evaluate("document.getElementById('lend-explanation').hidden"), false);
-  assert.equal(await evaluate("document.getElementById('lend-reason-field').hidden"), true, 'One question follows the figure.');
+  assert.equal(await evaluate("document.querySelectorAll('#lend-form fieldset').length"), 1, 'One question follows the figure.');
   await choose('application', 'same'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 2 done.');
   await click('stress-mode-time'); await key('stress-time', 'End'); await reload();

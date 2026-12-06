@@ -54,9 +54,8 @@ export function furtherFallCase(result) {
   return { repay: result.responses.repay, add: result.responses.add, repayLoss: loss(result.responses.repay), addLoss: loss(result.responses.add) };
 }
 
-// The reason argument is kept for the chapters that still ask a "why" question.
-export function checkLendingUnderstanding(id, _reason, application) {
+// A lesson is done when its one question after the figure is answered.
+export function checkLendingUnderstanding(id, application) {
   if (!Object.hasOwn(answers, id)) throw new RangeError('Choose a lending lesson.');
-  const transfer = application === answers[id].application;
-  return { reasoning: true, application: transfer, passed: transfer };
+  return { passed: application === answers[id].application };
 }

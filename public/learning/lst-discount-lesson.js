@@ -45,10 +45,9 @@ export function lstDiscountCase(id = 'discount') {
     stages: { start, discount, market }, nothingLeft, liquidations };
 }
 
-export function checkLSTDiscountUnderstanding(id, _reason, application) {
+export function checkLSTDiscountUnderstanding(id, application) {
   if (id !== 'discount') throw new RangeError('Choose the wstETH discount lesson.');
-  const right = application === 'boundary';
-  return { reasoning: true, application: right, passed: right };
+  return { passed: application === 'boundary' };
 }
 
 export const LST_DISCOUNT_LESSON = {

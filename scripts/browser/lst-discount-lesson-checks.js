@@ -106,7 +106,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
 
       // One prediction, then one question after the figure. No “why” question.
       assert.equal(await text('lend-check-title'), 'Apply the idea');
-      assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-reason]').length, [...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length]"), [true, 0, 1]);
+      assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-reason]').length]"), [1, 0]);
       assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=lend-prediction]'), input => input.value)"), ['health-only', 'sale-only', 'both'], 'One, the other, then both: listed as written');
       assert.match(await text('lend-prediction-feedback'), /^What happens\s*The WETH you would keep\. Buyers now offer 4\.5 WETH for the four wstETH, down from 5, and you still owe 3\.75\. You would keep 0\.75 WETH instead of 1\.25\. Your health factor stays at 1\.10, because the lender still counts 1\.25 WETH per wstETH\.$/);
       assert.equal(await text('lend-takeaway'), 'The discount applies to all four wstETH, and the debt does not shrink. So 10% off the price takes 40% of what you would keep. A 25% discount would leave you with zero WETH after repaying. Your health factor would still read 1.10.');

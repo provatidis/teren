@@ -157,11 +157,12 @@ test('unavailable browser storage does not prevent calculation or learning', () 
 });
 
 test('lending progress rejects unrelated chapters and malformed values', () => {
-  const parsed = parseLendingProgress({ version: 1, completed: ['borrow', 'pool-share', 'borrow'], drafts: { borrow: { prediction: 'same', reason: 'liability', application: 'boundary', revealed: true, seed: 5 }, supply: { seed: -1, reason: 4 } } });
+  const parsed = parseLendingProgress({ version: 1, completed: ['borrow', 'pool-share', 'borrow'], drafts: { borrow: { prediction: 'same', reason: 'liability', application: 'boundary', revealed: true, seed: 5 }, supply: { seed: -1, prediction: 4 } } });
   assert.deepEqual(parsed.completed, ['borrow']);
-  assert.equal(parsed.drafts.borrow.reason, 'liability');
+  assert.equal(parsed.drafts.borrow.prediction, 'same');
+  assert.equal('reason' in parsed.drafts.borrow, false, 'No lesson asks why, so a saved reason is not kept.');
   assert.equal(parsed.drafts.supply.seed, 0);
-  assert.equal(parsed.drafts.supply.reason, '');
+  assert.equal(parsed.drafts.supply.prediction, '');
   assert.deepEqual(parseLendingProgress({ version: 1, completed: 'supply' }).completed, []);
   assert.deepEqual(parseLendingProgress({ version: 2, completed: ['supply'] }).completed, []);
   const storage = memory(); saveLendingProgress(parsed, () => storage);
@@ -195,12 +196,10 @@ test('each lending lesson is checked on its one question after the figure, indep
   const expected = { supply: ['more', 'keep'], borrow: ['same', 'liquidatable'], conditions: ['lower', 'backing-faster'], respond: ['repay', 'added-eth'] };
   for (const lesson of LENDING_LESSONS) {
     const [prediction, answer] = expected[lesson.id];
-    // The "why" questions are gone: no reason is asked, and none can fail a lesson.
+    // No lesson asks why: the one answer after the figure decides.
     for (const key of ['reasoning', 'reasons', 'reasonFeedback', 'reasonContext']) assert.equal(lesson[key], undefined);
-    for (const reason of ['', 'separate', 'anything']) for (const [application] of [...lesson.applications, ['']]) {
-      const result = checkLendingUnderstanding(lesson.id, reason, application);
-      assert.equal(result.passed, application === answer);
-      assert.equal(result.application, application === answer);
+    for (const [application] of [...lesson.applications, ['']]) {
+      assert.deepEqual(checkLendingUnderstanding(lesson.id, application), { passed: application === answer });
     }
     assert.equal(lendingCase(lesson.id).prediction, prediction);
     assert.ok(lesson.predictions.some(([id]) => id === prediction));

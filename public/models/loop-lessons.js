@@ -23,12 +23,10 @@ export function loopCase(id) {
   return example;
 }
 
-// The lessons once asked why the result happened as well. That question is gone,
-// so a saved reason cannot hold a lesson back.
-export function checkLoopUnderstanding(id, _reason, application) {
+// A lesson is done when its one question after the figure is answered.
+export function checkLoopUnderstanding(id, application) {
   if (!Object.hasOwn(answers, id)) throw new RangeError('Choose a borrowing-loop lesson.');
-  const transfer = application === answers[id].application;
-  return { reasoning: true, application: transfer, passed: transfer };
+  return { passed: application === answers[id].application };
 }
 
 // One round, step by step: the ETH owned after each step, wherever it sits.

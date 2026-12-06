@@ -185,7 +185,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       await moveFlow('Home');
     }
     // One question follows the figure, and no panel above it shows its answer.
-    assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-reason]').length, document.querySelectorAll('input[name=lend-application]').length]"), [true, 0, 3]);
+    assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-application]').length]"), [1, 3], 'One question follows the figure');
     assert.deepEqual(await evaluate("[document.getElementById('lend-check-title').textContent, document.getElementById('lend-check').textContent]"), ['Apply the idea', 'Check answer →']);
     assert.deepEqual(await evaluate("['lend-application-evidence', 'lend-answer-evidence'].map(id => document.getElementById(id).hidden)"), [true, true]);
     if (id === 'build') {
