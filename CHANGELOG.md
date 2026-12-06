@@ -1,5 +1,11 @@
 # Release history
 
+## 1.72.14 · 2026-12-06
+
+- **The lending lesson page no longer carries a second layout.** It was written for lessons without a figure. Every lending, loop and wstETH lesson has had a figure since 1.72.11, so that layout was never shown: a hidden prediction card, a row of result tiles, a per-lesson line of text and the two helpers that filled them. All of it is gone. Nothing a reader sees changes.
+- The figure, the prediction and the button under it are now plain markup in the page. The lesson controller no longer switches them on.
+- The browser check for the four lending lessons used to read its figures from the hidden tiles. It now reads them from the outcome a reader sees, and checks the tiles are gone.
+
 ## 1.72.13 · 2026-12-06
 
 - **The four yield lessons ask one question after the figure.** Each had a prediction and two questions. Each now has one prediction and one question, as the lending lessons do. Twelve questions became eight.
