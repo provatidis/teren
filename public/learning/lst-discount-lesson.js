@@ -52,7 +52,6 @@ export function checkLSTDiscountUnderstanding(id, application) {
 
 export const LST_DISCOUNT_LESSON = {
   id: 'discount', short: 'A discount on wstETH', title: 'What is your wstETH worth when you close the loop?',
-  adds: 'Compare two prices for the same collateral.',
   intro: 'wstETH wraps stETH, Lido’s staked ETH. In this example, 1 wstETH unwraps into ' + amount(startingInput.rate) +
     ' stETH. Withdrawing ETH through Lido takes time. If you want WETH now, you sell at the price a buyer offers. You started with ' +
     amount(startingInput.collateral) + ' wstETH and borrowed WETH to buy ' + amount(before.collateral - startingInput.collateral) +

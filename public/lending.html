@@ -984,32 +984,26 @@
               <span class="small-badge">Hypothetical example</span>
               <button id="lend-topics" class="learn-text-button" type="button">All lessons ↑</button>
             </div>
-            <p id="lend-adds" class="learn-level"></p>
             <h2 id="lend-title" tabindex="-1"></h2>
             <p id="lend-intro" class="learn-reading"></p>
-            <section id="lend-visual" class="card learn-flow-card" aria-labelledby="lend-flow-title" hidden>
+            <!-- Every lending lesson has a figure. The setup sits above it; the
+                 lesson moves the prediction into the figure and the button under it. -->
+            <section id="lend-visual" class="card learn-flow-card" aria-labelledby="lend-flow-title">
               <h3 id="lend-flow-title">Follow the money</h3>
               <p id="lend-flow-instruction" class="loop-flow-instruction">Take one action, then look at what changed.</p>
-              <div id="lend-money-flow" class="loop-money-flow" hidden></div>
-            </section>
-            <section id="lend-predict-card" class="card learn-experiment" aria-labelledby="lend-predict-title">
-              <p id="lend-predict-label" class="eyebrow">01 · PREDICT</p>
-              <h3 id="lend-predict-title">Before opening the result</h3>
               <div id="lend-setup" class="learn-setup"></div>
+              <div id="lend-money-flow" class="loop-money-flow"></div>
               <fieldset id="lend-prediction-field" class="learn-fieldset">
                 <legend id="lend-question"></legend>
                 <div id="lend-prediction-choices" class="learn-choices">
                 </div>
               </fieldset>
-              <button id="lend-reveal" class="button primary" type="button" disabled>Reveal the result →</button>
-              <p id="lend-predict-note" class="fine-print">Choose what you expect, then explore what happens.</p>
+              <button id="lend-reveal" class="button primary" type="button">Explain the question outcome ↓</button>
             </section>
             <section id="lend-observe" class="card learn-results" aria-labelledby="lend-observe-title" hidden>
-              <p id="lend-observe-label" class="eyebrow">02 · OBSERVE</p>
-              <h3 id="lend-observe-title" tabindex="-1">Read the result</h3>
+              <p class="eyebrow">CONNECT THE IDEA</p>
+              <h3 id="lend-observe-title" tabindex="-1"></h3>
               <p id="lend-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
-              <div id="lend-metrics" class="learn-metrics">
-              </div>
               <p id="lend-takeaway" class="learn-takeaway"></p>
               <p id="lend-explanation" class="learn-reading"></p>
               <aside class="learn-pitfall" aria-label="Common pitfall"><strong>Watch for this</strong>
@@ -1026,7 +1020,7 @@
               </details>
             </section>
             <section id="lend-assessment" class="card learn-assessment" aria-labelledby="lend-check-title" hidden>
-              <p id="lend-check-label" class="eyebrow">03 · CHECK YOUR UNDERSTANDING</p>
+              <p class="eyebrow">CHECK YOUR UNDERSTANDING</p>
               <h3 id="lend-check-title">Apply the idea</h3>
               <form id="lend-form" novalidate>
                 <div class="learn-application-setup">

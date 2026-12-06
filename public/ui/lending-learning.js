@@ -12,8 +12,6 @@ import { readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChap
 import { loanHash } from '../lib/lending-links.js';
 import { loopHash } from '../lib/loop-links.js';
 import { fmt, usd } from '../lib/format.js';
-import { lendingMetrics } from '../lib/lending-presentation.js';
-import { loopLessonMetrics } from '../lib/loop-presentation.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
 import { createLendingScene } from '../lib/lending-lesson-scenes.js';
 import { createLoanConditionScene } from '../lib/loan-condition-scene.js';
@@ -22,7 +20,7 @@ import { createLoopStressScene } from '../lib/loop-stress-scene.js';
 import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-discount-scene.js';
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningMetric, learningSources, focusLearningFeedback, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningSources, focusLearningFeedback, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 export function initLendingLearning() {
   const $ = id => document.getElementById(id);
@@ -30,10 +28,10 @@ export function initLendingLearning() {
   const predictionField = $('lend-prediction-field'), revealButton = $('lend-reveal');
   const courses = {
     essentials: { lessons: LENDING_LESSONS, example: lendingCase, check: checkLendingUnderstanding,
-      metrics: lendingMetrics, hash: loanHash, save: saveLendingProgress, progress: readLendingProgress().progress,
+      hash: loanHash, save: saveLendingProgress, progress: readLendingProgress().progress,
       route: '#lesson=', name: 'Essentials', experiment: '#experiment', revisions: LENDING_QUESTION_REVISIONS },
     loops: { lessons: LOOP_LESSONS, example: loopCase, check: checkLoopUnderstanding,
-      metrics: loopLessonMetrics, hash: loopHash, save: saveLoopProgress, progress: readLoopProgress().progress,
+      hash: loopHash, save: saveLoopProgress, progress: readLoopProgress().progress,
       route: '#loop-lesson=', name: 'Borrowing loops', experiment: '#loops', revisions: LOOP_QUESTION_REVISIONS },
     lst: { lessons: [LST_DISCOUNT_LESSON], example: lstDiscountCase, check: checkLSTDiscountUnderstanding,
       save: saveLSTLessonProgress, progress: readLSTLessonProgress().progress,
@@ -43,9 +41,7 @@ export function initLendingLearning() {
   let lesson, draft, example, lessonScene, loopScene;
   const foundationLesson = () => chapter === 'essentials' && ['supply', 'borrow', 'conditions', 'respond'].includes(lesson?.id);
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
-  const visualLesson = () => foundationLesson() || chapter === 'lst' || chapter === 'loops' && ['build', 'stress', 'unwind'].includes(lesson?.id);
-  const revealLabel = () => visualLesson() ? 'Explain the question outcome ↓' : 'Read the result ↓';
-  // Every lending lesson asks one prediction before its figure and one question after it.
+  // Every lending lesson has a figure, with one prediction before it and one question after it.
   const fresh = () => ({ prediction: '', application: '', revealed: false, seed: newChoiceSeed() });
   function questionOutcome() {
     const input = example.input;
@@ -94,12 +90,8 @@ export function initLendingLearning() {
   function reveal() {
     draft.revealed = true;
     updatePredictionFeedback();
-    const metrics = course.metrics?.(lesson.id, example.result) || [];
-    $('lend-metrics').replaceChildren(...metrics.map(items => learningMetric(...items)));
-    $('lend-metrics').hidden = visualLesson();
     $('lend-observe').hidden = false;
     $('lend-assessment').hidden = false;
-    $('lend-reveal').textContent = revealLabel();
     persist();
   }
   function check(save = true) {
@@ -151,10 +143,8 @@ export function initLendingLearning() {
     $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' steps · Open any lesson';
     $('lend-own-question').href = course.experiment;
     $('lend-title').textContent = lesson.title;
-    $('lend-adds').textContent = lesson.adds;
     for (const key of ['intro', 'question', 'takeaway', 'explanation', 'pitfall']) $('lend-' + key).textContent = lesson[key];
     renderLessonSetup($('lend-setup'), discount ? lesson.setup : lendingLessonSetup(lesson.id, example));
-    const showFlow = visualLesson();
     const conditions = chapter === 'essentials' && lesson.id === 'conditions';
     const responses = chapter === 'essentials' && lesson.id === 'respond';
     const stress = stressLesson();
@@ -164,16 +154,8 @@ export function initLendingLearning() {
       : conditions ? 'Change one condition and compare what backs the debt.'
       : responses ? 'Compare two choices using the same extra budget.' : 'Take one action, then look at what changed.';
     $('lend-flow-instruction').hidden = discount;
-    $('lend-adds').hidden = showFlow;
-    $('lend-visual').hidden = !showFlow;
-    $('lend-money-flow').hidden = !showFlow;
-    if (showFlow) $('lend-money-flow').before($('lend-setup'));
-    else $('lend-predict-title').after($('lend-setup'));
-    $('lend-predict-card').hidden = showFlow;
-    $('lend-explanation').hidden = showFlow && !foundationLesson() && !stress;
-    $('lend-observe-label').textContent = showFlow ? 'CONNECT THE IDEA' : '02 · OBSERVE';
-    $('lend-observe-title').textContent = showFlow ? questionOutcome() : 'Read the result';
-    $('lend-check-label').textContent = showFlow ? 'CHECK YOUR UNDERSTANDING' : '03 · CHECK YOUR UNDERSTANDING';
+    $('lend-explanation').hidden = !foundationLesson() && !stress;
+    $('lend-observe-title').textContent = questionOutcome();
     $('lend-observe-title').after(predictionFeedbackElement);
     lessonScene = null; loopScene = null;
     if (foundationLesson() || stress || discount) {
@@ -190,12 +172,9 @@ export function initLendingLearning() {
       $('lend-money-flow').replaceChildren(lessonScene.element);
       $('lend-money-flow').removeAttribute('data-flow');
       $('lend-visual').append(revealButton);
-    } else if (showFlow) {
+    } else {
       loopScene = renderLoopMoneyFlow($('lend-money-flow'), example.result, lesson.id, createPredictionPrompt(predictionField, { selected: draft.prediction, feedback: predictionFeedbackElement, onShow: () => showResult(true) }));
       $('lend-visual').append(revealButton);
-    } else {
-      $('lend-predict-card').insertBefore(predictionField, $('lend-predict-note'));
-      $('lend-predict-card').insertBefore(revealButton, $('lend-predict-note'));
     }
     $('lend-application-context').textContent = lesson.applicationContext;
     $('lend-application-label').textContent = lesson.applicationLabel || 'Another situation';
@@ -230,7 +209,6 @@ export function initLendingLearning() {
       });
     }
     $('lend-observe').hidden = true; $('lend-assessment').hidden = true; clearFeedback();
-    $('lend-reveal').disabled = false; $('lend-reveal').textContent = revealLabel();
     if (draft.revealed) {
       lessonScene?.showQuestion();
       loopScene?.showQuestion();
@@ -260,7 +238,7 @@ export function initLendingLearning() {
       loopScene?.showQuestion();
     }
     reveal();
-    if (sceneFirst && visualLesson()) { focusSceneOutcome($('lend-money-flow')); return; }
+    if (sceneFirst) { focusSceneOutcome($('lend-money-flow')); return; }
     const title = $('lend-observe-title');
     title.tabIndex = -1; title.focus({ preventScroll: true });
     title.scrollIntoView({ block: 'start', behavior: 'instant' });
