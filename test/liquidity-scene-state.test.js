@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tokenSceneState, rangeSceneState } from '../public/lib/liquidity-scene-state.js';
+import { tokenSceneState, rangePositionState } from '../public/lib/liquidity-scene-state.js';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { managementCase } from '../public/models/range-decisions.js';
 
@@ -28,7 +28,7 @@ test('token frames explain both directions and returning to start without accumu
 });
 
 test('range frames distinguish exact boundaries and retain single-token assets outside', () => {
-  const { narrow, wide } = managementCase('range-width');
+  const { narrow, wide } = managementCase('range-width').start;
   Object.freeze(narrow); Object.freeze(wide);
   const cases = [
     [1400, 'Outside range', 'Outside range', 'ETH only', 'ETH only'],
@@ -40,23 +40,28 @@ test('range frames distinguish exact boundaries and retain single-token assets o
     [2800, 'Outside range', 'Outside range', 'USDC only', 'USDC only'],
   ];
   for (const [price, nState, wState, nTokens, wTokens] of cases) {
-    const [n, w] = rangeSceneState(narrow, wide, price);
+    const [n, w] = [narrow, wide].map(input => rangePositionState(input, price));
     assert.deepEqual([n.status, w.status, n.tokens, w.tokens], [nState, wState, nTokens, wTokens]);
     assert.deepEqual(n.result.initial, narrow.initial);
     assert.deepEqual(w.result.initial, wide.initial);
     assert.equal(n.result.fees + w.result.fees, 0);
     assert.ok(n.result.lpBeforeFees > 0 && w.result.lpBeforeFees > 0);
+    // The amounts name only the tokens held.
+    assert.equal(/ETH/.test(n.amounts), n.result.pooled.eth > 0); assert.equal(/USDC/.test(n.amounts), n.result.pooled.usdc > 0);
   }
   assert.notDeepEqual(narrow.initial, wide.initial, 'Equal funding must not become an identical starting basket.');
 });
 
-test('exploration returns exactly to each range question without changing its follow-up assumptions', () => {
-  for (let variant = 0; variant < 3; variant++) {
-    const question = managementCase('range-width', variant), before = structuredClone(question);
-    rangeSceneState(question.narrow, question.wide, 2800);
-    const [narrow, wide] = rangeSceneState(question.narrow, question.wide, question.price);
-    assert.deepEqual(narrow.result, question.narrow);
-    assert.deepEqual(wide.result, question.wide);
-    assert.deepEqual(question, before);
+test('exploring a price returns exactly to each range lesson’s own case and changes nothing in it', () => {
+  const question = managementCase('range-width'), before = structuredClone(question);
+  for (const key of ['narrow', 'wide']) {
+    rangePositionState(question.start[key], 2800);
+    assert.deepEqual(rangePositionState(question.start[key], question.moved.price).result, question.moved[key]);
+    assert.deepEqual(rangePositionState(question.start[key], question.start.price).result, question.start[key]);
   }
+  assert.deepEqual(question, before);
+  const exit = managementCase('range-management'), { rebalance } = exit, saved = structuredClone(exit);
+  assert.deepEqual(rangePositionState(rebalance.unchanged, 1400).result, exit.second);
+  assert.deepEqual(rangePositionState(rebalance.moved, 2000).result, rebalance.moved);
+  assert.deepEqual(exit, saved);
 });

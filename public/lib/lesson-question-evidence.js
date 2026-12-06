@@ -99,12 +99,16 @@ export function renderQuestionEvidence(container, evidence) {
   if (evidence.comparison) appendQuestionComparison(container, evidence.comparison);
   if (evidence.priceMargin) appendPriceMargin(container, evidence.priceMargin);
   if (evidence.priceRange) appendPriceRange(container, evidence.priceRange);
+  // A figure built by the lesson, for an answer that is a path and not one number.
+  if (evidence.figure) container.append(evidence.figure);
   if (evidence.note) container.append(node('p', evidence.note, 'learn-question-note'));
-  if (evidence.explore) {
-    const link = node('a', evidence.explore.text, 'learn-explore');
-    link.href = evidence.explore.href;
+  for (const explore of [].concat(evidence.explore || [])) {
+    const link = node('a', explore.text, 'learn-explore');
+    link.href = explore.href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     container.append(link);
   }
+  // What the linked lab shows, where that differs from the lesson's comparison.
+  if (evidence.exploreNote) container.append(node('p', evidence.exploreNote, 'learn-question-note'));
 }

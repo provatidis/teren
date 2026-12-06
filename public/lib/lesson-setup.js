@@ -52,24 +52,6 @@ export function liquidityLessonSetup(id, input) {
   };
 }
 
-export function managementLessonSetup(result) {
-  if (result.id === 'range-width') return {
-    facts: [['Each starting budget', '$5,000'], ['Starting ETH price', '$2,000'],
-      ['Narrow range', '$1,900–$2,100'], ['Wider range', '$1,500–$2,500']],
-    action: 'ETH’s price moves to ' + usd(result.price) + '.',
-    assumptions: 'Each range starts with its own token mix. USDC stays at $1; earned fees are unknown.',
-  };
-  if (result.id === 'fee-tiers') return {
-    facts: [['Pool A swap fee', fmt(result.rates[0], 2) + '%'], ['Pool B swap fee', fmt(result.rates[1], 2) + '%']],
-    assumptions: 'Whichever pool you choose, your range stays active all day. Neither pool keeps a protocol share of its swap fees.',
-  };
-  return {
-    facts: [['Starting budget', '$5,000'], ['Starting ETH price', '$2,000'], ['Unchanged range', '$1,800–$2,200']],
-    action: 'After the range exit, ETH moves from ' + usd(result.prices[0]) + ' to ' + usd(result.prices[1]) + '.',
-    assumptions: 'Keep liquidity and bounds unchanged. USDC stays at $1; compare principal before fees.',
-  };
-}
-
 export function lendingLessonSetup(id, { input: s, result: r }) {
   const eth = fmt(s.collateral, 0) + ' ETH', debt = fmt(s.borrow ?? 0, 0) + ' USDC';
   if (id === 'supply') return {

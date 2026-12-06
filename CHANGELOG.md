@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.15 · 2026-12-06
+
+- **The three range-choice lessons ask one prediction and one question, on one case each.** Each used to hold three situations behind a button, up to 27 questions in all. Many were one question asked again with another price. The predictions could be read off the setup box, and the “why” questions repeated the line above them.
+- **Lesson 1 answers its title.** “Does a tighter range always win?” used to show what a narrow range loses and nothing it gains. It now asks how one swap’s fee is split between a narrow and a wide claim of the same $5,000: $4.85 for every $1. Then it asks which claim a price move inside both ranges leaves further behind holding: $50.10 against $10.34, the same 4.85 to 1.
+- **Lesson 2 is now “Does a higher fee pay you more?”** Six times the fee meets twelve times the trading: $12 against $6. The next day twice the liquidity shares the same swaps, and they pay $6. The 87.6% is the claim’s own day turned into a yearly rate, not a figure for the pool.
+- **Lesson 3 asks what moving a range gives up.** Below its range a claim falls as fast as ETH. Left alone through a climb back to $2,000 it is worth $5,000.00. Moved at $1,400 it is worth $3,667.48. The answer shows the way back up price by price, and the feedback names two other paths, one of them where the moved claim ends ahead.
+- One figure now serves all three uses: two claims in lesson 1, one claim in lesson 3, and the claim left alone beside the moved one. Its slider and boundary shortcuts come with the outcome, so it cannot answer a prediction first.
+- The chapter uses the essentials’ words: claim, behind holding, inside your range. Its side list says “lesson” where it said “exercise”.
+- Two lab links in one answer panel each take their own line.
+- Answers saved under the old questions are cleared. Finished lessons stay finished.
+- Tests: every number in the three lessons is tied to the model, the question-form checks read the six questions, and the browser checks walk each lesson with a different prediction, a wrong answer and the right one, at desktop and phone sizes.
+
 ## 1.72.14 · 2026-12-06
 
 - **The lending lesson page no longer carries a second layout.** It was written for lessons without a figure. Every lending, loop and wstETH lesson has had a figure since 1.72.11, so that layout was never shown: a hidden prediction card, a row of result tiles, a per-lesson line of text and the two helpers that filled them. All of it is gone. Nothing a reader sees changes.

@@ -199,9 +199,8 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 #manage-lesson-list a:hover{background:var(--surface)}#manage-lesson-list a[aria-current=step]{background:var(--highlight);border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 #manage-lesson-list .learn-step-copy strong{font-size:14px}#manage-lesson-list .learn-step-state{font-size:12px}
 #manage-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.2;margin:20px 0 12px}
-.management-lesson .learn-metrics{margin:24px 0}.management-lesson .learn-metric-note{font-size:13px}.management-lesson .learn-metric .label{font-size:14px}
-.management-lesson :is(button,summary),#manage-title,#manage-observe-title{scroll-margin-top:24px}
-@media(min-width:751px){#manage-topics{display:none}}@media(max-width:750px){#manage-title{font-size:28px}.management-lesson .learn-lesson-heading{flex-wrap:wrap}.management-lesson .card-heading{align-items:flex-start;flex-wrap:wrap}}
+.management-lesson :is(button,summary),#manage-title{scroll-margin-top:24px}
+@media(min-width:751px){#manage-topics{display:none}}@media(max-width:750px){#manage-title{font-size:28px}.management-lesson .learn-lesson-heading{flex-wrap:wrap}}
 
 /* The closed catalogue shows current progress; the expanded list shows chapter counts. */
 .learn-course[open] .learn-course-current{display:none}
@@ -233,4 +232,5 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-price-later { position: absolute; left: var(--price-later); height: calc(100% + 10px); top: -5px; border-left: 3px solid #e5bd85; }
 .learn-price-later-label { padding-left: 8px; border-left: 3px solid #e5bd85; }
 .learn-price-axis { display: flex; justify-content: space-between; margin-top: 7px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-.learn-question-evidence > .learn-explore { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 8px 0; font-size: 14px; line-height: 1.6; }
+/* Each lab link takes its own line, so two of them never run together. */
+.learn-question-evidence > .learn-explore { display: flex; width: fit-content; max-width: 100%; align-items: center; min-height: 44px; margin-top: 10px; padding: 8px 0; font-size: 14px; line-height: 1.6; }

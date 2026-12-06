@@ -14,7 +14,9 @@ In 1.72.11 the optional wstETH lesson followed. Its “why” question repeated 
 
 In 1.72.13 the four yield lessons followed. Their four “why” questions went; in lesson 3 the result that the old question gave away became the question. Two points that had been questions stay as one visible line under the figure.
 
-The other six lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity. They have not been reread. They follow the same way, starting with range choices. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+In 1.72.15 the three range-choice lessons followed. Each had held three situations behind a button; each now has one case. The first lesson’s title had never been answered, and it is now: a narrower range multiplies the fee and the gap to holding alike. In the third, the result that the old question gave away became the question.
+
+The other three lessons still ask a prediction and two questions: the recorded cases in Liquidity. They have not been reread. They follow the same way. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
 
 ## Labs
 
