@@ -23,7 +23,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
   })()`);
   await navigate(base + 'lending.html#lesson=borrow');
   assert.equal(await evaluate("document.querySelector('input[name=lend-application]:checked')"), null);
-  assert.deepEqual(await evaluate("[document.getElementById('lend-reason-field').hidden, document.querySelectorAll('input[name=lend-reason]').length]"), [true, 0], 'The essentials no longer ask why.');
+  assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-reason]').length]"), [1, 0], 'The essentials ask one question and no “why”.');
   assert.deepEqual(await evaluate("[document.getElementById('lend-check-title').textContent, document.getElementById('lend-check').textContent]"), ['Apply the idea', 'Check answer →']);
   assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked').value"), 'same');
   assert.deepEqual(JSON.parse(await saved()).completed, completed);

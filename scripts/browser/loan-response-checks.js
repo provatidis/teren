@@ -66,7 +66,7 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   assert.equal(await text('lend-application-label'), 'After the choice');
   assert.match(await text('lend-application-context'), /Repaying leaves 5 ETH backing 4,000 USDC of debt\. Adding ETH leaves 5\.67 ETH backing 5,000 USDC\. ETH now falls another 10%/);
   assert.equal(await text('lend-application-question'), 'Which loan loses more dollar value from that fall?');
-  assert.equal(await evaluate("document.getElementById('lend-reason-field').hidden"), true, 'One question follows the figure.');
+  assert.equal(await evaluate("document.querySelectorAll('#lend-form fieldset').length"), 1, 'One question follows the figure.');
   // The lab link names the idea the question asks for, so it waits for an answer.
   assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), true);
   assert.doesNotMatch(await text('lend-observe') + await text('lend-application-context'), /exposed/);

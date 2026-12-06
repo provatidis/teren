@@ -270,12 +270,10 @@ test('three conceptual lessons use the actual model and are checked on their one
     assert.deepEqual(example.result, calculateLoop(example.input));
     assert.equal(example.prediction, prediction);
     assert.ok(lesson.predictions.some(([id]) => id === prediction));
-    // The "why" questions are gone: no reason is asked, and none can hold a lesson back.
+    // No lesson asks why: the one answer after the figure decides.
     for (const key of ['reasoning', 'reasons', 'reasonFeedback', 'reasonContext']) assert.equal(lesson[key], undefined);
-    for (const reason of ['', 'exposure', 'anything']) for (const [application] of [...lesson.applications, ['']]) {
-      const result = checkLoopUnderstanding(lesson.id, reason, application);
-      assert.equal(result.application, application === answer);
-      assert.equal(result.passed, application === answer);
+    for (const [application] of [...lesson.applications, ['']]) {
+      assert.deepEqual(checkLoopUnderstanding(lesson.id, application), { passed: application === answer });
     }
     // A different first answer is told what it would need to be true; the right one needs no note.
     assert.deepEqual(Object.keys(lesson.predictionNotes).sort(), lesson.predictions.map(([id]) => id).filter(id => id !== prediction).sort());
@@ -285,5 +283,5 @@ test('three conceptual lessons use the actual model and are checked on their one
   assert.equal(loopCase('stress').result.end.netAssets, 5312.5);
   assert.equal(loopCase('unwind').result.unwind.status, 'complete');
   assert.throws(() => loopCase('other'), RangeError);
-  assert.throws(() => checkLoopUnderstanding('other', '', ''), RangeError);
+  assert.throws(() => checkLoopUnderstanding('other', ''), RangeError);
 });

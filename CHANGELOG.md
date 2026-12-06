@@ -1,5 +1,10 @@
 # Release history
 
+## 1.72.12 · 2026-12-06
+
+- **The lending page no longer carries a second, “why” question.** No lending lesson has asked one since 1.72.11, and the code for it had stayed: a hidden field in the page, a branch in the lesson controller, an unused argument in the three check functions and a saved “reason” in lesson progress. All of it is gone. Nothing a reader sees changes.
+- A check now returns only whether the lesson’s one answer is right. Saved progress keeps the prediction and the answer; an old saved reason is dropped on the next read.
+
 ## 1.72.11 · 2026-12-04
 
 - **The wstETH lesson asks one question after the figure.** It had a prediction, a “why” question, a second question and a third inside its optional liquidation panel. It now has one prediction and one question, as the lending essentials and the borrowing loops do.

@@ -73,7 +73,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   // Both questions use one scale, listed from falling to rising.
   assert.deepEqual(await evaluate("['prediction', 'application'].map(key => Array.from(document.querySelectorAll('input[name=lend-' + key + ']')).map(input => input.closest('label').textContent.trim()).join(' / '))"),
     ['It falls. / It stays the same. / It rises.', 'It falls. / It stays the same. / It rises.']);
-  assert.equal(await evaluate("document.getElementById('lend-reason-field').hidden"), true);
+  assert.equal(await evaluate("document.querySelectorAll('#lend-form fieldset').length"), 1);
   await choose('application', 'backing-faster'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 3 done.');
   await click('condition-mode-price'); await fill('condition-price', '1000');

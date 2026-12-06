@@ -45,10 +45,8 @@ export function initLendingLearning() {
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
   const visualLesson = () => foundationLesson() || chapter === 'lst' || chapter === 'loops' && ['build', 'stress', 'unwind'].includes(lesson?.id);
   const revealLabel = () => visualLesson() ? 'Explain the question outcome ↓' : 'Read the result ↓';
-  // Every lending lesson asks one question after its figure. A lesson that
-  // lists reasons would ask a second, "why" question before it.
-  const oneQuestion = () => !lesson.reasons;
-  const fresh = () => ({ prediction: '', reason: '', application: '', revealed: false, seed: newChoiceSeed() });
+  // Every lending lesson asks one prediction before its figure and one question after it.
+  const fresh = () => ({ prediction: '', application: '', revealed: false, seed: newChoiceSeed() });
   function questionOutcome() {
     const input = example.input;
     if (chapter === 'lst') return 'After the ' + input.discount + '% market discount';
@@ -61,11 +59,10 @@ export function initLendingLearning() {
     return 'At the first repayment';
   }
   function updatePredictionFeedback() {
-    // A one-question lesson states its result in full and says what a different
-    // prediction would need to be true.
-    const finding = oneQuestion() ? lesson.finding : questionOutcome() + ': ' + lesson.finding[0].toLowerCase() + lesson.finding.slice(1);
+    // The lesson states its result in full. A note, where there is one, says
+    // what a different prediction would need to be true.
     renderPredictionFeedback(predictionFeedbackElement, lesson.predictions, draft.prediction, example.prediction,
-      finding, lesson.predictionNotes?.[draft.prediction]);
+      lesson.finding, lesson.predictionNotes?.[draft.prediction]);
     markPredictionRevealed(predictionField);
   }
   function navigation() {
@@ -106,30 +103,24 @@ export function initLendingLearning() {
     persist();
   }
   function check(save = true) {
-    const result = course.check(lesson.id, draft.reason, draft.application);
-    const one = oneQuestion();
-    // With one question, the answer's own feedback says whether it is right and
-    // why. The box below then only marks the lesson done.
-    $('lend-feedback').hidden = one && !result.passed;
-    $('lend-feedback').className = 'learn-feedback ' + (result.passed ? 'learn-pass' : 'learn-retry');
-    $('lend-feedback-title').textContent = !result.passed ? 'Review your answers.'
-      : one ? 'Lesson ' + (course.lessons.indexOf(lesson) + 1) + ' done.' : 'Both answers are correct.';
+    const result = course.check(lesson.id, draft.application);
+    // The answer's own feedback says whether it is right and why. The box below
+    // only marks the lesson done.
+    $('lend-feedback').hidden = !result.passed;
+    $('lend-feedback-title').textContent = 'Lesson ' + (course.lessons.indexOf(lesson) + 1) + ' done.';
     const application = draft.application ? (lesson.applicationFeedbackByChoice?.[draft.application] || lesson.applicationFeedback) : 'Choose an answer. ' + lesson.hint;
-    const entries = [{ container: 'lend-application-choices', selected: draft.application, correct: result.application, explanation: application }];
-    if (!one) entries.unshift({ container: 'lend-reason-choices', selected: draft.reason, correct: result.reasoning,
-      explanation: draft.reason ? lesson.reasonFeedback[draft.reason] : 'Choose an explanation. ' + lesson.hint });
-    renderUnderstandingFeedback('lend', entries);
+    renderUnderstandingFeedback('lend', [{ container: 'lend-application-choices', selected: draft.application, correct: result.passed, explanation: application }]);
     // Figures that hold the answer follow the feedback on any checked answer.
     if (lesson.answerEvidence && draft.application) renderQuestionEvidence($('lend-answer-evidence'), lesson.answerEvidence(example));
     if (chapter === 'lst' && draft.application) {
       $('lst-lesson-followup').hidden = false;
       lessonScene.allowMarket();
     }
-    $('lend-feedback-copy').textContent = result.passed ? lesson.accomplishment : 'Read the feedback beside each question, then try again. You can change either answer.';
+    $('lend-feedback-copy').textContent = lesson.accomplishment;
     $('lend-continue').hidden = !result.passed;
     if (result.passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
-    // One question: stay with it and its feedback. The done box follows below.
-    if (save) { persist(); focusLearningFeedback('lend', one); }
+    // Stay with the answer and its feedback. The done box follows below.
+    if (save) { persist(); focusLearningFeedback('lend', true); }
     else navigation();
   }
   function focusLesson() {
@@ -148,10 +139,9 @@ export function initLendingLearning() {
     draft = progress.drafts[id] || fresh();
     if (course.revisions[id]) draft.questionRevisions = { ...course.revisions[id] };
     example = course.example(id);
-    for (const [key, choices] of [['prediction', lesson.predictions], ['reason', lesson.reasons || []], ['application', lesson.applications]]) {
+    for (const [key, choices] of [['prediction', lesson.predictions], ['application', lesson.applications]]) {
       if (!choices.some(([value]) => value === draft[key])) draft[key] = '';
     }
-    const one = oneQuestion();
     const index = course.lessons.indexOf(lesson);
     document.title = lesson.short + ' · Lending lessons · Teren';
     $('lend-number').textContent = 'LESSON ' + (index + 1) + ' OF ' + course.lessons.length;
@@ -163,10 +153,6 @@ export function initLendingLearning() {
     $('lend-title').textContent = lesson.title;
     $('lend-adds').textContent = lesson.adds;
     for (const key of ['intro', 'question', 'takeaway', 'explanation', 'pitfall']) $('lend-' + key).textContent = lesson[key];
-    $('lend-reasoning').textContent = lesson.reasoning || '';
-    $('lend-reason-field').hidden = one;
-    $('lend-check-title').textContent = one ? 'Apply the idea' : 'Explain the result and apply the idea';
-    $('lend-check').textContent = one ? 'Check answer →' : 'Check answers →';
     renderLessonSetup($('lend-setup'), discount ? lesson.setup : lendingLessonSetup(lesson.id, example));
     const showFlow = visualLesson();
     const conditions = chapter === 'essentials' && lesson.id === 'conditions';
@@ -213,8 +199,6 @@ export function initLendingLearning() {
     }
     $('lend-application-context').textContent = lesson.applicationContext;
     $('lend-application-label').textContent = lesson.applicationLabel || 'Another situation';
-    $('lend-reason-context').textContent = lesson.reasonContext || '';
-    $('lend-reason-context').hidden = !lesson.reasonContext;
     renderQuestionEvidence($('lend-application-evidence'), typeof lesson.applicationEvidence === 'function' ? lesson.applicationEvidence(example) : lesson.applicationEvidence);
     $('lend-application-question').textContent = lesson.applicationQuestion;
     $('lend-hint-text').textContent = lesson.hint;
@@ -233,7 +217,7 @@ export function initLendingLearning() {
     $('lend-next').textContent = next ? 'Next: ' + next.short + ' →' : chapter === 'essentials' ? 'Next: Borrowing loops →' : discount ? 'Try your own wstETH loop →' : 'Try your own loop →';
     // Answers on a less-to-more scale are listed in that order. Others are shuffled.
     const listed = { prediction: lesson.listedPredictions, application: lesson.listedApplications };
-    for (const [key, values] of [['prediction', lesson.predictions], ['reason', lesson.reasons || []], ['application', lesson.applications]]) {
+    for (const [key, values] of [['prediction', lesson.predictions], ['application', lesson.applications]]) {
       learningChoices($('lend-' + key + '-choices'), {
         name: 'lend-' + key, values, selected: draft[key], seed: draft.seed, group: id + key, shuffle: !listed[key],
         onChange(value) {
@@ -251,7 +235,7 @@ export function initLendingLearning() {
       lessonScene?.showQuestion();
       loopScene?.showQuestion();
       reveal();
-      if (course.check(id, draft.reason, draft.application).passed) check(false);
+      if (course.check(id, draft.application).passed) check(false);
     }
     persist();
     if (scroll) focusLesson();

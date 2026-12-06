@@ -11,7 +11,7 @@ export const LENDING_LESSON_IDS = ['supply', 'borrow', 'conditions', 'respond'];
 export const LENDING_QUESTION_REVISIONS = Object.freeze({
   supply: Object.freeze({ prediction: 1, application: 2 }),
   borrow: Object.freeze({ application: 3 }),
-  respond: Object.freeze({ reason: 1, application: 2 }),
+  respond: Object.freeze({ application: 2 }),
 });
 
 export function readLoanDraft(getStorage = () => globalThis.sessionStorage) {
@@ -56,7 +56,7 @@ export function parseLendingProgress(value, ids = LENDING_LESSON_IDS, revisions 
     if (!draft) continue;
     const choice = key => typeof draft[key] === 'string' && draft[key].length < 30 ? draft[key] : '';
     clean.drafts[id] = {
-      prediction: choice('prediction'), reason: choice('reason'), application: choice('application'),
+      prediction: choice('prediction'), application: choice('application'),
       revealed: draft.revealed === true,
       seed: Number.isInteger(draft.seed) && draft.seed >= 0 && draft.seed <= 0xffffffff ? draft.seed : 0,
     };

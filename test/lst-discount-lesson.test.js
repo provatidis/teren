@@ -108,11 +108,11 @@ test('the lesson asks one prediction and one question after the figure, with no 
   assert.equal(lesson.listedApplications, undefined, 'Three unlike answers: the page shuffles them.');
   for (const [application] of lesson.applications) {
     assert.ok(lesson.applicationFeedbackByChoice[application]);
-    const checked = checkLSTDiscountUnderstanding(lesson.id, '', application);
+    const checked = checkLSTDiscountUnderstanding(lesson.id, application);
     assert.equal(checked.passed, application === 'boundary');
     assert.equal(checked.passed, application === example.application);
   }
-  assert.throws(() => checkLSTDiscountUnderstanding('other', '', 'boundary'), RangeError);
+  assert.throws(() => checkLSTDiscountUnderstanding('other', 'boundary'), RangeError);
 });
 
 test('the intro and the first question state the lesson’s own position', () => {

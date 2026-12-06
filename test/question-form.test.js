@@ -23,14 +23,14 @@ for (const id of LESSON_IDS) for (let variant = 0; variant < VARIANTS; variant++
 // The four lending lessons ask the same two kinds of question, in one variation.
 const lending = [];
 for (const lesson of LENDING_LESSONS) {
-  const right = lesson.applications.filter(([value]) => checkLendingUnderstanding(lesson.id, '', value).passed).map(([value]) => value);
+  const right = lesson.applications.filter(([value]) => checkLendingUnderstanding(lesson.id, value).passed).map(([value]) => value);
   lending.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: lendingCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
   lending.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
 }
 // The three borrowing-loop lessons, in the same shape.
 const loops = [];
 for (const lesson of LOOP_LESSONS) {
-  const right = lesson.applications.filter(([value]) => checkLoopUnderstanding(lesson.id, '', value).passed).map(([value]) => value);
+  const right = lesson.applications.filter(([value]) => checkLoopUnderstanding(lesson.id, value).passed).map(([value]) => value);
   loops.push({ id: lesson.id, variant: 0, which: 'first', text: [lesson.question], choices: lesson.predictions, right: loopCase(lesson.id).prediction, listed: lesson.listedPredictions === true });
   loops.push({ id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.applicationQuestion], choices: lesson.applications, right: right[0], listed: lesson.listedApplications === true });
 }
@@ -41,7 +41,7 @@ const wsteth = [
     right: lstDiscountCase().prediction, listed: LST_DISCOUNT_LESSON.listedPredictions === true, namesItsSubjects: true },
   { id: LST_DISCOUNT_LESSON.id, variant: 0, which: 'second', text: [LST_DISCOUNT_LESSON.applicationContext, LST_DISCOUNT_LESSON.applicationQuestion],
     choices: LST_DISCOUNT_LESSON.applications, listed: LST_DISCOUNT_LESSON.listedApplications === true,
-    right: LST_DISCOUNT_LESSON.applications.filter(([value]) => checkLSTDiscountUnderstanding('discount', '', value).passed).map(([value]) => value)[0] },
+    right: LST_DISCOUNT_LESSON.applications.filter(([value]) => checkLSTDiscountUnderstanding('discount', value).passed).map(([value]) => value)[0] },
 ];
 const everyQuestion = [...asked, ...lending, ...loops, ...wsteth];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
