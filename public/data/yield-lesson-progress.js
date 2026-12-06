@@ -4,10 +4,9 @@ export const YIELD_LEARNING_KEY = 'teren-yield-learning-v1';
 
 export function freshYieldDraft(lesson) {
   return {
-    seed: newChoiceSeed(), prediction: '', reason: '', application: '', revealed: false, checked: false,
+    seed: newChoiceSeed(), prediction: '', application: '', revealed: false, checked: false,
     questionRevisions: {
       prediction: lesson.prediction.revision ?? 1,
-      reason: lesson.reason.revision ?? 1,
       application: lesson.application.revision ?? 1,
     },
   };
@@ -29,7 +28,7 @@ export function parseYieldProgress(record, lessons) {
     if (validChoiceSeed(saved.seed)) draft.seed = saved.seed;
     draft.revealed = saved.revealed === true;
     draft.checked = draft.revealed && saved.checked === true;
-    for (const key of ['prediction', 'reason', 'application']) {
+    for (const key of ['prediction', 'application']) {
       if ((saved.questionRevisions?.[key] ?? 1) !== draft.questionRevisions[key]) {
         if (key !== 'prediction') draft.checked = false;
         continue;

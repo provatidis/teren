@@ -12,7 +12,9 @@ In 1.72.9 the three borrowing-loop lessons followed. Two of their nine questions
 
 In 1.72.11 the optional wstETH lesson followed. Its “why” question repeated the loops chapter and became one sentence. Its second question had printed its own answer above the choices; it now asks what a discount can do at a lender that reads the market price.
 
-The other ten lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity, and the four yield lessons. They have not been reread. They follow the same way, starting with the yield lessons. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+In 1.72.13 the four yield lessons followed. Their four “why” questions went; in lesson 3 the result that the old question gave away became the question. Two points that had been questions stay as one visible line under the figure.
+
+The other six lessons still ask a prediction and two questions: range choices and recorded cases in Liquidity. They have not been reread. They follow the same way, starting with range choices. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
 
 ## Labs
 

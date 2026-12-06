@@ -185,11 +185,18 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
     assert.equal(await text('yl-title'), YIELD_LESSONS[0].title);
     let completed = 0;
     for (const lesson of YIELD_LESSONS) {
-      const { id, prediction, reason, application } = lesson;
+      const { id, prediction, application } = lesson;
       if (id !== 'split') await navigate(base + route(id));
       assert.equal(await text('yl-title'), lesson.title);
       assert.equal(await visible(evaluate, 'yl-observe'), false);
       assert.equal(await evaluate("document.querySelectorAll('#yl-stage-controls').length"), 1);
+      // One prediction, then one question after the figure. No “why” question.
+      assert.deepEqual(await evaluate("[document.querySelectorAll('#yl-form fieldset').length, document.querySelectorAll('input[name=yl-reason]').length, document.getElementById('yl-check-title').textContent, document.getElementById('yl-check').textContent]"),
+        [1, 0, 'Apply the idea', 'Check answer →']);
+      assert.equal(await text('yl-prediction-question'), prediction.question);
+      const predictionOrder = await evaluate("Array.from(document.querySelectorAll('input[name=yl-prediction]'), input => input.value)");
+      if (prediction.listed) assert.deepEqual(predictionOrder, prediction.choices.map(([value]) => value), id + ': a scale is listed as written');
+      assert.deepEqual([...predictionOrder].sort(), prediction.choices.map(([value]) => value).sort());
       const colors = {};
       for (const [answer] of prediction.choices) {
         await choice('prediction', answer);
@@ -197,8 +204,24 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
         const matched = answer === prediction.correct;
         assert.equal(await evaluate("document.getElementById('yl-prediction-feedback').dataset.state"), matched ? 'match' : 'different');
         colors[matched] = await evaluate("getComputedStyle(document.getElementById('yl-prediction-feedback')).borderLeftColor");
+        // The outcome is stated in full every time. A different prediction also gets its note.
+        const said = await text('yl-prediction-feedback');
+        assert.ok(said.includes(lesson.finding), id + ' ' + answer + ': ' + said);
+        if (matched) assert.match(said, /^Your prediction matches\./);
+        else assert.ok(said.endsWith(prediction.notes[answer]), id + ' ' + answer + ': ' + said);
+        assert.doesNotMatch(said, /You expected/);
       }
       assert.notEqual(colors.true, colors.false, 'Correct and different predictions have distinct visual signals.');
+      // Lessons 3 and 4 keep one line under the figure. The others have none.
+      assert.equal(await visible(evaluate, 'yl-takeaway'), Boolean(lesson.takeaway), id);
+      if (lesson.takeaway) {
+        assert.equal(await text('yl-takeaway'), lesson.takeaway);
+        assert.ok(await evaluate("document.getElementById('yl-scene').getBoundingClientRect().bottom <= document.getElementById('yl-takeaway').getBoundingClientRect().top"), 'The line sits under the figure.');
+      }
+      assert.equal(await text('yl-application-label'), lesson.applicationLabel);
+      assert.equal(await text('yl-application-context'), lesson.applicationContext);
+      assert.equal(await text('yl-application-question'), application.question);
+      if (application.listed) assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=yl-application]'), input => input.value)"), application.choices.map(([value]) => value), id + ': a scale is listed as written');
       const link = await evaluate("({ href:document.getElementById('yl-explore').href, target:document.getElementById('yl-explore').target })");
       assert.equal(link.target, '_blank');
       assert.equal(link.href, new URL(lesson.experimentHref, base).href);
@@ -211,22 +234,34 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
       await select(evaluate, '#yl-stage-controls button[aria-pressed="false"]');
       assert.notEqual(await text('yl-scene'), beforeExplore);
       assert.equal(await evaluate("document.getElementById('yl-explore').href"), link.href);
-      await choice('reason', reason.correct);
       const wrong = application.choices.find(([option]) => option !== application.correct)[0];
       await choice('application', wrong);
       await click('yl-check');
-      assert.equal(await feedback('reason'), 'match');
+      // A wrong answer is explained beside it. The lesson is not done and nothing else appears.
       assert.equal(await feedback('application'), 'different');
+      assert.match(await text('yl-application-choices-feedback'), /^Not quite — here’s why\./);
       assert.ok((await text('yl-application-choices-feedback')).includes(application.feedback[wrong]));
       assert.equal(await evaluate('document.activeElement.id'), 'yl-application-choices-feedback');
+      assert.deepEqual([await visible(evaluate, 'yl-feedback'), await visible(evaluate, 'yl-continue'), await visible(evaluate, 'yl-check')], [false, false, true]);
+      assert.doesNotMatch(await text('yl-progress'), new RegExp((completed + 1) + ' of 4'));
       await choice('application', application.correct);
+      assert.equal(await evaluate("document.getElementById('yl-application-choices-feedback')"), null, 'A changed answer clears the old feedback.');
       await click('yl-check');
       completed++;
       assert.equal(await feedback('application'), 'match');
+      assert.match(await text('yl-application-choices-feedback'), /^That’s right\./);
+      assert.ok((await text('yl-application-choices-feedback')).includes(application.feedback[application.correct]));
+      // The reader stays with the answer. The box under it only marks the lesson done.
+      assert.equal(await evaluate('document.activeElement.id'), 'yl-application-choices-feedback');
+      assert.equal(await text('yl-feedback-title'), 'Lesson ' + completed + ' done.');
+      assert.equal(await text('yl-feedback-copy'), lesson.accomplishment);
+      assert.deepEqual([await visible(evaluate, 'yl-continue'), await visible(evaluate, 'yl-check'), await visible(evaluate, 'yl-hint')], [true, false, false]);
       assert.match(await text('yl-progress'), new RegExp(completed + ' of 4'));
       await reload();
       assert.equal(await visible(evaluate, 'yl-observe'), true);
       assert.equal(await feedback('application'), 'match', 'Reload keeps the completed check.');
+      assert.equal(await text('yl-feedback-title'), 'Lesson ' + completed + ' done.');
+      assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
       await navigate(link.href);
       assert.equal(await evaluate("document.getElementById('split-budget').value"), '1000');
       assert.equal(await visible(evaluate, 'split-exit-results'), id === 'exit');
@@ -256,7 +291,7 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
     await evaluate('history.back()');
     await back;
     assert.equal(await text('yl-title'), YIELD_LESSONS[0].title);
-    console.log('PASS: four yield lessons, different and matching feedback, explanations and applications, fixed model handoffs, progress, Home resume and Back');
+    console.log('PASS: four yield lessons with one prediction and one question each, outcome and notes, the line under two figures, fixed model handoffs, progress, Home resume and Back');
     for (const width of [390, 320]) await checkPhoneLessons({ evaluate, call, navigate, base, reload, text }, width);
     console.log('PASS: yield lesson headings, readable setups, optional predictions, single scene control, native touch and reduced motion at 390/320px');
     await checkYieldLessonSliders({ evaluate, call, navigate, base });
