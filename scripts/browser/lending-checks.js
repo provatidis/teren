@@ -106,19 +106,21 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
 
   const choose = (name, value) => evaluate(`document.querySelector('input[name="lend-${name}"][value="${value}"]').click()`);
   const cases = [
-    ['supply', 'same', 'sold', 'keep', '5.10 ETH'],
-    ['borrow', 'more', 'solvent', 'liquidatable', '$10,000.00'],
-    ['conditions', 'same', 'debt-exists', 'backing-faster', '$5,500.00'],
-    ['respond', 'same', 'repaid', 'added-eth', '1.36'],
+    ['supply', 'same', 'sold', 'keep', '5.1 ETH after a year'],
+    ['borrow', 'more', 'solvent', 'liquidatable', 'assets minus debt stays at $10,000'],
+    ['conditions', 'same', 'debt-exists', 'backing-faster', 'from 5,000 to 5,500 USDC'],
+    ['respond', 'same', 'repaid', 'added-eth', 'takes it to 1.36'],
   ];
   const oldLiquidity = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
-  for (const [index, [id, prediction, wrong, application, metric]] of cases.entries()) {
+  for (const [index, [id, prediction, wrong, application, outcome]] of cases.entries()) {
     await navigate(base + 'lending.html#lesson=' + id);
     assert.equal(await evaluate("document.getElementById('lending-experiment').hidden"), true);
     assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
     await choose('prediction', prediction); await click('lend-reveal');
     assert.match(await text('lend-prediction-feedback'), /^The result differs from your prediction\./);
-    assert.ok((await text('lend-metrics')).includes(metric));
+    // The outcome is told once, in words, above the question. No hidden figures repeat it.
+    assert.ok((await text('lend-prediction-feedback')).includes(outcome), id + ': ' + await text('lend-prediction-feedback'));
+    assert.equal(await evaluate("document.getElementById('lend-metrics')"), null);
     // One question follows the figure. Its own feedback says what to review;
     // the box under it appears only to mark the lesson done.
     assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-application]').length, document.getElementById('lend-check').textContent]"), [1, 3, 'Check answer →']);

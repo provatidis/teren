@@ -11,7 +11,6 @@ const repaySource = { title: 'Aave: repaying debt', url: 'https://aave.com/help/
 export const LENDING_LESSONS = [
   {
     id: 'supply', short: 'Supply and collateral', title: 'Supplying and borrowing are separate choices',
-    adds: 'Supply ETH without borrowing.',
     intro: 'Follow ETH from your wallet into a lending pool. Then compare earning interest with enabling the supply to back a loan.',
     question: 'You supply 5 ETH and leave collateral off. After a year, how much ETH is supplied?',
     finding: 'More than 5 ETH: 5.1 ETH after a year at 2%. With collateral off it backs no loan, and nothing was borrowed.',
@@ -47,7 +46,6 @@ export const LENDING_LESSONS = [
   },
   {
     id: 'borrow', short: 'Borrow without counting it as profit', title: 'Borrowed tokens come with a matching debt',
-    adds: 'Take a loan before changing prices or advancing time.',
     intro: 'Borrow USDC against your supplied ETH and follow what you own and what you owe. Assets minus debt means the value of what you own after subtracting what you owe.',
     question: 'You borrow 5,000 USDC against your 5 ETH. Before any interest, what happens to your assets minus debt?',
     finding: 'It stays the same. You receive 5,000 USDC and owe 5,000 USDC, so assets minus debt stays at $10,000.',
@@ -98,7 +96,6 @@ export const LENDING_LESSONS = [
   },
   {
     id: 'conditions', short: 'Prices, interest and time', title: 'A loan can change even when prices stay the same',
-    adds: 'Let time pass, then change ETH’s price.',
     intro: 'Watch debt grow while ETH’s price stays still. Then change the price with time held fixed. Health factor compares the collateral value counted by the liquidation rule with the debt owed.',
     question: 'ETH stays at $2,000 for a year and your supplied ETH stays at 5 ETH. Interest adds 500 USDC to the 5,000 you owe. What happens to the health factor?',
     finding: 'It falls, from 1.60 to about 1.45. Debt grows from 5,000 to 5,500 USDC while the ETH backing it stays unchanged.',
@@ -131,7 +128,6 @@ export const LENDING_LESSONS = [
   },
   {
     id: 'respond', short: 'Repay or add collateral', title: 'Two ways to change the loan',
-    adds: 'Compare responses with the same additional budget.',
     intro: 'Repayment reduces what you owe. Adding collateral increases what backs the debt. Use the same extra budget to compare their effects.',
     question: 'ETH has fallen to $1,500 and your health factor is 1.20. You have $1,000 to put in. Which raises the health factor more?',
     finding: 'Repaying. It takes the health factor from 1.20 to 1.50; adding $1,000 of ETH takes it to 1.36. Both improve it.',
