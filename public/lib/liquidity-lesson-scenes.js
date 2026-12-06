@@ -127,7 +127,9 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
         if (worth) worth.textContent = 'Worth: ' + usd(frame.result.lpBeforeFees);
       });
       if (answer) answerText.textContent = line.text(frames.map(frame => frame.result.state));
-      return rows.map(({ name }, index) => name + ': ' + frames[index].status + ', ' + (amounts ? frames[index].amounts : frames[index].tokens)).join('. ');
+      // Announced after a shortcut or a boundary: each claim, then the figure's own line once it is shown.
+      return rows.map(({ name }, index) => name + ': ' + frames[index].status + ', ' + (amounts ? frames[index].amounts + ', worth ' + usd(frames[index].result.lpBeforeFees) : frames[index].tokens)).join('. ')
+        + (answer && !answer.hidden ? '. ' + line.label + ' ' + answerText.textContent : '');
     },
   });
   explorer.element.hidden = true;
