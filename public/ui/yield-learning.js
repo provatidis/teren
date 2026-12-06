@@ -48,8 +48,10 @@ export function initYieldLearning() {
   }
   function showPrediction() {
     const question = lesson.prediction;
+    // The lesson states its result in full. A note says what a different
+    // prediction would need to be true.
     renderPredictionFeedback(feedback, question.choices, draft.prediction, question.correct,
-      question.feedback[draft.prediction] || lesson.finding);
+      lesson.finding, question.notes?.[draft.prediction]);
     markPredictionRevealed(field);
     el('observe').hidden = false;
     el('assessment').hidden = false;
@@ -66,21 +68,18 @@ export function initYieldLearning() {
     el('feedback').hidden = true;
     el('continue').hidden = true;
   }
+  // One question follows the figure. Its own feedback says whether the answer
+  // is right and why; the box below only marks the lesson done.
   function showCheck() {
-    const groups = ['reason', 'application'];
-    const entries = groups.map(key => {
-      const selected = draft[key], question = lesson[key];
-      return {
-        container: 'yl-' + key + '-choices', selected, correct: selected === question.correct,
-        explanation: selected ? question.feedback[selected] : 'Choose an answer, or open the hint below.',
-      };
-    });
-    renderUnderstandingFeedback('yl', entries);
-    const passed = entries.every(entry => entry.correct);
-    el('feedback').hidden = false;
-    el('feedback').className = 'learn-feedback ' + (passed ? 'learn-pass' : 'learn-retry');
-    el('feedback-title').textContent = passed ? 'Both answers are correct.' : 'Review your answers.';
-    el('feedback-copy').textContent = passed ? lesson.accomplishment : 'You can change either answer and check again.';
+    const selected = draft.application, question = lesson.application;
+    const passed = selected === question.correct;
+    renderUnderstandingFeedback('yl', [{
+      container: 'yl-application-choices', selected, correct: passed,
+      explanation: selected ? question.feedback[selected] : 'Choose an answer, or open the hint below.',
+    }]);
+    el('feedback').hidden = !passed;
+    el('feedback-title').textContent = 'Lesson ' + (YIELD_LESSONS.indexOf(lesson) + 1) + ' done.';
+    el('feedback-copy').textContent = lesson.accomplishment;
     el('continue').hidden = !passed;
     return passed;
   }
@@ -97,6 +96,9 @@ export function initYieldLearning() {
     renderLessonSetup(el('setup'), entry.setup);
     scene = createYieldLessonScene(entry.scene, el('stage-controls'), el('scene-drawing'), el('scene-caption'), el('scene-explorer'));
     scene.show(draft.revealed ? entry.scene.outcome ?? entry.scene.stages.length - 1 : 0, false);
+    el('takeaway').textContent = entry.takeaway ?? '';
+    el('takeaway').hidden = !entry.takeaway;
+    el('application-label').textContent = entry.applicationLabel;
     el('application-context').textContent = entry.applicationContext;
     el('hint-text').textContent = entry.hint;
     el('reading').replaceChildren(...entry.deeper.map(copy => sceneNode('p', copy)));
@@ -117,11 +119,12 @@ export function initYieldLearning() {
     el('assessment').hidden = true;
     clearCheck();
 
-    for (const key of ['prediction', 'reason', 'application']) {
+    // Answers on a scale are listed as written. Others are shuffled.
+    for (const key of ['prediction', 'application']) {
       const question = entry[key];
       el(key + '-question').textContent = question.question;
       learningChoices(el(key + '-choices'), {
-        name: 'yl-' + key, values: question.choices, selected: draft[key], seed: draft.seed, group: entry.id + key,
+        name: 'yl-' + key, values: question.choices, selected: draft[key], seed: draft.seed, group: entry.id + key, shuffle: !question.listed,
         onChange(value) {
           draft[key] = value;
           if (key === 'prediction') {
@@ -178,7 +181,8 @@ export function initYieldLearning() {
     draft.checked = true;
     if (showCheck() && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
     save();
-    focusLearningFeedback('yl');
+    // Stay with the answer and its feedback. The done box follows below.
+    focusLearningFeedback('yl', true);
   });
   el('retry').addEventListener('click', () => {
     progress.drafts[lesson.id] = freshYieldDraft(lesson);

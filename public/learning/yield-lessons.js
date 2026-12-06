@@ -21,6 +21,11 @@ const highQuote = splitAtExit(original, highExit);
 const cash = value => fmt(value, Number.isInteger(value) ? 0 : 2) + ' USDC';
 const percent = value => fmt(value, Number.isInteger(value) ? 0 : 1) + '%';
 const dayCount = count => count === 1 ? '1 day' : count + ' days';
+const earlyDeposit = splitDeposit(early);
+const paid = cash(lateDeposit.ytCost), principal = cash(DEPOSIT), ptPaid = cash(lateDeposit.ptCost);
+const lateInterest = cash(lateDeposit.netInterest), earlyInterest = cash(earlyDeposit.netInterest);
+const sold = cash(highQuote.ytSale), earnedBefore = cash(highQuote.ytInterest);
+const daysLeft = original.days - saleDay;
 const experiment = (input, exit) => 'yield.html?from=lesson' + splitHash(input, exit);
 
 // Each slider keeps one bar scale over its whole range, so dragging compares
@@ -87,16 +92,21 @@ export const YIELD_LESSONS = [
       assumptions: 'Day 90 is the maturity date. The deposit repays its principal in full in this example.',
     },
     prediction: {
-      question: 'After the sale, the deposit earns interest. Who can collect it?',
-      choices: [['seller', 'You, as the person who made the deposit.'], ['buyer', 'The person who bought the YT from you.'], ['both', 'You and the buyer share it.']],
-      correct: 'buyer',
-      feedback: {
-        seller: 'You kept the PT and the buyer’s payment. You sold the right to the interest.',
-        buyer: 'The buyer owns the YT while the interest is earned.',
-        both: 'The two tokens carry different rights. The PT gives you the principal and the YT gives the buyer the interest.',
+      revision: 2,
+      question: 'You sell all your YT for ' + paid + ' and keep your PT. The deposit earns interest for ' + original.days + ' days. Counting the ' + paid + ' already in your wallet, what is yours on day ' + original.days + '?',
+      choices: [
+        ['principal-sale', 'The ' + principal + ' of principal and the ' + paid + ' from the sale.'],
+        ['with-interest', 'The principal, the ' + paid + ' and the interest as well.'],
+        ['principal-only', 'The principal only. The ' + paid + ' has to be paid back.'],
+      ],
+      correct: 'principal-sale',
+      // What a different prediction would need to be true.
+      notes: {
+        'with-interest': 'You cannot have both. The ' + paid + ' is what the buyer paid for the interest, and you sold all ' + fmt(DEPOSIT, 0) + ' YT.',
+        'principal-only': '“Has to be paid back” would be true of a loan. This was a sale: the buyer owns the YT, and you owe nothing.',
       },
     },
-    finding: 'You keep the 20 USDC the buyer paid. They receive the interest, and you can redeem the principal on day 90.',
+    finding: 'The principal and the ' + paid + '. The buyer paid you from their own wallet, so the whole ' + principal + ' still backs your PT. The interest goes to whoever holds the YT: here the buyer, who can claim ' + lateInterest + ' after the fee.',
     scene: { title: 'Follow your deposit', origin: 'Your 1,000 USDC deposit', outcome: 2, stages: [
       { label: 'Split the deposit', caption: 'At first you own both parts of the same deposit.', rows: [
         ['You hold the PT', 'The original 1,000 USDC', 'pt'], ['You hold the YT', 'The next 90 days of interest', 'yt'],
@@ -111,32 +121,29 @@ export const YIELD_LESSONS = [
         ['Earned and ready for the buyer to claim', cash(lateDeposit.netInterest) + ' after the yield fee', 'yt'],
       ] },
     ] },
-    reason: {
-      question: 'You received 20 USDC today. Why can you still get the full 1,000 back on day 90?',
-      choices: [['advance', 'The 20 USDC is a loan you repay on day 90.'], ['sale', 'You sold the interest and kept the right to the principal.'], ['refill', 'Future interest will refill the 20 USDC you withdrew.']],
-      correct: 'sale',
-      feedback: {
-        advance: 'The buyer paid the price you agreed. You owe them no repayment. They own the right to the interest.',
-        sale: 'The 20 USDC came from the buyer’s wallet. The whole deposit still backs your PT.',
-        refill: 'You sold your YT to another person. Nothing was withdrawn from the 1,000 USDC deposit.',
-      },
-    },
-    applicationContext: 'The day after maturity, the buyer’s wallet shows that the YT itself is worth zero. They haven’t claimed any interest yet.',
+    applicationLabel: 'The other half',
+    applicationContext: 'Start again with the same deposit. This time you keep all your YT and sell all your PT. A buyer pays you ' + ptPaid + ' for them.',
     application: {
-      question: 'What can they still collect?',
-      choices: [['past', 'The interest earned while they held the YT.'], ['principal', 'The original deposit now that the YT has expired.'], ['nothing', 'Nothing, because they missed the maturity date.']],
-      correct: 'past',
+      revision: 2,
+      question: 'Counting the ' + ptPaid + ' already in your wallet, what is yours on day ' + original.days + '?',
+      choices: [
+        ['sale-interest', 'The ' + ptPaid + ' and the interest the deposit earned.'],
+        ['sale-principal', 'The ' + ptPaid + ' and the ' + principal + ' of principal.'],
+        ['sale-only', 'The ' + ptPaid + ' only. The interest goes with the principal.'],
+      ],
+      correct: 'sale-interest',
       feedback: {
-        past: 'Maturity ends the period for earning more. Interest already earned remains available to collect.',
-        principal: 'The right to the principal stayed with your PT. The YT buyer can still collect the interest they earned.',
-        nothing: 'The final day is a cutoff for earning interest. It is not a deadline to collect what has already accrued.',
+        'sale-interest': 'You sold the right to redeem ' + principal + ' on day ' + original.days + ' and kept the right to the interest. The two rights come apart, and either can be sold alone. Why someone pays ' + ptPaid + ' today for ' + fmt(DEPOSIT, 0) + ' on day ' + original.days + ' is the next lesson.',
+        'sale-principal': 'The principal is what the PT redeems, and you sold all your PT. The buyer redeems the ' + principal + ' on day ' + original.days + '. You keep the ' + fmt(lateDeposit.ptCost, 0) + ' they paid and the interest your YT collects.',
+        'sale-only': 'The interest goes with the YT, not with the principal, and you kept all your YT. You have the ' + ptPaid + ' and whatever interest the deposit earns to day ' + original.days + '.',
       },
     },
-    hint: 'For the first question, follow the 20 USDC from the buyer’s wallet. For the second, look at what the buyer had already earned by day 90.',
-    accomplishment: 'You followed the original deposit, the buyer’s payment and the interest to their owners.',
+    hint: 'PT is the right to the principal. YT is the right to the interest. Which did you keep this time?',
+    accomplishment: 'You followed a deposit split into two rights and saw each one sold while the other stayed.',
     deeper: [
       'Suppose you sell only 100 YT at the start. The buyer gets the interest on 100 USDC. Your 900 YT still earn the interest on the other 900 USDC, and you keep all 1,000 PT for the full principal.',
       'You can still redeem your PT after day 90. Waiting earns you no extra interest.',
+      'On day 90 the YT stops earning and is worth nothing as a token. Interest it earned before then can still be claimed.',
       'YT holders can collect interest as it accrues. Here the interest stays in the earning asset. We value it in USDC after the 5% fee on YT interest.',
     ],
     sources: [academy, claims, fees], experimentHref: experiment(original),
@@ -153,16 +160,15 @@ export const YIELD_LESSONS = [
       assumptions: 'The principal is repaid in full. There are no trading costs.',
     },
     prediction: {
-      question: 'Can either buyer still finish with more USDC than they paid?',
-      choices: [['neither', 'Neither buyer.'], ['leo', 'Leo, the YT buyer.'], ['mina', 'Mina, the PT buyer.']],
+      question: 'Suppose the deposit earns no interest at all. Can either buyer still finish with more USDC than they paid?',
+      choices: [['mina', 'Mina, the PT buyer.'], ['leo', 'Leo, the YT buyer.'], ['neither', 'Neither buyer.']],
       correct: 'mina',
-      feedback: {
-        neither: 'Leo needs interest to recover his price. Mina already bought the claim for less than it redeems for.',
-        leo: 'A low entry price limits the amount Leo spent. His YT still needs interest to pay him anything.',
-        mina: 'Mina can redeem the full principal even in this zero-interest example.',
+      notes: {
+        leo: '“Leo” would be true if a low price were enough. His YT pays only what the deposit earns, and it earned nothing.',
+        neither: '“Neither” would be true if Mina had paid the full ' + principal + '. She paid ' + fmt(zeroDeposit.ptCost, 0) + '.',
       },
     },
-    finding: 'Mina paid 980 USDC and redeems 1,000. Leo paid 20 USDC for interest and receives none in this case.',
+    finding: 'Mina. She paid ' + cash(zeroDeposit.ptCost) + ' and redeems ' + fmt(DEPOSIT, 0) + '. Leo paid ' + cash(zeroDeposit.ytCost) + ' for the interest, and there was none.',
     scene: { title: 'Follow the two buyers', outcome: 1, stages: [
       { label: 'Buy the tokens', caption: 'Mina and Leo buy different parts of one deposit.', rows: [
         ['Mina buys PT', cash(zeroDeposit.ptCost) + ' paid', 'pt'], ['Leo buys YT', cash(zeroDeposit.ytCost) + ' paid', 'yt'],
@@ -171,30 +177,21 @@ export const YIELD_LESSONS = [
         ['Mina receives', cash(DEPOSIT) + ' in principal', 'pt'], ['Leo receives', cash(zeroDeposit.netInterest) + ' in interest', 'yt'],
       ] },
     ] },
-    reason: {
-      question: 'How did Mina make a gain when the deposit paid no interest?',
-      choices: [['repayment', 'She bought a claim for less than its repayment amount.'], ['transfer', 'Leo’s purchase payment went to her at maturity.'], ['interest', 'Her PT earned a separate stream of interest.']],
-      correct: 'repayment',
-      feedback: {
-        repayment: 'Her return is the difference between the 980 USDC she spent and the 1,000 she redeemed.',
-        transfer: 'Leo paid the original seller when he bought the YT. Mina receives the face amount of her PT.',
-        interest: 'The PT paid no separate interest. Paying less than the redemption amount gave Mina her gain.',
-      },
-    },
-    applicationContext: 'On another deposit, Leo pays 20 USDC for YT and holds it to maturity. He collects 12 USDC in interest after fees.',
+    applicationLabel: 'The same two buyers, a better ' + original.days + ' days',
+    applicationContext: 'Go back to the start. Mina has paid ' + cash(zeroDeposit.ptCost) + ' for the PT and Leo ' + cash(zeroDeposit.ytCost) + ' for the YT. This time the deposit earns more interest, after fees, than Leo paid.',
     application: {
-      revision: 2,
-      question: 'Who, if anyone, owes Leo the remaining 8 USDC?',
-      choices: [['refund', 'The seller who received his 20 USDC.'], ['cost', 'Nobody owes him a payment.'], ['top-up', 'The PT holder who redeems the principal.']],
-      correct: 'cost',
+      revision: 3,
+      question: 'Who finishes with more USDC than they paid?',
+      choices: [['both', 'Both buyers.'], ['leo', 'Leo only.'], ['mina', 'Mina only.']],
+      correct: 'both',
       feedback: {
-        refund: 'The seller delivered the YT when Leo paid. They never promised to buy it back or cover a shortfall.',
-        cost: 'The 12 USDC is real income. Leo still lost 8 USDC on the purchase.',
-        'top-up': 'The PT holder redeems the principal. They owe Leo no payment if the interest falls short.',
+        both: 'Mina still redeems ' + principal + ' for the ' + fmt(zeroDeposit.ptCost, 0) + ' she paid, whatever the deposit earns. Leo collects interest worth more than his ' + cash(zeroDeposit.ytCost) + '. His gain comes from the deposit’s interest, not out of Mina’s ' + fmt(DEPOSIT, 0) + '. Mina bought a known amount and gave up anything above it. Leo bought the part that varies.',
+        leo: 'Leo’s gain does not come out of Mina’s. Her PT redeems ' + principal + ' whatever the deposit earns, so she finishes ' + cash(DEPOSIT - zeroDeposit.ptCost) + ' ahead again. Leo is paid by the deposit’s interest.',
+        mina: 'Mina finishes ' + cash(DEPOSIT - zeroDeposit.ptCost) + ' ahead, as before. This time Leo does too: the interest he collects is worth more than the ' + cash(zeroDeposit.ytCost) + ' he paid.',
       },
     },
-    hint: 'Trace each buyer’s purchase payment first, then what their token lets them receive.',
-    accomplishment: 'You explained how PT can gain with zero interest and why earning some interest can still leave a YT buyer with a loss.',
+    hint: 'Ask what each token pays on day ' + original.days + ', and where that payment comes from.',
+    accomplishment: 'You saw why each part has a buyer: PT pays a known amount, YT pays whatever the deposit earns, and both can finish ahead on the same deposit.',
     deeper: [
       'Pendle calls the return implied by PT’s purchase price its fixed yield. A buyer who holds to maturity knows the redemption amount in the market’s accounting asset, assuming full repayment.',
       'The 980 and 20 USDC here buy all the claims from one deposit. The lab also lets two buyers spend equal budgets, in which case each buys a different quantity of tokens.',
@@ -212,16 +209,24 @@ export const YIELD_LESSONS = [
       action: 'Move the rise to 15% from day 80 to day 10. Maturity stays on day 90.',
     },
     prediction: {
-      question: 'What does moving the rate rise earlier do to the interest the buyer collects?',
-      revision: 2,
-      choices: [['more', 'They earn more interest by day 90.'], ['earlier', 'They earn the same total, only sooner.']],
-      correct: 'more',
-      feedback: {
-        more: 'The deposit earns 15% for 80 days instead of ten. That gives the buyer enough interest to cover the 20 USDC they paid.',
-        earlier: 'The buyer gets 70 extra days at the higher rate. By day 90 the interest covers the 20 USDC purchase only in the earlier-rise example.',
+      revision: 3,
+      question: 'The buyer pays ' + paid + ' either way, and the rate ends at ' + percent(original.secondApy) + ' either way. In one case it rises on day ' + early.switchDay + ', in the other on day ' + original.switchDay + '. In which case does the buyer collect more interest by day ' + original.days + '?',
+      // One case, the other, then neither: listed as written.
+      listed: true,
+      choices: [
+        ['early', 'The rise on day ' + early.switchDay + '.'],
+        ['late', 'The rise on day ' + original.switchDay + '.'],
+        ['same', 'Neither. The total is the same.'],
+      ],
+      correct: 'early',
+      notes: {
+        late: '“The rise on day ' + original.switchDay + '” would be true if the days before the rise paid the higher rate. They pay ' + percent(original.firstApy) + '.',
+        same: '“The same” would be true if only the final rate counted. Interest is earned day by day, at each day’s rate.',
       },
     },
-    finding: 'A rise on day 80 leaves the buyer short of the 20 USDC they paid. A rise on day 10 gives the same buyer enough time to make a gain.',
+    finding: 'The rise on day ' + early.switchDay + ': ' + earlyInterest + ' after fees, against ' + lateInterest + ' with the rise on day ' + original.switchDay + '. The first earns ' + percent(original.secondApy) + ' for ' + (original.days - early.switchDay) + ' days, the second for ' + (original.days - original.switchDay) + '. The buyer paid ' + paid + ' either way, so one case ends ahead of the price and the other short of it.',
+    // Stays visible under the figure once the outcome shows.
+    takeaway: 'Getting the ' + paid + ' back only covers the purchase. The same ' + paid + ' in the deposit would have earned interest as well.',
     scene: { title: 'Move the rate rise', outcome: 1, stages: [
       timingStage('Rise on day 80', 'Only the last 10 days earn the higher rate. By maturity the buyer still hasn’t recovered the 20 USDC they paid.', original),
       timingStage('Rise on day 10', 'The deposit now earns the higher rate for 80 days. The buyer paid the same price on day one.', early),
@@ -233,31 +238,27 @@ export const YIELD_LESSONS = [
         : day === early.switchDay ? 'Showing the question’s case: a rise on day ' + day + '.'
         : 'Exploring a rise on day ' + day + '. The question compares day ' + original.switchDay + ' with day ' + early.switchDay + '.',
     } },
-    reason: {
-      revision: 2,
-      question: 'Reverse the day-80 example. Ten days at 15% come first, then 80 days at 5%. The YT earns the same ' + cash(lateDeposit.netInterest) + ' either way. Why?',
-      choices: [['duration', 'Each rate applies for the same number of days in both runs.'], ['price', 'The buyer paid the same 20 USDC for YT in both runs.'], ['average', 'Both deposits earn 10% APY, halfway between the two rates.']],
-      correct: 'duration',
-      feedback: {
-        duration: 'If you hold YT to maturity and leave the interest invested, the deposit grows through both periods in either order. A day-45 seller would have earned ten days at 15% in one run and none in the other.',
-        price: 'The purchase price tells you what the buyer needs to recover. The deposit would earn the same interest even if someone paid a different price for that YT.',
-        average: 'A simple average gives both rates equal weight. Here the deposit spends 80 days at 5% and only ten at 15%, whichever period comes first.',
-      },
-    },
-    applicationContext: 'You have 20 USDC. You buy YT on a 1,000 USDC deposit and receive exactly 20 USDC in interest after fees by maturity. You could also have put your 20 USDC into that interest-earning deposit.',
+    applicationLabel: 'The same two rates, the other way round',
+    applicationContext: 'Go back to the rise on day ' + original.switchDay + ': ' + original.switchDay + ' days at ' + percent(original.firstApy) + ', then ' + (original.days - original.switchDay) + ' days at ' + percent(original.secondApy) + ', and ' + lateInterest + ' collected. Now swap the order: ' + percent(original.secondApy) + ' for the first ' + (original.days - original.switchDay) + ' days, then ' + percent(original.firstApy) + ' for the other ' + original.switchDay + '.',
     application: {
-      revision: 2,
-      question: 'Which choice would have left you with more money on day 90?',
-      choices: [['notional', 'Buying YT. It earned the interest on a much larger deposit.'], ['tie', 'They would tie. The YT earned back its whole purchase price.'], ['deposit', 'Depositing the 20 USDC. I’d still have it and the interest it earned.']],
-      correct: 'deposit',
+      revision: 3,
+      question: 'What does the buyer collect by day ' + original.days + '?',
+      // Less, the same, more: listed in that order.
+      listed: true,
+      choices: [
+        ['less', 'Less than ' + lateInterest + '.'],
+        ['same', 'The same ' + lateInterest + '.'],
+        ['more', 'More than ' + lateInterest + '.'],
+      ],
+      correct: 'same',
       feedback: {
-        notional: 'The 1,000 USDC belongs to the principal holder. Your YT gave you its interest, which in this case just covered your purchase.',
-        tie: 'You finish the YT trade with the 20 USDC you started with. A direct deposit would also have paid interest on your 20 USDC.',
-        deposit: 'The YT purchase broke even. Depositing the same money would have left you with your 20 USDC plus interest.',
+        same: 'Each rate applies for the same number of days, so the deposit grows by the same amount in either order. What counts is how long each rate lasts, not when it comes. That holds for a buyer who keeps the YT to day ' + original.days + ' and leaves the interest in. One who sold on day ' + saleDay + ' would have had ten days at ' + percent(original.secondApy) + ' in one case and none in the other.',
+        less: 'The deposit spends ' + (original.days - original.switchDay) + ' days at ' + percent(original.secondApy) + ' and ' + original.switchDay + ' at ' + percent(original.firstApy) + ' in both cases, so it grows by the same amount: ' + lateInterest + ' after fees. Ending on the lower rate does not undo what the first ten days earned.',
+        more: 'The deposit spends ' + (original.days - original.switchDay) + ' days at ' + percent(original.secondApy) + ' and ' + original.switchDay + ' at ' + percent(original.firstApy) + ' in both cases, so it grows by the same amount: ' + lateInterest + ' after fees. The early rise in the figure paid more because it lasted longer, not because it came first.',
       },
     },
-    hint: 'Look at how long each rate lasts. For the 20 USDC decision, follow what you would own at maturity in each case.',
-    accomplishment: 'You explained why the time spent at each rate matters and how a YT purchase can break even while a deposit earns more.',
+    hint: 'Count the days at each rate in both cases.',
+    accomplishment: 'You saw that a YT held to maturity is paid for how long each rate lasts, not for when the rate moves.',
     deeper: [
       'The 5% and 15% are annual rates. The lab compounds each rate only for the days it actually applies and deducts a 5% fee from the interest paid to YT.',
       'A quoted rate gives you a starting point. To judge a purchase held to maturity, compare the actual after-fee interest with the price paid. To judge the alternative, track what the same budget would have earned in the unsplit asset.',
@@ -276,16 +277,21 @@ export const YIELD_LESSONS = [
     },
     prediction: {
       revision: 2,
-      question: 'If PT gets cheaper, what would you expect someone to offer for its matching YT?',
-      choices: [['higher', 'More at 15% than at 5%.'], ['lower', 'Less, just as they offer less for PT.'], ['unchanged', 'The same until the deposit earns more interest.']],
+      question: 'The second quote offers less for PT. What does it offer for the matching YT?',
+      choices: [
+        ['higher', 'More than the first quote.'],
+        ['lower', 'Less, as it does for PT.'],
+        ['unchanged', 'The same, until the deposit earns more interest.'],
+      ],
       correct: 'higher',
-      feedback: {
-        higher: 'The pair still costs 1 USDC. Paying less for the principal leaves a higher price for the remaining interest.',
-        lower: 'If both prices fell, the pair would cost less than 1 USDC. Here the lower PT offer goes with a higher YT offer.',
-        unchanged: 'A new buyer can offer more for the remaining interest today. The market price can change before the deposit earns another cent.',
+      notes: {
+        lower: '“Less” would be true if the pair could cost less than the 1 USDC it redeems for.',
+        unchanged: '“The same” would be true if a YT’s price followed interest already earned. It follows what buyers will pay for the interest still to come.',
       },
     },
-    finding: 'At 15% you get a higher offer for your YT. The other trader gets a lower offer for PT. You keep the same interest earned before the sale.',
+    finding: 'More: ' + sold + ' at ' + percent(highExit.exitApy) + ', against ' + cash(lowQuote.ytSale) + ' at 5%. One PT and its YT together still redeem for 1 USDC, so a lower price for PT leaves a higher one for YT. In this example the ' + earnedBefore + ' of interest you earned before the sale stays yours at either quote.',
+    // Stays visible under the figure once the outcome shows.
+    takeaway: 'You paid ' + cash(original.budget) + ' and sold for ' + fmt(highQuote.ytSale, 2) + ', so the two swaps alone show a loss. Add the ' + earnedBefore + ' of interest you earned while you held the YT and you finish ' + cash(highQuote.ytTotal - original.budget) + ' ahead.',
     scene: { title: 'Compare two offers on day 45', outcome: 1, stages: [
       saleStage('5% implied APY', lowQuote, 'This is the first offer on day 45. Both sale prices are shown before trading costs.'),
       saleStage('15% implied APY', highQuote, 'A buyer who expects more interest over the remaining 45 days may pay you more for YT. The new offer leaves your earlier interest unchanged.'),
@@ -296,31 +302,25 @@ export const YIELD_LESSONS = [
       scope: apy => apy === 5 ? 'Showing the first offer at 5%.' : apy === highExit.exitApy ? 'Showing the second offer at ' + percent(apy) + '.'
         : 'Exploring an offer at ' + percent(apy) + '. The question compares 5% with ' + percent(highExit.exitApy) + '.',
     } },
-    reason: {
-      revision: 2,
-      question: 'What does the higher YT offer buy for the new owner?',
-      choices: [['fixed-rate', 'Interest at 15% APY from the sale until day 90.'], ['future-income', 'Whatever interest the deposit earns from the sale until day 90.'], ['unclaimed', 'The remaining interest plus any the seller hasn’t claimed yet.']],
-      correct: 'future-income',
-      feedback: {
-        'fixed-rate': 'The 15% comes from the market price for PT. The interest the new YT owner receives depends on what the deposit actually earns during the remaining 45 days.',
-        'future-income': 'What the buyer pays is known on day 45. How much interest those next 45 days will bring is still open.',
-        unclaimed: 'In this example, you keep the interest earned through day 45 even if you claim it later. The buyer earns interest from then until maturity.',
-      },
-    },
-    applicationContext: 'For a different trade, your wallet shows two swaps. You paid 200 USDC for YT and later sold it for 170 USDC. Trading costs are zero in this example.',
+    applicationLabel: 'After the sale',
+    applicationContext: 'You sell your YT at the ' + percent(highExit.exitApy) + ' quote. The buyer holds it to day ' + original.days + ', and the deposit earns less interest than they expected.',
     application: {
-      revision: 2,
-      question: 'Which other amount would tell you whether you lost money on the trade?',
-      choices: [['full-term', 'The interest on your YT for the full 90-day term.'], ['projection', 'The interest projected when you first bought the YT.'], ['your-income', 'The interest your YT earned between your two swaps.']],
-      correct: 'your-income',
+      revision: 3,
+      question: 'Whose payout is smaller as a result?',
+      choices: [
+        ['buyer', 'The buyer’s.'],
+        ['seller', 'Yours. The sale price is cut to match.'],
+        ['pt', 'The PT holder’s.'],
+      ],
+      correct: 'buyer',
       feedback: {
-        'full-term': 'A full-term total can include interest earned by other owners. Add only the interest from the days the YT was yours to what you received on the sale.',
-        projection: 'The original quote was an estimate. To add up the trade, use the interest you actually earned while you held the YT.',
-        'your-income': 'Include that interest even if you haven’t claimed it yet. With 30 USDC after fees you broke even. Anything above 30 was a gain.',
+        buyer: 'The buyer paid ' + sold + ' for whatever interest the remaining ' + daysLeft + ' days bring. The ' + percent(highExit.exitApy) + ' is a yearly return worked out from that day’s price for PT. It is not a rate the deposit owes anyone. In this example your ' + sold + ' and the ' + fmt(highQuote.ytInterest, 2) + ' you had already earned stay yours, and each PT still repays 1 USDC on day ' + original.days + '.',
+        seller: 'The sale is final. In this example you keep the ' + sold + ' and the ' + earnedBefore + ' of interest you earned before it. The buyer took on the remaining ' + daysLeft + ' days, whatever they bring.',
+        pt: 'Each PT repays 1 USDC on day ' + original.days + ' whatever the deposit earns. The interest of the remaining ' + daysLeft + ' days belongs to the YT, and the YT now belongs to the buyer.',
       },
     },
-    hint: 'Keep the sale day fixed. Follow the interest you earned before day 45, then consider what the next owner is buying.',
-    accomplishment: 'You accounted for both the resale value of YT and the interest earned before the sale.',
+    hint: 'Ask who owns the YT during those ' + daysLeft + ' days, and what the YT pays.',
+    accomplishment: 'You saw what an early sale hands over: the interest still to come, at a price the market sets, and the risk that comes with it.',
     deeper: [
       'Before maturity, redemption takes equal numbers of PT and YT from the same market. After maturity, PT alone redeems the principal. Interest earned while holding YT can be claimed separately.',
       'These are hypothetical offers before trading costs. A real sale also depends on available liquidity, the trading fee and price impact. Real YT can include rewards or points. This example follows interest alone.',

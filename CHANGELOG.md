@@ -1,5 +1,18 @@
 # Release history
 
+## 1.72.13 · 2026-12-06
+
+- **The four yield lessons ask one question after the figure.** Each had a prediction and two questions. Each now has one prediction and one question, as the lending lessons do. Twelve questions became eight.
+- **The outcome is stated in full.** A prediction used to get one line per choice. It now gets the result and, where the prediction differed, what that answer would need to be true.
+- **Lesson 1** asks what is yours on day 90 after you sell the YT, then asks it again with the sale reversed: the PT sold and the YT kept. Both questions count the USDC already in your wallet.
+- **Lesson 2** asks who finishes with more than they paid: first with no interest, then with more interest than the YT cost. Both buyers can finish ahead, and the feedback says where each gain comes from.
+- **Lesson 3** asks in which case the buyer collects more interest, then swaps the order of the two rates and asks what the buyer collects. The old question gave that result away and asked why.
+- **Lesson 4** asks what a lower PT quote does to the YT quote, then whose payout is smaller when the deposit earns less than the buyer expected.
+- **Two lines stay visible under a figure.** Lesson 3: getting the 20 USDC back only covers the purchase. Lesson 4: the two swaps alone show a loss, and the interest earned while holding puts the trade 140.75 USDC ahead.
+- The page says “Apply the idea” and “Check answer”, the answer’s feedback sits beside it, and “Lesson N done.” follows a right answer. Lesson progress no longer saves a reason; answers to the old questions are cleared and finished lessons stay finished.
+- Unit tests tie every figure in the yield text to the model, and the question checks read the yield questions.
+- Docs: the learning guide, the roadmap and the review describe the yield lessons as they are now. Six lessons still ask two questions; range choices are next.
+
 ## 1.72.12 · 2026-12-06
 
 - **The lending page no longer carries a second, “why” question.** No lending lesson has asked one since 1.72.11, and the code for it had stayed: a hidden field in the page, a branch in the lesson controller, an unused argument in the three check functions and a saved “reason” in lesson progress. All of it is gone. Nothing a reader sees changes.

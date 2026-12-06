@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [User guide](guide.md) · [Current review](review.md) · [Observation plan](#observation-plan)
 
-Teren has 25 lessons across liquidity, lending and yield trading. The visible method is **Predict → Observe → Check**. In the liquidity essentials, the lending essentials, the borrowing loops and the wstETH lesson, Check is one question that takes the idea to another case. In the other chapters it combines an explanation with an application to another situation. Predictions are ungraded, and no question asks the learner to type or round a result. One question turns on a share of a stated figure: the borrowing lesson’s, where 80% of the collateral’s value counts. Go deeper retains worked examples, formulas and original sources. The wstETH/WETH lab has an optional advanced lesson that can be opened directly.
+Teren has 25 lessons across liquidity, lending and yield trading. The visible method is **Predict → Observe → Check**. In the liquidity essentials, the lending essentials, the borrowing loops, the wstETH lesson and the yield lessons, Check is one question that takes the idea to another case. In the other chapters it combines an explanation with an application to another situation. Predictions are ungraded, and no question asks the learner to type or round a result. One question turns on a share of a stated figure: the borrowing lesson’s, where 80% of the collateral’s value counts. Go deeper retains worked examples, formulas and original sources. The wstETH/WETH lab has an optional advanced lesson that can be opened directly.
 
 ## What the research establishes
 
@@ -52,10 +52,16 @@ The three historical exercises continue to use the original two independently ch
 
 | Lesson | Distinction to look for |
 | --- | --- |
-| What gets split? | Trace the principal and the buyer’s payment. Explain what the buyer can still claim after the YT expires. |
-| Why buy PT or YT? | Find the source of a PT buyer’s gain when the deposit pays no interest. Explain who bears the shortfall when YT earns less than its price. |
-| When does the interest arrive? | Distinguish spending more days at a higher rate from putting the same ten high-rate days first or last. Compare breaking even on YT with depositing the same money. |
-| Selling before maturity | Explain what a higher YT offer buys and which interest belongs to each owner. Identify the missing amount in a wallet’s buy and sale history. |
+| What gets split? | Say what is yours on day 90 after selling the YT. Then say it again with the sale reversed: the PT sold and the YT kept. |
+| Why buy PT or YT? | Find who finishes ahead when the deposit pays no interest, and who does when it pays more than the YT cost. |
+| When does the interest arrive? | Distinguish spending more days at a higher rate from putting the same ten high-rate days first or last. |
+| Selling before maturity | Say what a lower PT quote does to the YT quote. Then say whose payout shrinks when the deposit earns less after the sale. |
+
+Since 1.72.13 each lesson asks one prediction and one question after its figure, where it asked a prediction and two questions. The outcome is stated in full, and a different prediction is told what it would need to be true. Four “why” questions went. Three repeated what the figure or the outcome said above them. The fourth, in lesson 3, stated its own result (“the YT earns the same either way. Why?”), and that result is the surprising part, so it became the question: swap the order of the two rates and say what the buyer collects. The figure before it shows an earlier rise paying more, which can be read as “earlier is better” or as “longer at the high rate is better”. The swap tells the two readings apart.
+
+Lesson 1’s second question is the first sale reversed. Both of its questions say “counting the USDC already in your wallet”, so that “yours on day 90” is not read as “paid on day 90”. Lesson 2 asks who finishes with more than they paid, once with no interest and once with more interest than the YT cost. Its feedback says where Leo’s gain comes from and does not claim that one buyer’s gain is never the other’s loss: with no interest Mina is 20 USDC up and Leo 20 down. Lesson 4 asks whose payout is smaller when the deposit earns less than the buyer expected. Its feedback calls the 15% a yearly return worked out from the price of PT, and it says “in this example” wherever the seller keeps interest already earned.
+
+Two points that used to be questions stay visible as one line under the figure. Lesson 3: getting the 20 USDC back only covers the purchase, and the same 20 USDC in the deposit would have earned interest as well. Lesson 4: the two swaps alone show a loss (1,000 USDC paid, 854.17 received), and the 286.58 USDC of interest earned while holding puts the trade 140.75 USDC ahead. The day after maturity, once a question in lesson 1, is in the figure’s last view and in Go deeper. Unit tests tie every figure in the text to the model.
 
 Lessons 3 and 4 add a slider under the drawing. In lesson 3 it moves the day the rate rises (1 to 89); the buyer covers the 20 USDC price only when the rise comes by day 54. In lesson 4 it moves the implied APY of the day-45 offer (0% to 20%): the PT offer falls, the YT offer rises and the interest earned before the sale stays the same. The two named cases remain buttons above the drawing, and exploring never changes the question or a saved answer.
 

@@ -23,7 +23,6 @@
 #scenario-controls:focus{outline:none}
 #scenario-results:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .mobile-cell-label{display:none}
-.learn-takeaway{font-size:16px;line-height:1.8;color:var(--text);border-left:2px solid var(--accent);padding-left:14px;margin:0 0 18px}
 .evidence-badge{display:inline-flex;align-items:center;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:20px;padding:6px 11px;font-size:12px;line-height:1.6;white-space:normal}
 .lab-heading>.small-badge{max-width:250px}
 @media(max-width:750px){

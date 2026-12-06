@@ -10,6 +10,7 @@ import { LOOP_LESSONS } from '../public/learning/borrowing-loops.js';
 import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
 import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
 import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../public/learning/lst-discount-lesson.js';
+import { YIELD_LESSONS } from '../public/learning/yield-lessons.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -43,7 +44,14 @@ const wsteth = [
     choices: LST_DISCOUNT_LESSON.applications, listed: LST_DISCOUNT_LESSON.listedApplications === true,
     right: LST_DISCOUNT_LESSON.applications.filter(([value]) => checkLSTDiscountUnderstanding('discount', value).passed).map(([value]) => value)[0] },
 ];
-const everyQuestion = [...asked, ...lending, ...loops, ...wsteth];
+// The four yield lessons, in the same shape.
+const yieldTrading = YIELD_LESSONS.flatMap(lesson => [
+  { id: lesson.id, variant: 0, which: 'first', text: [lesson.prediction.question], choices: lesson.prediction.choices,
+    right: lesson.prediction.correct, listed: lesson.prediction.listed === true },
+  { id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.application.question], choices: lesson.application.choices,
+    right: lesson.application.correct, listed: lesson.application.listed === true },
+]);
+const everyQuestion = [...asked, ...lending, ...loops, ...wsteth, ...yieldTrading];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
@@ -51,6 +59,7 @@ test('every lesson has two questions in every variation, each with one right ans
   assert.equal(lending.length, LENDING_LESSONS.length * 2);
   assert.equal(loops.length, LOOP_LESSONS.length * 2);
   assert.equal(wsteth.length, 2);
+  assert.equal(yieldTrading.length, YIELD_LESSONS.length * 2);
   for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
@@ -177,4 +186,18 @@ test('the wstETH lesson lists “one, the other, both” as written and shuffles
   assert.equal(first.choices.findIndex(([value]) => value === first.right), 1, 'The right answer is not the first one listed.');
   assert.equal(second.listed, false);
   assert.equal(second.right, 'boundary');
+});
+
+test('the yield lessons list a scale as written, shuffle the rest, and do not answer a question in its own wording', () => {
+  const listed = yieldTrading.filter(item => item.listed).map(item => item.id + ' ' + item.which);
+  assert.deepEqual(listed, ['timing first', 'timing second']);
+  const timing = yieldTrading.filter(item => item.id === 'timing');
+  // One case, the other, then neither. Then less, the same, more.
+  assert.deepEqual(timing[0].choices.map(([value]) => value), ['early', 'late', 'same']);
+  assert.deepEqual(timing[1].choices.map(([value]) => value), ['less', 'same', 'more']);
+  assert.equal(timing[1].choices.findIndex(([value]) => value === timing[1].right), 1);
+  // The old lesson 3 question said the result ("earns the same either way") and asked why.
+  for (const item of yieldTrading) for (const text of item.text) assert.doesNotMatch(text, /\bWhy\b|either way\. Why|, if anyone,/, name(item) + ': ' + text);
+  // No yield lesson asks a "why" question, and none keeps a reason.
+  for (const lesson of YIELD_LESSONS) assert.equal(lesson.reason, undefined, lesson.id);
 });
