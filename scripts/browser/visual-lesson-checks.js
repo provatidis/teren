@@ -93,7 +93,11 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   assert.match(await evaluate("document.getElementById('learn-explore').href"), /future=2033.25/);
   await evaluate(`localStorage.setItem('degenerator-learning-liquidity-v1',${JSON.stringify(completedTokens)})`);
 
+  // Start this lesson fresh, whatever an earlier check left saved.
   await navigate(base + 'learn.html#manage=range-width');
+  await evaluate(`(() => { const key='passiko-range-learning-v1', progress=JSON.parse(localStorage.getItem(key)||'null');
+    if (progress) { delete progress.drafts['range-width']; localStorage.setItem(key, JSON.stringify(progress)); } })()`);
+  await reload();
   // The prediction sits in the figure, above the two ranges. The slider comes with the outcome.
   assert.match(await evaluate("document.querySelector('#manage-scene .scene-prediction-question').textContent"), /How is the swap’s fee split between the two claims\?$/);
   assert.equal(await evaluate("document.querySelector('#manage-scene .scene-prediction-question').checkVisibility()"), true);
