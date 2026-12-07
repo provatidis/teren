@@ -1,5 +1,11 @@
 # Release history
 
+## 1.72.17 · 2026-12-07
+
+- **Three sentences in the recorded-case lessons are more exact.** Two notes said “a pool without ranges” where they meant Uniswap v2. Not every pool without ranges adds its fees to the pool, and not every one holds equal values of both tokens. Lesson 3’s feedback for “It falls further behind” said the claim does not move with ETH. Its fees hold 0.000025 WETH, so the fall cost them a tenth of a cent, against $0.64 for holding. The feedback now says so.
+- The link to the chapter under three essentials lessons reads “Two real liquidity positions”. It still carried the chapter’s old name.
+- The guide describes the range-choice and recorded-case chapters as they are, with one prediction and one question per lesson. Both sections still described questions and links that left in 1.72.15 and 1.72.16. A test now reads the two sections against the lessons.
+
 ## 1.72.16 · 2026-12-07
 
 - **The three recorded-case lessons ask one prediction and one question.** They were the last lessons to ask two questions after the outcome. Of their nine questions one did real work. The others answered themselves, were answered by a panel above them, or asked about the record where the lesson is about a claim.

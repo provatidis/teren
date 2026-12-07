@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const LESSONS = [
   { id: 'fees-over-time', number: 1, title: 'Where do the fees go?', short: 'Where the fees go', scene: 'The claim over 83 minutes', position: '#1382030', checks: 9,
     otherPrediction: 'added', prediction: 'apart', wrong: 'waiting', right: 'same',
-    outcome: /Set apart\. In these 83 minutes the claim earned 0\.1127 USDC and 0\.000897 WETH, worth \$2\.36\./, note: /“Added to the claim” would be true in a pool without ranges, such as Uniswap v2\./,
+    outcome: /Set apart\. In these 83 minutes the claim earned 0\.1127 USDC and 0\.000897 WETH, worth \$2\.36\./, note: /“Added to the claim” would be true in Uniswap v2\. There fees join the pool/,
     wrongFeedback: /^Not quite — here’s why\.\s*That would be true if waiting fees joined the claim\..*with \$2\.36 of new fees waiting at the last\.$/s,
     rightFeedback: /Both earn the same\. A claim’s share of a swap’s fee comes from its liquidity.*and pay gas to do it\.$/s,
     done: 'You saw a real claim’s fees wait beside it, in tokens, until someone collects them.', next: 'Next: What the claim holds →',
