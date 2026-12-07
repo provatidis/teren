@@ -112,14 +112,6 @@ button.scene-range-bound-label:disabled { text-decoration: none; color: var(--te
 .scene-range-scale { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 1.6; color: var(--muted); font-variant-numeric: tabular-nums; }
 .scene-range-tokens { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .scene-range-gap { margin: 10px 0 0; font-size: 14px; line-height: 1.7; }
-.recorded-comparison { margin: 24px 0; }
-.recorded-comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.recorded-comparison-card { padding: 16px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 14px; line-height: 1.7; }
-.recorded-comparison-card h4 { margin: 0; font-size: 15px; }
-.recorded-comparison-track { position: relative; height: 16px; margin: 16px 0; background: var(--border); }
-.recorded-comparison-track::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: 50%; border-left: 2px solid var(--text); }
-.recorded-comparison-track span { position: absolute; height: 100%; background: var(--accent); }
-.recorded-comparison-track [data-sign=negative] { background: #e5bd85; }
 #learn-scene + .button, #lend-visual > .button { margin-top: 16px; }
 #lend-visual .loop-flow-balances { margin-top: 20px; }
 #lend-visual .loop-flow-health { padding-left: 12px; border-left: 3px solid var(--accent); }

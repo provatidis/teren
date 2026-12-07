@@ -4,12 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { lessonApplication, checkLessonUnderstanding, essentialQuestionRevisions } from '../public/models/lesson-application.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
-import { appliedApplication, appliedCostExample, checkAppliedUnderstanding } from '../public/lib/applied-applications.js';
-import { appliedQuestion } from '../public/lib/applied-lessons.js';
+import { checkAppliedUnderstanding } from '../public/lib/applied-lessons.js';
 import { validatePositionPeriod } from '../public/data/position-period.js';
 import { matchChallengeHolding } from '../public/models/liquidity-challenge.js';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
-import { APPLIED_LESSONS } from '../public/learning/applied-liquidity.js';
+import { APPLIED_LESSONS, appliedLesson } from '../public/learning/applied-liquidity.js';
 import { parseProgress } from '../public/data/learning-progress.js';
 import { deeperPoolQuestion, depositPrediction, lessonFinding } from '../public/lib/lesson-narration.js';
 import { fmt, usd } from '../public/lib/format.js';
@@ -171,25 +170,16 @@ test('answers to replaced questions are cleared without erasing completion, and 
     assert.deepEqual(parseProgress(migrated),migrated);
   }
 });
-test('applied transfer exercises distinguish thought experiments from unchanged verified evidence', () => {
+test('the recorded-case questions have one right answer each and leave their records as they were', () => {
   const before = [JSON.stringify(baseline),JSON.stringify(returning)];
   for (const item of APPLIED_LESSONS) {
-    const question=appliedQuestion(item.caseId==='in-range'?baseline:returning,item.id), app=appliedApplication(item.id,question);
-    assert.equal(app.expected,item.id==='fees-over-time'?'same':item.id==='between-samples'?'edge-placement':'smaller-lead');
-    for (const [reason] of item.reasons) for (const [answer] of app.choices) {
-      assert.equal(checkAppliedUnderstanding(question,app,reason,answer).passed,reason===question.reason && answer===app.expected);
-    }
-    assert.equal(checkAppliedUnderstanding(question,app,question.reason,'').passed,false);
-    if (item.id==='period-vs-holding') {
-      const cost=appliedCostExample(question);
-      assert.ok(question.view.gapUSD>0); assert.ok(cost.gapUSD<0);
-      assert.equal(cost.lpUSD,question.view.lpUSD-1);
-      assert.match(cost.text,/\$1.00/);
-      assert.match(app.feedback,/fee|value/);
-    }
+    const lesson=appliedLesson(item.id,item.caseId==='in-range'?baseline:returning);
+    assert.equal(lesson.application.correct,item.id==='fees-over-time'?'same':item.id==='claim-tokens'?'above':'catches');
+    for (const [answer] of lesson.application.choices) assert.equal(checkAppliedUnderstanding(lesson,answer).passed,answer===lesson.application.correct);
+    assert.equal(checkAppliedUnderstanding(lesson,'').passed,false);
   }
   assert.deepEqual([JSON.stringify(baseline),JSON.stringify(returning)],before);
-  assert.throws(()=>appliedApplication('unknown',{}));
+  assert.throws(()=>appliedLesson('unknown',baseline));
 });
 test('choice ordering is reproducible within a draft, varies across seeds and never mutates definitions', () => {
   const choices=[['correct','Correct'],['other','Other'],['third','Third']], before=structuredClone(choices), positions=new Set();
@@ -211,8 +201,10 @@ test('additive draft fields preserve legacy completion and calculations without 
   assert.deepEqual(parseProgress(migrated),migrated);
   draft.application='x'.repeat(25); draft.choiceSeed=-1;
   const stripped=parseProgress(migrated).drafts['token-balances']; assert.equal(stripped.application,''); assert.equal(stripped.choiceSeed,null);
+  // A recorded-case draft from before its questions changed keeps its lesson finished and loses its answers.
   const applied=parseAppliedProgress({version:1,completed:['fees-over-time'],drafts:{'fees-over-time':{prediction:'earned',answer:'2.36',reason:'growth',revealed:true,checkpoint:8}}});
-  assert.deepEqual(applied.completed,['fees-over-time']); assert.equal(applied.drafts['fees-over-time'].application,'');
+  assert.deepEqual(applied.completed,['fees-over-time']); assert.equal(applied.drafts['fees-over-time'].application,''); assert.equal(applied.drafts['fees-over-time'].prediction,'');
+  assert.equal(applied.drafts['fees-over-time'].revealed,false); assert.equal(applied.drafts['fees-over-time'].answer,undefined);
   applied.drafts['fees-over-time'].application='same'; applied.drafts['fees-over-time'].choiceSeed=0;
   assert.deepEqual(parseAppliedProgress(applied),applied);
 });

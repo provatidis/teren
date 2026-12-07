@@ -7,9 +7,7 @@ import { managementLessonFromHash } from '../public/lib/management-links.js';
 import { MANAGEMENT_KEY, MANAGEMENT_QUESTION_REVISIONS, emptyManagementProgress, freshManagementDraft, parseManagementProgress, readManagementProgress, saveManagementProgress } from '../public/data/management-progress.js';
 import { POOL_PITFALLS } from '../public/learning/pool-pitfalls.js';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
-import { APPLIED_LESSONS } from '../public/learning/applied-liquidity.js';
 import { LESSON_IDS } from '../public/models/lesson-experiments.js';
-import { APPLIED_IDS } from '../public/lib/applied-lessons.js';
 import { rangeFromHash } from '../public/lib/range-links.js';
 import { rangePositionState } from '../public/lib/liquidity-scene-state.js';
 import { fmt, usd } from '../public/lib/format.js';
@@ -217,19 +215,16 @@ test('management routes reject duplicates and mixed chapter fragments without hi
   for(const id of MANAGEMENT_IDS)assert.equal(managementLessonFromHash('#manage='+id),id);
   for(const hash of ['','#lesson=range-boundaries','#applied=fees-over-time','#manage=unknown','#manage=range-width&manage=range-width','#manage=fee-tiers&lesson=pool-share','#manage=range-width&applied=fees-over-time','#manage=range-width&extra=x'])assert.equal(managementLessonFromHash(hash),null);
 });
-test('every existing subject has a plain visible pitfall, and the fee-target question has a clear scope',async()=>{
-  assert.deepEqual(Object.keys(POOL_PITFALLS),[...LESSON_IDS,...APPLIED_IDS]);
+test('every essential has a plain visible pitfall, and the fee-target question has a clear scope',async()=>{
+  // The range choices and the recorded cases keep their cautions in the lesson text and in Go deeper.
+  assert.deepEqual(Object.keys(POOL_PITFALLS),LESSON_IDS);
   for(const entry of Object.values(POOL_PITFALLS)){assert.ok(entry.title&&entry.copy);assert.equal(new URL(entry.url).protocol,'https:');assert.doesNotMatch(entry.copy,/÷|×|√/);}
   assert.match(POOL_PITFALLS['swap-impact'].copy,/larger trade needs its own quote/);assert.match(POOL_PITFALLS['loss-vs-profit'].copy,/Waiting does not guarantee/);
-  assert.match(POOL_PITFALLS['range-boundaries'].copy,/stops earning new swap fees while inactive/);assert.match(POOL_PITFALLS['between-samples'].copy,/require trades/);
+  assert.match(POOL_PITFALLS['range-boundaries'].copy,/stops earning new swap fees while inactive/);
   assert.match(LESSONS.find(item=>item.id==='fee-break-even').explanation,/an amount you choose, not a record of earnings/);
   assert.doesNotMatch(LESSONS.find(item=>item.id==='pool-share').prediction,/÷|×|percent|divide/);
-  for(const lesson of APPLIED_LESSONS){
-    const counts=lesson.reasons.map(([,copy])=>copy.split(/\s+/).length);
-    assert.ok(Math.max(...counts)-Math.min(...counts)<=7,lesson.id+': answer length should not give away the correct choice');
-  }
   const html=await readFile(new URL('../public/learn.html',import.meta.url),'utf8');
-  assert.match(html,/id="learn-pitfall"/);assert.match(html,/id="applied-pitfall"/);
+  assert.match(html,/id="learn-pitfall"/);assert.doesNotMatch(html,/id="applied-pitfall"/);
   assert.doesNotMatch(html.slice(html.indexOf('<article id="learn-management"'),html.indexOf('<article id="learn-applied"')),/type="number"/);
 });
 

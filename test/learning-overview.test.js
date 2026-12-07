@@ -73,7 +73,7 @@ test('the next step resumes an unfinished lesson and moves on from a finished on
   lessons = at({ [YIELD_LEARNING_KEY]: record(['split', 'buyers', 'timing', 'exit']), [LEARNING_KEY]: record(['swap-impact']) });
   assert.equal(nextLearningStep(lessons, 'yield-learn.html#lesson=exit').route, 'learn.html#lesson=pool-share');
   lessons = at({ [LEARNING_KEY]: record(['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge']),
-    [MANAGEMENT_KEY]: record(['range-width', 'fee-tiers', 'range-management']), [APPLIED_KEY]: record(['fees-over-time', 'between-samples', 'period-vs-holding']) });
+    [MANAGEMENT_KEY]: record(['range-width', 'fee-tiers', 'range-management']), [APPLIED_KEY]: record(['fees-over-time', 'claim-tokens', 'period-vs-holding']) });
   assert.equal(nextLearningStep(lessons, 'learn.html#applied=period-vs-holding').route, 'lending.html#lesson=supply');
 
   // Nothing is left to suggest once every lesson is done.

@@ -1,6 +1,5 @@
 import { sceneNode as node } from './lesson-scene.js';
 import { usd } from './format.js';
-import { createRangeGuide } from './range-scene-guide.js';
 
 export function appendQuestionComparison(container, comparison) {
   const figure = node('figure', undefined, 'learn-evidence-comparison');
@@ -50,25 +49,6 @@ function appendPriceMargin(container, margin) {
   container.append(figure);
 }
 
-function appendPriceRange(container, range) {
-  const figure = node('figure', undefined, 'applied-start-figure');
-  const low = Math.min(range.lowerPrice, range.startPrice);
-  const high = Math.max(range.upperPrice, range.startPrice);
-  const pad = (high - low) * .15;
-  const guide = createRangeGuide({
-    min: low - pad, max: high + pad,
-    lower: range.lowerPrice, upper: range.upperPrice,
-    price: range.startPrice, recorded: true, showScaleEndpoints: range.showScaleEndpoints,
-  });
-  figure.append(
-    node('figcaption', 'Starting ETH price: ' + usd(range.startPrice)),
-    guide.element,
-    node('p', 'Band = position range; marker = starting price.', 'applied-start-key'),
-  );
-  if (range.markerDescription) figure.append(node('p', range.markerDescription, 'sr-only'));
-  container.append(figure);
-}
-
 // These are facts for the adjacent question, independent of an explored frame.
 export function renderQuestionEvidence(container, evidence) {
   container.replaceChildren();
@@ -98,10 +78,11 @@ export function renderQuestionEvidence(container, evidence) {
   }
   if (evidence.comparison) appendQuestionComparison(container, evidence.comparison);
   if (evidence.priceMargin) appendPriceMargin(container, evidence.priceMargin);
-  if (evidence.priceRange) appendPriceRange(container, evidence.priceRange);
   // A figure built by the lesson, for an answer that is a path and not one number.
   if (evidence.figure) container.append(evidence.figure);
   if (evidence.note) container.append(node('p', evidence.note, 'learn-question-note'));
+  // What the figure adds up to, said in full under it.
+  if (evidence.closing) container.append(node('p', evidence.closing, 'learn-question-closing'));
   for (const explore of [].concat(evidence.explore || [])) {
     const link = node('a', explore.text, 'learn-explore');
     link.href = explore.href;

@@ -63,9 +63,9 @@
           <nav aria-label="Liquidity essentials lessons"><ol id="learn-lesson-list"></ol></nav>
           <section class="applied-course" aria-labelledby="manage-course-title"><div class="applied-course-heading"><h2 id="manage-course-title">Choosing and managing a range</h2><span id="manage-progress-count">0 of 3 done</span></div><p class="fine-print">Range width, fee rates, then exits. Open any lesson.</p><nav aria-label="Range choice lessons"><ol id="manage-lesson-list"></ol></nav></section>
           <section class="applied-course" aria-labelledby="applied-course-title">
-            <div class="applied-course-heading"><h2 id="applied-course-title">Fees, time and range exits</h2><span id="applied-progress-count">0 of 3 done</span></div>
-            <p class="fine-print">Next: apply the mechanics to verified history. Open any exercise.</p>
-            <nav aria-label="Applied liquidity exercises"><ol id="applied-lesson-list"></ol></nav>
+            <div class="applied-course-heading"><h2 id="applied-course-title">Two real liquidity positions</h2><span id="applied-progress-count">0 of 3 done</span></div>
+            <p class="fine-print">Two real positions: fees, tokens, then holding. Open any lesson.</p>
+            <nav aria-label="Recorded-case lessons"><ol id="applied-lesson-list"></ol></nav>
           </section>
           <a class="learn-sidebar-link" href="liquidity.html#experiment">Have your own question? Open Experiment →</a>
           <div class="learn-reset" data-progress-reset="liquidity">
@@ -176,59 +176,42 @@
       </article>
       <article id="learn-applied" class="learn-lesson applied-lesson" aria-labelledby="applied-title" hidden>
         <div class="learn-lesson-heading"><p id="applied-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Checked historical record</span><button id="applied-topics" type="button" class="learn-text-button">All lessons ↑</button></div>
-        <p id="applied-adds" class="learn-level"></p>
-        <h2 id="applied-title" tabindex="-1">Fees over time</h2>
-        <p id="applied-intro" class="learn-reading"></p>
-        <details class="applied-primer"><summary>Need a quick reminder?</summary><p>Principal is the position’s ETH and USDC, excluding fees. A range is active while the pool’s contract tick is within its bounds. Holding keeps the exact starting principal tokens.</p><a href="#lesson=range-boundaries">Revisit range boundaries →</a></details>
-        <section class="card learn-experiment" aria-labelledby="applied-predict-title">
-          <p class="eyebrow">01 · PREDICT</p><h3 id="applied-predict-title">Meet the position</h3>
-          <div id="applied-setup" hidden></div>
+        <p class="learn-level">Uniswap v3 · Recorded case</p><h2 id="applied-title" tabindex="-1"></h2><p id="applied-intro" class="learn-reading"></p>
+        <p id="applied-load-status" class="fine-print" role="status"></p>
+        <button id="applied-retry" type="button" class="button secondary" hidden>Try opening it again →</button>
+        <section id="applied-activity" class="card learn-experiment" aria-labelledby="applied-scene-title" hidden>
+          <h3 id="applied-scene-title"></h3>
+          <div id="applied-setup" class="learn-setup"></div>
           <p id="applied-source" class="fine-print"></p>
-          <div id="applied-prediction-home"><fieldset id="applied-prediction-field" class="learn-fieldset"><legend id="applied-prediction-question"></legend><div id="applied-predictions" class="learn-choices"></div></fieldset></div>
-          <button id="applied-reveal" type="button" class="button primary" disabled>Reveal the recorded result →</button>
-          <p id="applied-load-status" class="fine-print" role="status"></p>
-        </section>
-        <section id="applied-observe" class="card learn-results" aria-labelledby="applied-observe-title" hidden>
-          <p class="eyebrow">02 · OBSERVE</p><h3 id="applied-observe-title" tabindex="-1">Follow the recorded checkpoints</h3>
-          <p id="applied-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
-          <section id="applied-comparison" class="recorded-comparison" aria-label="Two checkpoints compared with holding" hidden></section>
-          <p id="applied-question-window" class="applied-question-window"></p>
-          <figure class="applied-figure"><svg id="applied-chart" viewBox="0 0 620 220" role="img" aria-labelledby="applied-chart-title"><title id="applied-chart-title">Sampled ETH pool prices and the selected checkpoint</title></svg><figcaption id="applied-chart-caption">Dots are recorded prices. The connecting line does not reconstruct moves between samples. Sage: in-range sample; amber: outside sample.</figcaption></figure>
-          <label for="applied-checkpoint" class="period-slider-label">Explore recorded checkpoints</label>
-          <input id="applied-checkpoint" type="range" min="0" max="8" step="1" value="8" aria-describedby="applied-current">
-          <div class="applied-checkpoint-heading"><p id="applied-current"></p><span id="applied-state" class="small-badge"></span></div>
-          <button id="applied-return-question" type="button" class="learn-text-button" hidden>Return to the question checkpoint →</button>
-          <div id="applied-milestones" class="period-milestones" aria-label="Recorded milestones"></div>
-          <div id="applied-metrics" class="learn-metrics"></div>
-          <div id="applied-interval" class="applied-interval"><h4>Since the previous checkpoint</h4><p id="applied-interval-summary"></p></div>
-          <p id="applied-observation" class="learn-reading"></p>
-          <p id="applied-takeaway" class="learn-takeaway"></p>
-          <p id="applied-explanation" class="learn-reading"></p>
-          <aside id="applied-pitfall" class="learn-pitfall" aria-label="Common pitfall"></aside>
-          <div class="applied-handoffs"><a id="applied-explore" class="learn-explore" href="liquidity.html#experiment" target="_blank" rel="noopener noreferrer">Explore this setup in Experiment ↗</a><a id="applied-inspect" href="liquidity.html#historical-case" target="_blank" rel="noopener noreferrer">Inspect the full recorded case ↗</a></div>
-          <p class="fine-print">Experiment starts a new hypothetical experiment from the selected checkpoint’s principal and range, with zero assumed future fees. Earlier collectable tokens and recorded period earnings are excluded. Inspect opens the historical evidence.</p>
-          <details id="applied-deeper" class="applied-deeper"><summary>Go deeper: accounting and evidence</summary><div>
-            <p id="applied-accounting"></p><dl id="applied-evidence"></dl>
-            <p>Fee tokens are valued at the selected pool price, with USDC = $1. Individual totals are rounded for display; differences use unrounded values. Gas and incentives are excluded. This bounded, unchanged-position record does not establish lifetime profit or future performance.</p>
-            <p>Recorded fees were independently checked against read-only collection simulations. Unchanged-position evidence covers the entire block window. The bundled record is validated when opened; this does not make a new RPC request.</p>
-            <ul><li><a href="https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity" target="_blank" rel="noopener noreferrer">Uniswap: active liquidity and ranges ↗</a></li><li><a href="https://github.com/Uniswap/v3-core/blob/main/contracts/UniswapV3Pool.sol" target="_blank" rel="noopener noreferrer">Uniswap pool contract: range-time counters ↗</a></li><li><a href="https://github.com/Uniswap/v3-core/blob/main/contracts/libraries/Tick.sol" target="_blank" rel="noopener noreferrer">Uniswap tick accounting: fee growth inside ↗</a></li><li><a href="https://github.com/provatidis/teren/blob/main/docs/replay.md" target="_blank" rel="noopener noreferrer">Teren: recorded cases and verification method ↗</a></li></ul>
-          </div></details>
+          <div id="applied-scene">
+            <fieldset id="applied-prediction-field" class="learn-fieldset"><legend id="applied-prediction-question"></legend><div id="applied-predictions" class="learn-choices"></div></fieldset>
+            <button id="applied-reveal" type="button"></button>
+            <p id="applied-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
+          </div>
+          <div id="applied-observe" hidden>
+            <details id="applied-deeper" class="learn-deeper">
+              <summary><span><strong>Go deeper</strong> <span class="learn-deeper-subtitle">The record and how it was checked</span></span> <span class="learn-deeper-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M6 1v10M1 6h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></summary>
+              <div class="learn-deeper-content">
+                <div id="applied-deeper-copy"></div>
+                <p id="applied-accounting"></p><dl id="applied-evidence" class="applied-evidence"></dl>
+                <p>Fee tokens are valued at the pool’s price at each check, with USDC = $1. Totals are rounded for display; differences use unrounded values. Gas and incentives are left out. This bounded record of an unchanged position does not establish lifetime profit or future performance.</p>
+                <p>Recorded fees were independently checked against read-only collection simulations. The evidence that the position was unchanged covers the entire block window. The bundled record is validated when opened; this does not make a new RPC request.</p>
+                <ul id="applied-sources"></ul>
+              </div>
+            </details>
+          </div>
         </section>
         <section id="applied-assessment" class="card learn-assessment" aria-labelledby="applied-check-title" hidden>
-          <p class="eyebrow">03 · CHECK YOUR UNDERSTANDING</p><h3 id="applied-check-title">Explain the record and apply the idea</h3>
+          <p class="eyebrow">CHECK YOUR UNDERSTANDING</p><h3 id="applied-check-title">Apply the idea</h3>
           <form id="applied-assessment-form" novalidate>
-            <section id="applied-reason-evidence" class="learn-question-evidence" hidden></section>
-            <section id="applied-collection-evidence" class="applied-question-evidence" aria-labelledby="applied-collection-heading" hidden></section>
-            <p id="applied-reason-context" class="learn-reading"></p>
-            <fieldset class="learn-fieldset"><legend id="applied-reason-question"></legend><div id="applied-reasons" class="learn-choices"></div></fieldset>
-            <section id="applied-price-evidence" class="applied-question-evidence" aria-labelledby="applied-price-heading" hidden></section>
-            <div class="learn-application-setup"><p id="applied-application-label" class="eyebrow"></p><p id="applied-application-context"></p><section id="applied-application-evidence" class="learn-question-evidence" hidden></section></div>
+            <div class="learn-application-setup"><p id="applied-application-label" class="eyebrow"></p><p id="applied-application-context"></p></div>
             <fieldset class="learn-fieldset"><legend id="applied-application-question"></legend><div id="applied-applications" class="learn-choices"></div></fieldset>
+            <section id="applied-answer-evidence" class="learn-question-evidence" hidden></section>
             <details id="applied-hint" class="learn-hint"><summary>Need a hint?</summary><p id="applied-hint-text"></p></details>
-            <button id="applied-check" class="button primary" type="submit">Check answers →</button>
+            <button id="applied-check" class="button primary" type="submit">Check answer →</button>
           </form>
-          <div id="applied-feedback" class="learn-feedback" tabindex="-1" aria-labelledby="applied-feedback-title" hidden><div role="status"><strong id="applied-feedback-title"></strong><p id="applied-feedback-copy"></p></div>
-          <div id="applied-continue" class="learn-continue" hidden><a id="applied-next" class="button primary" href="#applied=between-samples">Next exercise →</a><button id="applied-restart" class="learn-text-button" type="button">Try this question again ↻</button></div></div>
+          <div id="applied-feedback" class="learn-feedback learn-pass" tabindex="-1" aria-labelledby="applied-feedback-title" hidden><div role="status"><strong id="applied-feedback-title"></strong><p id="applied-feedback-copy"></p></div>
+          <div id="applied-continue" class="learn-continue" hidden><a id="applied-next" class="button primary" href="#applied=claim-tokens">Continue →</a><button id="applied-fresh" class="learn-text-button" type="button">Try this lesson again ↻</button></div></div>
           <p id="applied-reflection" class="learn-reading" hidden>A useful habit: follow the tokens you own, including earned fees, then compare with what you would have held.</p>
         </section>
       </article>

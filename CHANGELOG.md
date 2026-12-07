@@ -1,5 +1,19 @@
 # Release history
 
+## 1.72.16 · 2026-12-07
+
+- **The three recorded-case lessons ask one prediction and one question.** They were the last lessons to ask two questions after the outcome. Of their nine questions one did real work. The others answered themselves, were answered by a panel above them, or asked about the record where the lesson is about a claim.
+- **The chapter is now “Two real liquidity positions”.** Its lessons say “claim” and “check”, as the essentials do. The chapter name and the line that names each record say “position”, with Uniswap’s number for it.
+- **Lesson 1 is now “Where do the fees go?”** In 83 minutes the claim earned 0.1127 USDC and 0.000897 WETH, worth $2.36, and they are set apart until the owner collects them. The question puts two identical claims on one swap, one whose owner collected and one whose fees still wait: both earn the same. A line under the figure says what the record shows: nothing earned at the second and third checks, then $2.12 by the fourth.
+- **Lesson 2 has a new subject: “What does this claim hold?”** It used to ask what two samples of a price allow. Now it reads the second claim at its first check: ETH is $11.73 under the upper end of a range $1,276.07 wide, and the claim is 99.2% USDC. The question asks where a claim opened with ETH alone has to sit, and the answer links to the lab on that case. The old address, `#applied=between-samples`, opens the new lesson.
+- **Lesson 3 is now “Did this claim beat holding?”** At the seventh check the claim is $0.75 behind holding before fees and $0.51 behind with them. The question is the step to the eighth check, where the record shows no time inside the range and no new fee tokens: ETH falls, and the claim ends $0.12 ahead. The answer opens all seventeen checks and gives the result for the whole record: $0.17 ahead before costs, which eighteen cents of costs would have erased. The record holds no costs.
+- The figure for lessons 1 and 3 keeps the chart of ETH’s price at each check. Its slider and tiles come with the outcome, and in lesson 3 the slider stops at the seventh check until the question is answered. The range’s ends are dashed lines named in the caption; their labels used to sit on the dots.
+- Go deeper says three things the lessons leave out: the records start at their first check and not when the claims were opened, the dollar value of fee tokens moves with ETH, and a 10% fall would have left the second claim about $48 behind holding by the site’s model.
+- The page has the layout of the other chapters: the prediction in the figure card, “Apply the idea”, “Check answer”, feedback beside the answer, then “Lesson N done.” The three numbered parts, the takeaway line, the pitfall box, the reminder and the small print under the links are gone, with the second questions, their five panels and the code behind them.
+- The last lesson’s button now reads “Try your own range”. It used to lead to the same record as a link in the answer.
+- Answers saved under the old questions are cleared. Finished lessons stay finished, lesson 2 under its new address.
+- Tests: every amount in the three lessons is tied to its record, a lesson refuses a record its words no longer describe, the question-form checks read the six questions, and the browser checks walk each lesson with a different prediction, a wrong answer and the right one, at desktop and phone sizes.
+
 ## 1.72.15 · 2026-12-06
 
 - **The three range-choice lessons ask one prediction and one question, on one case each.** Each used to hold three situations behind a button, up to 27 questions in all. Many were one question asked again with another price. The predictions could be read off the setup box, and the “why” questions repeated the line above them.

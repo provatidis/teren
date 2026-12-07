@@ -38,7 +38,7 @@ This is one inactive week, not a typical yield or an estimate of how quickly ano
 
 ## Learn from these records
 
-The [Fees, time and range exits chapter](https://teren.sh/learn.html#applied=fees-over-time) uses the original in-range and exit-and-return records. Its conceptual checks distinguish new fees from earlier claims, use recorded active time to explain activity between outside samples, and connect the holding comparison to the tokens owned at named checkpoints. Supplied balances and diagrams support changed-situation questions; learners do not copy fee totals or calculate an answer. [Learning design](learning.md#visual-lesson-patterns) describes those questions. Exploring checkpoints leaves each question’s evidence unchanged. Experiment handoffs start a separate principal-only hypothetical experiment with zero assumed future fees.
+The [Two real liquidity positions chapter](https://teren.sh/learn.html#applied=fees-over-time) uses the original in-range and exit-and-return records. Its three lessons say where the first position’s fees are, what the second position holds just under the upper end of its range, and how that position does against holding its starting tokens from one check to the next. Every amount in them is read from the record when the page opens; learners do not copy fee totals or calculate an answer. [Learning design](learning.md#visual-lesson-patterns) describes the questions. Moving through the checks changes nothing in the record. The lab links open a separate hypothetical experiment with zero assumed fees: the position’s range at its first check, or a range above the price funded with ETH alone.
 
 ## Calculations and checks
 
