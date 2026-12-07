@@ -85,7 +85,7 @@ export function initManagementLearning() {
     $('manage-feedback-copy').textContent = lesson.accomplishment;
     $('manage-continue').hidden = !passed;
     $('manage-next').href = next ? '#manage=' + next.id : '#applied=fees-over-time';
-    $('manage-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Next: Fees, time and range exits →';
+    $('manage-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Next: Two real liquidity positions →';
     if (passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
     if (save) { persist(); focusLearningFeedback('manage', true); } else navigation();
   }

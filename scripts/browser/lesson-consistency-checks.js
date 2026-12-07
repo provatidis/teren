@@ -88,13 +88,15 @@ export async function checkLessonConsistency({ evaluate, click, fill, text, navi
   assert.equal(await text('learn-feedback-title'),'Lesson 6 done.');
   await navigate(base + 'learn.html#applied=period-vs-holding');
   await evaluate("new Promise(resolve=>{const check=()=>document.getElementById('learn-applied').getAttribute('aria-busy')==='false'?resolve():setTimeout(check,25);check()})");
-  await choose('applied-prediction','two-values'); await click('applied-reveal'); await fill('applied-checkpoint','8');
-  assert.match(await text('applied-metrics'),/−\$0.01/);
-  assert.match(await text('applied-explanation'),/earlier checkpoint[\s\S]*principal plus earned fees still trails holding[\s\S]*final checkpoint/);
-  assert.match(await text('applied-prediction-feedback'),/checkpoint 7.*\$0.23.*trails holding by \$0.51.*\$0.17 ahead, before costs/);
-  await choose('applied-application','smaller-lead'); await choose('applied-reason','reinvested'); await click('applied-check');
-  assert.match(await text('applied-reasons-feedback'),/fees remain separate from principal[\s\S]*not reinvested[\s\S]*holding basket/i);
-  assert.equal(await text('applied-feedback-title'),'Review your answers.');
+  // The outcome reads the seventh check. The answer's figure reads the checks after it.
+  await choose('applied-prediction','same'); await click('applied-reveal');
+  assert.match(await text('applied-prediction-feedback'),/Less, by \$0\.75\..*Its fees so far are \$0\.23.*With them the claim is \$0\.51 behind\./);
+  assert.match(await text('applied-tiles'),/\$0\.51 behind/);
+  await choose('applied-application','further'); await click('applied-check');
+  assert.match(await text('applied-applications-feedback'),/A fall in ETH costs holding, not this claim\..*which is now \$0\.12 ahead\./);
+  assert.equal(await evaluate("document.getElementById('applied-feedback').hidden"),true);
+  await fill('applied-answer-slider','8');
+  assert.match(await text('applied-answer-tiles'),/\$0\.01 behind/);
   await navigate(base + 'liquidity.html');
   console.log('PASS: lesson direction, unchanged-price reasoning, misconception feedback, worked explanations, legacy numeric draft compatibility, historical question scope and versioned teaching compatibility');
 }

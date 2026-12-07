@@ -13,7 +13,7 @@ const LESSONS = [
   { id: 'range-management', number: 3, title: 'What happens after a range exit?', otherPrediction: 'stays', prediction: 'with-eth', wrong: 'cost-only', right: 'far-ahead',
     outcome: /It falls as fast as ETH: from \$4,113\.47 to \$3,599\.29, the same 12\.5%\. Below your range the claim is 2\.5709 ETH and nothing else\./, note: /“It stays where it was” would be true above your range, where the claim holds only USDC\.$/,
     wrongFeedback: /They end at \$3,667\.48 and \$5,000\.00\.$/, rightFeedback: /By far more: \$5,000\.00 against \$3,667\.48\..*At \$1,200 it would have ended about \$74 ahead\.$/,
-    done: 'You saw a claim outside its range keep moving with what it holds, and what moving the range gave up on this path.', next: 'Next: Fees, time and range exits →' },
+    done: 'You saw a claim outside its range keep moving with what it holds, and what moving the range gave up on this path.', next: 'Next: Two real liquidity positions →' },
 ];
 const KEY = 'passiko-range-learning-v1';
 

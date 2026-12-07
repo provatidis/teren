@@ -11,7 +11,8 @@ import { lendingCase, checkLendingUnderstanding } from '../public/models/lending
 import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
 import { calculateLoan } from '../public/models/collateral-loan-v1.js';
 import { calculateLoop } from '../public/models/borrowing-loop-v1.js';
-import { appliedQuestion } from '../public/lib/applied-lessons.js';
+import { appliedLesson } from '../public/learning/applied-liquidity.js';
+import { periodPointView } from '../public/lib/period-presentation.js';
 import { validatePositionPeriod } from '../public/data/position-period.js';
 import { depositSceneState } from '../public/lib/foundation-scene-state.js';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
@@ -140,15 +141,15 @@ test('new lending and leverage follow-ups follow the existing financial models',
   for (const old of ['backing-not-profit', 'loop-gain', 'falls']) assert.equal(checkLoopUnderstanding('stress', old).passed, false, 'An old answer cannot grade the new situation.');
 });
 
-test('the historical contrast preserves the full record and its final assessed endpoint', async () => {
+test('the recorded comparison with holding leaves its record as it was, and names the checks it reads', async () => {
   const raw = JSON.parse(await readFile(new URL('../public/examples/uniswap-v3-position-range-return.json', import.meta.url), 'utf8'));
   const period = validatePositionPeriod(raw), before = JSON.stringify(period);
-  const question = appliedQuestion(period, 'period-vs-holding');
-  assert.equal(question.contrastIndex, 6);
-  assert.equal(question.index, period.points.length - 1);
-  assert.ok(question.contrast.feesUSD > 0 && question.contrast.gapUSD < 0);
-  assert.ok(question.view.gapUSD > 0);
-  assert.ok(Math.abs(question.contrast.gapUSD + .5119849579) < 1e-8);
+  const lesson = appliedLesson('period-vs-holding', period);
+  const seventh = periodPointView(period, 6), eighth = periodPointView(period, 7), last = periodPointView(period, period.points.length - 1);
+  assert.equal(lesson.figure.until, 6); assert.equal(lesson.answer.figure.start, 7);
+  assert.match(lesson.prediction.question, /^By the seventh check/); assert.match(lesson.applicationContext, /at the eighth check/);
+  assert.ok(seventh.feesUSD > 0 && seventh.gapUSD < 0 && eighth.gapUSD > 0 && last.gapUSD > 0);
+  assert.ok(Math.abs(seventh.gapUSD + .5119849579) < 1e-8);
   assert.equal(JSON.stringify(period), before);
 });
 

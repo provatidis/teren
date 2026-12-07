@@ -1,304 +1,202 @@
-import { createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
-import { renderRecordedLessonSetup } from '../lib/recorded-lesson-setup.js';
-import { renderRecordedComparison } from '../lib/recorded-comparison-scene.js';
-import { renderAppliedQuestionEvidence } from '../lib/applied-question-evidence.js';
-import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { saveLearningLocation } from '../data/learning-location.js';
-import { APPLIED_CHAPTER, APPLIED_LESSONS } from '../learning/applied-liquidity.js';
-import { appliedLessonFromHash, appliedQuestion, appliedReasonFeedback } from '../lib/applied-lessons.js';
-import { appliedApplication, appliedCostExample, checkAppliedUnderstanding } from '../lib/applied-applications.js';
-import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningMetric, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
-import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
-import { readAppliedProgress, saveAppliedProgress, APPLIED_QUESTION_REVISIONS } from '../data/applied-progress.js';
+import { renderLessonSetup } from '../lib/lesson-setup.js';
+import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
+import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed, sceneNode } from '../lib/lesson-scene.js';
+import { createRecordChartScene, createRecordRangeScene } from '../lib/recorded-lesson-scene.js';
+import { APPLIED_CHAPTER, APPLIED_SUBTITLE, APPLIED_LESSONS, appliedLesson } from '../learning/applied-liquidity.js';
+import { APPLIED_IDS, appliedLessonFromHash, checkAppliedUnderstanding } from '../lib/applied-lessons.js';
+import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft } from '../data/applied-progress.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
-import { REPLAY_CASES } from '../data/replay-cases.js';
-import { periodPointView, periodIntervalView, periodMilestones, periodChartRange, periodDuration } from '../lib/period-presentation.js';
-import { positionScenario } from '../data/position-snapshot.js';
-import { rangeHash } from '../lib/range-links.js';
-import { fmt, usd, signedUSD, formatTokenQuantity } from '../lib/format.js';
+import { periodPointView } from '../lib/period-presentation.js';
+import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
+import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson,
+  renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { formatUnits } from '../models/units.js';
-import { feeUSD } from '../lib/position-fees.js';
 
 export function initAppliedLearning() {
-  const $ = id => document.getElementById(id);
-  const { progress } = readAppliedProgress(), loadRecord = createAppliedRecordLoader();
-  const predictionField = $('applied-prediction-field');
-  const costExample = document.createElement('p');
-  costExample.id = 'applied-cost-example'; costExample.className = 'learn-reading'; costExample.hidden = true;
-  $('applied-comparison').after(costExample);
-  let predictionPrompt;
-  let lesson, draft, period = null, question = null, application = null, revision = 0;
-  const predictionCheckpoint = () => question.contrastIndex ?? question.index;
-  const utc = timestamp => new Date(timestamp * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
-  const states = { inside: 'In range · both tokens', above: 'Above range · all USDC', below: 'Below range · all WETH' };
-  const tokens = (zero, one) => formatUnits(zero, 6) + ' USDC + ' + formatUnits(one, 18) + ' WETH';
-  const readableTokens = (zero, one) => formatTokenQuantity(Number(formatUnits(zero, 6)), 4) + ' USDC + ' + formatTokenQuantity(Number(formatUnits(one, 18)), 6) + ' WETH (rounded)';
-  const fresh = () => ({ prediction: '', answer: '', reason: '', application: '', choiceSeed: newChoiceSeed(), revealed: false, checkpoint: null, questionRevisions: {...APPLIED_QUESTION_REVISIONS[lesson.id]} });
-  function focusTitle(id) { $(id).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start', behavior: 'instant' }); }
-  function updateNavigation() {
-    $('applied-progress-count').textContent = progress.completed.length + ' of 3 done';
-    if (appliedLessonFromHash(location.hash)) learningChapter('Recorded cases', progress.completed.length, 3);
+  const $ = id => document.getElementById(id), { progress } = readAppliedProgress(), loadRecord = createAppliedRecordLoader();
+  const field = $('applied-prediction-field'), feedback = $('applied-prediction-feedback'), show = $('applied-reveal');
+  const total = APPLIED_LESSONS.length;
+  let item, lesson, period, draft, scene, revision = 0;
+
+  function focus(id) { $(id).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  function navigation() {
+    $('applied-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
+    if (appliedLessonFromHash(location.hash)) learningChapter('Recorded cases', progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-applied-id]')) {
-      const active = link.dataset.appliedId === appliedLessonFromHash(location.hash);
-      const complete = progress.completed.includes(link.dataset.appliedId);
-      link.setAttribute('aria-current', active ? 'step' : 'false');
-      link.classList.toggle('learn-step-done', complete);
-      link.querySelector('.learn-step-state').textContent = complete ? 'Done' : active ? 'Now exploring' : 'Open exercise';
+      const id = link.dataset.appliedId, active = id === appliedLessonFromHash(location.hash), complete = progress.completed.includes(id);
+      link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);
+      link.querySelector('.learn-step-state').textContent = complete ? 'Done' : active ? 'Now exploring' : 'Open lesson';
     }
   }
   function persist() {
-    progress.drafts[lesson.id] = draft;
+    progress.drafts[item.id] = draft;
     const available = saveAppliedProgress(progress);
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
-    $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + lesson.short + ' ↓';
-    updateNavigation();
+    $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + item.short + ' ↓'; navigation();
   }
   function clearFeedback() {
     clearUnderstandingFeedback('applied');
+    renderQuestionEvidence($('applied-answer-evidence'));
     $('applied-feedback').hidden = true; $('applied-continue').hidden = true; $('applied-reflection').hidden = true;
   }
-  function choices(id, name, values, selected, onChange) {
-    learningChoices($(id),{name,values,selected,seed:draft.choiceSeed,group:lesson.id+name,onChange,shuffle:name!=='applied-prediction'});
+  // The exact amounts behind the rounded ones, for the check on show.
+  function evidence(index) {
+    const view = periodPointView(period, index), snapshot = view.point.snapshot;
+    const tokens = (zero, one) => formatUnits(zero, 6) + ' USDC + ' + formatUnits(one, 18) + ' WETH';
+    const utc = new Date(snapshot.block.timestamp * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
+    $('applied-accounting').textContent = 'At check ' + (index + 1) + ' the claim holds ' + tokens(view.principal.amount0, view.principal.amount1) + '. Holding: '
+      + tokens(view.holding.amount0, view.holding.amount1) + '. Fees since the first check: ' + tokens(view.earned0, view.earned1) + '.';
+    $('applied-evidence').replaceChildren(...[
+      ['Position', '#' + snapshot.tokenId + ' · Ethereum WETH/USDC · Uniswap v3 ' + snapshot.position.fee / 10000 + '%'],
+      ['Check ' + (index + 1), utc + ' · block ' + snapshot.block.number], ['Block hash', snapshot.block.hash],
+      ['Fees since the first check, in base units', view.earned0 + ' USDC; ' + view.earned1 + ' WETH'],
+      ['Time inside the range', view.secondsInRange + ' of ' + view.durationSeconds + ' seconds'],
+      ['Independent fee check', 'Read-only collect difference; at most one base unit of rounding per token'],
+    ].flatMap(([name, value]) => [sceneNode('dt', name), sceneNode('dd', value)]));
   }
-  const metric=learningMetric;
-  function evidence(entries) {
-    $('applied-evidence').replaceChildren(...entries.flatMap(([name, value]) => {
-      const dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = name; dd.textContent = value; return [dt, dd];
-    }));
+  // The lesson states its result in full. A note says what a different
+  // prediction would need to be true.
+  function showPrediction() {
+    const question = lesson.prediction;
+    renderPredictionFeedback(feedback, question.choices, draft.prediction, question.correct, lesson.finding, question.notes[draft.prediction]);
+    markPredictionRevealed(field);
   }
-  function drawChart(index) {
-    const chart = $('applied-chart'), domain = periodChartRange(period);
-    const ns = 'http://www.w3.org/2000/svg';
-    const node = (tag, attributes, copy) => {
-      const element = document.createElementNS(ns, tag);
-      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-      if (copy) element.textContent = copy; return element;
-    };
-    const start = domain.views[0], end = domain.views.at(-1);
-    const x = view => 42 + view.durationSeconds / end.durationSeconds * 536;
-    const y = price => 168 - (price - domain.bottom) / (domain.top - domain.bottom) * 126;
-    const nodes = [node('title', { id: 'applied-chart-title' }, 'Recorded ETH pool prices. The line does not reconstruct the price path between samples.')];
-    const bandTop = Math.max(42, y(start.range.upperPrice)), bandBottom = Math.min(168, y(start.range.lowerPrice));
-    if (bandBottom > bandTop) nodes.push(node('rect', { x: 42, y: bandTop, width: 536, height: bandBottom - bandTop, class: 'applied-range-area' }));
-    for (const [visible, price, name] of [[domain.lowerVisible, start.range.lowerPrice, 'Lower bound'], [domain.upperVisible, start.range.upperPrice, 'Upper bound']]) {
-      if (visible) nodes.push(node('path', { d: 'M42 ' + y(price) + 'H578', class: 'period-bound' }), node('text', { x: 42, y: y(price) - 8, class: 'chart-label' }, name));
-    }
-    nodes.push(node('path', { d: domain.views.map((view, i) => (i ? 'L' : 'M') + x(view) + ' ' + y(view.price)).join(' '), class: 'applied-price-line' }));
-    domain.views.forEach((view, i) => nodes.push(node('circle', { cx: x(view), cy: y(view.price), r: i === index ? 6 : 3.5, class: 'period-sample', 'data-state': view.state, 'data-selected': i === index })));
-    nodes.push(node('text', { x: 42, y: 201, class: 'chart-label' }, 'Start'), node('text', { x: 578, y: 201, 'text-anchor': 'end', class: 'chart-label' }, periodDuration(end.durationSeconds)));
-    chart.replaceChildren(...nodes);
-    $('applied-chart-caption').textContent = 'Dots are recorded prices; the line does not reconstruct moves between samples. Sage: in-range sample; amber: outside sample. Range: ' + usd(start.range.lowerPrice) + '–' + usd(start.range.upperPrice) + ' per ETH.' + (!domain.lowerVisible ? ' The lower bound is outside the plotted price window.' : '') + (!domain.upperVisible ? ' The upper bound is outside the plotted price window.' : '');
-  }
-  function renderCheckpoint() {
-    const index = draft.checkpoint, view = periodPointView(period, index), interval = periodIntervalView(period, index);
-    const snapshot = view.point.snapshot;
-    const questionBlock = question.view.point.snapshot.block.number;
-    const comparison = lesson.id === 'period-vs-holding';
-    const checkpointLabel = index === question.index ? (comparison ? 'Final comparison checkpoint' : 'Question checkpoint')
-      : comparison && index === question.contrastIndex ? 'Prediction checkpoint' : '';
-    $('applied-checkpoint').max = String(period.points.length - 1); $('applied-checkpoint').value = String(index);
-    $('applied-checkpoint').setAttribute('aria-valuetext', 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ', ' + states[view.state] + ', block ' + snapshot.block.number);
-    $('applied-current').textContent = 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ' · Block ' + snapshot.block.number + ' · ETH ' + usd(view.price) + (checkpointLabel ? ' · ' + checkpointLabel : '');
-    $('applied-state').textContent = states[view.state]; $('applied-state').dataset.state = view.state;
-    $('applied-return-question').hidden = index === predictionCheckpoint();
-    $('applied-return-question').textContent = comparison ? 'Return to checkpoint ' + (question.contrastIndex + 1) + ' →' : 'Return to the question checkpoint →';
-    $('applied-question-window').textContent = lesson.id === 'between-samples'
-      ? 'Question interval: blocks ' + question.interval.start.number + ' → ' + questionBlock + '. Both sampled endpoints are outside.'
-      : comparison ? 'Compare checkpoint ' + (question.contrastIndex + 1) + ' with the end of the record at checkpoint ' + (question.index + 1) + '. Both use the same starting tokens.'
-        : 'Question checkpoint: final block ' + questionBlock + '. Compare with the first checkpoint.';
-    for (const button of $('applied-milestones').children) button.setAttribute('aria-pressed', String(Number(button.dataset.index) === index));
-    const metrics = lesson.id === 'fees-over-time'
-      ? [metric('Principal value', usd(view.principalUSD), 'Excludes fees'), metric('Period fees', feeUSD(view.feesUSD), 'New tokens, valued at this checkpoint'), metric('Time in range', periodDuration(view.secondsInRange), 'Of ' + periodDuration(view.durationSeconds) + ' elapsed')]
-      : lesson.id === 'between-samples'
-        ? [metric('Interval in-range time', fmt(interval.secondsInRange, 0) + ' seconds', 'Of ' + fmt(interval.durationSeconds, 0) + ' since the previous checkpoint'), metric('New interval fees', feeUSD(interval.feesUSD), readableTokens(interval.earned0, interval.earned1)), metric('Cumulative period fees', feeUSD(view.feesUSD), 'From the first checkpoint to this one')]
-        : [metric('Holding starting tokens', usd(view.holdingUSD), 'The original principal basket'), metric('LP + period fees', usd(view.lpUSD), 'Principal ' + usd(view.principalUSD) + ' + fees ' + usd(view.feesUSD)), metric('LP minus holding', signedUSD(view.gapUSD), 'Calculated before rounding individual totals')];
-    $('applied-metrics').replaceChildren(...metrics);
-    $('applied-interval').hidden = lesson.id !== 'between-samples';
-    $('applied-interval-summary').textContent = !index ? 'The period starts here: no interval has elapsed.'
-      : 'Blocks ' + interval.start.number + ' → ' + interval.end.number + ': ' + fmt(interval.secondsInRange, 0) + ' seconds in range and ' + fmt(interval.secondsOutOfRange, 0) + ' outside. New fees: ' + readableTokens(interval.earned0, interval.earned1) + '. Exact token amounts are in Go deeper.';
-    $('applied-observation').textContent = lesson.id === 'between-samples'
-      ? !index ? 'Move forward to compare interval counters with the sampled status.'
-        : view.state !== 'inside' && interval.startState !== 'inside' && interval.secondsInRange > 0
-          ? 'Both endpoints are outside, yet activity is recorded between them. The sampled price line cannot show every exit and return.'
-          : interval.secondsInRange === 0 && interval.earned0 === 0n && interval.earned1 === 0n
-            ? 'This interval adds neither active seconds nor fee tokens. Previously earned tokens remain held; their dollar value can still change.'
-            : 'Compare the interval counter and fee tokens separately. Neither a sampled status nor elapsed active time alone establishes fee income.'
-      : lesson.id === 'fees-over-time'
-        ? 'Period fees begin at zero. New fee tokens accrue separately as you move through the record; their dollar value also depends on the selected price.'
-        : 'At this checkpoint: principal minus holding ' + signedUSD(view.principalGapUSD) + ', plus period fees ' + usd(view.feesUSD) + ', gives ' + signedUSD(view.gapUSD) + ' before costs.';
-    $('applied-accounting').textContent = 'This checkpoint’s principal: ' + tokens(view.principal.amount0, view.principal.amount1) + '. Holding: ' + tokens(view.holding.amount0, view.holding.amount1) + '. Period fees: ' + tokens(view.earned0, view.earned1) + '.';
-    evidence([['Position', '#' + snapshot.tokenId + ' · Ethereum WETH/USDC · Uniswap v3 0.3%'], ['Selected checkpoint', utc(snapshot.block.timestamp) + ' · block ' + snapshot.block.number], ['Block hash', snapshot.block.hash], ['Period fee base units', view.earned0 + ' USDC; ' + view.earned1 + ' WETH'], ['Cumulative time', view.secondsInRange + ' seconds in range / ' + view.durationSeconds + ' elapsed'], ['Independent fee check', 'Read-only collect difference; at most one base unit of rounding per token']]);
-    const home = new URL('liquidity.html', location.href);
-    try { home.hash = rangeHash(positionScenario(snapshot)); $('applied-explore').href = home.href; $('applied-explore').hidden = false; }
-    catch { $('applied-explore').hidden = true; }
-    const record = REPLAY_CASES.find(item => item.id === lesson.caseId);
-    $('applied-inspect').href = new URL('liquidity.html' + record.hash, location.href).href;
-    drawChart(index);
-  }
-  function refreshPrediction() {
-    const finding = lesson.id === 'fees-over-time' ? 'Fees accrued during this period without being collected.'
-      : lesson.id === 'between-samples' ? 'The position was active between the two outside-range samples in the question.'
-      : 'Value the position with its fees and the original tokens at the same ETH price. At checkpoint ' + (question.contrastIndex + 1) + ', the position has earned ' + usd(question.contrast.feesUSD) + ' in fees but still trails holding by ' + usd(-question.contrast.gapUSD) + '. At the final checkpoint it is ' + usd(question.view.gapUSD) + ' ahead, before costs.';
-    renderPredictionFeedback($('applied-prediction-feedback'), lesson.predictions, draft.prediction, question.prediction, finding);
-    markPredictionRevealed(predictionField);
-  }
-  function reveal(resetCheckpoint = false) {
-    if (!period) return;
-    if (resetCheckpoint) draft.checkpoint = predictionCheckpoint();
+  function reveal() {
     draft.revealed = true;
-    refreshPrediction();
-    renderRecordedComparison($('applied-comparison'), question, index => {
-      draft.checkpoint = index; renderCheckpoint(); persist();
-      $('applied-checkpoint').focus({ preventScroll: true });
-      $('applied-current').scrollIntoView({ block: 'center', behavior: 'instant' });
-    });
-    costExample.hidden = !question.contrast;
-    costExample.textContent = question.contrast ? appliedCostExample(question).text : '';
+    scene.reveal(draft.checkpoint ?? lesson.figure.start);
+    showPrediction();
     $('applied-observe').hidden = false; $('applied-assessment').hidden = false;
-    renderCheckpoint(); persist();
   }
+  // What follows any checked answer: the later checks where the question asked
+  // about them, then the links to the lab and to the record.
+  function showAnswerEvidence() {
+    const { title, figure, closing, links } = lesson.answer;
+    let whole;
+    if (figure) {
+      scene.open();
+      whole = createRecordChartScene({ ...figure, prefix: 'applied-answer', period });
+      whole.reveal();
+    }
+    renderQuestionEvidence($('applied-answer-evidence'), { title, figure: whole?.element, closing, explore: links });
+  }
+  // One question follows the figure. Its own feedback says whether the answer
+  // is right and why; the box below only marks the lesson done.
   function check(save = true) {
-    const result = checkAppliedUnderstanding(question, application, draft.reason, draft.application);
-    $('applied-feedback').hidden = false; $('applied-feedback').className = 'learn-feedback ' + (result.passed ? 'learn-pass' : 'learn-retry');
-    $('applied-feedback-title').textContent = result.passed ? 'Both answers are correct.' : 'Review your answers.';
-    const reasoningFeedback = appliedReasonFeedback(lesson.id, draft.reason);
-    const applicationFeedback = draft.application ? (application.feedbackByChoice?.[draft.application] || application.feedback)
-      : (lesson.id === 'period-vs-holding' ? 'Choose what a further ETH rise changes. ' : 'Choose an answer for the thought experiment. ') + application.hint;
-    renderUnderstandingFeedback('applied', [
-      { container: 'applied-reasons', selected: draft.reason, correct: result.reasoning, explanation: result.reasoning ? (lesson.reasonFinding || lesson.takeaway) : reasoningFeedback },
-      { container: 'applied-applications', selected: draft.application, correct: result.application, explanation: applicationFeedback },
-    ]);
-    $('applied-feedback-copy').textContent = result.passed ? lesson.accomplishment : 'Read the feedback beside each question, then try again. You can change either answer.';
-    $('applied-continue').hidden = !result.passed;
-    const next = APPLIED_LESSONS[APPLIED_LESSONS.indexOf(lesson) + 1];
-    $('applied-next').href = next ? '#applied=' + next.id : 'liquidity.html#historical-case=range-return';
-    $('applied-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Explore the full recorded case →';
-    $('applied-reflection').hidden = !(result.passed && !next);
-    if (result.passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
-    if (save) { persist(); focusLearningFeedback('applied'); } else updateNavigation();
+    const { passed } = checkAppliedUnderstanding(lesson, draft.application);
+    renderUnderstandingFeedback('applied', [{
+      container: 'applied-applications', selected: draft.application, correct: passed,
+      explanation: draft.application ? lesson.application.feedback[draft.application] : 'Choose an answer, or open the hint below.',
+    }]);
+    if (draft.application) showAnswerEvidence();
+    const index = APPLIED_IDS.indexOf(lesson.id), next = APPLIED_LESSONS[index + 1];
+    $('applied-feedback').hidden = !passed;
+    $('applied-feedback-title').textContent = 'Lesson ' + (index + 1) + ' done.';
+    $('applied-feedback-copy').textContent = lesson.accomplishment;
+    $('applied-continue').hidden = !passed;
+    $('applied-next').href = next ? '#applied=' + next.id : 'liquidity.html#range-lab';
+    $('applied-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own range →';
+    $('applied-reflection').hidden = !(passed && !next);
+    if (passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
+    if (save) { persist(); focusLearningFeedback('applied', true); } else navigation();
   }
-  async function activate(focus = false) {
+  function showOutcome() {
+    reveal(); persist();
+    focusSceneOutcome($('applied-scene'));
+  }
+  function render() {
+    for (const key of ['prediction', 'application']) if (!lesson[key].choices.some(([value]) => value === draft[key])) draft[key] = '';
+    $('applied-intro').textContent = lesson.intro; $('applied-scene-title').textContent = lesson.sceneTitle;
+    renderLessonSetup($('applied-setup'), lesson.setup); $('applied-source').textContent = lesson.source;
+    $('applied-application-label').textContent = lesson.applicationLabel;
+    $('applied-application-context').textContent = lesson.applicationContext;
+    $('applied-hint-text').textContent = lesson.hint;
+    $('applied-deeper-copy').replaceChildren(...lesson.deeper.map(text => sceneNode('p', text)));
+    learningSources($('applied-sources'), lesson.sources);
+
+    // Answers on a scale are listed as written. Others are shuffled.
+    for (const [key, container] of [['prediction', 'applied-predictions'], ['application', 'applied-applications']]) {
+      const question = lesson[key];
+      $('applied-' + key + '-question').textContent = question.question;
+      learningChoices($(container), {
+        name: 'applied-' + key, values: question.choices, selected: draft[key], seed: draft.choiceSeed, group: lesson.id + key, shuffle: !question.listed,
+        onChange(value) {
+          draft[key] = value;
+          if (key === 'application') clearFeedback();
+          else if (draft.revealed) showPrediction();
+          persist();
+        },
+      });
+    }
+    // The prediction sits in the figure, above what it is about.
+    const prompt = createPredictionPrompt(field, { selected: draft.prediction, button: show, feedback, onShow: showOutcome });
+    const { kind, ...figure } = lesson.figure;
+    scene = kind === 'chart'
+      ? createRecordChartScene({ ...figure, prefix: 'applied', period, onShow(index) { draft.checkpoint = index; evidence(index); if (draft.revealed) persist(); } }, prompt)
+      : createRecordRangeScene({ ...figure, prefix: 'applied', period }, prompt);
+    $('applied-scene').replaceChildren(scene.element);
+    evidence(0);
+    $('applied-activity').hidden = false;
+    if (draft.revealed) {
+      reveal();
+      if (checkAppliedUnderstanding(lesson, draft.application).passed) check(false);
+    }
+    persist();
+    // The record arrives after the page has settled. A lesson opened at its heading stays at its heading.
+    if (document.activeElement === $('applied-title')) $('applied-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+  async function activate(scroll = false) {
     const token = ++revision, id = appliedLessonFromHash(location.hash);
-    $('learn-applied').hidden = !id; updateNavigation();
-    if (!id) return;
+    $('learn-applied').hidden = !id; navigation(); if (!id) return;
+    // An address from before lesson 2 changed its subject.
+    if (location.hash !== '#applied=' + id) history.replaceState(null, '', '#applied=' + id);
     saveLearningLocation('learn.html#applied=' + id);
-    lesson = APPLIED_LESSONS.find(item => item.id === id); period = null; question = null; application = null;
-    for (const name of ['applied-collection-evidence', 'applied-price-evidence']) { $(name).hidden = true; $(name).replaceChildren(); }
-    renderQuestionEvidence($('applied-reason-evidence'));
-    renderQuestionEvidence($('applied-application-evidence'));
-    costExample.hidden = true; costExample.textContent = '';
-    $('applied-setup').hidden = true; $('applied-setup').replaceChildren();
+    item = APPLIED_LESSONS.find(entry => entry.id === id); lesson = null; period = null;
+    draft = progress.drafts[id] || freshAppliedDraft(id);
+    if (!validChoiceSeed(draft.choiceSeed)) draft.choiceSeed = newChoiceSeed();
+    $('learn-page-title').textContent = APPLIED_CHAPTER; $('learn-page-subtitle').textContent = APPLIED_SUBTITLE;
+    document.title = item.short + ' · Liquidity lessons · Teren'; $('learn-route-note').hidden = true;
+    $('applied-number').textContent = 'LESSON ' + (APPLIED_IDS.indexOf(id) + 1) + ' OF ' + total;
+    $('applied-title').textContent = item.title; $('applied-intro').textContent = '';
+    $('applied-hint').open = false; $('applied-deeper').open = false;
+    $('applied-activity').hidden = true; $('applied-observe').hidden = true; $('applied-assessment').hidden = true; clearFeedback();
+    $('applied-load-status').textContent = 'Opening the recorded case.'; $('applied-retry').hidden = true;
+    $('learn-applied').setAttribute('aria-busy', 'true'); persist();
     if (!matchMedia('(max-width: 750px)').matches) {
       const sidebar = document.querySelector('.learn-sidebar'), selected = document.querySelector('[data-applied-id="' + id + '"]');
       const bounds = selected.getBoundingClientRect(), visible = sidebar.getBoundingClientRect();
       if (bounds.bottom > visible.bottom) sidebar.scrollTop += bounds.bottom - visible.bottom + 24;
       else if (bounds.top < visible.top) sidebar.scrollTop += bounds.top - visible.top - 24;
     }
-    draft = progress.drafts[id] || fresh();
-    if (!validChoiceSeed(draft.choiceSeed)) draft.choiceSeed = newChoiceSeed();
-    draft.application ||= '';
-    if (!lesson.predictions.some(([value]) => value === draft.prediction)) draft.prediction = '';
-    if (!lesson.reasons.some(([value]) => value === draft.reason)) draft.reason = '';
-    $('learn-page-title').textContent = APPLIED_CHAPTER;
-    $('learn-page-subtitle').textContent = 'Apply Uniswap v3 liquidity mechanics to two verified historical cases. Predict, observe, explain and apply.';
-    document.title = lesson.short + ' · Liquidity lessons · Teren';
-    $('applied-number').textContent = 'LESSON ' + (APPLIED_LESSONS.indexOf(lesson) + 1) + ' OF 3';
-    $('applied-title').textContent = lesson.title; $('applied-adds').textContent = 'Uniswap v3 · Recorded case · ' + lesson.adds; $('applied-intro').textContent = lesson.intro;
-    $('applied-reason-question').textContent = lesson.reasoning;
-    $('applied-prediction-question').textContent = lesson.prediction;
-    learningPitfall($('applied-pitfall'),POOL_PITFALLS[lesson.id]);
-    $('applied-takeaway').textContent = lesson.takeaway; $('applied-explanation').textContent = lesson.explanation;
-    $('applied-hint').open = false; $('applied-deeper').open = false;
-    document.querySelector('.applied-primer').open = false;
-    $('applied-observe').hidden = true; $('applied-assessment').hidden = true; clearFeedback();
-    choices('applied-predictions', 'applied-prediction', lesson.predictions, draft.prediction, value => {
-      draft.prediction = value;
-      if (draft.revealed && question) refreshPrediction();
-      persist();
-    });
-    choices('applied-reasons', 'applied-reason', lesson.reasons, draft.reason, value => { draft.reason = value; clearFeedback(); persist(); });
-    predictionPrompt = createPredictionPrompt(predictionField, {
-      selected: draft.prediction, disabled: true, button: $('applied-reveal'),
-      onShow: () => {
-        if (!period) { activate(true); return; }
-        if (draft.revealed) {
-          draft.checkpoint = predictionCheckpoint();
-          renderCheckpoint(); persist();
-        } else reveal(true);
-        focusTitle('applied-observe-title');
-      },
-    });
-    $('applied-prediction-home').replaceChildren(predictionPrompt);
-    $('applied-reveal').disabled = true; $('applied-reveal').textContent = 'Loading the recorded case…';
-    $('applied-source').textContent = 'Opening this exercise’s bundled historical case.';
-    $('applied-load-status').textContent = 'Loading the bundled record. No live chain request.';
-    $('learn-applied').setAttribute('aria-busy', 'true'); persist();
-    if (focus) focusTitle('applied-title');
+    if (scroll) focus('applied-title');
     try {
-      const record = await loadRecord(lesson.caseId);
+      const record = await loadRecord(item.caseId);
       if (token !== revision) return;
-      period = record; question = appliedQuestion(period, id); application = appliedApplication(id, question);
-      const comparison = id === 'period-vs-holding';
-      renderAppliedQuestionEvidence($('applied-collection-evidence'), $('applied-price-evidence'), question, application);
-      renderQuestionEvidence($('applied-reason-evidence'), application.reasonEvidence);
-      renderQuestionEvidence($('applied-application-evidence'), application.evidence);
-      $('applied-check-title').textContent = comparison ? 'Explain the recovery, then follow the next move' : 'Explain the record and apply the idea';
-      $('applied-reason-context').textContent = application.reasonContext || (comparison
-        ? ''
-        : application.reasonEvidence ? '' : id === 'fees-over-time' ? 'Consider the full ' + periodDuration(question.view.durationSeconds) + ' record.'
-          : 'Between checkpoints ' + question.index + ' and ' + (question.index + 1) + ', both recorded prices are outside the range.');
-      $('applied-reason-context').hidden = !$('applied-reason-context').textContent;
-      $('applied-application-label').hidden = comparison;
-      $('applied-application-label').textContent = application.label || (id === 'fees-over-time' ? 'Collecting the fees' : 'Time in range and fee income');
-      $('applied-application-context').parentElement.classList.toggle('applied-story-context', comparison);
-      renderRecordedLessonSetup($('applied-setup'), period, lesson, question); $('applied-setup').hidden = false;
-      $('applied-application-context').textContent = application.context;
-      $('applied-application-question').textContent = application.question;
-      $('applied-hint-text').textContent = lesson.takeaway + ' ' + application.hint;
-      if (!application.choices.some(([value]) => value === draft.application)) draft.application = '';
-      choices('applied-applications', 'applied-application', application.choices, draft.application, value => { draft.application = value; clearFeedback(); persist(); });
-      if (draft.checkpoint === null || draft.checkpoint >= period.points.length) draft.checkpoint = predictionCheckpoint();
-      const first = period.points[0].snapshot, last = period.points.at(-1).snapshot;
-      $('applied-source').textContent = 'Position #' + first.tokenId + ' · Ethereum WETH/USDC 0.3% · ' + period.points.length + ' checkpoints over ' + periodDuration(period.validation.durationSeconds) + ' · blocks ' + first.block.number + '–' + last.block.number + '.';
-      $('applied-milestones').replaceChildren(...periodMilestones(period).map(item => {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary'; button.dataset.index = item.index;
-        button.textContent = item.label + (item.index === question.index ? (id === 'period-vs-holding' ? ' · Final comparison' : ' · Question') : '');
-        button.addEventListener('click', () => { draft.checkpoint = item.index; renderCheckpoint(); persist(); }); return button;
-      }));
-      $('applied-reveal').textContent = draft.prediction ? 'See what happens →' : 'Not sure — show me →'; $('applied-reveal').disabled = false;
-      predictionPrompt.querySelector('button').disabled = false;
-      $('applied-load-status').textContent = 'Record validated. Make a prediction or open the result directly.';
-      if (draft.revealed) { reveal(); if (checkAppliedUnderstanding(question, application, draft.reason, draft.application).passed) check(false); }
-      persist();
+      period = record; lesson = appliedLesson(id, period);
+      $('applied-load-status').textContent = '';
+      render();
     } catch (error) {
       if (token !== revision) return;
-      $('applied-load-status').textContent = error.message;
-      $('applied-source').textContent = 'The bundled record is unavailable. Your saved answers are retained.';
-      $('applied-reveal').textContent = 'Retry loading the record →'; $('applied-reveal').disabled = false;
+      $('applied-load-status').textContent = error.message; $('applied-retry').hidden = false;
     } finally { if (token === revision) $('learn-applied').setAttribute('aria-busy', 'false'); }
   }
-  APPLIED_LESSONS.forEach((item, i) => {
-    const li = document.createElement('li'), link = document.createElement('a'); link.href = '#applied=' + item.id; link.dataset.appliedId = item.id;
-    const number = document.createElement('span'); number.className = 'learn-step-number'; number.textContent = String(i + 1).padStart(2, '0');
-    const copy = document.createElement('span'); copy.className = 'learn-step-copy';
-    const title = document.createElement('strong'); title.textContent = item.short;
-    const state = document.createElement('span'); state.className = 'learn-step-state'; copy.append(title, ' ', state); link.append(number, ' ', copy); li.append(link); $('applied-lesson-list').append(li);
+  APPLIED_LESSONS.forEach((entry, index) => {
+    const li = document.createElement('li'), link = document.createElement('a'); link.href = '#applied=' + entry.id; link.dataset.appliedId = entry.id;
+    const copy = sceneNode('span', undefined, 'learn-step-copy');
+    copy.append(sceneNode('strong', entry.short), ' ', sceneNode('span', undefined, 'learn-step-state'));
+    link.append(sceneNode('span', String(index + 1).padStart(2, '0'), 'learn-step-number'), ' ', copy); li.append(link); $('applied-lesson-list').append(li);
     link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) $('learn-course').open = false; });
   });
-  $('applied-checkpoint').addEventListener('input', () => { if (!period) return; draft.checkpoint = Number($('applied-checkpoint').value); renderCheckpoint(); persist(); });
-  $('applied-return-question').addEventListener('click', () => { draft.checkpoint = predictionCheckpoint(); renderCheckpoint(); persist(); });
-  $('applied-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (!draft?.revealed || !question) return; check(); });
-  $('applied-restart').addEventListener('click', () => { progress.drafts[lesson.id] = fresh(); activate(true); });
+  $('applied-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (lesson && draft?.revealed) check(); });
+  $('applied-retry').addEventListener('click', () => activate(true));
+  $('applied-fresh').addEventListener('click', () => { progress.drafts[item.id] = freshAppliedDraft(item.id); activate(true); });
   $('applied-topics').addEventListener('click', () => { $('learn-course').open = true; const summary = $('learn-course').querySelector('summary'); summary.focus({ preventScroll: true }); $('learn-course').scrollIntoView({ block: 'start', behavior: 'instant' }); });
-  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash)) focusTitle('applied-title'); });
+  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash)) focus('applied-title'); });
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#applied="]');
-    if (link && link.hash === location.hash && appliedLessonFromHash(link.hash)) { event.preventDefault(); focusTitle('applied-title'); }
+    if (link && link.hash === location.hash && appliedLessonFromHash(link.hash)) { event.preventDefault(); focus('applied-title'); }
   });
-  window.addEventListener('hashchange', () => activate(true));
-  activate();
+  window.addEventListener('hashchange', () => activate(true)); activate();
   if (appliedLessonFromHash(location.hash)) focusInitialLesson('applied-title');
 }

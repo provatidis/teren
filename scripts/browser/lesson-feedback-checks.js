@@ -4,10 +4,10 @@ import { motionSettled } from './motion-settled.js';
 export async function checkLessonFeedback({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const choose = (prefix, group, value) => evaluate(`document.querySelector('input[name="${prefix}-${group}"][value="${value}"]').click()`);
   const cases = [
-    // The essentials, the range choices and the lending lessons ask one question after the figure; the recorded cases still ask two.
+    // Every chapter asks one question after the figure. The reason columns stay empty.
     ['learn.html#lesson=swap-impact', 'learn', 'same', 'less', null, 'deeper', null, 'learn-applications', 'learn-reveal'],
     ['learn.html#manage=fee-tiers', 'manage', 'pool-b', 'pool-a', null, 'less', null, 'manage-applications', 'manage-reveal'],
-    ['learn.html#applied=period-vs-holding', 'applied', 'start-dollars', 'two-values', 'price-returned', 'smaller-lead', 'applied-reasons', 'applied-applications', 'applied-reveal'],
+    ['learn.html#applied=period-vs-holding', 'applied', 'same', 'less', null, 'catches', null, 'applied-applications', 'applied-reveal'],
     ['lending.html#lesson=conditions', 'lend', 'higher', 'lower', null, 'backing-faster', null, 'lend-application-choices', 'lend-reveal'],
   ];
   const ready = () => evaluate(`new Promise(resolve => {
@@ -56,7 +56,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       await choose(prefix, 'application', application);
       assert.equal(await evaluate(`document.querySelector('[data-check="${prefix}"]') === null`), true, 'Changing an answer clears stale feedback.');
       await click(prefix + '-check');
-      const done = reason ? 'Both answers are correct.' : prefix === 'lend' ? 'Lesson 3 done.' : prefix === 'manage' ? 'Lesson 2 done.' : 'Lesson 1 done.';
+      const done = reason ? 'Both answers are correct.' : prefix === 'lend' || prefix === 'applied' ? 'Lesson 3 done.' : prefix === 'manage' ? 'Lesson 2 done.' : 'Lesson 1 done.';
       assert.equal(await text(prefix + '-feedback-title'), done);
       if (!reason) assert.match(await text(applications + '-feedback'), /^That’s right\./);
       await reload(); await ready();
@@ -111,12 +111,14 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
     await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').click()");
     assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2100');
     assert.equal(await text('range-scene-narrow'), 'At boundary');
-    await navigate(base + 'learn.html#applied=period-vs-holding'); await ready(); await click('applied-reveal');
-    assert.equal(await guidesFit(), true, 'The recorded starting position uses the same correctly labelled scale.');
-    assert.match(await text('applied-comparison'), /−\$0.51[\s\S]*\+\$0.17/);
-    await evaluate("document.querySelector('#applied-comparison button').click()");
-    assert.equal(await evaluate("document.getElementById('applied-checkpoint').value"), '6');
-    assert.match(await text('applied-question-window'), /checkpoint 7.*end of the record at checkpoint 17/);
+    await navigate(base + 'learn.html#applied=claim-tokens'); await ready();
+    assert.equal(await guidesFit(), true, 'The recorded claim’s range uses the same correctly labelled scale.');
+    // ETH is just under the upper end: the marker sits inside the band, close to its right edge.
+    assert.equal(await evaluate(`(() => {
+      const guide = document.querySelector('#applied-scene .scene-range-guide');
+      const band = guide.querySelector('.scene-range-band').getBoundingClientRect(), marker = guide.querySelector('.scene-range-marker').getBoundingClientRect();
+      return marker.left < band.right && marker.left > band.left + band.width * .9;
+    })()`), true);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     for (const lesson of ['build', 'unwind']) {
       const route = base + 'lending.html#loop-lesson=' + lesson;

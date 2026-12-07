@@ -8,9 +8,8 @@ import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js'
 import { lessonWalkthrough } from '../public/lib/lesson-walkthrough.js';
 import { readFile } from 'node:fs/promises';
 import { validatePositionPeriod } from '../public/data/position-period.js';
-import { appliedQuestion, appliedReasonFeedback } from '../public/lib/applied-lessons.js';
-import { appliedApplication, checkAppliedUnderstanding } from '../public/lib/applied-applications.js';
-import { APPLIED_LESSONS } from '../public/learning/applied-liquidity.js';
+import { checkAppliedUnderstanding } from '../public/lib/applied-lessons.js';
+import { APPLIED_LESSONS, appliedLesson } from '../public/learning/applied-liquidity.js';
 
 test('rising, falling and unchanged prices agree with the explanation and never accept token creation', () => {
   for (let variant = 0; variant < 3; variant++) for (const factor of [.5, 1, 2]) {
@@ -94,13 +93,13 @@ test('range boundary questions and predictions agree across all widths and varia
 });
 test('historical questions keep their period scope and reject every unsupported conclusion', async () => {
   const records = await Promise.all(['uniswap-v3-position-period.json','uniswap-v3-position-range-return.json'].map(async file => validatePositionPeriod(JSON.parse(await readFile(new URL('../public/examples/' + file, import.meta.url), 'utf8')))));
-  for (const lesson of APPLIED_LESSONS) {
-    const question = appliedQuestion(records[lesson.caseId === 'in-range' ? 0 : 1], lesson.id);
-    const application = appliedApplication(lesson.id, question);
-    for (const [reason] of lesson.reasons) {
-      assert.equal(checkAppliedUnderstanding(question, application, reason, application.expected).passed, reason === question.reason);
-      if (reason !== question.reason) assert.doesNotMatch(appliedReasonFeedback(lesson.id, reason), /^Choose a conclusion/);
+  for (const item of APPLIED_LESSONS) {
+    const lesson = appliedLesson(item.id, records[item.caseId === 'in-range' ? 0 : 1]);
+    for (const [answer] of lesson.application.choices) {
+      assert.equal(checkAppliedUnderstanding(lesson, answer).passed, answer === lesson.application.correct);
+      // Every answer gets its own reason, right or wrong.
+      assert.ok(lesson.application.feedback[answer].length > 60, item.id + ' ' + answer);
     }
   }
-  assert.match(APPLIED_LESSONS.at(-1).explanation, /At the final checkpoint/);
+  assert.match(appliedLesson('period-vs-holding', records[1]).answer.closing, /^Over the whole 33 hours/);
 });

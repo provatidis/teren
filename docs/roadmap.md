@@ -16,7 +16,9 @@ In 1.72.13 the four yield lessons followed. Their four “why” questions went;
 
 In 1.72.15 the three range-choice lessons followed. Each had held three situations behind a button; each now has one case. The first lesson’s title had never been answered, and it is now: a narrower range multiplies the fee and the gap to holding alike. In the third, the result that the old question gave away became the question.
 
-The other three lessons still ask a prediction and two questions: the recorded cases in Liquidity. They have not been reread. They follow the same way. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+In 1.72.16 the three recorded cases followed, the last lessons that asked two questions. One of their nine questions did real work. The second lesson asked what two samples of a price allow, which is a question about the record, so it has a new subject: what a claim holds just under the upper end of its range. In the third, the question is now a step where the record shows no new fees, and the claim passes holding on a price move alone.
+
+Every lesson now asks one prediction and one question. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
 
 ## Labs
 
@@ -34,7 +36,7 @@ The [yield lessons](https://teren.sh/yield-learn.html) and [Split the yield](htt
 
 ## Learning depth
 
-Outside the liquidity essentials, the lessons keep Predict → Observe → Check, with two conceptual questions and optional worked calculations. The seven liquidity essentials ask one prediction and one question (see [Lesson questions](#lesson-questions)). Applications include constructing an example where matching holding still leaves a dollar loss, explaining why a sale cost leaves debt unpaid, and reasoning about a further price move from a recorded token mix. Next, use the [observation plan](learning.md#observation-plan): ask learners to explain an unfamiliar variation and note which hints they need before extending the patterns. [Learning design](learning.md) describes the current questions and visual interactions.
+Every lesson keeps Predict → Observe → Check, with one prediction and one question (see [Lesson questions](#lesson-questions)). Applications include constructing an example where matching holding still leaves a dollar loss, saying what a sale cost does to a withdrawal, and saying what a fall in ETH does to a recorded claim that holds only USDC. Next, use the [observation plan](learning.md#observation-plan): ask learners to explain an unfamiliar variation and note which hints they need before extending the patterns. [Learning design](learning.md) describes the current questions and visual interactions.
 
 The optional wstETH walkthrough covers debt repaid, collateral removed and the liquidation bonus. The first lending lesson stays focused on supply.
 

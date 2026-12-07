@@ -12,6 +12,10 @@ import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
 import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../public/learning/lst-discount-lesson.js';
 import { YIELD_LESSONS } from '../public/learning/yield-lessons.js';
 import { MANAGEMENT_LESSONS } from '../public/learning/choosing-ranges.js';
+import { readFile } from 'node:fs/promises';
+import { APPLIED_LESSONS, appliedLesson } from '../public/learning/applied-liquidity.js';
+import { validateRecordedCase, recordedPeriod } from '../public/data/position-history.js';
+import { REPLAY_CASES } from '../public/data/replay-cases.js';
 
 // Every question of the seven lessons as the page asks it, in each variation.
 // Each of these checks comes from a fault a reader found by reading.
@@ -59,7 +63,16 @@ const rangeChoices = MANAGEMENT_LESSONS.flatMap(lesson => [
   { id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.application.question], choices: lesson.application.choices,
     right: lesson.application.correct, listed: lesson.application.listed === true },
 ]);
-const everyQuestion = [...asked, ...lending, ...loops, ...wsteth, ...yieldTrading, ...rangeChoices];
+// The three recorded-case lessons, in the same shape. Their text is written from the two bundled records.
+const recordedLessons = await Promise.all(APPLIED_LESSONS.map(async item => appliedLesson(item.id, recordedPeriod(validateRecordedCase(
+  JSON.parse(await readFile(new URL('../public/examples/' + REPLAY_CASES.find(entry => entry.id === item.caseId).file, import.meta.url), 'utf8')))))));
+const recordedCases = recordedLessons.flatMap(lesson => [
+  { id: lesson.id, variant: 0, which: 'first', text: [lesson.prediction.question], choices: lesson.prediction.choices,
+    right: lesson.prediction.correct, listed: lesson.prediction.listed === true },
+  { id: lesson.id, variant: 0, which: 'second', text: [lesson.applicationContext, lesson.application.question], choices: lesson.application.choices,
+    right: lesson.application.correct, listed: lesson.application.listed === true },
+]);
+const everyQuestion = [...asked, ...lending, ...loops, ...wsteth, ...yieldTrading, ...rangeChoices, ...recordedCases];
 const name = item => item.id + ' ' + item.which + ' question, variation ' + (item.variant + 1);
 
 test('every lesson has two questions in every variation, each with one right answer among its choices', () => {
@@ -69,6 +82,7 @@ test('every lesson has two questions in every variation, each with one right ans
   assert.equal(wsteth.length, 2);
   assert.equal(yieldTrading.length, YIELD_LESSONS.length * 2);
   assert.equal(rangeChoices.length, MANAGEMENT_LESSONS.length * 2);
+  assert.equal(recordedCases.length, 6);
   for (const item of everyQuestion) {
     assert.ok(item.text.at(-1).endsWith('?'), name(item));
     assert.equal(item.choices.filter(([value]) => value === item.right).length, 1, name(item));
@@ -223,4 +237,41 @@ test('the range-choice lessons list the less-or-more scale as written, shuffle t
   assert.deepEqual(moved.choices.map(([, label]) => label), ['The one left alone is ahead by more than $15.', 'The one left alone is ahead by the $15 only.', 'The moved one is ahead.']);
   // One case per lesson and no "why" question.
   for (const lesson of MANAGEMENT_LESSONS) for (const key of ['situations', 'reasoning', 'reasons']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
+});
+
+test('the recorded-case lessons ask about the claim and not about the record, list a scale as written and shuffle the rest', () => {
+  // Lesson 3's two questions run from worse to better for the claim. The other four name places, tokens or owners.
+  assert.deepEqual(recordedCases.filter(item => item.listed).map(item => item.id + ' ' + item.which), ['period-vs-holding first', 'period-vs-holding second']);
+  const [first, second] = recordedCases.filter(item => item.listed);
+  assert.deepEqual(first.choices.map(([value]) => value), ['less', 'same', 'more']); assert.match(first.text[0], /less, the same, or more\?$/);
+  assert.deepEqual(second.choices.map(([value]) => value), ['further', 'stays', 'catches']); assert.match(second.text.at(-1), /fall further behind, stay \$0\.51 behind, or catch up\?$/);
+  // Listed as written, the right answer does not sit in one place both times.
+  assert.deepEqual([first, second].map(item => item.choices.findIndex(([value]) => value === item.right)), [0, 2]);
+  // The old questions asked what two observations allow, what to compare, and why a stated result happened.
+  for (const item of recordedCases) for (const text of [...item.text, ...item.choices.map(([, label]) => label)]) {
+    assert.doesNotMatch(text, /\bWhy\b|What must have happened|observation|could have|what would you compare|checkpoint|\bposition\b|principal/i, name(item) + ': ' + text);
+  }
+  // Lesson 1 once held "the same amount traded" still. Its question now changes one thing: whether the owner collected.
+  const collected = recordedCases.find(item => item.id === 'fees-over-time' && item.which === 'second');
+  assert.doesNotMatch(collected.text.join(' '), /same amount/); assert.match(collected.text[0], /collected the fees into a wallet\. This owner left them waiting/);
+  // No recorded lesson keeps a second question, a reason or a panel above its question.
+  for (const lesson of recordedLessons) for (const key of ['reasoning', 'reasons', 'reasonEvidence', 'evidence']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
+});
+
+test('what a recorded-case lesson says before its second question leaves that answer to the reader', () => {
+  // The lines a reader has passed by then: the text, the outcome and its notes, and what the figure says once revealed.
+  const before = id => {
+    const lesson = recordedLessons.find(item => item.id === id), { figure } = lesson;
+    return [lesson.intro, ...lesson.setup.facts.flat(), lesson.setup.action, lesson.setup.assumptions, lesson.prediction.question, lesson.finding, ...Object.values(lesson.prediction.notes),
+      ...[figure.note, figure.locked, figure.caption, figure.key, ...(figure.table?.rows.flat() ?? [])].filter(Boolean)];
+  };
+  // Lesson 1 asks which of two claims earns more. Nothing above may say that waiting fees earn nothing, or that liquidity sets the share.
+  for (const copy of before('fees-over-time')) assert.doesNotMatch(copy, /liquidity|earn nothing|both earn/i, copy);
+  // Lesson 2 asks where a claim of ETH alone has to sit. Nothing above may say which part of a range holds which token.
+  for (const copy of before('claim-tokens')) assert.doesNotMatch(copy, /above the price|below the price|range order|part of (its|a|the) range/i, copy);
+  // Lesson 3 asks what a fall in ETH does to the comparison. Nothing above may show the eighth check or say the claim gets ahead.
+  // (One note says a claim is never ahead before fees. The question counts the fees.)
+  for (const copy of before('period-vs-holding')) assert.doesNotMatch(copy, /(?<!never )ahead of holding|catch|2,677\.18|\$0\.12/i, copy);
+  const holding = recordedLessons.find(item => item.id === 'period-vs-holding');
+  assert.equal(holding.figure.until, 6, 'The slider stops at the seventh check until the answer.');
 });

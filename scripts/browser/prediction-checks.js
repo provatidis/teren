@@ -15,14 +15,15 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
       else setTimeout(check, 25);
     }; check();
   })`);
-  // The essentials and the range choices ask one question after the figure; the recorded cases ask two.
+  // Every lesson asks one question after the figure.
   const nonvisual = {
     'range-boundaries': [null, 'path'], 'fee-tiers': [null, 'less'],
-    'range-management': [null, 'far-ahead'], 'fees-over-time': ['growth', 'same'],
-    'between-samples': ['returned', 'edge-placement'], 'period-vs-holding': ['price-returned', 'smaller-lead'],
+    'range-management': [null, 'far-ahead'], 'fees-over-time': [null, 'same'],
+    'claim-tokens': [null, 'above'], 'period-vs-holding': [null, 'catches'],
     'final-challenge': [null, 'relative-gap'],
   };
-  const done = id => ({ 'range-boundaries': 'Lesson 6 done.', 'final-challenge': 'Challenge done.', 'fee-tiers': 'Lesson 2 done.', 'range-management': 'Lesson 3 done.' })[id] || 'Both answers are correct.';
+  const done = id => ({ 'range-boundaries': 'Lesson 6 done.', 'final-challenge': 'Challenge done.', 'fee-tiers': 'Lesson 2 done.', 'range-management': 'Lesson 3 done.',
+    'fees-over-time': 'Lesson 1 done.', 'claim-tokens': 'Lesson 2 done.', 'period-vs-holding': 'Lesson 3 done.' })[id];
   try {
     for (const width of [1440, 390]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 750 });
@@ -78,12 +79,12 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
           if (route.endsWith('final-challenge')) assert.equal(await evaluate("document.querySelector('#learn-assessment-form .learn-application-setup').checkVisibility()"), false, route + ': no empty box above the question');
           else assert.ok((await text('learn-application-context')).trim().length > 20, route + ': the question states its case');
           assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form fieldset').length"), 1, route + ': one question follows the figure');
-        } else if (id !== 'period-vs-holding') {
+        } else {
           const label = await text(prefix + '-application-label');
           assert.ok(label.trim().length > 4, route + ': name the next situation');
           assert.doesNotMatch(label, /APPLY|THOUGHT EXPERIMENT|CHANGE THE SITUATION/);
         }
-        if (prefix === 'manage') assert.equal(await evaluate("document.querySelectorAll('#manage-assessment-form fieldset').length"), 1, route + ': one question follows the figure');
+        if (prefix === 'manage' || prefix === 'applied') assert.equal(await evaluate(`document.querySelectorAll('#${prefix}-assessment-form fieldset').length`), 1, route + ': one question follows the figure');
         // Every lending lesson asks one question after the figure: the essentials, the loops and the wstETH lesson.
         if (prefix === 'lend') assert.equal(await evaluate("[...document.querySelectorAll('#lend-form fieldset')].filter(field => field.checkVisibility()).length"), 1, route + ': one question follows the figure');
         const evidenceFits = await evaluate(`Array.from(document.querySelectorAll('.learn-question-evidence')).filter(el => el.checkVisibility()).every(el => {

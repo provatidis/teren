@@ -61,7 +61,7 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
   for (const [route, number, label, title, course, summary] of [
     ['learn.html#lesson=fee-break-even', 'learn-lesson-number', 'LESSON 5 OF 7', 'Fees & break-even · Liquidity lessons · Teren', '#learn-course', 'All lessons | Essentials | n of 7 done'],
     ['learn.html#manage=fee-tiers', 'manage-number', 'LESSON 2 OF 3', 'Fee tiers and APR · Liquidity lessons · Teren', '#learn-course', 'All lessons | Range choices | n of 3 done'],
-    ['learn.html#applied=between-samples', 'applied-number', 'LESSON 2 OF 3', 'Between checkpoints · Liquidity lessons · Teren', '#learn-course', 'All lessons | Recorded cases | n of 3 done'],
+    ['learn.html#applied=claim-tokens', 'applied-number', 'LESSON 2 OF 3', 'What the claim holds · Liquidity lessons · Teren', '#learn-course', 'All lessons | Recorded cases | n of 3 done'],
     ['lending.html#lesson=borrow', 'lend-number', 'LESSON 2 OF 4', 'Borrow without counting it as profit · Lending lessons · Teren', '#lend-course', 'All lessons | Essentials | n of 4 done'],
     ['lending.html#loop-lesson=stress', 'lend-number', 'LESSON 2 OF 3', 'Repeat and change conditions · Lending lessons · Teren', '#lend-course', 'All lessons | Borrowing loops | n of 3 done'],
     ['lending.html#lst-lesson=discount', 'lend-number', 'LESSON 1 OF 1', 'A discount on wstETH · Lending lessons · Teren', '#lend-course', 'All lessons | wstETH discounts | n of 1 done'],
