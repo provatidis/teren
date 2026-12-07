@@ -83,7 +83,7 @@ function feesLesson(period) {
       choices: [['apart', 'Set apart, waiting for the owner to collect it.'], ['added', 'Added to the claim, earning fees too.'], ['wallet', 'In the owner’s wallet, paid as it was earned.']],
       correct: 'apart',
       notes: {
-        added: '“Added to the claim” would be true in a pool without ranges, such as Uniswap v2. There fees join the pool and every share grows with them. In v3 each claim has its own range, and its fees are kept apart from it.',
+        added: '“Added to the claim” would be true in Uniswap v2. There fees join the pool and every share grows with them. In v3 each claim has its own range, and its fees are kept apart from it.',
         wallet: '“In the owner’s wallet”: nothing reaches a wallet until the owner sends a transaction to collect it, and pays gas for that.',
       },
     },
@@ -157,7 +157,7 @@ function tokensLesson(period) {
       choices: [['usdc', 'Almost all USDC.'], ['half', 'About half USDC and half WETH, by value.'], ['weth', 'Almost all WETH.']],
       correct: 'usdc',
       notes: {
-        half: `“About half and half” would be true near ${dollars(Math.sqrt(first.range.lowerPrice * first.range.upperPrice))}, far down inside this range. A pool without ranges holds equal values of both tokens at every price. A claim with a range does that at one price only.`,
+        half: `“About half and half” would be true near ${dollars(Math.sqrt(first.range.lowerPrice * first.range.upperPrice))}, far down inside this range. A 50/50 pool such as Uniswap v2 holds equal values of both tokens at every price. A claim with a range does that at one price only.`,
         weth: `“Almost all WETH” would be true at the other end. Near ${bottom} the claim would have bought WETH all the way down and would hold little else.`,
       },
     },
@@ -243,7 +243,7 @@ function holdingLesson(period) {
       correct: 'catches', listed: true,
       feedback: {
         catches: `It catches up, and goes past: ${ahead} ahead of holding. Above its range the claim is the same ${above} at both checks, and its fees are the same. Holding’s ${r.startWeth} WETH lost value as ETH fell from ${top} to ${back}, so holding came down past the claim. The claim earned nothing in those ${between} hours. The lead changed hands on price alone.`,
-        further: `A fall in ETH costs holding, not this claim. Above its range the claim is ${above} and does not move with ETH. Holding’s ${r.startWeth} WETH does. Holding came down past the claim, which is now ${ahead} ahead.`,
+        further: `A fall in ETH costs holding. It barely touches this claim: above its range the claim is ${above}, and the only WETH beside it is ${fmt(weth(eighth.earned1), 6)} of fees. Holding has ${r.startWeth} WETH. Holding came down past the claim, which is now ${ahead} ahead.`,
         stays: `The claim does stay as it was: ${above} and ${usd(eighth.feesUSD)} of fees. Holding does not. Its ${r.startWeth} WETH lost value as ETH fell, and holding came down past the claim, which is now ${ahead} ahead.`,
       },
     },

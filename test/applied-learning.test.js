@@ -67,7 +67,7 @@ test('lesson 1 says where the fees of position #1382030 are, with every amount r
   assert.deepEqual([fmt(usdc(last.earned0), 4), fmt(weth(last.earned1), 6), usd(last.feesUSD)], ['0.1127', '0.000897', '$2.36']);
   assert.deepEqual([fmt(usdc(start.fees.collectable0Raw), 4), fmt(weth(start.fees.collectable1Raw), 6)], ['0.4119', '0.001158']);
   assert.deepEqual(fees.prediction.notes, {
-    added: '“Added to the claim” would be true in a pool without ranges, such as Uniswap v2. There fees join the pool and every share grows with them. In v3 each claim has its own range, and its fees are kept apart from it.',
+    added: '“Added to the claim” would be true in Uniswap v2. There fees join the pool and every share grows with them. In v3 each claim has its own range, and its fees are kept apart from it.',
     wallet: '“In the owner’s wallet”: nothing reaches a wallet until the owner sends a transaction to collect it, and pays gas for that.',
   });
   // The line under the figure says what was read at each check, and no more.
@@ -128,7 +128,7 @@ test('lesson 2 says what position #1375047 holds just under the upper end of its
   // The outcome says what a rising price does. It says nothing of a history the record does not hold.
   assert.doesNotMatch(tokens.finding, /already|sold/);
   assert.deepEqual(tokens.prediction.notes, {
-    half: '“About half and half” would be true near $1,935, far down inside this range. A pool without ranges holds equal values of both tokens at every price. A claim with a range does that at one price only.',
+    half: '“About half and half” would be true near $1,935, far down inside this range. A 50/50 pool such as Uniswap v2 holds equal values of both tokens at every price. A claim with a range does that at one price only.',
     weth: '“Almost all WETH” would be true at the other end. Near $1,399.74 the claim would have bought WETH all the way down and would hold little else.',
   });
   // Equal values of both tokens sit at the geometric middle of a range: the site's model agrees.
@@ -211,6 +211,9 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   const step = periodIntervalView(returning, 7);
   assert.deepEqual([step.secondsInRange, step.earned0, step.earned1, step.durationSeconds], [0, 0n, 0n, 7524]);
   assert.deepEqual([eighth.state, eighth.principal.amount0, usd(eighth.price), usd(eighth.gapUSD)], ['above', seventh.principal.amount0, '$2,677.18', '$0.12']);
+  // Above the range the only WETH on the claim's side is in its fees, the same at both checks. The fall costs holding cents and those fees a tenth of one.
+  assert.deepEqual([fmt(weth(seventh.earned1), 6), fmt(weth(eighth.earned1), 6), seventh.principal.amount1, eighth.principal.amount1], ['0.000025', '0.000025', 0n, 0n]);
+  assert.ok(seventh.feesUSD - eighth.feesUSD < 0.002 && seventh.holdingUSD - eighth.holdingUSD > 0.6);
   assert.equal(holding.applicationLabel, 'ETH falls back');
   assert.equal(holding.applicationContext, 'With its fees the claim is $0.51 behind holding. Two hours later, at the eighth check, ETH has fallen to $2,677.18. It is still above the range, and no new fees have arrived.');
   assert.equal(holding.application.question, 'Against holding, does the claim fall further behind, stay $0.51 behind, or catch up?');
@@ -218,7 +221,7 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   assert.equal(holding.application.correct, 'catches'); assert.equal(holding.application.listed, true);
   assert.deepEqual(holding.application.feedback, {
     catches: 'It catches up, and goes past: $0.12 ahead of holding. Above its range the claim is the same 5,022.53 USDC at both checks, and its fees are the same. Holding’s 0.0149 WETH lost value as ETH fell from $2,719.90 to $2,677.18, so holding came down past the claim. The claim earned nothing in those two hours. The lead changed hands on price alone.',
-    further: 'A fall in ETH costs holding, not this claim. Above its range the claim is 5,022.53 USDC and does not move with ETH. Holding’s 0.0149 WETH does. Holding came down past the claim, which is now $0.12 ahead.',
+    further: 'A fall in ETH costs holding. It barely touches this claim: above its range the claim is 5,022.53 USDC, and the only WETH beside it is 0.000025 of fees. Holding has 0.0149 WETH. Holding came down past the claim, which is now $0.12 ahead.',
     stays: 'The claim does stay as it was: 5,022.53 USDC and $0.23 of fees. Holding does not. Its 0.0149 WETH lost value as ETH fell, and holding came down past the claim, which is now $0.12 ahead.',
   });
   assert.equal(holding.hint, 'Above its range the claim is all USDC. Which side still moves with ETH’s price?');
@@ -328,5 +331,19 @@ test('the page has one layout for the chapter: no numbered parts, no second ques
   assert.match(page, />Apply the idea</); assert.match(page, />Check answer →</); assert.match(page, />Try this lesson again ↻</);
   assert.match(html, /<h2 id="applied-course-title">Two real liquidity positions<\/h2>/);
   assert.match(html, /Two real positions: fees, tokens, then holding\. Open any lesson\./);
-  assert.doesNotMatch(html, /Fees, time and range exits|verified history|Open any exercise/);
+  assert.doesNotMatch(html, /fees, time and range exits|applied chapter|verified history|Open any exercise/i);
+  // The essentials point at the chapter by its name.
+  assert.match(html, new RegExp('<a href="#applied=fees-over-time">' + APPLIED_CHAPTER + ' →</a>'));
+});
+
+test('the guide describes the two later chapters as the page has them', async () => {
+  const guide = await readFile(new URL('../docs/guide.md', import.meta.url), 'utf8');
+  const section = name => { const from = guide.indexOf('\n## ' + name + '\n'); assert.notEqual(from, -1, name); return guide.slice(from, guide.indexOf('\n## ', from + 4)); };
+  const recorded = section(APPLIED_CHAPTER), ranges = section('Choosing and managing a range');
+  for (const lesson of APPLIED_LESSONS) assert.ok(recorded.includes('**' + lesson.short + '**'), lesson.short);
+  for (const text of [recorded, ranges]) {
+    assert.match(text, /one prediction inside the figure and one question after it/);
+    assert.doesNotMatch(text, /exercise|three situations|follow-up|Both conceptual answers|\$1 LP-only|checkpoint|Explore this setup in Experiment|Experiment links|applied chapter/i);
+  }
+  assert.doesNotMatch(guide, /Applied learning: fees, time and range exits|Practical learning: choosing and managing a range/);
 });
