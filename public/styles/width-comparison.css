@@ -14,7 +14,7 @@
 .width-usdc { flex: 1; background: var(--allocation-usdc-background); }
 .width-token-key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; line-height: 1.6; }
 .width-token-key > span { display: inline-flex; align-items: center; gap: 6px; }
-.width-price-field { max-width: 420px; }
+.width-price-field { max-width: 420px; margin-top: 22px; }
 .width-price-controls { margin-top: 24px; }
 .width-price-controls > label { display: block; margin-bottom: 12px; }
 .width-current { min-height: 1.6em; font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.6; }

@@ -1,8 +1,8 @@
 import { validateRecordedCase, recordedPeriod, REPLAY_MAX_BYTES } from '../data/position-history.js';
-import { REPLAY_CASES, replayCaseFromHash, isReplayHash } from '../data/replay-cases.js';
+import { REPLAY_CASES, replayCaseFromHash, replayCheckFromHash, isReplayHash } from '../data/replay-cases.js';
 import { positionScenario } from '../data/position-snapshot.js';
 import { periodPointView, periodIntervalView, periodMilestones, periodDuration, periodChartRange } from '../lib/period-presentation.js';
-import { usd, signedUSD } from '../lib/format.js';
+import { usd, signedUSD, fmt } from '../lib/format.js';
 import { feeUSD, feeTokenAmounts } from '../lib/position-fees.js';
 import { formatUnits } from '../models/units.js';
 import { downloadBlob } from '../lib/download.js';
@@ -13,6 +13,9 @@ export function initPositionPeriod({ rangeLab }) {
   let period = null, sourceRecord = null, selected = REPLAY_CASES[0], index = 0, revision = 0;
   const utc = timestamp => new Date(timestamp * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
   const tokens = (zero, one) => formatUnits(zero, 6) + ' USDC + ' + formatUnits(one, 18) + ' WETH';
+  // The line in view rounds; the exact amounts stay under "Tokens and verification".
+  const rounded = (raw, decimals, digits) => raw === 0n ? '0' : Number(raw) / 10 ** decimals < .5 / 10 ** digits ? formatUnits(raw, decimals) : fmt(Number(raw) / 10 ** decimals, digits);
+  const seconds = value => value.toLocaleString('en-US');
   const stateLabels = { inside: 'In range · both tokens', above: 'Above ETH price range · all USDC', below: 'Below ETH price range · all WETH' };
   const comparison = gap => Math.abs(gap) < .005 ? 'approximately equal to holding' : usd(Math.abs(gap)) + (gap < 0 ? ' behind holding' : ' ahead of holding');
   const dayDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -33,12 +36,13 @@ export function initPositionPeriod({ rangeLab }) {
     $('period-checkpoint').max = String(period.points.length - 1); $('period-checkpoint').value = String(index);
     $('period-checkpoint').setAttribute('aria-valuetext', 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ', ' + utc(s.block.timestamp) + ', ' + stateLabels[view.state]);
     $('period-current').textContent = 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ' · ' + utc(s.block.timestamp);
+    $('period-holds').textContent = 'Position principal: ' + rounded(view.principal.amount0, 6, 2) + ' USDC + ' + rounded(view.principal.amount1, 18, 4) + ' WETH. Its fees are counted separately.';
     $('period-checkpoint-state').textContent = stateLabels[view.state];
     $('period-checkpoint-state').dataset.state = view.state;
     $('period-lp').textContent = usd(view.lpUSD); $('period-hold').textContent = usd(view.holdingUSD);
     $('period-fees').textContent = feeUSD(view.feesUSD); $('period-gap').textContent = signedUSD(view.gapUSD);
     $('period-range-time').textContent = view.durationSeconds ? ((view.secondsInRange / view.durationSeconds) * 100).toFixed(1) + '%' : 'Starting checkpoint';
-    $('period-time-detail').textContent = view.secondsInRange + ' of ' + view.durationSeconds + ' elapsed seconds';
+    $('period-time-detail').textContent = seconds(view.secondsInRange) + ' of ' + seconds(view.durationSeconds) + ' elapsed seconds';
     $('period-outside-time').textContent = periodDuration(view.secondsOutOfRange);
     $('period-principal').textContent = tokens(view.principal.amount0, view.principal.amount1);
     $('period-fee-tokens').textContent = tokens(view.earned0, view.earned1);
@@ -162,7 +166,7 @@ export function initPositionPeriod({ rangeLab }) {
     }
     return requests.get(item.id);
   }
-  async function load(item, invalid = false) {
+  async function load(item, invalid = false, check = null) {
     const currentRevision = ++revision; selected = item; period = null; sourceRecord = null;
     $('period-case').value = item.id; $('period-case-detail').textContent = item.detail;
     $('historical-case').setAttribute('aria-busy', 'true'); $('period-result').hidden = true;
@@ -172,7 +176,13 @@ export function initPositionPeriod({ rangeLab }) {
     try {
       const record = await readRecord(item);
       if (currentRevision !== revision) return;
-      sourceRecord = record; period = recordedPeriod(record); index = checkpoints.get(item.id) ?? period.points.length - 1;
+      sourceRecord = record; period = recordedPeriod(record);
+      // A lesson's link names its check. A number the record does not have opens the last one, like a plain link.
+      if (check) {
+        if (check <= period.points.length) checkpoints.set(item.id, check - 1); else checkpoints.delete(item.id);
+        if (isReplayHash(location.hash) && replayCheckFromHash(location.hash)) history.replaceState(null, '', location.pathname + location.search + item.hash);
+      }
+      index = checkpoints.get(item.id) ?? period.points.length - 1;
       const first = period.points[0].snapshot, last = period.points.at(-1).snapshot;
       $('period-title').textContent = 'Position #' + first.tokenId + ' · ' + periodDuration(last.block.timestamp - first.block.timestamp);
       $('period-description').textContent = 'Recorded Ethereum WETH/USDC · ' + first.position.fee / 10000 + '% pool · unchanged liquidity and bounds.';
@@ -210,7 +220,9 @@ export function initPositionPeriod({ rangeLab }) {
     rangeLab.setScenario(positionScenario(snapshot), 'Position #' + snapshot.tokenId + ' · Ethereum block ' + snapshot.block.number + '. A new principal-only experiment; already collectable tokens remain outside both strategies.', { kind: 'position', snapshot });
   });
   function restoreLocation() {
-    if (isReplayHash(location.hash)) load(replayCaseFromHash(location.hash) || REPLAY_CASES[0], !replayCaseFromHash(location.hash));
+    if (!isReplayHash(location.hash)) return;
+    const item = replayCaseFromHash(location.hash);
+    load(item || REPLAY_CASES[0], !item, item ? replayCheckFromHash(location.hash) : null);
   }
   window.addEventListener('hashchange', restoreLocation); restoreLocation();
 }

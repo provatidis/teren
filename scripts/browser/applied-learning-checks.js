@@ -8,21 +8,21 @@ const LESSONS = [
     wrongFeedback: /^Not quite — here’s why\.\s*That would be true if waiting fees joined the claim\..*with \$2\.36 of new fees waiting at the last\.$/s,
     rightFeedback: /Both earn the same\. A claim’s share of a swap’s fee comes from its liquidity.*and pay gas to do it\.$/s,
     done: 'You saw a real claim’s fees wait beside it, in tokens, until someone collects them.', next: 'Next: What the claim holds →',
-    links: ['Open this range in the lab ↗', 'Inspect the recorded position ↗'], inspect: '#historical-case' },
+    links: [['See all the fees waiting at the last check ↗', '#example=position-fees'], ['See when the fees were earned ↗', '#historical-case']] },
   { id: 'claim-tokens', number: 2, title: 'What does this claim hold?', short: 'What the claim holds', scene: 'The range and the ETH price', position: '#1375047', checks: 17,
     otherPrediction: 'half', prediction: 'usdc', wrong: 'below', right: 'above',
     outcome: /Almost all USDC: 4,982\.69 USDC and 0\.0149 WETH\. The WETH is \$39\.75 of the claim’s \$5,022\.44\./, note: /“About half and half” would be true near \$1,935, far down inside this range\./,
     wrongFeedback: /its range ends \$11\.73 above the price, and it is 99\.2% USDC\.$/,
     rightFeedback: /Above\. A claim holds WETH for the part of its range above the price and USDC for the part below.*the claim buys the WETH back\.$/s,
     done: 'You saw the price’s place in a range set what a real claim holds.', next: 'Next: Compare with holding →',
-    links: ['Try an ETH-only range in the lab ↗', 'Inspect the recorded position ↗'], inspect: '#historical-case=range-return' },
+    links: [['Try an ETH-only range in the lab ↗', 'lab'], ['Inspect the tokens at the first check ↗', '#historical-case=range-return&check=1']] },
   { id: 'period-vs-holding', number: 3, title: 'Did this claim beat holding?', short: 'Compare with holding', scene: 'The claim against holding', position: '#1375047', checks: 17,
     otherPrediction: 'same', prediction: 'less', wrong: 'stays', right: 'catches',
     outcome: /Less, by \$0\.75\..*Its fees so far are \$0\.23, all earned in the 4 hours 7 minutes ETH spent inside the range\. With them the claim is \$0\.51 behind\./s, note: /“The same”: close\. It is \$0\.75 on \$5,022\./,
     wrongFeedback: /The claim does stay as it was: 5,022\.53 USDC and \$0\.23 of fees\. Holding does not\..*which is now \$0\.12 ahead\.$/s,
     rightFeedback: /It catches up, and goes past: \$0\.12 ahead of holding\..*The lead changed hands on price alone\.$/s,
     done: 'You saw a real claim fall behind holding, then pass it on a price move alone.', next: 'Try your own range →',
-    links: ['Open this range in the lab ↗', 'Inspect the recorded position ↗'], inspect: '#historical-case=range-return' },
+    links: [['Inspect the step from the seventh check to the eighth ↗', '#historical-case=range-return&check=8'], ['What if ETH had fallen 10%? Try it in the lab ↗', 'lab']] },
 ];
 const KEY = 'passiko-applied-liquidity-v1';
 const READY = "new Promise((resolve,reject)=>{const end=Date.now()+5000;const check=()=>{if(document.getElementById('learn-applied').getAttribute('aria-busy')==='false')resolve();else if(Date.now()>end)reject(new Error('The recorded case did not open'));else setTimeout(check,25)};check()})";
@@ -160,14 +160,17 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     assert.equal(await hidden('applied-reflection'), id !== 'period-vs-holding');
     assert.equal(await evaluate('document.activeElement.dataset.check'), 'applied');
 
-    // With the answer: the lab and the record, each under its own name.
+    // With the answer: each link says what it opens. Inspect opens at the check the lesson is about.
     const links = JSON.parse(await evaluate("JSON.stringify([...document.querySelectorAll('#applied-answer-evidence a')].map(a=>[a.textContent,a.href,a.target,a.rel]))"));
-    assert.deepEqual(links.map(link => link[0]), lesson.links);
+    assert.deepEqual(links.map(link => link[0]), lesson.links.map(link => link[0]));
     assert.equal(await evaluate("document.querySelector('#applied-answer-evidence h4').textContent"), id === 'period-vs-holding' ? 'All seventeen checks' : 'Look closer');
     for (const [, href, target, rel] of links) { assert.equal(new URL(href).pathname.endsWith('/liquidity.html'), true); assert.equal(target, '_blank'); assert.match(rel, /noopener/); }
-    assert.equal(new URL(links[1][1]).hash, lesson.inspect);
-    const lab = new URLSearchParams(new URL(links[0][1]).hash.slice(1));
-    assert.deepEqual(['scenario', 'fees', 'fullfees'].map(key => lab.get(key)), ['cl-range-v1', '0', '0']); assert.equal(lab.get('start'), lab.get('future'));
+    const labIndex = lesson.links.findIndex(link => link[1] === 'lab'), labURL = labIndex < 0 ? null : new URL(links[labIndex][1]);
+    for (const [index, [, hash]] of lesson.links.entries()) if (index !== labIndex) assert.equal(new URL(links[index][1]).hash, hash);
+    const lab = labURL && new URLSearchParams(labURL.hash.slice(1));
+    if (lab) { assert.deepEqual(['scenario', 'fees', 'fullfees'].map(key => lab.get(key)), ['cl-range-v1', '0', '0']); assert.equal(lab.get('start'), lab.get('future')); }
+    // Only the third lesson hands the lab a question, and its link says which lesson it came from.
+    if (labURL) assert.equal(labURL.search, id === 'period-vs-holding' ? '?from=period-vs-holding' : '');
     assert.equal(await evaluate("(([a,b])=>b.getBoundingClientRect().top>=a.getBoundingClientRect().bottom)([...document.querySelectorAll('#applied-answer-evidence a')])"), true, 'Two separate lines, not one run of text.');
     if (id === 'claim-tokens') {
       // One ETH, all of it in a range above the price.

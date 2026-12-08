@@ -11,6 +11,11 @@ import { LESSON_IDS } from '../public/models/lesson-experiments.js';
 import { rangeFromHash } from '../public/lib/range-links.js';
 import { rangePositionState } from '../public/lib/liquidity-scene-state.js';
 import { fmt, usd } from '../public/lib/format.js';
+import { readArrival, feesPrompt } from '../public/lib/lesson-arrival.js';
+import { widthFlowFromHash } from '../public/lib/width-flow-links.js';
+import { calculateFeeFlow } from '../public/models/range-fee-flow-v2.js';
+import { validateMatchedComparison } from '../public/data/matched-comparison.js';
+import { matchedChartSeries } from '../public/lib/matched-comparison.js';
 
 const lesson = id => MANAGEMENT_LESSONS.find(item => item.id === id);
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, message + ': ' + actual + ' against ' + expected);
@@ -71,7 +76,38 @@ test('twelve times the trading at a sixth of the fee is twice the fees, and twic
   assert.deepEqual(evidence.rows, [['Pool A · 0.05% fee', '$24 million traded → $12,000 in fees'], ['Pool B · 0.30% fee', '$2 million traded → $6,000 in fees']]);
   assert.deepEqual(evidence.comparison.rows, [{ label: 'In pool A', value: 12 }, { label: 'In pool B', value: 6 }]);
   assert.match(evidence.note, /made up for the example/);
-  assert.equal(managementAnswerEvidence('fee-tiers'), null);
+});
+
+test('the fee-tier lesson hands its question to Follow the fees, and the lab’s prompt says how its case differs', () => {
+  const evidence = managementAnswerEvidence('fee-tiers');
+  assert.deepEqual([evidence.title, evidence.explore.map(link => link.text)], ['Look closer', ['Double the other liquidity in the lab ↗']]);
+  const link = new URL(evidence.explore[0].href, 'https://teren.sh/');
+  assert.deepEqual([link.pathname, readArrival(link.search)], ['/liquidity.html', { lesson: 'fee-tiers', lab: 'fees', marked: true, search: '' }]);
+  // The link opens the fee view at the starting price, where both of the lab's ranges earn.
+  const { inputs, flow } = widthFlowFromHash(link.hash);
+  assert.deepEqual([inputs.futurePrice, inputs.initialPrice, flow.enabled, flow.batches.length], [2000, 2000, true, 0]);
+  assert.deepEqual(feesPrompt('fee-tiers'), { label: 'From Fee tiers and APR:',
+    copy: 'Keep the trading the same and double the other LPs’ capital. What happens to your share of the fees?',
+    more: 'In the lesson all the liquidity doubled, so your share halved. Here only the other LPs’ capital doubles, so it falls a little less than half.' });
+  for (const lesson of [1, 6, 'period-vs-holding', 'range-width', null, undefined]) assert.equal(feesPrompt(lesson), null, String(lesson));
+  // “A little less than half”, checked in the lab’s own model for both of its ranges.
+  const shares = competition => calculateFeeFlow(inputs, { ...flow, competition }).quote.ranges.map(range => range.share);
+  const before = shares(flow.competition), after = shares(flow.competition * 2);
+  for (const index of [0, 1]) { assert.ok(before[index] > 0); assert.ok(after[index] > before[index] / 2 && after[index] < before[index] * .52, String(index)); }
+});
+
+test('the real week in lesson 1’s Go deeper is what the record holds', async () => {
+  const lesson = MANAGEMENT_LESSONS.find(item => item.id === 'range-width');
+  assert.equal(lesson.deeper.at(-1), 'In one recorded week, the narrower of two real ranges in the same pool earned more dollars in fees and less for each dollar put in. It was inside its range for 40 hours of the seven days. The two started with different token mixes, so the record does not isolate width.');
+  assert.deepEqual(lesson.sources.at(-1), { title: 'Teren: two real ranges over the same week', url: 'https://teren.sh/liquidity.html#fee-comparison' });
+  const comparison = validateMatchedComparison(JSON.parse(await readFile(new URL('../public/examples/uniswap-v3-matched-week.json', import.meta.url), 'utf8')));
+  const [a, b] = matchedChartSeries(comparison).map(series => ({ first: series.points[0], last: series.points.at(-1) }));
+  const span = view => view.range.upperPrice - view.range.lowerPrice, ethShare = view => Number(view.principal.amount1) / 1e18 * view.price / view.principalUSD;
+  assert.ok(span(a.last) < span(b.last));
+  assert.ok(a.last.feesUSD > b.last.feesUSD && a.last.feePercent < b.last.feePercent);
+  assert.deepEqual([usd(a.last.feesUSD), usd(b.last.feesUSD), a.last.feePercent.toFixed(3), b.last.feePercent.toFixed(3)], ['$39.47', '$18.83', '0.184', '0.376']);
+  assert.deepEqual([a.last.durationSeconds, Math.round(a.last.secondsInRange / 3600), b.last.secondsInRange], [7 * 86400, 40, 7 * 86400]);
+  assert.ok(ethShare(a.first) > .9 && ethShare(b.first) < .15);
 });
 
 test('a claim below its range is ETH only and falls as fast as ETH; above it is USDC only and does not move', () => {

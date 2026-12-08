@@ -4,6 +4,8 @@
 export function showLessonPrompt(note, prompt, before) {
   note.querySelector('strong').textContent = prompt.label;
   note.querySelector('strong + span, p > span').textContent = prompt.copy;
+  const more = note.querySelector('.lab-prompt-more');
+  if (more) more.textContent = prompt.more || '';
   if (before) before.before(note);
   note.hidden = false;
   note.classList.add('from-lesson');

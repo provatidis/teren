@@ -447,6 +447,7 @@
           <section id="width-fee-view" class="fee-flow" aria-labelledby="fee-flow-title" hidden>
             <h3 id="fee-flow-title" class="sr-only">Hypothetical trading batch</h3>
             <details id="fee-flow-assumptions" class="model-details"><summary>Next batch <span id="fee-flow-assumptions-summary"></span></summary>
+            <div id="fee-flow-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="fee-flow-lesson-prompt-label"></strong> <span id="fee-flow-lesson-prompt-copy"></span><span class="lab-prompt-more"></span></p></div>
             <div class="fee-flow-settings">
               <div class="scenario-field"><label for="fee-flow-volume">Trading volume · USD</label><input id="fee-flow-volume" type="number" min="0" max="1000000000" step="any" value="1000000" aria-describedby="fee-flow-volume-error"><p id="fee-flow-volume-error" class="field-error" hidden></p></div>
               <div class="scenario-field"><label for="fee-flow-competition">Other LPs’ starting capital · USD</label><input id="fee-flow-competition" type="number" min="1" max="1000000000000" step="any" value="1000000" aria-describedby="fee-flow-competition-error fee-flow-competition-help"><p id="fee-flow-competition-error" class="field-error" hidden></p></div>
@@ -747,7 +748,7 @@
     </div>
     <div id="replay-workspace" class="app-workspace" hidden>
       <section id="historical-case" class="card period-card" aria-labelledby="period-title" aria-busy="false">
-        <p class="period-reading"><a href="#fee-comparison">Compare two ranges over the same week →</a></p>
+        <p class="period-reading"><a href="#fee-comparison">Compare two ranges over the same week&nbsp;→</a></p>
         <div class="period-case-picker"><label for="period-case">Recorded cases</label><select id="period-case" aria-describedby="period-case-detail"></select></div>
         <p id="period-case-detail" class="body-copy"></p>
         <p class="eyebrow">UNISWAP V3 · CHECKED AT CAPTURE</p><h2 id="period-title">Choose a recorded case</h2>
@@ -762,7 +763,7 @@
           <div class="period-metrics"><div><span class="label">Principal + period fees</span><strong id="period-lp"></strong></div><div><span class="label">Hold starting principal tokens</span><strong id="period-hold"></strong></div><div><span class="label">Period fees earned so far</span><strong id="period-fees"></strong></div><div><span class="label">LP minus holding</span><strong id="period-gap"></strong></div></div>
           <p id="period-outcome" class="body-copy"></p>
           <p id="period-capital-change" class="period-capital-change"></p><p class="fine-print">Dollar values are rounded separately; the difference uses unrounded values.</p>
-          <label for="period-checkpoint" class="period-slider-label">Move through the recorded checkpoints</label><input id="period-checkpoint" type="range" min="0" max="8" step="1" value="8"><p id="period-current" class="fine-print"></p>
+          <label for="period-checkpoint" class="period-slider-label">Move through the recorded checkpoints</label><input id="period-checkpoint" type="range" min="0" max="8" step="1" value="8"><p id="period-current" class="fine-print"></p><p id="period-holds" class="period-holds"></p>
           <div class="period-checkpoint-heading"><span id="period-checkpoint-state" class="small-badge"></span><div id="period-milestones" class="period-milestones" role="group" aria-label="Jump to a recorded checkpoint"></div></div>
           <p id="period-chart-range-note" class="fine-print"></p>
           <figure class="period-figure"><svg id="period-chart" viewBox="0 0 620 260" role="img" aria-label="Recorded price checkpoints"><path id="period-lower" class="period-bound"/><path id="period-upper" class="period-bound"/><text id="period-lower-label" x="65" class="chart-label"></text><text id="period-upper-label" x="65" class="chart-label"></text><path id="period-line" class="curve-line"/><g id="period-samples"></g><circle id="period-dot" r="7" class="curve-dot"/><text x="65" y="245" class="chart-label">Start</text><text x="555" y="245" text-anchor="end" class="chart-label">End</text></svg><figcaption class="fine-print">Dashed lines mark the fixed range. Green dots are in-range samples; amber dots are outside. Lines connect recorded samples, not every price or crossing. Fees and time in range come from cumulative contract accounting.</figcaption></figure>

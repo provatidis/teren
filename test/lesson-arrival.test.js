@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrivalQuery, readArrival, sandboxPrompt, labPrompt } from '../public/lib/lesson-arrival.js';
+import { arrivalQuery, readArrival, sandboxPrompt, labPrompt, feesPrompt } from '../public/lib/lesson-arrival.js';
+import { APPLIED_LESSONS } from '../public/learning/applied-liquidity.js';
+import { MANAGEMENT_LESSONS } from '../public/learning/choosing-ranges.js';
 import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { lessonHandoff } from '../public/lib/lesson-handoff.js';
 import { scenarioFromHash } from '../public/lib/scenario-links.js';
@@ -101,4 +103,24 @@ test('lesson 4’s lab prompt follows the direction of the price move it opens',
   assert.equal(labPrompt(5, {}).copy, 'Match holding, then move the price. Does the match hold?');
   assert.equal(labPrompt(6, {}).copy, 'Move the price past each edge. Where does your range run out of a token?');
   assert.equal(labPrompt(7, {}).copy, 'Add a cost. How does your example compare with holding now?');
+});
+
+test('the two later lessons with a lab prompt are named in the marker, and each prompt is headed by the lesson’s own name', () => {
+  for (const [name, lab] of [['period-vs-holding', 'range'], ['fee-tiers', 'fees']]) {
+    assert.equal(arrivalQuery(name), '?from=' + name);
+    assert.deepEqual(readArrival('?from=' + name), { lesson: name, lab, marked: true, search: '' });
+    assert.deepEqual(readArrival('?a=1&from=' + name), { lesson: name, lab, marked: true, search: '?a=1' });
+  }
+  // Only those two names. Other lessons, other spellings and repeated markers show nothing.
+  for (const value of ['fee-tiers ', 'Fee-tiers', 'range-width', 'range-management', 'claim-tokens', 'fees-over-time', 'lesson-fee-tiers']) {
+    assert.deepEqual(readArrival('?from=' + encodeURIComponent(value)), { lesson: null, lab: null, marked: true, search: '' }, value);
+    assert.equal(arrivalQuery(value), '', value);
+  }
+  assert.deepEqual(readArrival('?from=fee-tiers&from=fee-tiers'), { lesson: null, lab: null, marked: true, search: '' });
+  const range = labPrompt('period-vs-holding', { initialPrice: 2000 }), fees = feesPrompt('fee-tiers');
+  assert.equal(range.label, 'From ' + APPLIED_LESSONS.find(item => item.id === 'period-vs-holding').short + ':');
+  assert.equal(fees.label, 'From ' + MANAGEMENT_LESSONS.find(item => item.id === 'fee-tiers').short + ':');
+  assert.equal(range.copy, 'Lower the future ETH price by 10%, to about $1,800. How far behind holding does your range finish?');
+  // The labs keep their own labels: "your range" and "LPs", not the lessons' "claim".
+  assert.doesNotMatch(JSON.stringify([range, fees]), /claim/);
 });
