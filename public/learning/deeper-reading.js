@@ -40,7 +40,7 @@ export const DEEPER_READING = {
   'loss-vs-profit': {
     title: 'Profit and the holding benchmark',
     paragraphs: [
-      'Dollar profit asks whether the LP is worth more than the starting budget. Impermanent loss asks whether its principal is worth less than holding the exact starting tokens. A rising market can produce a positive dollar return alongside a shortfall against holding.',
+      'Dollar profit asks whether the LP is worth more than the starting budget. Impermanent loss asks whether its principal, what the claim’s tokens are worth before any fees, is worth less than holding the exact starting tokens. A rising market can produce a positive dollar return alongside a shortfall against holding.',
       'Keep the starting basket fixed when measuring this gap. Putting the entire budget into ETH is a different investment strategy, not the holding benchmark for a position initially funded with both ETH and USDC.',
     ],
     misconception: { title: '“Impermanent” means the gap is guaranteed to recover.', text: 'In a static, fee-free model, returning to the original price ratio removes the relative gap. That price return is not assured. Withdrawals, rebalances and costs also change what a later recovery would mean for an actual strategy.' },

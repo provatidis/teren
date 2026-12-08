@@ -7,6 +7,8 @@ import { saveExperimentLocation } from '../data/experiment-location.js';
 import { moneyMetric } from '../lib/money-metric.js';
 import { assetAmounts, rangePriceLabels, STATE_COPY } from '../lib/range-presentation.js';
 import { compactUSD, fmt, percent, signedUSD, usd, formatTokenQuantity } from '../lib/format.js';
+import { feesPrompt } from '../lib/lesson-arrival.js';
+import { showLessonPrompt } from '../lib/lesson-landing.js';
 
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -15,7 +17,7 @@ const node = (tag, text, className) => {
   return element;
 };
 
-export function initWidthComparison({ rangeLab, feeFlow }) {
+export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
   const $ = id => document.getElementById(id);
   const fields = { investment: 'width-capital', initialPrice: 'width-start', futurePrice: 'width-price', widthA: 'width-a', widthB: 'width-b' };
   const saved = readWidthDraft();
@@ -209,7 +211,9 @@ export function initWidthComparison({ rangeLab, feeFlow }) {
     if (button) { $('width-price').value = button.dataset.price; render({ persist: true, updateDomain: false }); }
   });
   $('width-chart-details').addEventListener('toggle', renderGapChart);
-  $('width-reset').addEventListener('click', () => { feeFlow.restore(null); fill(DEFAULT_WIDTHS); render({ persist: true }); });
+  // A lesson's note asks about the comparison its link opened. It goes when the reader loads another one.
+  const leaveLesson = () => { $('fee-flow-lesson-prompt').hidden = true; };
+  $('width-reset').addEventListener('click', () => { leaveLesson(); feeFlow.restore(null); fill(DEFAULT_WIDTHS); render({ persist: true }); });
   $('width-share').addEventListener('click', async () => {
     if (!current || !feeFlow.isValid()) return;
     const url = new URL(location.pathname, location.origin); url.hash = widthFlowHash(current, feeFlow.getState());
@@ -233,7 +237,13 @@ export function initWidthComparison({ rangeLab, feeFlow }) {
   }
   feeFlow.restore(saved.flow || null);
   makeCards(); fill(saved.inputs || DEFAULT_WIDTHS); render();
-  window.addEventListener('hashchange', restore); restore();
+  window.addEventListener('hashchange', () => { leaveLesson(); restore(); }); restore();
+  // Arriving from Fee tiers and APR: the batch settings open, the prompt sits above them, and the page lands there.
+  const prompt = arrival?.lab === 'fees' && current && feeFlow.getState()?.enabled && isWidthHash(location.hash) ? feesPrompt(arrival.lesson) : null;
+  if (prompt) {
+    $('fee-flow-assumptions').open = true;
+    showLessonPrompt($('fee-flow-lesson-prompt'), prompt, document.querySelector('#fee-flow-assumptions .fee-flow-settings'));
+  }
   return {
     saveFees: () => render({ persist: true }),
     atStartingPrice() {

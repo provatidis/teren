@@ -120,7 +120,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     assert.match(await text('manage-applications-feedback'), lesson.wrongFeedback);
     assert.equal(await hidden('manage-feedback'), true); assert.equal(await hidden('manage-continue'), true);
     assert.equal(await evaluate('document.activeElement.dataset.check'), 'manage', 'The reader stays with the answer’s feedback.');
-    assert.equal(await hidden('manage-answer-evidence'), !ranges, 'Figures that hold the answer follow the feedback on any checked answer.');
+    assert.equal(await hidden('manage-answer-evidence'), false, 'Figures and links that hold the answer follow the feedback on any checked answer.');
     // A new choice clears the feedback and the figures that came with it.
     await choose('manage-application', lesson.right);
     assert.equal(await hidden('manage-answer-evidence'), true);
@@ -145,6 +145,14 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
       }
       // Two separate lines, not one run of text.
       assert.equal(await evaluate("(([a,b])=>b.getBoundingClientRect().top>=a.getBoundingClientRect().bottom)([...document.querySelectorAll('#manage-answer-evidence a')])"), true);
+    }
+    if (id === 'fee-tiers') {
+      // The question goes to Follow the fees. The link names the lesson and opens the fee view at the starting price, where both ranges earn.
+      assert.equal(await evaluate("document.querySelector('#manage-answer-evidence h4').textContent"), 'Look closer');
+      const [[label, href, target, rel]] = JSON.parse(await evaluate("JSON.stringify([...document.querySelectorAll('#manage-answer-evidence a')].map(a=>[a.textContent,a.href,a.target,a.rel]))"));
+      const url = new URL(href), params = new URLSearchParams(url.hash.slice(1));
+      assert.deepEqual([label, url.search, target], ['Double the other liquidity in the lab ↗', '?from=fee-tiers', '_blank']); assert.match(rel, /noopener/);
+      assert.deepEqual(['width', 'capital', 'start', 'price', 'a', 'b'].map(key => params.get(key)), ['cl-width-fees-v2', '5000', '2000', '2000', '20', '100']);
     }
     if (id === 'range-management') {
       // The way back up, price by price: when each claim sells its ETH.
@@ -185,7 +193,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     assert.equal(await evaluate("Array.from(document.querySelectorAll('input[name=manage-application]')).map(input=>input.value).join(',')"), order);
     assert.equal(await evaluate("document.querySelector('input[name=manage-application]:checked').value"), lesson.right);
     assert.equal(await evaluate("document.getElementById('manage-prediction-feedback').dataset.state"), 'match');
-    assert.equal(await hidden('manage-answer-evidence'), !ranges);
+    assert.equal(await hidden('manage-answer-evidence'), false);
     await evaluate("document.querySelector('[data-management-id=" + id + "]').click()");
     assert.equal(await belowTopbar('manage-title'), true);
   }

@@ -9,7 +9,10 @@ import { createAppliedRecordLoader } from '../public/data/applied-records.js';
 import { APPLIED_KEY, APPLIED_QUESTION_REVISIONS, emptyAppliedProgress, freshAppliedDraft, parseAppliedProgress, readAppliedProgress, saveAppliedProgress } from '../public/data/applied-progress.js';
 import { rangeFromHash } from '../public/lib/range-links.js';
 import { calculateRange } from '../public/models/cl-range-v1.js';
-import { REPLAY_CASES } from '../public/data/replay-cases.js';
+import { REPLAY_CASES, replayHash, replayCaseFromHash, replayCheckFromHash, isReplayHash } from '../public/data/replay-cases.js';
+import { workspaceFromHash } from '../public/lib/workspace-links.js';
+import { isLiquidityEntry } from '../public/lib/entry-links.js';
+import { readArrival, labPrompt } from '../public/lib/lesson-arrival.js';
 import { fmt, usd } from '../public/lib/format.js';
 
 const raw = await Promise.all(['uniswap-v3-position-period.json', 'uniswap-v3-position-range-return.json'].map(async file => JSON.parse(await readFile(new URL('../public/examples/' + file, import.meta.url), 'utf8'))));
@@ -157,11 +160,13 @@ test('lesson 2 says what position #1375047 holds just under the upper end of its
   assert.equal(tokens.accomplishment, 'You saw the price’s place in a range set what a real claim holds.');
   assert.deepEqual(tokens.deeper, ['The record starts at its first check. It does not show when the claim was opened, or why its range was placed here.']);
   // The answer's first link opens the lab on the case the question describes: one ETH, all of it above the price.
-  assert.deepEqual(tokens.answer.links.map(link => link.text), ['Try an ETH-only range in the lab ↗', 'Inspect the recorded position ↗']);
+  assert.deepEqual(tokens.answer.links.map(link => link.text), ['Try an ETH-only range in the lab ↗', 'Inspect the tokens at the first check ↗']);
   assert.deepEqual([fees.answer.title, tokens.answer.title, fees.answer.figure, tokens.answer.closing], ['Look closer', 'Look closer', undefined, undefined]);
-  assert.deepEqual(fees.answer.links.map(link => [link.text, link.href.split('#')[0] + '#' + link.href.split('#')[1].slice(0, 20)]), [['Open this range in the lab ↗', 'liquidity.html#scenario=cl-range-v1'], ['Inspect the recorded position ↗', 'liquidity.html#historical-case']]);
+  // Lesson 1's two links show two true numbers for one claim at one block: every fee waiting there, and the part earned in the 83 minutes.
+  assert.deepEqual(fees.answer.links.map(link => [link.text, link.href]), [['See all the fees waiting at the last check ↗', 'liquidity.html#example=position-fees'], ['See when the fees were earned ↗', 'liquidity.html#historical-case']]);
   const [lab, inspect] = tokens.answer.links.map(link => link.href);
-  assert.ok(lab.startsWith('liquidity.html#scenario=')); assert.equal(inspect, 'liquidity.html#historical-case=range-return');
+  // The lesson reads the first check, so its Inspect link opens there.
+  assert.ok(lab.startsWith('liquidity.html#scenario=')); assert.equal(inspect, 'liquidity.html#historical-case=range-return&check=1');
   const order = rangeFromHash(lab.slice(lab.indexOf('#')));
   assert.deepEqual([order.investment, order.initialPrice, order.lowerPrice, order.upperPrice], [first.price, first.price, 2700, 3000]);
   const at = price => calculateRange({ ...order, futurePrice: price }).pooled;
@@ -236,8 +241,16 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   assert.deepEqual([usd(-last.principalGapUSD), usd(last.feesUSD), usd(last.gapUSD)], ['$0.28', '$0.45', '$0.17']);
   // Seventeen cents would not have been enough: the lead is a little more than that.
   assert.ok(last.gapUSD > .17 && last.gapUSD < .18); assert.equal(last.gapUSD.toFixed(4), '0.1746');
-  assert.deepEqual(holding.answer.links.map(link => link.text), ['Open this range in the lab ↗', 'Inspect the recorded position ↗']);
-  const scenario = rangeFromHash(holding.answer.links[0].href.slice(holding.answer.links[0].href.indexOf('#')));
+  // The question is the step to the eighth check, so Inspect opens there. The lab link carries the lesson's name and asks for the 10% fall.
+  assert.deepEqual(holding.answer.links.map(link => link.text), ['Inspect the step from the seventh check to the eighth ↗', 'What if ETH had fallen 10%? Try it in the lab ↗']);
+  assert.equal(holding.answer.links[0].href, 'liquidity.html#historical-case=range-return&check=8');
+  const tryFall = new URL(holding.answer.links[1].href, 'https://teren.sh/');
+  assert.deepEqual([tryFall.pathname, readArrival(tryFall.search)], ['/liquidity.html', { lesson: 'period-vs-holding', lab: 'range', marked: true, search: '' }]);
+  const scenario = rangeFromHash(tryFall.hash);
+  assert.deepEqual(labPrompt('period-vs-holding', scenario), { label: 'From Compare with holding:', copy: 'Lower the future ETH price by 10%, to about $2,398. How far behind holding does your range finish?' });
+  // The lab's answer to that prompt is the figure in the lesson's Go deeper.
+  const fall = calculateRange({ ...scenario, futurePrice: 2398 });
+  assert.ok(Math.abs(fall.holdValue - fall.lpBeforeFees - 48) < .5);
   assert.deepEqual([scenario.investment, scenario.initialPrice, scenario.lowerPrice, scenario.upperPrice], [first.principalUSD, first.price, first.range.lowerPrice, first.range.upperPrice]);
   assert.deepEqual(holding.deeper, [
     'If ETH rises from $2,688.49 the lead shrinks again. Holding has 0.0149 WETH, and the claim’s only WETH is 0.000066 of fees.',
@@ -346,4 +359,33 @@ test('the guide describes the two later chapters as the page has them', async ()
     assert.doesNotMatch(text, /exercise|three situations|follow-up|Both conceptual answers|\$1 LP-only|checkpoint|Explore this setup in Experiment|Experiment links|applied chapter/i);
   }
   assert.doesNotMatch(guide, /Applied learning: fees, time and range exits|Practical learning: choosing and managing a range/);
+  // Both sections say where a checked answer leads. 1.72.17 dropped that from the range section in error.
+  assert.match(ranges, /the first lesson opens each claim in the range lab at \$2,090.*The second opens Follow the fees.*The third opens the moved range\./);
+  assert.match(recorded, /links open the same record in Inspect at the check the lesson is about\./);
+});
+
+test('the fee snapshot lesson 1 links to is the same claim at the record’s last block, with both of the lesson’s fee amounts in it', async () => {
+  const snapshot = JSON.parse(await readFile(new URL('../public/examples/uniswap-v3-mainnet-fees.json', import.meta.url), 'utf8'));
+  const end = baseline.points.at(-1).snapshot, start = baseline.points[0].snapshot, last = periodPointView(baseline, baseline.points.length - 1);
+  assert.deepEqual([snapshot.tokenId, snapshot.block.number, snapshot.block.hash], [end.tokenId, end.block.number, end.block.hash]);
+  assert.deepEqual(snapshot.fees, end.fees);
+  // Waiting at the last check = waiting at the first + earned since, to the record's one base unit of rounding.
+  const near = (a, b) => { const d = BigInt(a) - BigInt(b); return d >= -1n && d <= 1n; };
+  assert.ok(near(snapshot.fees.collectable0Raw, BigInt(start.fees.collectable0Raw) + last.earned0));
+  assert.ok(near(snapshot.fees.collectable1Raw, BigInt(start.fees.collectable1Raw) + last.earned1));
+});
+
+test('a replay link can name a check, and every route still reads it as the replay', () => {
+  assert.equal(replayHash('range-return', 8), '#historical-case=range-return&check=8');
+  assert.equal(replayHash('in-range', 1), '#historical-case&check=1');
+  assert.equal(replayHash('range-return'), '#historical-case=range-return');
+  for (const [hash, id, check] of [['#historical-case=range-return&check=8', 'range-return', 8], ['#historical-case&check=1', 'in-range', 1],
+    ['#historical-case=one-week&check=12', 'one-week', 12], ['#historical-case=range-return', 'range-return', null], ['#historical-case', 'in-range', null]]) {
+    assert.deepEqual([replayCaseFromHash(hash).id, replayCheckFromHash(hash), isReplayHash(hash), workspaceFromHash(hash), isLiquidityEntry(hash)], [id, check, true, 'replay', true], hash);
+  }
+  // Anything that is not one whole number from 1 to 99 at the end is not a check, and the case is then unknown.
+  for (const hash of ['#historical-case=range-return&check=0', '#historical-case=range-return&check=100', '#historical-case=range-return&check=8&x=1', '#historical-case=range-return&check=-1', '#historical-case=range-return&check=1.5']) {
+    assert.deepEqual([replayCheckFromHash(hash), replayCaseFromHash(hash)], [null, null], hash);
+  }
+  assert.equal(isReplayHash('#example=position-fees'), false);
 });

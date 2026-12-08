@@ -45,7 +45,7 @@ initMatchedComparison({ rangeLab });
 let widthComparison;
 const feeFlow = initRangeFeeFlow({ rangeLab,
   onChange: () => widthComparison.saveFees(), onStartingPrice: () => widthComparison.atStartingPrice() });
-widthComparison = initWidthComparison({ rangeLab, feeFlow });
+widthComparison = initWidthComparison({ rangeLab, feeFlow, arrival });
 initFeeMechanics();
 
 workspaces.restoreLocation();

@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.18 · 2026-12-08
+
+- **A recorded lesson’s Inspect link opens at the check the lesson is about.** “What the claim holds” opens the replay at the first check. “Compare with holding” opens it at the eighth, where the panel beside the result shows the step from the seventh: no time inside the range and no fee tokens added. The replay used to open at its last check for every link.
+- **The replay shows the selected check’s tokens.** One line under the slider gives the position’s principal in rounded token amounts and says its fees are counted separately. The exact amounts stay under “Tokens and verification”.
+- **“Where the fees go” has two links with two purposes:** all the fees waiting at the last check ($5.67, the snapshot) and when the fees were earned ($2.36, the replay). Both are the same claim at the same block. Its range-lab link is gone, because the range lab does not estimate fees.
+- **“Fee tiers and APR” hands its question to Follow the fees.** The link opens the fee view at the starting price, where both ranges earn, with the batch settings open and the question above them. The prompt says where the lab differs from the lesson: only the other LPs’ capital doubles there, so a share falls a little less than half.
+- **“Compare with holding” asks the range lab what a 10% fall would have done.** The lab’s answer at $2,398, $47.57 behind holding, is the “about $48” in the lesson’s Go deeper.
+- “Narrow and wide ranges” has a real week in Go deeper. Of two recorded ranges in the same pool the narrower earned more dollars in fees and less for each dollar put in, and it was inside its range for 40 hours of the seven days. The two started with different token mixes, so the record does not isolate width.
+- Essentials lesson 4’s Go deeper says what “principal” is where the word first appears. The link under three essentials lessons reads “Principal, fees and tokens owed”.
+- The guide says again that the range lessons link to the lab after a checked answer. 1.72.17 removed that sentence in error.
+- The replay’s elapsed seconds have thousands separators, the price label in the width comparison has space above it, and the arrow of “Compare two ranges over the same week” stays with its last word.
+
 ## 1.72.17 · 2026-12-07
 
 - **Three sentences in the recorded-case lessons are more exact.** Two notes said “a pool without ranges” where they meant Uniswap v2. Not every pool without ranges adds its fees to the pool, and not every one holds equal values of both tokens. Lesson 3’s feedback for “It falls further behind” said the claim does not move with ETH. Its fees hold 0.000025 WETH, so the fall cost them a tenth of a cent, against $0.64 for holding. The feedback now says so.

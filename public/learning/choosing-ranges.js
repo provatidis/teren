@@ -1,5 +1,9 @@
 import { fmt, usd } from '../lib/format.js';
 import { rangeHash } from '../lib/range-links.js';
+import { widthFlowHash } from '../lib/width-flow-links.js';
+import { arrivalQuery } from '../lib/lesson-arrival.js';
+import { DEFAULT_WIDTHS } from '../models/range-width.js';
+import { DEFAULT_FEE_FLOW } from '../models/range-fee-flow-v2.js';
 import { managementCase } from '../models/range-decisions.js';
 
 export const MANAGEMENT_CHAPTER = 'Choosing and managing a range';
@@ -79,8 +83,9 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       `The ${times} is a ratio between these two claims. How many dollars either one earns depends on the trading and on everyone else’s liquidity, and this lesson does not estimate it.`,
       'Each range needs its own amounts of ETH and USDC, so equal budgets do not start with the same tokens. Each claim is compared with holding the tokens it started with.',
       'These are calculated examples at chosen prices, not a price history or a backtest. The model leaves out ticks.',
+      'In one recorded week, the narrower of two real ranges in the same pool earned more dollars in fees and less for each dollar put in. It was inside its range for 40 hours of the seven days. The two started with different token mixes, so the record does not isolate width.',
     ],
-    sources: [ranges, fees],
+    sources: [ranges, fees, { title: 'Teren: two real ranges over the same week', url: 'https://teren.sh/liquidity.html#fee-comparison' }],
   },
   {
     id: 'fee-tiers', short: 'Fee tiers and APR', title: 'Does a higher fee pay you more?',
@@ -216,6 +221,12 @@ export function managementAnswerEvidence(id) {
       { href: lab(width.moved.narrow), text: `Open the narrow claim at ${rise} in the lab ↗` },
       { href: lab(width.moved.wide), text: `Open the wider claim at ${rise} in the lab ↗` },
     ],
+  };
+  // Follow the fees with ETH at the starting price, so both of its ranges earn. The lab says how its case differs.
+  if (id === 'fee-tiers') return {
+    title: 'Look closer',
+    explore: [{ href: 'liquidity.html' + arrivalQuery('fee-tiers') + widthFlowHash({ ...DEFAULT_WIDTHS, futurePrice: DEFAULT_WIDTHS.initialPrice }, { ...DEFAULT_FEE_FLOW, enabled: true }),
+      text: 'Double the other liquidity in the lab ↗' }],
   };
   if (id !== 'range-management') return null;
   const [move, sold, again, end] = rebalance.path.map(step => step.price);

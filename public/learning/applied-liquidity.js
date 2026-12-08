@@ -2,7 +2,8 @@ import { fmt, usd } from '../lib/format.js';
 import { rangeHash } from '../lib/range-links.js';
 import { periodPointView, periodIntervalView } from '../lib/period-presentation.js';
 import { positionScenario } from '../data/position-snapshot.js';
-import { REPLAY_CASES } from '../data/replay-cases.js';
+import { replayHash } from '../data/replay-cases.js';
+import { arrivalQuery } from '../lib/lesson-arrival.js';
 import { calculateRange } from '../models/cl-range-v1.js';
 
 export const APPLIED_CHAPTER = 'Two real liquidity positions';
@@ -46,17 +47,20 @@ function record(period, id) {
   const views = period.points.map((_, index) => periodPointView(period, index));
   const first = views[0], last = views.at(-1), start = first.point.snapshot, end = last.point.snapshot;
   matches(views.every(view => view.point.snapshot.position.liquidity === start.position.liquidity));
-  const lab = () => { try { return 'liquidity.html' + rangeHash(positionScenario(start)); } catch { return null; } };
+  // The claim's range in the lab, at the first check's price. query: the marker for a lesson that hands a question over.
+  const lab = (query = '') => { try { return 'liquidity.html' + query + rangeHash(positionScenario(start)); } catch { return null; } };
   return {
     lesson, views, first, last, start, end, lab,
     number: '#' + start.tokenId,
     range: usd(first.range.lowerPrice) + ' to ' + usd(first.range.upperPrice),
     source: 'Uniswap v3 position #' + start.tokenId + ' · Ethereum WETH/USDC ' + fmt(start.position.fee / 10000, 2) + '% · ' + views.length + ' checks over '
       + span(last.durationSeconds) + ' · blocks ' + start.block.number + '–' + end.block.number,
-    inspect: 'liquidity.html' + REPLAY_CASES.find(item => item.id === lesson.caseId).hash,
+    // The same record in Inspect. A lesson names the check it is about; without one the replay opens at its last.
+    inspect: check => 'liquidity.html' + replayHash(lesson.caseId, check),
   };
 }
-const links = (lab, labText, inspect) => [...(lab ? [{ text: labText + ' ↗', href: lab }] : []), { text: 'Inspect the recorded position ↗', href: inspect }];
+// The lab's recorded snapshot of the first claim. It is taken at the record's last block, so it holds every fee waiting there.
+const FEES_SNAPSHOT = { block: '26168941', href: 'liquidity.html#example=position-fees' };
 
 // Lesson 1: a claim that stays inside its range, and where its fees are.
 function feesLesson(period) {
@@ -64,7 +68,7 @@ function feesLesson(period) {
   const [, second, third, fourth] = views;
   const total = minutes(last.durationSeconds), before = r.start.fees;
   matches(last.secondsInRange === last.durationSeconds && second.earned0 + second.earned1 + third.earned0 + third.earned1 === 0n
-    && fourth.feesUSD > 0 && fourth.feesUSD < last.feesUSD);
+    && fourth.feesUSD > 0 && fourth.feesUSD < last.feesUSD && r.end.block.number === FEES_SNAPSHOT.block);
   const claim = view => fmt(weth(view.principal.amount1), 4) + ' WETH + ' + fmt(usdc(view.principal.amount0), 2) + ' USDC';
   const feeTokens = (zero, one, join) => fmt(usdc(zero), 4) + ' USDC ' + join + ' ' + fmt(weth(one), 6) + ' WETH';
   const earned = usd(last.feesUSD), checks = word(views.length);
@@ -111,7 +115,10 @@ function feesLesson(period) {
     },
     hint: 'What sets a claim’s share of a swap’s fee: its liquidity, or the fees it has already earned?',
     accomplishment: 'You saw a real claim’s fees wait beside it, in tokens, until someone collects them.',
-    answer: { title: 'Look closer', links: links(r.lab(), 'Open this range in the lab', r.inspect) },
+    answer: { title: 'Look closer', links: [
+      { text: 'See all the fees waiting at the last check ↗', href: FEES_SNAPSHOT.href },
+      { text: 'See when the fees were earned ↗', href: r.inspect() },
+    ] },
     deeper: [
       `The fees are counted in tokens. Their dollar value moves with ETH: the ${fmt(weth(last.earned1), 6)} WETH is worth ${usd(weth(last.earned1) * last.price)} at ${usd(last.price)}.`,
       `Against holding its starting tokens this claim ended ${usd(-last.principalGapUSD)} behind before fees and ${usd(last.gapUSD)} ahead with them, before costs. Lesson 3 makes that comparison on the other claim.`,
@@ -181,7 +188,10 @@ function tokensLesson(period) {
     },
     hint: 'As ETH rises through a range, which token does the claim give up?',
     accomplishment: 'You saw the price’s place in a range set what a real claim holds.',
-    answer: { title: 'Look closer', links: links('liquidity.html' + rangeHash(order), 'Try an ETH-only range in the lab', r.inspect) },
+    answer: { title: 'Look closer', links: [
+      { text: 'Try an ETH-only range in the lab ↗', href: 'liquidity.html' + rangeHash(order) },
+      { text: 'Inspect the tokens at the first check ↗', href: r.inspect(1) },
+    ] },
     deeper: ['The record starts at its first check. It does not show when the claim was opened, or why its range was placed here.'],
     sources: [rangeOrders, ranges, ...evidence],
   };
@@ -208,6 +218,8 @@ function holdingLesson(period) {
   const fall = { investment: first.principalUSD, initialPrice: first.price, futurePrice: first.price * .9, lowerPrice: first.range.lowerPrice, upperPrice: first.range.upperPrice, fees: 0, fullRangeFees: 0 };
   const fallen = calculateRange(fall), nearly = Math.ceil(last.secondsInRange / 3600);
   matches(nearly * 3600 - last.secondsInRange < 600);
+  // The lab opens this range at the first check's price and asks for the same 10% fall.
+  const tryFall = r.lab(arrivalQuery('period-vs-holding'));
   const tiles = view => [
     ['Holding', usd(view.holdingUSD), `${startTokens} in a wallet`],
     ['The claim with its fees', usd(view.lpUSD), `${held(view)} + ${usd(view.feesUSD)} of fees`],
@@ -254,7 +266,10 @@ function holdingLesson(period) {
       figure: { kind: 'chart', start: EIGHTH, tiles, marked: [EIGHTH, NINTH],
         note: `At the eighth and ninth checks ETH was above the range both times. In between, the claim spent ${minutes(next.secondsInRange)} minutes ${next.secondsInRange % 60} seconds inside it and earned ${usd(next.feesUSD)}. ETH ended ${usd(ninth.price - eighth.price)} higher, and that put holding a cent ahead again. The line between two dots is not the price’s path.` },
       closing: `Over the whole ${whole} hours the claim ends ${usd(-last.principalGapUSD)} behind holding before fees. Its fees are ${usd(last.feesUSD)}, so it ends ${usd(last.gapUSD)} ahead, before costs. ${capital(word(cents))} cents of costs would have put it behind. The record holds no costs, so what the owner paid is not known.`,
-      links: links(r.lab(), 'Open this range in the lab', r.inspect),
+      links: [
+        { text: 'Inspect the step from the seventh check to the eighth ↗', href: r.inspect(EIGHTH + 1) },
+        ...(tryFall ? [{ text: 'What if ETH had fallen 10%? Try it in the lab ↗', href: tryFall }] : []),
+      ],
     },
     deeper: [
       `If ETH rises from ${usd(last.price)} the lead shrinks again. Holding has ${r.startWeth} WETH, and the claim’s only WETH is ${fmt(weth(last.earned1), 6)} of fees.`,

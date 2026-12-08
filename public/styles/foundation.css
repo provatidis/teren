@@ -87,6 +87,9 @@ h3{font-size:14px; margin:0 0 5px}
 .sandbox-prompt,.lab-prompt{margin:0 0 18px}
 .sandbox-prompt:focus,.lab-prompt:focus{outline:none}
 .lab-prompt{scroll-margin-top:calc(var(--lab-tabs-height, 0px) + 12px)}
+.model-details>.lab-prompt{margin-top:14px}
+.lab-prompt-more{display:block; margin-top:8px}
+.lab-prompt-more:empty{display:none}
 .learn-note.from-lesson{padding:12px 14px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); color:var(--text)}
 .sandbox-prompt-blocked{display:block; margin-top:6px; color:var(--muted)}
 .sandbox-prompt-blocked:empty{display:none}
