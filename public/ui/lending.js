@@ -3,12 +3,13 @@ import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { LOAN_MODEL, LOAN_DEFAULTS, LOAN_LIMITS, calculateLoan, validateLoan, upgradeLoan } from '../models/collateral-loan-v2.js';
 import { readLoanDraft, saveLoanDraft, readLiquidationDraft, saveLiquidationDraft } from '../data/lending-state.js';
 import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation, singleLiquidation, interestReference, healthPriceCurve } from '../models/loan-explanations.js';
-import { isLendingLessonExample, loanHash, readLoanHash } from '../lib/lending-links.js';
+import { isLendingLessonExample, loanHash, readLoanHash, lendingPrompt } from '../lib/lending-links.js';
+import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { healthLabel, loanStatus, boundaryDistance, loanMoney as usd } from '../lib/lending-presentation.js';
 import { signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
 
-export function initLending() {
+export function initLending({ arrival } = {}) {
   const $ = id => document.getElementById(id);
   const stored = readLoanDraft();
   let current;
@@ -242,6 +243,20 @@ export function initLending() {
     : 'Working setup kept in this tab. Copy a link to keep or share it.';
   restoreLocation();
   if (matchMedia('(max-width: 750px)').matches) $('loan-setup').open = false;
+  // A lesson's link names the part of the lab its subject is on. Its answer links also bring a
+  // question, shown beside the control it names. The page lands there once.
+  const leaveLesson = () => { $('loan-lesson-prompt').hidden = true; };
+  if (arrival?.lab === 'loan' && isLendingLessonExample() && readLoanHash(location.hash).status === 'ready') {
+    const section = id => $(id).closest('section');
+    const places = { price: section('loan-conditions-title'), loan: $('loan-borrow').closest('.scenario-field'), time: $('loan-accrual'),
+      health: $('loan-risk'), balances: section('loan-balances-title'), responses: section('loan-responses-title') };
+    const beside = { price: document.querySelector('#lending-experiment .loan-condition-fields'), loan: places.loan,
+      time: document.querySelector('#loan-accrual .loan-accrual-control'), responses: $('loan-budget').closest('.scenario-field') }[arrival.place];
+    const prompt = lendingPrompt(arrival.ask);
+    if (arrival.place === 'loan') $('loan-setup').open = true;
+    if (prompt && beside) showLessonPrompt($('loan-lesson-prompt'), prompt, beside);
+    else landOnLessonPlace(places[arrival.place]);
+  }
   for (const key of keys) $('loan-' + key).addEventListener('input', () => render(true));
   for (const key of liquidationKeys) $('liquidation-' + key).addEventListener('input', () => render(true));
   $('loan-collateralEnabled').addEventListener('change', () => render(true));
@@ -263,6 +278,7 @@ export function initLending() {
     $('loan-risk').scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   $('loan-reset').addEventListener('click', () => {
+    leaveLesson();
     writeInputs(LOAN_DEFAULTS);
     writeLiquidation(LIQUIDATION_DEFAULTS);
     render(true);
@@ -284,7 +300,7 @@ export function initLending() {
       $('loan-share-url').focus(); $('loan-share-url').select();
     }
   });
-  window.addEventListener('hashchange', restoreLocation);
+  window.addEventListener('hashchange', () => { leaveLesson(); restoreLocation(); });
   return {
     restoreLocation,
     getExperimentDraft() {

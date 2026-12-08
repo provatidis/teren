@@ -64,6 +64,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
       const url = new URL(href);
       assert.equal(url.searchParams.get('from'), 'lesson');
       assert.equal(url.searchParams.get('show'), 'liquidation');
+      assert.equal(url.searchParams.get('ask'), 'bonus', 'The link brings the lesson’s question about the bonus');
       assert.equal(await evaluate(`document.getElementById('${id}').target`), '_blank');
       const shared = readLSTHash(url.hash);
       assert.equal(shared.view, 'hold');
@@ -163,7 +164,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
         await navigate(href);
         assert.equal(await visible('lst-hold'), true);
         assert.equal(await evaluate("document.getElementById('lst-liquidation').open"), true);
-        assert.equal(await evaluate('document.activeElement.id'), 'lst-liquidation-summary');
+        assert.equal(await evaluate('document.activeElement.id'), 'lst-lesson-prompt', 'The page lands on the lesson’s question, above the panel’s two fields');
         assert.equal(await visible('lst-liquidation-results'), true);
         assert.equal(await evaluate("document.getElementById('lst-bonus').value"), String(bonus));
         assert.equal(await evaluate("document.getElementById('lst-repayPercent').value"), '50');

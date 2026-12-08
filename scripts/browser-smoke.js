@@ -4,6 +4,7 @@ import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
+import { checkLendingArrivals } from './browser/lending-arrival-checks.js';
 import { checkLendingShareLinks } from './browser/lending-share-checks.js';
 import { checkFeeFlow } from './browser/fee-flow-checks.js';
 import { checkLSTLoops } from './browser/lst-loop-checks.js';
@@ -242,6 +243,7 @@ try {
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lending-links') {
     await checkLendingLessonHandoffs({ evaluate, navigate, reload, fill, click, text, call, base });
     await checkLendingShareLinks({ evaluate, click, fill, navigate, base });
+    await checkLendingArrivals({ evaluate, navigate, reload, fill, click, text, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Lending lesson handoffs or copied links');
     if (process.env.BROWSER_CHECKS === 'lending-links') return;
   }

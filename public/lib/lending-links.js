@@ -1,15 +1,61 @@
 import { loanModel, loanModelForInput } from '../models/loan-models.js';
 import { LIQUIDATION_MODEL, LIQUIDATION_LIMITS, validateLiquidation } from '../models/loan-explanations.js';
+import { LEARNING_ROUTES } from './entry-links.js';
 
 export function isLendingLessonExample() {
   return new URLSearchParams(location.search).get('from') === 'lesson';
 }
 
-// A lesson link can name the part of the lab its question is about, so the
-// reader arrives there. Anything else opens the lab at the top as before.
-export function lessonLanding(search = location.search) {
+// A lesson link can name the part of a lab its subject is on ("show"), and the
+// lesson whose question belongs there ("ask"). Both are read once and leave the
+// address. "from=lesson" stays for as long as the reader is in that example:
+// it is what keeps a lesson example from overwriting their own saved setup.
+const PLACES = {
+  loan: ['price', 'loan', 'time', 'health', 'balances', 'responses'],
+  loop: ['outcome', 'unwind'],
+  lst: ['discount', 'liquidation'],
+};
+// Each question a lesson hands over: the place it belongs to and the lab's own words for it.
+const ASKS = {
+  supply: { place: 'price', route: 'lending.html#lesson=supply',
+    copy: 'Lower ETH’s price again, then open Full result. What happened to your 5.1 ETH, and to its dollar value?' },
+  borrow: { place: 'loan', route: 'lending.html#lesson=borrow',
+    copy: 'Keep ETH at $1,800. Borrow less in your starting loan. What happens to the health factor?' },
+  conditions: { place: 'time', route: 'lending.html#lesson=conditions',
+    copy: 'Move the time from the start to one year. ETH’s price stays fixed and the debt grows. The health factor rises too. Which side grew faster?' },
+  respond: { place: 'responses', route: 'lending.html#lesson=respond',
+    copy: 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?' },
+  unwind: { place: 'unwind', route: 'lending.html#loop-lesson=unwind',
+    copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.' },
+  discount: { place: 'discount', route: 'lending.html#lst-lesson=discount',
+    copy: 'At a 10% discount the health factor is already below 1. Lower the market discount. Where does the loan move back above the liquidation boundary?' },
+  bonus: { place: 'liquidation', route: 'lending.html#lst-lesson=discount',
+    copy: 'Keep the debt repaid at 50%. Raise the liquidation bonus. Does more debt get repaid, or is more wstETH removed?' },
+};
+const labOf = place => Object.keys(PLACES).find(lab => PLACES[lab].includes(place)) || null;
+
+// The address a lesson's link opens: the lab page, where to land, and whose question to show.
+export function lessonLabPath(place, ask) {
+  if (place !== undefined && !labOf(place)) throw new RangeError('Choose a place in a lending lab.');
+  if (ask !== undefined && (!Object.hasOwn(ASKS, ask) || ASKS[ask].place !== place)) throw new RangeError('That question belongs to another place.');
+  return 'lending.html?from=lesson' + (place ? '&show=' + place : '') + (ask ? '&ask=' + ask : '');
+}
+
+// What a lesson's link asks of the lab. search: what is left of the address once it is read.
+export function readLessonArrival(search = location.search) {
   const params = new URLSearchParams(search);
-  return params.get('from') === 'lesson' && params.get('show') === 'unwind' ? 'unwind' : null;
+  const one = key => params.getAll(key).length === 1 ? params.get(key) : null;
+  const marked = params.has('show') || params.has('ask');
+  const place = one('from') === 'lesson' && labOf(one('show')) ? one('show') : null;
+  const ask = place && Object.hasOwn(ASKS, one('ask') ?? '') && ASKS[one('ask')].place === place ? one('ask') : null;
+  params.delete('show'); params.delete('ask');
+  const rest = params.toString();
+  return { lab: place ? labOf(place) : null, place, ask, marked, search: rest ? '?' + rest : '' };
+}
+
+// The line a lab shows beside the control a lesson's question names, headed by the lesson's name.
+export function lendingPrompt(ask) {
+  return Object.hasOwn(ASKS, ask ?? '') ? { label: 'From ' + LEARNING_ROUTES[ASKS[ask].route] + ':', copy: ASKS[ask].copy } : null;
 }
 
 export function loanHash(input, liquidation) {

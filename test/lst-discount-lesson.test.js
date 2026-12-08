@@ -44,7 +44,8 @@ test('each scene hands off its exact model input to Hold and stress as an indepe
   for (const { href, input } of Object.values(stages)) {
     const url = new URL(href, 'https://teren.sh/');
     assert.equal(url.pathname, '/lending.html');
-    assert.equal(url.search, '?from=lesson');
+    // Each stage's link lands on the market discount and brings no question.
+    assert.equal(url.search, '?from=lesson&show=discount');
     assert.deepEqual(readLSTHash(url.hash), { status: 'ready', input, view: 'hold' });
   }
 });
@@ -90,10 +91,10 @@ test('the liquidation panel’s lab link opens the lesson’s assumptions in the
   const url = new URL(withBonus.href, 'https://teren.sh/');
   assert.equal(url.pathname, '/lending.html');
   assert.equal(url.searchParams.get('from'), 'lesson');
-  assert.equal(url.searchParams.get('show'), 'liquidation');
+  assert.equal(url.searchParams.get('show'), 'liquidation'); assert.equal(url.searchParams.get('ask'), 'bonus');
   assert.deepEqual(readLSTHash(url.hash), { status: 'ready', input: withBonus.input, view: 'hold' });
   // The zero-bonus case is told in one sentence. The lab is where the bonus is changed.
-  assert.equal(new URL(zeroBonus.href, 'https://teren.sh/').searchParams.get('show'), null);
+  assert.equal(new URL(zeroBonus.href, 'https://teren.sh/').search, '?from=lesson&show=discount');
 });
 
 const lesson = LST_DISCOUNT_LESSON;
@@ -177,7 +178,8 @@ test('after the answer: the market-price loan opens in the lab, and one liquidat
   const { stages: { market }, liquidations: { withBonus, zeroBonus } } = lstDiscountCase();
   const evidence = lesson.answerEvidence();
   assert.deepEqual([evidence.title, evidence.note, evidence.explore.text], ['See it in the lab', 'Opens this loan at the market-price lender.', 'Open the market-price loan in the lab ↗']);
-  assert.equal(evidence.explore.href, market.href);
+  // The same loan as the market stage, with the lesson's question beside the market discount.
+  assert.equal(evidence.explore.href, market.href.replace('&show=discount', '&show=discount&ask=discount'));
   const panel = lesson.liquidation, event = withBonus.result.liquidation;
   assert.equal(panel.intro, 'A liquidator repays 50% of your debt for a 3% bonus. The market and this lender both value each wstETH at 1.125 WETH.');
   assert.deepEqual(panel.transfers, [['The liquidator pays the lender', '1.875 WETH'], ['The liquidator takes from your collateral', '1.7167 wstETH']]);

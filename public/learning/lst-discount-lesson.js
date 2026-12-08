@@ -1,4 +1,5 @@
 import { lstHash } from '../lib/lst-links.js';
+import { lessonLabPath } from '../lib/lending-links.js';
 import { fmt, formatTokenQuantity } from '../lib/format.js';
 import { LST_DEFAULTS, calculateLST } from '../models/lst-loop-v2.js';
 
@@ -11,13 +12,14 @@ const startingInput = {
   exitAvailable: true, exitMode: 'weth', repayPercent: 50, bonus: 3,
 };
 
-const labPath = 'lending.html?from=lesson';
+// Each stage's link lands on the market discount, where the health factor and the lender's rule sit.
 function stage(input) {
-  return { input, result: calculateLST(input), href: labPath + lstHash(input, 'hold') };
+  return { input, result: calculateLST(input), href: lessonLabPath('discount') + lstHash(input, 'hold') };
 }
 
+// One liquidation, with the lesson's question about the bonus beside its two fields.
 function liquidationView(scenario) {
-  return { ...scenario, href: labPath + '&show=liquidation' + lstHash(scenario.input, 'hold') };
+  return { ...scenario, href: lessonLabPath('liquidation', 'bonus') + lstHash(scenario.input, 'hold') };
 }
 
 const start = stage(startingInput);
@@ -107,7 +109,7 @@ export const LST_DISCOUNT_LESSON = {
   answerEvidence: () => ({
     title: 'See it in the lab',
     note: 'Opens this loan at the market-price lender.',
-    explore: { href: market.href, text: 'Open the market-price loan in the lab ↗' },
+    explore: { href: lessonLabPath('discount', 'discount') + lstHash(market.input, 'hold'), text: 'Open the market-price loan in the lab ↗' },
   }),
   // Optional, after the lesson is done: one liquidation at the second lender.
   liquidation: {

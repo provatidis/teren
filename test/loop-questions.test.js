@@ -4,7 +4,7 @@ import { loopCase, checkLoopUnderstanding, exposureByStep, outrightHolderCase, l
 import { LOOP_LESSONS } from '../public/learning/borrowing-loops.js';
 import { LOOP_DEFAULTS, calculateLoop } from '../public/models/borrowing-loop-v1.js';
 import { readLoopHash } from '../public/lib/loop-links.js';
-import { lessonLanding } from '../public/lib/lending-links.js';
+import { readLessonArrival } from '../public/lib/lending-links.js';
 import { formatTokenQuantity as fmt } from '../public/lib/format.js';
 
 const close = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) < tolerance, actual + ' is not ' + expected);
@@ -128,12 +128,13 @@ test('lesson 3’s lab link opens the lower-price loop on its unwind', () => {
   assert.equal(evidence.note, 'Opens the same loop at $1,500, on its unwind walkthrough. To try another price, change it under “Change conditions”, further up that page.');
   const link = new URL(evidence.explore.href, 'https://teren.sh/lending.html');
   assert.equal(link.pathname, '/lending.html');
-  assert.equal(lessonLanding(link.search), 'unwind');
+  // It lands on the walkthrough with the lesson's question above it. "from=lesson" stays in the address.
+  assert.deepEqual(readLessonArrival(link.search), { lab: 'loop', place: 'unwind', ask: 'unwind', marked: true, search: '?from=lesson' });
   const shared = readLoopHash(link.hash);
   assert.equal(shared.status, 'ready');
   assert.deepEqual(shared.input, { ...LOOP_DEFAULTS, rounds: 3, future: 1500 });
   // Only a lesson link can ask for a landing, and only for a part the lab has.
-  for (const search of ['', '?show=unwind', '?from=lesson', '?from=lesson&show=build', '?from=saved&show=unwind']) assert.equal(lessonLanding(search), null, search);
+  for (const search of ['', '?show=unwind', '?from=lesson', '?from=lesson&show=build', '?from=saved&show=unwind']) assert.equal(readLessonArrival(search).place, null, search);
   // The other two lessons need no panel under their answer.
   for (const id of ['build', 'stress']) assert.equal(lesson(id).answerEvidence, undefined);
   for (const item of LOOP_LESSONS) assert.equal(item.applicationEvidence, undefined, 'No figure above a question shows its answer.');

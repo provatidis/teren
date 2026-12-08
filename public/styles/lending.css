@@ -201,3 +201,14 @@
   .loan-setup, .loan-conditions { padding: 16px; }
   .loan-condition-fields { margin-top: 14px; }
 }
+/* A lesson's question, shown beside the control it names, and the places a lesson's link lands on.
+   Both stop clear of the result bar that stays in view on a phone. */
+#lending-experiment .lab-prompt, #lending-loops .lab-prompt, #lending-lst .lab-prompt { scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 20px); }
+#lending-experiment .lab-prompt, #lending-loops .lab-prompt, #lending-lst .lab-prompt { font-size: 14px; line-height: 1.7; }
+#loan-accrual, .loan-balances, .loan-responses, .loan-conditions { scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 20px); }
+#loan-accrual .lab-prompt { margin-top: 12px; }
+.lst-fields .lab-prompt, .loan-fields .lab-prompt { grid-column: 1 / -1; }
+#lending-lst .lst-slider-field, #lst-liquidation-summary { scroll-margin-top: 20px; }
+:is(.loan-balances, .loan-responses, .loan-conditions):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+:is(#loan-accrual, #lending-lst .lst-slider-field, #loan-setup .scenario-field):focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
+#lst-rate-summary + .lst-slider-field { margin-top: 18px; }

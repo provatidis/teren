@@ -7,6 +7,7 @@ import { initProgressReset } from './ui/progress-reset.js';
 import { initBorrowingLoops } from './ui/borrowing-loops.js';
 import { initLoopLiquidation } from './ui/loop-liquidation.js';
 import { initLSTLoops } from './ui/lst-loops.js';
+import { initLendingArrival } from './ui/lending-arrival.js';
 import { readLSTHash } from './lib/lst-links.js';
 import { lendingLessonFromHash } from './lib/lending-links.js';
 import { loopLessonFromHash, readLoopHash } from './lib/loop-links.js';
@@ -14,9 +15,11 @@ import { focusInitialLesson } from './lib/learning-elements.js';
 
 initPageAccess();
 initMotion();
-const loanLab = initLending();
-const loopLab = initBorrowingLoops({ initLiquidation: initLoopLiquidation });
-const lstLab = initLSTLoops();
+// A lesson's link says where to land and whose question to show. Read it once, before the labs draw.
+const arrival = initLendingArrival();
+const loanLab = initLending({ arrival });
+const loopLab = initBorrowingLoops({ initLiquidation: initLoopLiquidation, arrival });
+const lstLab = initLSTLoops({ arrival });
 const learning = initLendingLearning();
 initProgressReset();
 let lastExperimentView = null;

@@ -41,7 +41,8 @@ export async function checkLendingShareLinks({ evaluate, click, fill, navigate, 
       const fallback = await evaluate(`document.getElementById('${lab}-share-url').value`);
       assert.equal(await evaluate('document.activeElement.id'), lab + '-share-url');
       assert.equal(fallback, expected, lab + ' offers the same clean link for manual copying');
-      assert.equal(await evaluate('location.search'), lesson, 'Sharing leaves the current tab in its original context');
+      // The landing place left the address on arrival. Referral tags and the lesson marker are still there after sharing.
+      assert.equal(await evaluate('location.search'), referral + '&from=lesson', 'Sharing leaves the current tab in its original context');
       await navigate(fallback);
       assert.equal(await evaluate(`document.getElementById('${daysField}').value`), '37');
     }

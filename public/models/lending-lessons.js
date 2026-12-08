@@ -15,6 +15,8 @@ const answers = {
 };
 // The further fall each question after the figure asks about, as a share of the price.
 export const SUPPLY_PRICE_FALL = .5, MAXIMUM_PRICE_FALL = .1, RESPONSE_PRICE_FALL = .1;
+// The yearly rates in the third lesson's question: the supplied ETH grows faster than the debt.
+export const BOTH_SIDES_RATES = Object.freeze({ supplyAPR: 3, borrowAPR: 2 });
 
 export function lendingCase(id) {
   if (!Object.hasOwn(cases, id)) throw new RangeError('Choose a lending lesson.');
@@ -22,6 +24,7 @@ export function lendingCase(id) {
   const example = { input, result: calculateLoan(input), prediction: answers[id].prediction };
   if (id === 'supply') example.application = collateralWithoutDebtCase(input);
   if (id === 'borrow') example.application = maximumBorrowingCase(input);
+  if (id === 'conditions') example.application = interestOnBothSidesCase(input);
   if (id === 'respond') example.application = furtherFallCase(example.result);
   return example;
 }
@@ -32,6 +35,13 @@ export function collateralWithoutDebtCase(input) {
   const applicationInput = { ...input, collateralEnabled: true, future: input.start * (1 - SUPPLY_PRICE_FALL) };
   const result = calculateLoan(applicationInput);
   return { input: applicationInput, result, valueBefore: result.end.collateralTokens * input.start };
+}
+
+// The original loan at the start, with interest on both sides. The reader moves the year;
+// year holds where it ends, with the supplied ETH grown faster than the debt.
+export function interestOnBothSidesCase(input) {
+  const applicationInput = { ...input, ...BOTH_SIDES_RATES, days: 0 };
+  return { input: applicationInput, result: calculateLoan(applicationInput), year: calculateLoan({ ...applicationInput, days: 365 }) };
 }
 
 // Keep the application separate from Observe's unchanged $5,000 loan: the most the
