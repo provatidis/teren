@@ -9,7 +9,7 @@ import { lendingCase, checkLendingUnderstanding } from '../models/lending-lesson
 import { loopCase, checkLoopUnderstanding } from '../models/loop-lessons.js';
 import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS } from '../data/lending-state.js';
 import { readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChapter, LOOP_QUESTION_REVISIONS } from '../data/loop-state.js';
-import { loanHash } from '../lib/lending-links.js';
+import { loanHash, lessonLabPath } from '../lib/lending-links.js';
 import { loopHash } from '../lib/loop-links.js';
 import { fmt, usd } from '../lib/format.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
@@ -162,7 +162,7 @@ export function initLendingLearning() {
       const prediction = createPredictionPrompt(predictionField, { selected: draft.prediction, feedback: predictionFeedbackElement, onShow: () => showResult(true) });
       if (discount) lessonScene = createLSTDiscountScene(example.stages, prediction, (href, label) => {
         $('lend-explore').href = href;
-        $('lend-explore').textContent = 'Explore this setup in Experiment ↗';
+        $('lend-explore').textContent = 'Open this setup in the lab ↗';
         $('lend-explore-note').textContent = 'Opens “' + label + '” in Hold & stress with the balances, prices and lender rule shown above.';
       });
       else if (stress) lessonScene = createLoopStressScene(example.input, prediction);
@@ -187,9 +187,10 @@ export function initLendingLearning() {
     }));
     learningSources($('lend-sources'), lesson.sources);
     if (!discount) {
-      $('lend-explore').href = 'lending.html?from=lesson' + course.hash(example.input);
-      $('lend-explore').textContent = 'Explore the question setup in Experiment ↗';
-      $('lend-explore-note').textContent = 'Opens the question’s starting balances and conditions in a separate tab. All rates and collateral rules are teaching assumptions.';
+      // The lesson's own setup, whatever the reader has moved in the figure. It lands on the part of the lab that shows it.
+      $('lend-explore').href = lessonLabPath(lesson.lab) + course.hash(example.input);
+      $('lend-explore').textContent = 'Open the lesson setup in the lab ↗';
+      $('lend-explore-note').textContent = 'Opens the lesson’s starting balances and conditions in a separate tab. All rates and collateral rules are teaching assumptions.';
     }
     const next = course.lessons[index + 1];
     $('lend-next').href = next ? course.route + next.id : chapter === 'essentials' ? '#loop-lesson=build' : course.experiment;

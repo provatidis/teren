@@ -1,5 +1,15 @@
 # Release history
 
+## 1.72.19 · 2026-12-09
+
+- **A lending lesson’s link lands on its subject in the lab.** The three lending labs are several phone screens long, and eleven of the thirteen lesson links opened them at the top. Each link now opens where the lesson’s subject is: the supplied ETH under “What time adds”, assets minus debt, the health factor, “Repay or add collateral?”, a loop compared with holding, the unwind walkthrough, or the wstETH lab’s market discount.
+- **Seven answer links bring one question, shown beside the control it names.** It is headed by the lesson’s name, written in the lab’s words and shown once. It goes when the reader resets or loads another case.
+- **“Supply and collateral” and “Prices, interest and time” gain an answer link.** The first opens its question’s own case: 5.1 ETH with collateral on, nothing borrowed and ETH at $1,000. The second opens its question’s loan at the start, with 3% on the supplied ETH and 2% on the debt, so the reader runs the year: the health factor goes from 1.60 to 1.62.
+- The first link in seven lessons reads “Open the lesson setup in the lab”. It opens the lesson’s own setup whatever has been moved in the figure, which “Explore the question setup in Experiment” did not say. The wstETH lesson’s link follows the stage on screen and reads “Open this setup in the lab”.
+- The landing place and the question leave the address once read. `from=lesson` stays, because it is what keeps a lesson example from overwriting the reader’s own saved loan, loop or wstETH setup. A browser check holds that in place in all three labs.
+- On a phone, the unwind link’s first button no longer fits on the screen the reader lands on: the lesson’s question takes that room, above the walkthrough’s heading.
+- The wstETH lab has space above the label “Market discount vs conversion value”.
+
 ## 1.72.18 · 2026-12-08
 
 - **A recorded lesson’s Inspect link opens at the check the lesson is about.** “What the claim holds” opens the replay at the first check. “Compare with holding” opens it at the eighth, where the panel beside the result shows the step from the seventh: no time inside the range and no fee tokens added. The replay used to open at its last check for every link.

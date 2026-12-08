@@ -1,4 +1,5 @@
 import { loopHash } from '../lib/loop-links.js';
+import { lessonLabPath } from '../lib/lending-links.js';
 
 const borrowing = { title: 'Aave: borrowing and debt', url: 'https://aave.com/help/borrowing/borrow-tokens' };
 const health = { title: 'Aave: health factor and liquidations', url: 'https://aave.com/help/borrowing/liquidations' };
@@ -9,7 +10,7 @@ const withdrawal = { title: 'Aave: withdrawing supplied tokens', url: 'https://a
 // What a lesson says before that second question leaves its answer to the reader.
 export const LOOP_LESSONS = [
   {
-    id: 'build', short: 'Build one loop', title: 'More ETH, with more debt beside it',
+    id: 'build', lab: 'outcome', short: 'Build one loop', title: 'More ETH, with more debt beside it',
     intro: 'Use a loan to buy more ETH, then supply that ETH to back the loan. Follow one round below. Assets minus debt means the value of what you own after subtracting what you owe.',
     question: 'You borrow 5,000 USDC, buy 2.5 ETH with it and supply that ETH. ETH’s price has not moved. What happens to your assets minus debt?',
     finding: 'It stays the same: $10,000. You now have 7.5 ETH supplied, worth $15,000, and you owe 5,000 USDC.',
@@ -41,7 +42,7 @@ export const LOOP_LESSONS = [
     sources: [borrowing, health],
   },
   {
-    id: 'stress', short: 'Repeat and change conditions', title: 'The same starting money can carry more price exposure',
+    id: 'stress', lab: 'outcome', short: 'Repeat and change conditions', title: 'The same starting money can carry more price exposure',
     intro: 'Compare a loop with holding the original ETH. Both start with the same money. The loop owns more ETH and owes USDC.',
     question: 'ETH falls by a quarter, to $1,500. Holding 5 ETH loses a quarter of its $10,000. How much of its $10,000 does the loop lose, with 9.375 ETH and 8,750 USDC of debt?',
     finding: 'About half: $4,687.50. Nearly twice the ETH takes nearly twice the loss, and the 8,750 USDC debt does not shrink. Holding loses $2,500.',
@@ -71,7 +72,7 @@ export const LOOP_LESSONS = [
     sources: [borrowing, health],
   },
   {
-    id: 'unwind', short: 'Explore unwinding', title: 'Collateral is not all available to sell at once',
+    id: 'unwind', lab: 'unwind', short: 'Explore unwinding', title: 'Collateral is not all available to sell at once',
     intro: 'Your ETH is in the pool and your wallet is empty. The loan has to be repaid in USDC.',
     question: 'Selling about 4.4 ETH would raise enough USDC to repay the whole debt. The loan lets less than that leave: this walkthrough withdraws 3.70 ETH first. After you sell it, what lets you withdraw more?',
     finding: 'Repaying. The sale brings 7,378 USDC, and paying it in cuts the debt to 1,357 USDC. Less debt needs less ETH behind it, so a second withdrawal can follow and clear the rest.',
@@ -100,7 +101,7 @@ export const LOOP_LESSONS = [
     answerEvidence: ({ application }) => ({
       title: 'See it in the lab',
       note: 'Opens the same loop at $1,500, on its unwind walkthrough. To try another price, change it under “Change conditions”, further up that page.',
-      explore: { href: 'lending.html?from=lesson&show=unwind' + loopHash(application.input), text: 'Step through the unwind at $1,500 in the lab ↗' },
+      explore: { href: lessonLabPath('unwind', 'unwind') + loopHash(application.input), text: 'Step through the unwind at $1,500 in the lab ↗' },
     }),
     deeper: ['The preview withdraws at most 95% of the value available above health factor 1. It keeps the intermediate health factor above 1, sells at the selected price less the assumed swap loss, then repays. This 95% is a numerical teaching convention, not an Aave withdrawal parameter or a safety recommendation.', 'Some tools use a flash loan to repay first, release collateral, sell it and repay the flash loan in one transaction. The whole transaction must succeed or revert. This preview separates the actions so you can follow the balances; it does not simulate atomic execution.', 'It uses no flash loan or outside funds. It caps the illustration at 64 steps and never silently writes off unpaid debt. Gas, oracle changes, caps, liquidity limits, collateral-specific restrictions and competing liquidations are excluded.'],
     sources: [withdrawal, repayment, health, { title: 'Aave: atomic repayment with collateral', url: 'https://www.aave.com/docs/aave-v3/smart-contracts/swap-features' }],

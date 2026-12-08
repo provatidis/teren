@@ -114,8 +114,11 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
     assert.match(handoff, /loan=collateral-loan-v1/);
     assert.match(handoff, id === 'supply' ? /collateralEnabled=false/ : /borrow=5000/);
     assert.match(handoff, id === 'supply' ? /days=365/ : /days=0/);
-    assert.equal(await text('lend-explore'), 'Explore the question setup in Experiment ↗');
-    assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), id === 'supply');
+    assert.equal(await text('lend-explore'), 'Open the lesson setup in the lab ↗');
+    // Both lessons follow a checked answer with a lab link: the borrowing lesson’s price-room panel, and the supply lesson’s own case.
+    assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), false);
+    if (id === 'supply') assert.deepEqual(await evaluate("[document.querySelector('#lend-answer-evidence h4').textContent, document.querySelector('#lend-answer-evidence .learn-question-note').textContent, document.querySelector('#lend-answer-evidence .learn-explore').textContent]"),
+      ['See it in the lab', 'Opens the 5.1 ETH with collateral on, nothing borrowed and ETH at $1,000.', 'See the halved price in the lab ↗']);
     const evidence = await text('lend-answer-evidence');
     await click('loan-scene-next');
     assert.equal(await saved(), checked);

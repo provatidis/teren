@@ -2,9 +2,9 @@ import { LST_MODEL, LST_DEFAULTS, LST_KEYS, validateLST, calculateLST, upgradeLS
 import { LST_VIEWS, lstHash, readLSTHash } from '../lib/lst-links.js';
 import { readLSTDraft, saveLSTDraft } from '../data/lst-state.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
-import { isLendingLessonExample } from '../lib/lending-links.js';
+import { isLendingLessonExample, lendingPrompt } from '../lib/lending-links.js';
+import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
-import { focusInitialLesson as focusLessonDestination } from '../lib/learning-elements.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
@@ -14,11 +14,10 @@ import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
 
-export function initLSTLoops() {
+export function initLSTLoops({ arrival } = {}) {
   const $ = id => document.getElementById(id);
   const exactControls = { days: { unit: 'days', step: 1 }, discount: { unit: '% discount', step: 0.1 } };
   const inputField = key => $('lst-' + key + (Object.hasOwn(exactControls, key) ? '-input' : ''));
-  const entryParams = new URLSearchParams(location.search);
   const stored = readLSTDraft();
   let view = stored.view, current = null, firstInvalid = null, revision = 0;
   let comparison = null, comparisonError = null, showingComparison = false;
@@ -357,7 +356,9 @@ export function initLSTLoops() {
     for (let parent = field.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
     field.focus();
   });
+  const leaveLesson = () => { $('lst-lesson-prompt').hidden = true; };
   $('lst-reset').addEventListener('click', () => {
+    leaveLesson();
     view = 'build'; write(LST_DEFAULTS); writeComparison(); render(true, true);
     $('lst-view-build').focus({ preventScroll: true });
     $('lending-lst').scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -388,12 +389,21 @@ export function initLSTLoops() {
   if (stored.status === 'invalid') $('lst-storage').textContent = 'The saved working copy could not be read. Defaults are shown; the stored copy is unchanged until you edit.';
   else if (stored.status === 'unavailable') $('lst-storage').textContent = 'Browser saving is unavailable. Copy a link to keep your setup.';
   const initial = loadRoute();
-  if (isLendingLessonExample() && entryParams.get('show') === 'liquidation' && initial.view === 'hold' && current?.liquidation) {
-    $('lst-primary-details').open = true;
-    $('lst-liquidation').open = true;
-    focusLessonDestination('lst-liquidation-summary');
+  // A lesson's link names the part of the lab its subject is on: the market discount, with its
+  // health factor and the oracle line under it on the same screen, or one liquidation. Its answer
+  // links also bring a question, shown beside the control it names. The page lands there once.
+  if (arrival?.lab === 'lst' && isLendingLessonExample() && initial.status === 'ready' && initial.view === 'hold' && current) {
+    const prompt = lendingPrompt(arrival.ask), discount = $('lst-discount').closest('.lst-slider-field');
+    if (arrival.place === 'liquidation' && current.liquidation) {
+      $('lst-primary-details').open = true; $('lst-liquidation').open = true;
+      if (prompt) showLessonPrompt($('lst-lesson-prompt'), prompt, $('lst-liquidation').querySelector('.lst-fields'));
+      else landOnLessonPlace($('lst-liquidation-summary'));
+    } else if (arrival.place === 'discount') {
+      if (prompt) showLessonPrompt($('lst-lesson-prompt'), prompt, discount);
+      else landOnLessonPlace(discount);
+    }
   }
-  window.addEventListener('hashchange', loadRoute);
+  window.addEventListener('hashchange', () => { leaveLesson(); loadRoute(); });
   return {
     getExperimentDraft: () => current && !comparisonError ? { model: LST_MODEL, inputs: { ...current.input }, origin: null, ...(comparison ? { comparison: { ...comparison } } : {}) } : null,
     setExperiment(entry) { write(entry.inputs); writeComparison(entry.comparison); view = 'hold'; render(false, true); if (current && !comparisonError) persist(current.input); },

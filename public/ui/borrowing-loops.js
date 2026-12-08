@@ -1,5 +1,6 @@
 import { saveExperimentLocation } from '../data/experiment-location.js';
-import { isLendingLessonExample, lessonLanding } from '../lib/lending-links.js';
+import { isLendingLessonExample, lendingPrompt } from '../lib/lending-links.js';
+import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
 import { loopPriceDomain } from '../models/loop-risk.js';
@@ -14,7 +15,7 @@ import { fmt, compactUSD, formatTokenQuantity } from '../lib/format.js';
 const money = loopMoney;
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
 
-export function initBorrowingLoops({ initLiquidation }) {
+export function initBorrowingLoops({ initLiquidation, arrival }) {
   const $ = id => document.getElementById(id);
   const keys = [...Object.keys(LOOP_LIMITS), 'interestMode'];
   const stored = readLoopDraft();
@@ -316,18 +317,16 @@ export function initBorrowingLoops({ initLiquidation }) {
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
     : 'Working loop kept in this tab, separately from your single loan. Copy a link to keep or share it.';
   restore();
-  // A lesson about getting out opens the lab on the unwind walkthrough itself,
-  // open, with its first step on screen. The final balances sit above it.
+  // A lesson's link names the part of the lab its subject is on. A lesson about
+  // getting out opens the unwind walkthrough itself, open, with its first step on
+  // screen; its answer link also brings a question, shown above the walkthrough.
   // The landing happens once: a reload keeps the reader where they were.
-  if (lessonLanding() === 'unwind' && readLoopHash(location.hash).status === 'ready') {
-    $('loop-unwind-visual').open = true; refreshFlow('unwind');
-    const landed = new URL(location.href); landed.searchParams.delete('show');
-    history.replaceState(history.state, '', landed.pathname + landed.search + landed.hash);
-    requestAnimationFrame(() => {
-      const walkthrough = $('loop-unwind-visual-summary');
-      walkthrough.focus({ preventScroll: true });
-      walkthrough.scrollIntoView({ block: 'start', behavior: 'instant' });
-    });
+  const leaveLesson = () => { $('loop-lesson-prompt').hidden = true; };
+  if (arrival?.lab === 'loop' && isLendingLessonExample() && readLoopHash(location.hash).status === 'ready') {
+    const prompt = lendingPrompt(arrival.ask);
+    if (arrival.place === 'unwind') { $('loop-unwind-visual').open = true; refreshFlow('unwind'); }
+    if (prompt) showLessonPrompt($('loop-lesson-prompt'), prompt, $('loop-unwind-visual'));
+    else landOnLessonPlace(arrival.place === 'unwind' ? $('loop-unwind-visual-summary') : $('loop-outcome'));
   }
   for (const key of keys) $('loop-' + key).addEventListener(key === 'interestMode' ? 'change' : 'input', () => render(true));
   for (const [id, delta] of [['loop-round-down', -1], ['loop-round-up', 1]]) $(id).addEventListener('click', () => {
@@ -361,7 +360,7 @@ export function initBorrowingLoops({ initLiquidation }) {
     comparisonBorrowPercent = $('loop-reference-borrow').value.trim() === '' ? NaN : Number($('loop-reference-borrow').value);
     render(true);
   });
-  $('loop-reset').addEventListener('click', () => { comparisonRounds = null; comparisonBorrowPercent = null; liquidation.write(); write(LOOP_DEFAULTS); render(true); $('loop-share-status').textContent = 'Default loop restored.'; });
+  $('loop-reset').addEventListener('click', () => { leaveLesson(); comparisonRounds = null; comparisonBorrowPercent = null; liquidation.write(); write(LOOP_DEFAULTS); render(true); $('loop-share-status').textContent = 'Default loop restored.'; });
   $('loop-share').addEventListener('click', async () => {
     if (!current) return;
     const url = new URL(location.pathname, location.origin); url.hash = loopHash(current.input, comparisonRounds, comparisonBorrowPercent, liquidation.read());
@@ -377,7 +376,7 @@ export function initBorrowingLoops({ initLiquidation }) {
       $('loop-share-url').focus(); $('loop-share-url').select();
     }
   });
-  window.addEventListener('hashchange', restore);
+  window.addEventListener('hashchange', () => { leaveLesson(); restore(); });
   return {
     getExperimentDraft() {
       if (!current || $('loop-save').disabled) return null;
