@@ -6,16 +6,16 @@ import { dragRangeToMax } from './touch-range.js';
 
 export async function checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile }) {
   await navigate(base + 'lending.html#experiment');
-  const localKeys = ['degenerator-experiments-v1', 'teren-experiment-location-v1'];
-  const sessionKeys = ['teren-lending-draft-v1', 'teren-liquidation-draft-v1'];
+  const localKeys = ['degenerator-experiments-v1', 'teren-experiment-location-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1'];
+  const sessionKeys = [];
   const local = await evaluate(`${JSON.stringify(localKeys)}.map(k=>[k,localStorage.getItem(k)])`);
   const session = await evaluate(`${JSON.stringify(sessionKeys)}.map(k=>[k,sessionStorage.getItem(k)])`);
   const value = id => evaluate(`document.getElementById('${id}').value`);
   const hidden = id => evaluate(`document.getElementById('${id}').hidden`);
-  const draft = () => evaluate("sessionStorage.getItem('teren-lending-draft-v1')");
+  const draft = () => evaluate("localStorage.getItem('teren-lending-draft-v1')");
   try {
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
-    await evaluate("sessionStorage.removeItem('teren-lending-draft-v1')");
+    await evaluate("localStorage.removeItem('teren-lending-draft-v1')");
     await reload();
     assert.equal(await value('loan-interestMode'), 'compound');
     assert.equal(await text('loan-accrual-supply-total'), '5 ETH');
@@ -111,7 +111,7 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
     await navigate(base);
     assert.ok(await evaluate("!!document.querySelector('a[href*=\"collateral-loan-v2\"][href*=\"interestMode=compound\"]')"));
     await navigate(base + 'lending.html#experiment');
-    await evaluate(`sessionStorage.setItem('teren-lending-draft-v1',${JSON.stringify(JSON.stringify({ version: 1, input: old }))})`);
+    await evaluate(`localStorage.setItem('teren-lending-draft-v1',${JSON.stringify(JSON.stringify({ version: 1, input: old }))})`);
     await reload(); assert.equal(await value('loan-interestMode'), 'simple');
     assert.equal(await text('loan-debt-value'), '$5,250.00');
     console.log('PASS: old drafts and lesson links retain simple interest; v2 links, named saves, export, cross-topic reopening and Home preserve compounding');

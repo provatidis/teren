@@ -57,8 +57,8 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
   const result = () => evaluate(`Object.fromEntries(Array.from(document.querySelectorAll('#lst-liquidation-results dt'), label => [label.textContent, label.nextElementSibling.textContent]))`);
 
   await navigate(base + 'lending.html');
-  const localKeys = ['teren-experiment-location-v1', 'teren-learning-location-v1', 'teren-lending-learning-v1', 'teren-loop-learning-v1', 'teren-lst-learning-v1', 'teren-lst-loop-draft-v1'];
-  const sessionKeys = ['teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1', 'teren-lending-chapter-v1'];
+  const localKeys = ['teren-experiment-location-v1', 'teren-learning-location-v1', 'teren-lending-learning-v1', 'teren-loop-learning-v1', 'teren-lst-learning-v1', 'teren-lst-loop-draft-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1'];
+  const sessionKeys = ['teren-lending-chapter-v1'];
   const read = (storage, keys) => evaluate(`${JSON.stringify(keys)}.map(k => [k, ${storage}.getItem(k)])`);
   const restore = (storage, entries) => evaluate(`${JSON.stringify(entries)}.forEach(([k,v]) => v === null ? ${storage}.removeItem(k) : ${storage}.setItem(k,v))`);
   const local = await read('localStorage', localKeys), session = await read('sessionStorage', sessionKeys);

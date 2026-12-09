@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.28 · 2026-12-09
+
+- **The single loan and the borrowing loop keep their setup in the browser.** They kept it in the tab, so a new tab or a later visit opened with the defaults while the wstETH loop, the yield lab and the liquidity labs opened with the reader’s last setup. All of them now do the same. A tab that was open across this release still finds the setup it had.
+- The line under each setup says so: “Working setup kept in this browser.” Where saving is blocked it reads “Browser saving is unavailable. Copy a setup link to keep this setup.”
+- One consequence, stated in the review: two tabs editing the same lab share one setup, and the last edit is kept.
+- Home’s resume link names the wstETH lab “Lending · wstETH loops”, as 1.72.27 named it everywhere else.
+
 ## 1.72.27 · 2026-12-09
 
 - **On a wide screen a lab’s setup stays beside its results.** In the single loan the setup column was 742px tall beside 3,093px of results and scrolled away with the page, leaving an empty column. The full-range lab, the range lab, the single loan and the borrowing loops now keep it in view below the header and the lab tabs. Where it is taller than the window it scrolls on its own.

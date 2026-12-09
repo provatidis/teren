@@ -22,13 +22,13 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   const checkPresetValidation = async () => {
     const selected = () => evaluate("Array.from(document.querySelectorAll('[data-loan-price][aria-pressed=true]')).map(button=>button.dataset.loanPrice)");
     await fill('loan-future', '2000');
-    const saved = await evaluate("sessionStorage.getItem('teren-lending-draft-v1')");
+    const saved = await evaluate("localStorage.getItem('teren-lending-draft-v1')");
     assert.deepEqual(await selected(), ['1']);
     for (const id of ['loan-future', 'loan-start']) {
       await fill(id, '');
       assert.deepEqual(await selected(), [], 'Incomplete prices cannot retain a selected price shortcut.');
       assert.equal(await evaluate("document.getElementById('loan-outcomes').hidden && document.getElementById('loan-share').disabled"), true);
-      assert.equal(await evaluate("sessionStorage.getItem('teren-lending-draft-v1')"), saved, 'Invalid price edits preserve the last valid draft.');
+      assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), saved, 'Invalid price edits preserve the last valid draft.');
       await fill(id, '2000');
       assert.deepEqual(await selected(), ['1']);
       assert.equal(await evaluate("document.getElementById('loan-outcomes').hidden"), false);
@@ -36,7 +36,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     await fill('loan-days', '');
     await fill('loan-future', '1500');
     assert.deepEqual(await selected(), ['0.75'], 'A valid price shortcut still updates while an unrelated field is incomplete.');
-    assert.equal(await evaluate("sessionStorage.getItem('teren-lending-draft-v1')"), saved);
+    assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), saved);
     await fill('loan-future', '2000'); await fill('loan-days', '0');
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

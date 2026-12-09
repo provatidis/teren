@@ -212,8 +212,8 @@ export function initLending({ arrival } = {}) {
     }
     const resumable = hash && saveExperimentLocation(LOAN_MODEL, hash);
     if (!invalid) $('loan-storage').textContent = saveLoanDraft(input)
-      ? 'Working setup kept in this tab.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
-      : 'Tab storage is unavailable. Copy an experiment link to keep this setup.';
+      ? 'Working setup kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
+      : 'Browser saving is unavailable. Copy a setup link to keep this setup.';
   }
   function restoreLocation() {
     const shared = readLoanHash(location.hash);
@@ -240,7 +240,7 @@ export function initLending({ arrival } = {}) {
   $('loan-storage').textContent = isLendingLessonExample() ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
     : stored.status === 'unavailable'
     ? 'The previous tab draft could not be read. Default inputs are shown; copy a link to keep your work.'
-    : 'Working setup kept in this tab. Copy a link to keep or share it.';
+    : 'Working setup kept in this browser. Copy a link to keep or share it.';
   restoreLocation();
   if (matchMedia('(max-width: 750px)').matches) $('loan-setup').open = false;
   // A lesson's link names the part of the lab its subject is on. Its answer links also bring a

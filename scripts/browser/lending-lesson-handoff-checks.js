@@ -10,7 +10,7 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
   const readKeys = (storage, keys) => evaluate(`${JSON.stringify(keys)}.map(k => [k, ${storage}.getItem(k)])`);
   const restore = (storage, entries) => evaluate(`${JSON.stringify(entries)}.forEach(([k,v]) => v === null
     ? ${storage}.removeItem(k) : ${storage}.setItem(k,v))`);
-  const drafts = () => readKeys('sessionStorage', draftKeys);
+  const drafts = () => readKeys('localStorage', draftKeys);
   const bookmark = () => evaluate(`localStorage.getItem('${resumeKey}')`);
   async function homeLink() {
     await navigate(base);
@@ -30,8 +30,8 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
   }
 
   await navigate(base);
-  const local = await readKeys('localStorage', [resumeKey, 'teren-learning-location-v1', 'teren-lending-learning-v1', 'teren-loop-learning-v1', 'degenerator-experiments-v1']);
-  const session = await readKeys('sessionStorage', [...draftKeys, 'teren-lending-chapter-v1']);
+  const local = await readKeys('localStorage', [resumeKey, 'teren-learning-location-v1', 'teren-lending-learning-v1', 'teren-loop-learning-v1', 'degenerator-experiments-v1', ...draftKeys]);
+  const session = await readKeys('sessionStorage', ['teren-lending-chapter-v1']);
   try {
     await navigate(lab + '#loops');
     await click('loop-reset');

@@ -3,7 +3,7 @@ import { reduceMotion } from './motion-settled.js';
 
 export async function checkLendingScenes({ evaluate, click, text, navigate, reload, base, call }) {
   const saved = () => evaluate("localStorage.getItem('teren-lending-learning-v1')");
-  const isolated = () => evaluate("[sessionStorage.getItem('teren-lending-draft-v1'),sessionStorage.getItem('teren-loop-draft-v1'),localStorage.getItem('teren-loop-learning-v1')]");
+  const isolated = () => evaluate("[localStorage.getItem('teren-lending-draft-v1'),localStorage.getItem('teren-loop-draft-v1'),localStorage.getItem('teren-loop-learning-v1')]");
   const stage = () => evaluate("document.querySelector('#lend-money-flow .scene-player').dataset.stage");
   const choose = (name, value) => evaluate(`document.querySelector('input[name="lend-${name}"][value="${value}"]').click()`);
   const enter = async id => {

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 
 export async function checkExperiencedExperiments({ evaluate, click, fill, text, navigate, reload, base, call }) {
-  const localKeys = ['degenerator-experiments-v1', 'teren-experiment-location-v1', 'teren-learning-location-v1', 'teren-lst-loop-draft-v1'];
-  const sessionKeys = ['teren-loop-draft-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1'];
+  const localKeys = ['degenerator-experiments-v1', 'teren-experiment-location-v1', 'teren-learning-location-v1', 'teren-lst-loop-draft-v1', 'teren-loop-draft-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1'];
+  const sessionKeys = [];
   const before = await evaluate(`({ local: ${JSON.stringify(localKeys)}.map(k => [k, localStorage.getItem(k)]), session: ${JSON.stringify(sessionKeys)}.map(k => [k, sessionStorage.getItem(k)]) })`);
   const library = () => evaluate("JSON.parse(localStorage.getItem('degenerator-experiments-v1'))");
   const select = (id, value) => evaluate(`{ const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true})); }`);

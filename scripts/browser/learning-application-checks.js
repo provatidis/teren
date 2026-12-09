@@ -13,8 +13,8 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
     localStorage.getItem('defi-sandbox-v1'),
     localStorage.getItem('degenerator-pool-snapshot-v1'),
     localStorage.getItem('degenerator-v3-position-snapshot-v1'),
-    sessionStorage.getItem('teren-lending-draft-v1'),
-    sessionStorage.getItem('teren-loop-draft-v1'),
+    localStorage.getItem('teren-lending-draft-v1'),
+    localStorage.getItem('teren-loop-draft-v1'),
     sessionStorage.getItem('teren-lst-loop-draft-v1')
   ]`);
   const noDuplicateIds = async () => {

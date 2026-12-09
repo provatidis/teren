@@ -1,4 +1,5 @@
 import { LOOP_DEFAULTS, LOOP_LIMITS, validateLoop } from '../models/borrowing-loop-v1.js';
+import { draftStorage } from './draft-storage.js';
 import { parseLendingProgress } from './lending-state.js';
 import { validReferenceRounds, validReferenceBorrowPercent } from '../models/loop-comparison.js';
 import { LIQUIDATION_LIMITS, validateLiquidation } from '../models/single-liquidation-v1.js';
@@ -15,7 +16,7 @@ export const LOOP_QUESTION_REVISIONS = Object.freeze({
 });
 const CHAPTER_KEY = 'teren-lending-chapter-v1';
 
-export function readLoopDraft(getStorage = () => globalThis.sessionStorage) {
+export function readLoopDraft(getStorage = draftStorage) {
   try {
     const raw = getStorage().getItem(LOOP_DRAFT_KEY);
     if (!raw) return { input: { ...LOOP_DEFAULTS }, comparisonRounds: null, status: 'empty' };
@@ -33,7 +34,7 @@ export function readLoopDraft(getStorage = () => globalThis.sessionStorage) {
   } catch { return { input: { ...LOOP_DEFAULTS }, comparisonRounds: null, status: 'unavailable' }; }
 }
 
-export function saveLoopDraft(input, getStorage = () => globalThis.sessionStorage, comparisonRounds = null, comparisonBorrowPercent = null, liquidation = null) {
+export function saveLoopDraft(input, getStorage = draftStorage, comparisonRounds = null, comparisonBorrowPercent = null, liquidation = null) {
   if (Object.keys(validateLoop(input)).length || (comparisonRounds !== null && !validReferenceRounds(comparisonRounds))) return false;
   if (comparisonBorrowPercent !== null && (comparisonRounds === null || !validReferenceBorrowPercent(comparisonBorrowPercent, input.maxLTV))) return false;
   if (liquidation !== null && Object.keys(validateLiquidation(liquidation)).length) return false;
