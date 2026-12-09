@@ -33,7 +33,9 @@ test('build hashes every dependency, preserves module directories and preloads t
   assert.doesNotMatch(css, /@import/);
   assert.ok((await readFile(join(options.outputRoot, '404.html'), 'utf8')).includes('href="/' + manifest.assets['styles.css'] + '"'));
   assert.equal(await readFile(join(options.outputRoot, 'CNAME'), 'utf8'), 'teren.sh\n');
-  assert.equal(await readFile(join(options.outputRoot, 'main.js'), 'utf8'), await readFile(join(options.sourceRoot, 'main.js'), 'utf8'), 'Canonical aliases support previously cached page entries.');
+  // Each script and each linked stylesheet is published once, under its hashed name.
+  for (const name of ['main.js', 'lib/value.js', 'styles.css', 'styles/base.css']) await assert.rejects(readFile(join(options.outputRoot, name)), { code: 'ENOENT' }, name);
+  assert.equal(manifest.assets['styles/base.css'], undefined, 'An imported stylesheet lives inside its bundle.');
 }));
 
 test('CSS bundles preserve cascade order, rebase nested URLs and propagate hashes', async () => fixture(async options => {
@@ -51,7 +53,6 @@ test('CSS bundles preserve cascade order, rebase nested URLs and propagate hashe
   await writeFile(join(options.sourceRoot, 'styles/nested/detail.css'), '.detail{color:green}');
   const second = await buildSite(options);
   assert.notEqual(first.assets['styles.css'], second.assets['styles.css']);
-  assert.notEqual(first.assets['styles/base.css'], second.assets['styles/base.css']);
   await writeFile(join(options.sourceRoot, 'styles.css'), '@import url("./styles/base.css") print;');
   await assert.rejects(buildSite(options), /Unsupported CSS import/);
   assert.ok((await readFile(join(options.outputRoot, 'index.html'), 'utf8')).includes(second.assets['styles.css']));
@@ -69,6 +70,8 @@ test('build is deterministic and a dependency change invalidates its parents', a
 
 test('shared dependencies have one hashed identity across entry points', async () => fixture(async options => {
   await writeFile(join(options.sourceRoot, 'other.js'), "export { value } from './lib/value.js';\n");
+  await assert.rejects(buildSite(options), /No page reaches: other\.js/, 'A script no page loads is not part of the site.');
+  await writeFile(join(options.sourceRoot, 'other.html'), '<head><script type="module" src="other.js"></script></head>');
   const manifest = await buildSite(options);
   for (const entry of ['main.js', 'other.js']) {
     assert.ok((await readFile(join(options.outputRoot, manifest.assets[entry]), 'utf8')).includes('./' + manifest.assets['lib/value.js']));

@@ -195,6 +195,13 @@ async function navigate(url, { startup = true } = {}) {
 
 try {
   let base = process.env.TEST_BASE_URL;
+  // A build publishes each script and each linked stylesheet once, under its hashed name.
+  // Source files are served as written. Null means the build does not publish that path.
+  let builtAssets;
+  const published = async (root, path) => {
+    if (builtAssets === undefined) { const response = await fetch(root + 'build-manifest.json'); builtAssets = response.ok ? (await response.json()).assets : null; }
+    return !builtAssets || !/\.(?:js|css)$/.test(path) ? path : builtAssets[path] ?? null;
+  };
   if (!base) {
     const port = await start(process.execPath, ['server.js'], { cwd: project, env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] }, /listening on port (\d+)/);
     base = `http://127.0.0.1:${port}/`;
@@ -202,7 +209,7 @@ try {
     assert.equal(missing.status, 404);
     assert.ok((await missing.text()).includes('Page not found'));
     assert.equal((await fetch(base + 'favicon.svg')).status, 200);
-    assert.equal((await fetch(base + 'styles/errors.css')).status, 200);
+    assert.equal((await fetch(base + await published(base, 'styles/errors.css'))).status, 200);
     const missingHead = await fetch(base + 'missing', { method: 'HEAD' });
     assert.equal(missingHead.status, 404);
     assert.equal(await missingHead.text(), '');
@@ -211,7 +218,12 @@ try {
     console.log('PASS: missing resources, methods, and directory isolation');
   }
   if (!base.endsWith('/')) base += '/';
-  for (const path of ['', 'main.js', 'amm.js', 'storage.js', 'scenario.js', 'ui/sandbox.js', 'ui/full-range.js', 'ui/pools.js', 'ui/range.js', 'ui/lab-navigation.js', 'styles/foundation.css', 'styles/full-range.css', 'styles/pools.css', 'styles/range.css', 'styles/components.css', 'styles/positions.css', 'ui/positions.js', 'ui/snapshot-navigation.js', 'data/uniswap-v3.js', 'data/position-snapshot.js', 'models/tick-math.js', 'examples/uniswap-v3-mainnet-37.json', 'models/cl-range-v1.js', 'lib/range-links.js', 'lib/range-card.js', 'models/cp50-v1.js', 'data/uniswap-v2.js', 'data/snapshot.js', 'lib/result-card.js', 'examples/uniswap-v2-mainnet.json', 'styles.css', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/social-preview.png', '404.html', 'styles/errors.css']) assert.equal((await fetch(base + path)).status, 200);
+  for (const path of ['', 'main.js', 'amm.js', 'storage.js', 'ui/sandbox.js', 'ui/full-range.js', 'ui/pools.js', 'ui/range.js', 'ui/lab-navigation.js', 'styles/foundation.css', 'styles/full-range.css', 'styles/pools.css', 'styles/range.css', 'styles/components.css', 'styles/positions.css', 'ui/positions.js', 'ui/snapshot-navigation.js', 'data/uniswap-v3.js', 'data/position-snapshot.js', 'models/tick-math.js', 'examples/uniswap-v3-mainnet-37.json', 'models/cl-range-v1.js', 'lib/range-links.js', 'lib/range-card.js', 'models/cp50-v1.js', 'data/uniswap-v2.js', 'data/snapshot.js', 'lib/result-card.js', 'examples/uniswap-v2-mainnet.json', 'styles.css', 'favicon.svg', 'favicon.ico', 'site.webmanifest', 'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/social-preview.png', '404.html', 'styles/errors.css']) {
+    const name = await published(base, path);
+    if (name !== null) assert.equal((await fetch(base + name)).status, 200, path);
+    else assert.equal((await fetch(base + path)).status, 404, path + ' is inside a bundle and not published on its own.');
+  }
+  if (builtAssets) for (const path of ['main.js', 'styles.css']) assert.equal((await fetch(base + path)).status, 404, 'A build publishes ' + path + ' under its hashed name only.');
   for (const [path, type] of [['favicon.svg','image/svg+xml'], ['favicon.ico','image/x-icon'], ['assets/social-preview.png','image/png'], ['site.webmanifest','application/manifest+json']]) assert.ok((await fetch(base + path)).headers.get('content-type').startsWith(type));
   console.log('PASS: HTTP assets, identity images, manifest types and branded 404');
 

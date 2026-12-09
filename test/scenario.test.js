@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MODEL, DEFAULT_SCENARIO, LIMITS, calculateScenario, comparisonScenarios, scenarioHash, scenarioFromHash, scenarioCSV } from '../public/scenario.js';
+import { MODEL, DEFAULT_SCENARIO, LIMITS, calculateScenario, comparisonScenarios } from '../public/models/cp50-v1.js';
+import { scenarioHash, scenarioFromHash } from '../public/lib/scenario-links.js';
+import { scenarioCSV } from '../public/lib/scenario-csv.js';
 
 const close = (actual, expected, tolerance = 1e-8) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
 

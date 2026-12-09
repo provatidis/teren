@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.26 · 2026-12-09
+
+Nothing a reader sees changes, apart from About, Methods and the 404 page loading less.
+
+- **The build publishes each script and stylesheet once.** It used to copy all 260 source scripts and stylesheets under their original names beside the hashed ones, as aliases for pages cached before hashing began. No such page is left. The published site goes from 555 files to 258. A check that replayed a navigation script from release 1.10.1 against today’s page went with them: it only ran because the copies served that old script’s imports, and a page built today loads today’s scripts.
+- **About, Methods and the 404 page load a 29 KB stylesheet** in place of the 215 KB one the labs and lessons share. It holds the same shared foundation in the same order, and the three pages render pixel for pixel as before at four widths, light and dark.
+- **A script or stylesheet that no page reaches stops the build.** Two were found and removed: `scenario.js`, a re-export nothing on the site imported, and `models/experiments.js`, a function only its own test called.
+- Left as it is: each page still preloads its whole module graph, 112 modules on the liquidity page. Without a bundler that list is what keeps the scripts from loading one after another.
+
 ## 1.72.25 · 2026-12-09
 
 Small fixes from an outside read of 1.72.17.
