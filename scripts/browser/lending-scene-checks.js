@@ -72,8 +72,19 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
     assert.equal(await evaluate("document.getElementById('loan-scene-previous').disabled"), true);
     assert.equal(await saved(), initial, 'Scene actions never alter saved answers.');
     await evaluate("document.querySelector('.scene-jump > summary').click()");
+    // On a fresh lesson the button under the figure shows what happens, as the prediction's own button does.
+    assert.equal(await text('lend-reveal'), 'See what happens ↑');
     await click('lend-reveal');
-    assert.equal(await stage(), '0', 'Reading the question explanation preserves the explored frame.');
+    assert.equal(await stage(), questionStage, 'The figure shows the question’s result.');
+    assert.equal(await text('lend-reveal'), 'Continue ↓');
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-prediction-feedback', 'The first press moves to the outcome.');
+    assert.equal(await evaluate("(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('lend-prediction-feedback').getBoundingClientRect())"), true, 'The outcome is on the screen.');
+    // After that it leads on to the card and leaves an explored frame in place.
+    await evaluate("document.querySelector('.scene-jump > summary').click()");
+    await evaluate("document.querySelector('.scene-jump [data-stage=\"0\"]').click()");
+    await click('lend-reveal');
+    assert.equal(await stage(), '0', 'Continuing preserves the explored frame.');
+    assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
     assert.match(await text('lend-observe-title'), id === 'supply' ? /one year with collateral off/ : /borrowing 5,000 USDC/);
     await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
     assert.equal(await stage(), questionStage);
@@ -83,7 +94,9 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
       // The panel holds the answer, so it stays closed until an answer is checked.
       assert.deepEqual(await evaluate("['lend-application-evidence', 'lend-answer-evidence'].map(id => document.getElementById(id).hidden)"), [true, true]);
       assert.doesNotMatch(await text('lend-assessment'), /1,875|6\.25|7,200/);
-      assert.match(await text('lend-explanation'), /borrowing limit.*liquidation threshold/);
+      // The card says what the 80% counts, the one thing the page had not said, and nothing the outcome and caption said.
+      assert.equal(await text('lend-explanation'), 'The liquidation rule counts 80% of your ETH’s value against what you owe.');
+      assert.deepEqual(await evaluate("[document.getElementById('lend-takeaway').hidden, document.querySelector('#lend-observe .eyebrow'), document.getElementById('lend-observe').firstElementChild.id]"), [true, null, 'lend-observe-title']);
       await choose('application', 'solvent'); await click('lend-check');
       assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');
       assert.match(await text('lend-application-choices-feedback'), /Being worth more than the debt is not the test/);

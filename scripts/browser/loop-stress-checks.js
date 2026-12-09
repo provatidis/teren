@@ -71,8 +71,19 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await saved(), initial);
   assert.deepEqual(await working(), drafts);
   assert.equal(await evaluate("document.getElementById('lend-explore').href"), handoff);
+  await click('stress-mode-time'); await key('stress-time', 'End');
+  // On a fresh lesson the button under the figure shows what happens, as the prediction's own button does.
+  assert.equal(await text('lend-reveal'), 'See what happens ↑');
+  await click('lend-reveal');
+  assert.equal(await mode(), 'price', 'The figure shows the question’s result.');
+  assert.equal(await evaluate("document.getElementById('stress-price').value"), '1500');
+  assert.equal(await text('lend-reveal'), 'Continue ↓');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-prediction-feedback', 'The first press moves to the outcome.');
+  assert.equal(await evaluate("(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('lend-prediction-feedback').getBoundingClientRect())"), true, 'The outcome is on the screen.');
+  // After that it leads on to the card and leaves an explored figure in place.
   await click('stress-mode-time'); await key('stress-time', 'End'); await click('lend-reveal');
-  assert.equal(await mode(), 'time', 'Reading the question explanation preserves the explored comparison.');
+  assert.equal(await mode(), 'time', 'Continuing preserves the explored comparison.');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
   assert.equal(await evaluate("document.getElementById('stress-time').value"), '365');
   assert.equal(await text('lend-observe-title'), 'With ETH at $1,500.00');
   await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
@@ -81,7 +92,9 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await evaluate("Array.from(document.querySelectorAll('.stress-scene .scene-price-control [role=status]')).every(el=>el.textContent==='')"), true);
   assert.equal(await evaluate("document.querySelector('input[name=lend-prediction]:checked')===null"), true);
   assert.match(await text('lend-prediction-feedback'), /^What happens About half: \$4,687\.50\. Nearly twice the ETH takes nearly twice the loss/);
-  assert.equal(await evaluate("document.getElementById('lend-explanation').hidden"), false);
+  // The outcome and the caption already say why the loop loses more. The card keeps its caution.
+  assert.deepEqual(await evaluate("['lend-takeaway', 'lend-explanation'].map(id => document.getElementById(id).hidden)"), [true, true]);
+  assert.equal(await text('lend-pitfall'), 'Borrow interest can push the loan toward liquidation even if ETH’s price stays flat.');
   assert.equal(await evaluate("document.querySelectorAll('#lend-form fieldset').length"), 1, 'One question follows the figure.');
   await choose('application', 'same'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 2 done.');

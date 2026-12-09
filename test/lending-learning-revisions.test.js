@@ -96,7 +96,10 @@ test('a loan can exceed its borrowing limit before it becomes eligible for liqui
   assert.ok(loan.end.debt / loan.end.collateralValue > LOAN_DEFAULTS.maxLTV / 100);
   assert.ok(loan.end.healthFactor > 1);
   assert.equal(loan.end.debt, LOAN_DEFAULTS.borrow);
-  assert.match(LENDING_LESSONS.find(lesson => lesson.id === 'borrow').explanation, /past the borrowing limit without yet making the loan eligible for liquidation/);
+  // The general case is optional reading. On the card it sat above a question whose own loan can be liquidated.
+  const borrow = LENDING_LESSONS.find(lesson => lesson.id === 'borrow');
+  assert.match(borrow.deeper[0], /not current Aave market parameters\. A price fall can take the debt past the borrowing limit without yet making the loan eligible for liquidation\.$/);
+  assert.equal(borrow.explanation, 'The liquidation rule counts 80% of your ETH’s value against what you owe.');
 });
 
 test('the maximum-borrowing question takes its figures from the model and leaves the observed loan unchanged', () => {
@@ -181,7 +184,7 @@ test('collateral with no debt keeps every token through a fall and loses only do
   assert.match(lesson.applicationFeedbackByChoice.keep, /all 5\.1 ETH stays yours.*\$5,100 after the fall/);
   assert.match(lesson.applicationFeedbackByChoice.protected, /\$5,100, down from \$10,200/);
   // The lines read before the question leave its answer to the reader.
-  for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation]) assert.doesNotMatch(copy, /liquidat/i);
+  for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation].filter(Boolean)) assert.doesNotMatch(copy, /liquidat/i);
   assert.equal(checkLendingUnderstanding('supply', 'keep').passed, true);
   assert.deepEqual(example, before);
 });
@@ -206,13 +209,15 @@ test('a further fall takes more dollars from the loan that added ETH than from t
   assert.match(lesson.applicationContext, /Repaying leaves 5 ETH backing 4,000 USDC of debt\. Adding ETH leaves 5\.67 ETH backing 5,000 USDC\. ETH now falls another 10%/);
   for (const copy of Object.values(lesson.applicationFeedbackByChoice)) assert.match(copy, /\$850/), assert.match(copy, /\$750/);
   // The explanation read before the question leaves exposure to the reader.
-  for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation]) assert.doesNotMatch(copy, /expos/i);
+  for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation].filter(Boolean)) assert.doesNotMatch(copy, /expos/i);
   // The lab works a response out at the price set, so its link stays at the lesson's price and follows the answer.
   const evidence = lesson.answerEvidence(example);
   assert.equal(evidence.explore.text, 'At $1,500, compare how much ETH each choice leaves exposed ↗');
   assert.deepEqual(readLoanHash(new URL(evidence.explore.href, 'https://teren.sh/lending.html').hash).input, example.input);
   assert.match(evidence.note, /does not run this second fall/);
-  assert.match(lesson.pitfall, /After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\./);
+  // One caution on the card. The recovery after a partial liquidation is optional reading, with the paragraph on liquidation.
+  assert.equal(lesson.pitfall, 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.');
+  assert.match(lesson.deeper[2], /reduces net assets\. After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\. Experiment shows/);
   assert.equal(checkLendingUnderstanding('respond', 'added-eth').passed, true);
   assert.deepEqual(example, before);
 });

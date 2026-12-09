@@ -145,8 +145,12 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
     await click('loop-flow-replay'); await click('loop-flow-replay');
     assert.equal(await evaluate("document.querySelector('.loop-flow-balances').textContent"), snapshot);
     assert.equal(await evaluate("localStorage.getItem('teren-loop-learning-v1')"), before);
+    // Fresh: the button under the figure shows the question's result. After that it leaves a selected action in place.
     await click('lend-reveal');
-    assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '1', 'Explanation preserves the selected action.');
+    assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '3', 'The figure shows the question’s result.');
+    assert.equal(await text('lend-reveal'), 'Continue ↓');
+    await click('loop-flow-previous'); await click('lend-reveal');
+    assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '2', 'Continuing preserves the selected action.');
     await evaluate("document.querySelector('.scene-prediction-show').click()");
     assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '3');
     await choose('lend-application', application); await click('lend-check');

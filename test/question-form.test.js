@@ -155,14 +155,14 @@ test('lending answers on a falling-to-rising scale are listed in that order, and
 });
 
 test('what a lending lesson says before its second question leaves that answer to the reader', () => {
-  const before = id => { const lesson = LENDING_LESSONS.find(item => item.id === id); return [lesson.intro, lesson.question, lesson.finding, ...Object.values(lesson.predictionNotes), lesson.takeaway, lesson.explanation]; };
+  const before = id => { const lesson = LENDING_LESSONS.find(item => item.id === id); return [lesson.intro, lesson.question, lesson.finding, ...Object.values(lesson.predictionNotes), lesson.takeaway, lesson.explanation].filter(Boolean); };
   // Each pattern is the idea its question asks for. Each was found on the page above the question.
   for (const copy of before('supply')) assert.doesNotMatch(copy, /liquidat/i, copy);
   for (const copy of before('conditions')) assert.doesNotMatch(copy, /faster/i, copy);
   for (const copy of before('respond')) assert.doesNotMatch(copy, /expos/i, copy);
   // Lesson 2 gives the rule and leaves the sum: the counted value appears only with the answer.
   for (const copy of before('borrow')) assert.doesNotMatch(copy, /7,200|6\.25|1,875/, copy);
-  assert.match(before('borrow').join(' '), /80% liquidation threshold/);
+  assert.match(before('borrow').join(' '), /The liquidation rule counts 80% of your ETH’s value against what you owe\./);
 });
 
 test('the loop lessons ask one prediction and one question after the figure, with no “why” question', () => {
@@ -192,7 +192,7 @@ test('what a loop lesson says before its second question leaves that answer to t
   const before = id => {
     const lesson = LOOP_LESSONS.find(item => item.id === id), flow = id === 'stress' ? null : loopFlowStages(loopCase(id).result, id);
     return [lesson.intro, lesson.question, lesson.finding, ...Object.values(lesson.predictionNotes), lesson.takeaway, lesson.pitfall,
-      ...(id === 'stress' ? [lesson.explanation] : [flow.intro, flow.note, ...flow.stages.flatMap(stage => [stage.title, stage.copy])])];
+      ...(id === 'stress' ? [] : [flow.intro, flow.note, ...flow.stages.flatMap(stage => [stage.title, stage.copy])])].filter(Boolean);
   };
   // Lesson 1 asks when a fall starts to cost more. Nothing above may say it is the purchase.
   for (const copy of before('build')) assert.doesNotMatch(copy, /costs? (you )?more|(once|after|when) you buy/i, copy);

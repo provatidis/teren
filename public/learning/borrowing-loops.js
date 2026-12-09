@@ -23,7 +23,6 @@ export const LOOP_LESSONS = [
     },
     takeaway: 'The extra ETH is financed by debt. This is leverage: more price exposure from the same starting money.',
     accomplishment: 'You traced borrowed USDC into ETH and found the step where your price exposure grew.',
-    explanation: 'You end with more ETH and a matching USDC debt. At this unchanged price, with no costs, what you own minus what you owe stays the same.',
     pitfall: 'The USDC was spent on ETH. Counting both would count the same money twice.',
     // Value has not changed, and a fall now costs more. The reader finds where
     // that starts: at the purchase, not when the ETH becomes collateral.
@@ -51,9 +50,7 @@ export const LOOP_LESSONS = [
       quarter: '“About a quarter” would be true if the loop held 5 ETH. It holds 9.375.',
       third: '“About a third” would be nearer for a loop that stops after one round: 7.5 ETH loses $3,750, or 37.5%.',
     },
-    takeaway: 'More ETH exposure amplifies a price move. The USDC debt does not shrink when ETH falls.',
     accomplishment: 'You sized a loop’s larger swing and saw that debt changes whose money takes the loss, not how many dollars are lost.',
-    explanation: 'Every ETH loses value in the price fall, including the ETH bought with loans. The USDC debt stays unchanged. Both choices started with the same original funds.',
     pitfall: 'Borrow interest can push the loan toward liquidation even if ETH’s price stays flat.',
     // The first question gives two people the same money and different ETH.
     // This one gives them the same ETH and different money.
@@ -81,9 +78,7 @@ export const LOOP_LESSONS = [
       again: '“You can withdraw again straight away” would be true if the limit were per withdrawal. It comes from the debt: the ETH left must still back all of it.',
       hold: '“Holding the USDC” would be true if the pool counted what is in your wallet. It counts only what you repay.',
     },
-    takeaway: 'Repaying debt frees collateral. Selling collateral also has a cost.',
     accomplishment: 'You followed a loop out step by step and saw why a lower price makes getting out slower.',
-    explanation: 'Withdraw some ETH, sell it for USDC, then repay. Less debt lets you withdraw more ETH. After the debt is cleared, one final withdrawal brings the rest to your wallet.',
     pitfall: 'Going in and coming out both cost swaps. At an unchanged price you get back 4.97 of your 5 ETH: about $52 less.',
     // Less can leave just when more has to be sold. The lab runs this case, so
     // its link follows the answer and opens on the unwind itself.

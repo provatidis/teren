@@ -61,10 +61,24 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   assert.equal(await saved(), initial, 'Sliders and mode changes cannot change saved answers.');
   assert.deepEqual(await working(), drafts);
   assert.equal(await evaluate("document.getElementById('lend-explore').href"), handoff);
+  // On a fresh lesson the button under the figure shows what happens, as the prediction's own button does.
+  assert.equal(await text('lend-reveal'), 'See what happens ↑');
   await click('lend-reveal');
-  assert.equal(await mode(), 'price', 'Reading the question explanation preserves the explored comparison.');
+  assert.equal(await mode(), 'time', 'The figure shows the question’s result.');
+  assert.equal(await evaluate("document.getElementById('condition-time').value"), '365');
+  assert.equal(await text('lend-reveal'), 'Continue ↓');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-prediction-feedback', 'The first press moves to the outcome.');
+  assert.equal(await evaluate("(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('lend-prediction-feedback').getBoundingClientRect())"), true, 'The outcome is on the screen.');
+  // After that it leads on to the card and leaves an explored figure in place.
+  await click('condition-mode-price'); await key('condition-price', 'End'); await click('lend-reveal');
+  assert.equal(await mode(), 'price', 'Continuing preserves the explored comparison.');
   assert.equal(await evaluate("document.getElementById('condition-price').value"), '3000');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
   assert.equal(await text('lend-observe-title'), 'After one year at $2,000.00 per ETH');
+  // The figure's own line says what a health factor below 1 allows. The card keeps one caution and repeats nothing.
+  assert.match(await evaluate("document.querySelector('.condition-scene').textContent"), /Equal bars = health factor 1\. Below 1, the loan can be liquidated\. Dashed marks = comparison start\./);
+  assert.deepEqual(await evaluate("['lend-takeaway', 'lend-explanation'].map(id => document.getElementById(id).hidden)"), [true, true]);
+  assert.equal(await text('lend-pitfall'), 'This example uses simple interest. Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.');
   await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
   assert.equal(await mode(), 'time');
   assert.equal(await evaluate("document.getElementById('condition-time').value"), '365');
