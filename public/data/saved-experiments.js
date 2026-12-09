@@ -29,7 +29,7 @@ export function validateExperimentDraft(input) {
   const model = input?.model;
   if (lstModel(model)) {
     const { LST_KEYS, validateLST } = lstModel(model);
-    if (input.origin != null) throw new Error('LST loops use hypothetical assumptions, without a recorded source.');
+    if (input.origin != null) throw new Error('wstETH loops use hypothetical assumptions, without a recorded source.');
     const errors = validateLST(input.inputs);
     if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
     const inputs = Object.fromEntries(LST_KEYS.map(key => [key, input.inputs[key]]));

@@ -4,7 +4,7 @@ import { validateLSTComparison } from '../models/lst-comparison.js';
 export const LST_VIEWS = ['build', 'hold', 'exit'];
 export function lstHash(input, view = 'hold', comparison = null) {
   const { LST_MODEL, LST_KEYS, validateLST } = lstModelForInput(input);
-  if (Object.keys(validateLST(input)).length || !LST_VIEWS.includes(view)) throw new RangeError('Use a valid LST loop setup.');
+  if (Object.keys(validateLST(input)).length || !LST_VIEWS.includes(view)) throw new RangeError('Use a valid wstETH loop setup.');
   const params = new URLSearchParams({ lst: LST_MODEL, view });
   for (const key of LST_KEYS) params.set(key, String(input[key]));
   const reference = validateLSTComparison(input, comparison);

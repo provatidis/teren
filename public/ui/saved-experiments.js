@@ -143,7 +143,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
       checkbox.addEventListener('change', () => {
         const other = library.experiments.find(item => selected.has(item.id));
         if (checkbox.checked && other && experimentFamily(other.model) !== family) {
-          checkbox.checked = false; status(family === 'correlated' || experimentFamily(other.model) === 'correlated' ? 'Compare LST loops with other LST loops. Clear the selection to switch model families.' : 'Compare experiments within one topic. Clear the selection to switch topics.', true); return;
+          checkbox.checked = false; status(family === 'correlated' || experimentFamily(other.model) === 'correlated' ? 'Compare wstETH loops with other wstETH loops. Clear the selection to switch model families.' : 'Compare experiments within one topic. Clear the selection to switch topics.', true); return;
         }
         if (checkbox.checked && selected.size < 3) selected.add(entry.id); else selected.delete(entry.id);
         $('experiments-comparison').hidden = true; renderSelection();

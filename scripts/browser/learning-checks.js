@@ -104,7 +104,8 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   await click('learn-copy');
   const link = await evaluate("document.getElementById('learn-share-url').value");
   assert.equal(await evaluate('window.learningCopied'), link);
-  assert.ok(link.includes('scenario=cp50-v1') && link.includes('fees=100'));
+  const built = JSON.parse(await evaluate("JSON.stringify(JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).drafts['final-challenge'].task)"));
+  assert.ok(link.includes('scenario=cp50-v1') && link.includes('future=' + built.price + '&') && link.endsWith('fees=' + built.fees), 'The share link carries the example the reader built.');
   await click('learn-create-card');
   await evaluate("new Promise((resolve,reject)=>{const until=Date.now()+5000;const check=()=>{if(!document.getElementById('learn-card-preview').hidden&&document.getElementById('learn-card-image').naturalWidth===1200)resolve();else if(Date.now()>until)reject(new Error('Learning card did not render'));else setTimeout(check,25)};check()})");
   const cardPath = await downloadFile('learn-card-download');
@@ -168,8 +169,9 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("localStorage.getItem('degenerator-pool-snapshot-v1')"), pool);
   assert.equal(await evaluate("localStorage.getItem('degenerator-v3-position-snapshot-v1')"), position);
   await navigate(link);
-  assert.equal(await text('scenario-hold-value'), '$7,500.00');
-  assert.equal(await text('scenario-lp-value'), '$7,171.07');
+  // The link opens the example the reader built: the claim matches holding, below the $5,000 start.
+  assert.equal(await text('scenario-hold-value'), '$4,375.00');
+  assert.equal(await text('scenario-lp-value'), '$4,375.00');
   assert.equal(await evaluate("localStorage.getItem('defi-sandbox-v1')"), sandbox);
   await navigate(base + 'liquidity.html');
   console.log('PASS: optional deeper reading, fixed-question walkthroughs, math disclosures, source links, all learning assessments, feedback, progress restoration, deep links, state isolation, card/download, prediction preservation, variation invalidation and full storage');

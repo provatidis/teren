@@ -201,7 +201,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-reference-borrow').setAttribute('aria-invalid', String(invalidReference));
     $('loop-round-comparison').hidden = !comparing || invalidReference;
     $('loop-compare-show').disabled = invalidReference;
-    $('loop-share').textContent = comparing ? 'Copy comparison link' : 'Copy loop link';
+    $('loop-share').textContent = comparing ? 'Copy comparison link' : 'Copy setup link';
     if (errors.borrowPercent && Number.isFinite(input.borrowPercent) && Number.isFinite(input.maxLTV) && input.borrowPercent > input.maxLTV) {
       errors.borrowPercent = 'Use ' + formatTokenQuantity(input.maxLTV, 4) + '% or less. Edit maximum LTV in Original capital and assumptions to change that limit.';
     }
@@ -368,7 +368,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-share-url').value = url.href;
     try {
       await navigator.clipboard.writeText(url.href);
-      if (revision === copiedRevision) $('loop-share-status').textContent = comparisonRounds === null ? 'Loop link copied.' : 'Comparison link copied.';
+      if (revision === copiedRevision) $('loop-share-status').textContent = comparisonRounds === null ? 'Setup link copied.' : 'Comparison link copied.';
     } catch {
       if (revision !== copiedRevision) return;
       $('loop-share-url').hidden = false;

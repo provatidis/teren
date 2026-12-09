@@ -295,7 +295,7 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-share-url').value = url.href; $('cl-share-wrap').hidden = false;
     try {
       await navigator.clipboard.writeText(url.href);
-      $('cl-share-status').textContent = 'Link copied. It includes the range, fee mode, duration, costs and model version.';
+      $('cl-share-status').textContent = 'Setup link copied. It includes the range, fee mode, duration, costs and model version.';
     } catch {
       $('cl-share-status').textContent = 'Copy the link below to share this range scenario.';
       $('cl-share-url').focus(); $('cl-share-url').select();

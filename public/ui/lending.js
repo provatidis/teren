@@ -291,7 +291,7 @@ export function initLending({ arrival } = {}) {
     $('loan-share-url').value = url.href;
     try {
       await navigator.clipboard.writeText(url.href);
-      if (revision === copiedRevision) $('loan-share-status').textContent = 'Experiment link copied.';
+      if (revision === copiedRevision) $('loan-share-status').textContent = 'Setup link copied.';
     }
     catch {
       if (revision !== copiedRevision) return;

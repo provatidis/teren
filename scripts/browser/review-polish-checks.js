@@ -10,6 +10,13 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     ['lending.html#lesson=conditions', 'lend-title'],
     ['lending.html#loop-lesson=stress', 'lend-title'],
   ];
+  // On a wide screen each lab's setup stays in view beside the results it drives.
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  for (const [route, layout] of [['lending.html#experiment', '.loan-layout'], ['lending.html#loops', '.loop-layout'], ['liquidity.html#experiment', '.scenario-layout'], ['liquidity.html#range-lab', '.cl-layout']]) {
+    await navigate(base + route); await settle(evaluate);
+    const setup = await evaluate(`(async()=>{const box=document.querySelector('${layout}'),left=box.firstElementChild;scrollTo(0,box.getBoundingClientRect().top+scrollY+900);await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const rect=left.getBoundingClientRect();return {top:rect.top,bottom:rect.bottom,header:document.querySelector('.topbar').getBoundingClientRect().bottom,height:innerHeight}})()`);
+    assert.ok(setup.top >= setup.header && setup.bottom <= setup.height, route + ' keeps its setup in view while its results scroll.');
+  }
   for (const width of [1440, 390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: width === 1440 ? 1000 : 740, deviceScaleFactor: 1, mobile: width !== 1440 });
     for (const [route, id] of routes) {

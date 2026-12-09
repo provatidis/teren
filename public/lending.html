@@ -65,7 +65,7 @@
       <nav id="lending-tools" class="lending-tools" aria-label="Lending experiments">
         <a id="lending-tool-loan" href="#experiment" aria-current="page" aria-label="Single loan"><span class="lending-tool-long">Single loan</span><span class="lending-tool-short" aria-hidden="true">Loan</span></a>
         <a id="lending-tool-loops" href="#loops" aria-label="Borrowing loops · ETH loops"><span class="lending-tool-long">Borrowing loops</span><span class="lending-tool-short" aria-hidden="true">ETH loops</span></a>
-        <a id="lending-tool-lst" href="#lst-loops">LST loops</a>
+        <a id="lending-tool-lst" href="#lst-loops">wstETH loops</a>
         <a href="#saved-experiments" aria-label="Saved experiments"><span class="lending-tool-long">Saved experiments</span><span class="lending-tool-short" aria-hidden="true">Saved</span></a>
       </nav>
       <section id="lending-experiment" aria-label="Lending experiment">
@@ -311,7 +311,7 @@
               <button id="loan-save" class="button secondary" type="button">Save experiment +</button>
               <a href="#saved-experiments" class="loop-learn-link">Saved experiments →</a>
               <p id="loan-save-status" class="fine-print" role="status"></p>
-              <button id="loan-share" class="button secondary" type="button">Copy experiment link</button>
+              <button id="loan-share" class="button secondary" type="button">Copy setup link</button>
               <button id="loan-reset" class="text-button" type="button">Reset loan</button>
               <label class="sr-only" for="loan-share-url">Experiment link</label>
               <input id="loan-share-url" type="text" readonly hidden>
@@ -684,7 +684,7 @@
               <button id="loop-save" class="button secondary" type="button">Save experiment +</button>
               <a href="#saved-experiments" class="loop-learn-link">Saved experiments →</a>
               <p id="loop-save-status" class="fine-print" role="status"></p>
-              <button id="loop-share" class="button secondary" type="button">Copy loop link</button>
+              <button id="loop-share" class="button secondary" type="button">Copy setup link</button>
               <button id="loop-reset" class="button secondary" type="button">Reset loop</button>
               <label for="loop-share-url" class="sr-only">Loop experiment link</label>
               <input id="loop-share-url" readonly hidden>
@@ -708,7 +708,7 @@
       <section id="lending-lst" class="lst-lab" aria-label="Correlated asset loop experiment" hidden>
         <p class="loan-model-label">wstETH collateral · WETH debt · illustrative rates and rules</p>
         <div id="lst-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="lst-lesson-prompt-label"></strong> <span id="lst-lesson-prompt-copy"></span></p></div>
-        <div id="lst-route-note" class="notice" role="status" hidden><p>This LST link could not be opened. Your previous valid setup is shown.</p></div>
+        <div id="lst-route-note" class="notice" role="status" hidden><p>This wstETH loop link could not be opened. Your previous valid setup is shown.</p></div>
         <div class="lst-views" role="group" aria-label="Correlated loop stages">
           <button id="lst-view-build" type="button" aria-pressed="true" aria-controls="lst-build">1 · Build</button>
           <button id="lst-view-hold" type="button" aria-pressed="false" aria-controls="lst-hold">2 · Hold &amp; stress</button>
@@ -930,7 +930,7 @@
             <dl id="lst-exit-outcome" class="lst-facts"></dl>
           </div></div>
         </section>
-        <div class="lst-actions"><button id="lst-save" class="button secondary" type="button">Save experiment</button><button id="lst-share" class="button secondary" type="button">Copy LST loop link</button><button id="lst-reset" class="text-button" type="button">Reset LST setup</button></div>
+        <div class="lst-actions"><button id="lst-save" class="button secondary" type="button">Save experiment</button><button id="lst-share" class="button secondary" type="button">Copy setup link</button><button id="lst-reset" class="text-button" type="button">Reset wstETH loop</button></div>
         <p id="lst-save-status" class="fine-print" role="status"></p><p id="lst-storage" class="fine-print" role="status"></p><p id="lst-share-status" class="fine-print" role="status"></p><input id="lst-share-url" type="text" readonly aria-label="LST loop link" hidden>
         <details id="lst-methods" class="loan-method card"><summary>How this experiment works</summary>
           <p>Build at the starting conversion rate, either in borrowing rounds or to an exact target. The target is a multiple of original wstETH holdings. Its flash-assisted purchase adds swap losses and a build flash fee to the financing needed; build gas is excluded. The maximum-LTV check does not establish available liquidity or executable transactions.</p>
@@ -949,8 +949,8 @@
       <div id="experiments-recovery" class="experiment-recovery" hidden><p id="experiments-recovery-copy" class="fine-print"></p><button id="experiments-export-recovery" class="button secondary" type="button">Download saved copy</button><button id="experiments-discard" class="text-button" type="button">Discard unreadable saved copy</button></div>
       <p id="experiments-status" class="fine-print" role="status"></p>
       <div id="experiments-undo-row" class="experiment-undo" hidden><span id="experiments-undo-copy"></span> <button id="experiments-undo" class="text-button" type="button">Undo remove</button></div>
-      <div id="experiments-empty" class="experiment-empty"><h3>No saved experiments yet</h3><p class="body-copy">Set up a liquidity, lending or loop experiment and choose “Save experiment”.</p><div class="experiment-empty-links"><a href="#experiment">Single loan →</a><a href="#loops">ETH loops →</a><a href="#lst-loops">LST loops →</a></div></div>
-      <div id="experiments-controls" class="experiment-library-controls" hidden><div><label for="experiments-search">Find an experiment</label><input id="experiments-search" type="search" placeholder="Search names or notes" maxlength="100"></div><div><label for="experiments-model">Model</label><select id="experiments-model"><option value="all">All models</option><option value="cp50-v1">V2-style full range</option><option value="cl-range-v1">V3-style price range</option><option value="collateral-loan-v1">Single loan</option><option value="borrowing-loop-v1">Borrowing loop</option><option value="lst-loop-v1">Correlated-asset loop</option></select></div></div>
+      <div id="experiments-empty" class="experiment-empty"><h3>No saved experiments yet</h3><p class="body-copy">Set up a liquidity, lending or loop experiment and choose “Save experiment”.</p><div class="experiment-empty-links"><a href="#experiment">Single loan →</a><a href="#loops">ETH loops →</a><a href="#lst-loops">wstETH loops →</a></div></div>
+      <div id="experiments-controls" class="experiment-library-controls" hidden><div><label for="experiments-search">Find an experiment</label><input id="experiments-search" type="search" placeholder="Search names or notes" maxlength="100"></div><div><label for="experiments-model">Model</label><select id="experiments-model"><option value="all">All models</option><option value="cp50-v1">Full range · V2-style</option><option value="cl-range-v1">Price range · V3-style</option><option value="collateral-loan-v1">Single loan</option><option value="borrowing-loop-v1">Borrowing loop</option><option value="lst-loop-v1">wstETH loop</option></select></div></div>
       <p id="experiments-no-match" class="fine-print" hidden>No experiments match this search.</p>
       <ul id="experiments-list" class="experiment-library-list" aria-label="Saved experiments"></ul>
       <div id="experiments-comparison-controls" class="experiment-comparison-controls" hidden><p id="experiments-selection">Select two or three experiments to compare.</p><button id="experiments-compare" class="button secondary" type="button" disabled>Compare selected</button><button id="experiments-clear-selection" class="text-button" type="button" hidden>Clear selection</button></div>

@@ -130,8 +130,9 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   await reload();
   assert.equal(await evaluate("document.getElementById('comparison-price').value"), '2033.25');
   assert.equal(await evaluate("document.getElementById('comparison-fees').value"), '123.45');
-  // A saved worked example keeps its own price and fees in the result card's link.
-  assert.match(await evaluate("document.getElementById('learn-share-url').value"), /future=2033.25.*fees=123.45/);
+  // The share card is for the example the reader builds: it holds no link until the challenge is done.
+  assert.equal(await evaluate("document.getElementById('learn-share').hidden"), true);
+  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), '');
   assert.equal(await evaluate("document.querySelectorAll('#learn-controls input[type=range]').length"), 0);
   console.log('PASS: fractional legacy question prices and fees survive editor removal without snapping and retain their exact handoff');
 

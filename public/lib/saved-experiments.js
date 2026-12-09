@@ -12,7 +12,7 @@ import { healthLabel, loanStatus } from './lending-presentation.js';
 import { fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
 import { STATE_COPY } from './range-presentation.js';
 
-const names = { 'cp50-v2': 'V2-style full range', 'cl-range-v2': 'V3-style price range', 'cp50-v1': 'V2-style full range', 'cl-range-v1': 'V3-style price range', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'Correlated-asset loop', 'lst-loop-v2': 'Correlated-asset loop' };
+const names = { 'cp50-v2': 'Full range · V2-style', 'cl-range-v2': 'Price range · V3-style', 'cp50-v1': 'Full range · V2-style', 'cl-range-v1': 'Price range · V3-style', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'wstETH loop', 'lst-loop-v2': 'wstETH loop' };
 export const experimentModelName = model => names[model];
 export const experimentFamily = model => lstModel(model) ? 'correlated' : loanModel(model) || model === 'borrowing-loop-v1' ? 'lending' : 'liquidity';
 export function experimentView(entry) {
