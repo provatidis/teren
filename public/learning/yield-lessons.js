@@ -1,4 +1,5 @@
 import { splitHash } from '../data/split-yield-state.js';
+import { yieldLessonPath } from '../lib/yield-links.js';
 import { fmt } from '../lib/format.js';
 import { DEPOSIT, SPLIT_DEFAULTS, splitDeposit } from '../models/split-yield-v1.js';
 import { splitAtExit } from '../models/split-yield-exit-v1.js';
@@ -12,6 +13,8 @@ const accounting = { title: 'Pendle · How earned interest is tracked', url: 'ht
 const original = SPLIT_DEFAULTS;
 const zero = { ...original, firstApy: 0, secondApy: 0 };
 const early = { ...original, switchDay: 10 };
+// Lesson 3's second question: the same two rates the other way round.
+const falling = { ...original, firstApy: original.secondApy, secondApy: original.firstApy, switchDay: original.days - original.switchDay };
 const lateDeposit = splitDeposit(original);
 const zeroDeposit = splitDeposit(zero);
 const saleDay = 45;
@@ -26,7 +29,8 @@ const paid = cash(lateDeposit.ytCost), principal = cash(DEPOSIT), ptPaid = cash(
 const lateInterest = cash(lateDeposit.netInterest), earlyInterest = cash(earlyDeposit.netInterest);
 const sold = cash(highQuote.ytSale), earnedBefore = cash(highQuote.ytInterest);
 const daysLeft = original.days - saleDay;
-const experiment = (input, exit) => 'yield.html?from=lesson' + splitHash(input, exit);
+// A lesson's link into the lab. place: the part of the lab it lands on. ask: the question an answer link brings.
+const experiment = (input, { exit, place, ask } = {}) => yieldLessonPath(place, ask) + splitHash(input, exit);
 
 // Each slider keeps one bar scale over its whole range, so dragging compares
 // lengths instead of rescaling them.
@@ -146,7 +150,8 @@ export const YIELD_LESSONS = [
       'On day 90 the YT stops earning and is worth nothing as a token. Interest it earned before then can still be claimed.',
       'YT holders can collect interest as it accrues. Here the interest stays in the earning asset. We value it in USDC after the 5% fee on YT interest.',
     ],
-    sources: [academy, claims, fees], experimentHref: experiment(original),
+    // The lesson follows the seller. The lab shows the same deposit to its two buyers, at the top of the page.
+    sources: [academy, claims, fees], experimentHref: experiment(original), experimentLabel: 'See this deposit from the buyers’ side in the lab',
   },
   {
     id: 'buyers', short: 'Why buy PT or YT?', title: 'Why buy either part?',
@@ -196,7 +201,7 @@ export const YIELD_LESSONS = [
       'Pendle calls the return implied by PT’s purchase price its fixed yield. A buyer who holds to maturity knows the redemption amount in the market’s accounting asset, assuming full repayment.',
       'The 980 and 20 USDC here buy all the claims from one deposit. The lab also lets two buyers spend equal budgets, in which case each buys a different quantity of tokens.',
     ],
-    sources: [academy, glossary], experimentHref: experiment(zero),
+    sources: [academy, glossary], experimentHref: experiment(zero, { place: 'path' }), experimentLabel: 'See what each buyer gets at ' + percent(zero.firstApy),
   },
   {
     id: 'timing', short: 'When does the interest arrive?', title: 'The same rate rise, earlier or later',
@@ -263,7 +268,13 @@ export const YIELD_LESSONS = [
       'The 5% and 15% are annual rates. The lab compounds each rate only for the days it actually applies and deducts a 5% fee from the interest paid to YT.',
       'A quoted rate gives you a starting point. To judge a purchase held to maturity, compare the actual after-fee interest with the price paid. To judge the alternative, track what the same budget would have earned in the unsplit asset.',
     ],
-    sources: [fees, glossary], experimentHref: experiment(early),
+    sources: [fees, glossary], experimentHref: experiment(early, { place: 'path' }), experimentLabel: 'See the rise on day ' + early.switchDay + ' in the lab',
+    // Shown after a checked answer: the question's own case, with one question for the lab's slider.
+    answerEvidence: {
+      title: 'See it in the lab',
+      note: 'Opens the swapped order: ' + percent(falling.firstApy) + ' for the first ' + dayCount(falling.switchDay) + ', then ' + percent(falling.secondApy) + ' for the other ' + (falling.days - falling.switchDay) + '.',
+      explore: { text: 'Try the falling rate in the lab ↗', href: experiment(falling, { place: 'path', ask: 'falling' }) },
+    },
   },
   {
     id: 'exit', short: 'Selling before maturity', title: 'What do you sell when you exit early?',
@@ -325,7 +336,7 @@ export const YIELD_LESSONS = [
       'Before maturity, redemption takes equal numbers of PT and YT from the same market. After maturity, PT alone redeems the principal. Interest earned while holding YT can be claimed separately.',
       'These are hypothetical offers before trading costs. A real sale also depends on available liquidity, the trading fee and price impact. Real YT can include rewards or points. This example follows interest alone.',
     ],
-    sources: [glossary, accounting], experimentHref: experiment(original, highExit),
+    sources: [glossary, accounting], experimentHref: experiment(original, { exit: highExit }),
     experimentLabel: 'Explore the ' + highExit.exitApy + '% offer',
     experimentNote: 'The lab compares day-' + saleDay + ' prices at ' + highExit.exitApy +
       '% with what PT and YT would sell for at the original ' + fmt(highQuote.entryImpliedApy) + '% implied APY.',

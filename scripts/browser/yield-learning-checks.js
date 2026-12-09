@@ -225,9 +225,12 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
       const link = await evaluate("({ href:document.getElementById('yl-explore').href, target:document.getElementById('yl-explore').target })");
       assert.equal(link.target, '_blank');
       assert.equal(link.href, new URL(lesson.experimentHref, base).href);
+      // Each label says what the link opens.
+      assert.equal(await text('yl-explore'), { split: 'See this deposit from the buyers’ side in the lab ↗', buyers: 'See what each buyer gets at 0% ↗',
+        timing: 'See the rise on day 10 in the lab ↗', exit: 'Explore the 15% offer ↗' }[id]);
       assert.equal(await visible(evaluate, 'yl-explore-note'), id === 'exit');
+      assert.equal(await visible(evaluate, 'yl-answer-evidence'), false, 'No lab link for the question before an answer is checked');
       if (id === 'exit') {
-        assert.equal(await text('yl-explore'), 'Explore the 15% offer ↗');
         assert.match(await text('yl-explore-note'), /day-45.*15%.*original 8\.54% implied APY/);
       }
       const beforeExplore = await text('yl-scene');
@@ -237,12 +240,13 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
       const wrong = application.choices.find(([option]) => option !== application.correct)[0];
       await choice('application', wrong);
       await click('yl-check');
-      // A wrong answer is explained beside it. The lesson is not done and nothing else appears.
+      // A wrong answer is explained beside it. The lesson is not done. Lesson 3 adds its lab link for the question’s own case.
       assert.equal(await feedback('application'), 'different');
       assert.match(await text('yl-application-choices-feedback'), /^Not quite — here’s why\./);
       assert.ok((await text('yl-application-choices-feedback')).includes(application.feedback[wrong]));
       assert.equal(await evaluate('document.activeElement.id'), 'yl-application-choices-feedback');
       assert.deepEqual([await visible(evaluate, 'yl-feedback'), await visible(evaluate, 'yl-continue'), await visible(evaluate, 'yl-check')], [false, false, true]);
+      assert.equal(await visible(evaluate, 'yl-answer-evidence'), Boolean(lesson.answerEvidence), id);
       assert.doesNotMatch(await text('yl-progress'), new RegExp((completed + 1) + ' of 4'));
       await choice('application', application.correct);
       assert.equal(await evaluate("document.getElementById('yl-application-choices-feedback')"), null, 'A changed answer clears the old feedback.');
@@ -256,6 +260,10 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
       assert.equal(await text('yl-feedback-title'), 'Lesson ' + completed + ' done.');
       assert.equal(await text('yl-feedback-copy'), lesson.accomplishment);
       assert.deepEqual([await visible(evaluate, 'yl-continue'), await visible(evaluate, 'yl-check'), await visible(evaluate, 'yl-hint')], [true, false, false]);
+      assert.equal(await visible(evaluate, 'yl-answer-evidence'), Boolean(lesson.answerEvidence), id);
+      // Every lesson leads to the next. The last one leads to the reader’s own lab, in the same tab.
+      assert.deepEqual(await evaluate("(a => [a.textContent, a.getAttribute('href'), a.target])(document.getElementById('yl-next'))"),
+        id === 'exit' ? ['Try your own exit →', 'yield.html#early-exit', ''] : ['Next: ' + YIELD_LESSONS[completed].short + ' →', '#lesson=' + YIELD_LESSONS[completed].id, '']);
       assert.match(await text('yl-progress'), new RegExp(completed + ' of 4'));
       await reload();
       assert.equal(await visible(evaluate, 'yl-observe'), true);

@@ -6,7 +6,7 @@ Jump to [Split the yield](#split-the-yield), [the recorded sDAI case](#a-month-o
 
 ## Split the yield
 
-New to PT and YT? [Start with the deposit](https://teren.sh/yield-learn.html#lesson=split). The four lessons follow its owners from the first split to an early sale. Each opens its example in Experiment in a separate tab.
+New to PT and YT? [Start with the deposit](https://teren.sh/yield-learn.html#lesson=split). The four lessons follow its owners from the first split to an early sale. Each lesson links to its example in the lab. One answer also links to a change you can try.
 
 In Experiment, start with the two buyers of one 1,000 USDC deposit. One buys the principal claim (PT) and one buys the remaining interest (YT). Move **Day the underlying rate changes** from day 80 to day 10. The same 15% annual yield then applies for 80 days instead of ten. Use the points beneath the chart to inspect interest at purchase, at the change or at maturity. The maturity results cover the whole term.
 

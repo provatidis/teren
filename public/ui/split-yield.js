@@ -5,6 +5,8 @@ import { fmt } from '../lib/format.js';
 import { defaultYieldExit, yieldExitErrors } from '../models/split-yield-exit-v1.js';
 import { showMaturity, showExit } from '../lib/split-yield-results.js';
 import { drawYieldPath } from '../lib/split-yield-chart.js';
+import { readYieldArrival, yieldPrompt } from '../lib/yield-links.js';
+import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 
 const fields = { ytPrice: 'split-price', days: 'split-days', firstApy: 'split-first', secondApy: 'split-second', budget: 'split-budget' };
 const cash = value => fmt(value) + ' USDC';
@@ -32,7 +34,8 @@ function showDeposit(input, stage) {
     + day + ' is ' + cash(earned) + '.' + finalNote);
   let reading;
   if (stage === 'purchase') {
-    reading = 'The YT buyer pays ' + cash(deposit.ytCost) + ' up front. Interest starts accruing on the whole ' + plain(DEPOSIT) + ' USDC deposit.';
+    // True at every rate, 0% included.
+    reading = 'The YT buyer pays ' + cash(deposit.ytCost) + ' for the right to any interest the ' + plain(DEPOSIT) + ' USDC deposit earns before maturity.';
   } else {
     const moment = day === input.days ? 'At maturity' : 'By day ' + day;
     const gap = Math.abs(difference) < 0.005 ? 'matching the purchase price to the nearest cent.'
@@ -46,6 +49,10 @@ function showDeposit(input, stage) {
 
 export function initSplitYield() {
   const lessonExample = new URLSearchParams(location.search).get('from') === 'lesson';
+  // A lesson's link can name where to land and which question to show. Both are
+  // read once and leave the address. "from=lesson" stays: see lib/yield-links.js.
+  const arrival = readYieldArrival(location.search);
+  if (arrival.marked) history.replaceState(history.state, '', location.pathname + arrival.search + location.hash);
   const slider = $('split-switch');
   const exitDay = $('split-exit-day');
   const exitApy = $('split-exit-apy');
@@ -137,6 +144,7 @@ export function initSplitYield() {
     notice(saved ? '' : 'This browser could not save your changes. Copy the setup link to keep them.');
   }
 
+  // Returns what the address asked for: a setup of its own, and the early-sale comparison.
   function restore() {
     const draft = readSplitDraft();
     let inputs = draft.inputs || SPLIT_DEFAULTS;
@@ -145,8 +153,9 @@ export function initSplitYield() {
     if (jumpToExit) exit ??= defaultYieldExit(inputs.days);
     let message = draft.status === 'invalid' ? 'Your previous setup could not be read. Showing the original example.'
       : draft.status === 'unavailable' ? 'Local saving is unavailable. You can explore and copy a setup link.' : '';
+    let shared = null;
     try {
-      const shared = readSplitSetup(location.hash);
+      shared = readSplitSetup(location.hash);
       if (shared) {
         inputs = shared.inputs;
         exit = shared.exit;
@@ -162,7 +171,19 @@ export function initSplitYield() {
     setText('split-action-status', '');
     notice(message);
     render();
-    if (jumpToExit) requestAnimationFrame(() => $('comparison').scrollIntoView({ block: 'start' }));
+    return { shared: Boolean(shared), jumpToExit };
+  }
+  const leaveLesson = () => { $('yield-lesson-prompt').hidden = true; };
+  // arriving: the page has just opened. A lesson's landing and question happen once.
+  function open(arriving = false) {
+    const { shared, jumpToExit } = restore();
+    if (arriving && lessonExample && shared && arrival.place === 'path') {
+      // The panel with the slider: its heading under the site header, and an
+      // answer link's question between the heading and the slider.
+      const panel = document.querySelector('.yield-path'), prompt = yieldPrompt(arrival.ask);
+      if (prompt) showLessonPrompt($('yield-lesson-prompt'), prompt, null, panel);
+      else landOnLessonPlace(panel, $('path-title'));
+    } else if (jumpToExit) landOnLessonPlace($('comparison'), $('comparison-title'));
   }
   for (const id of Object.values(fields)) $(id).addEventListener('input', () => {
     if (id === 'split-days' && $(id).validity.valid && Number.isInteger($(id).valueAsNumber)) {
@@ -217,10 +238,11 @@ export function initSplitYield() {
     }
   });
   $('split-reset').addEventListener('click', () => {
+    leaveLesson();
     fill(SPLIT_DEFAULTS);
     render({ edited: true });
     setText('split-action-status', 'Original 90-day example restored.');
   });
-  window.addEventListener('hashchange', restore);
-  restore();
+  window.addEventListener('hashchange', () => { leaveLesson(); open(); });
+  open(true);
 }

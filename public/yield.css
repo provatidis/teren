@@ -46,6 +46,8 @@
 .yield-page input[aria-invalid=true] { border-color: var(--error); }
 .yield-page label small { display: block; font-size: 13px; color: var(--error); }
 .yield-path-controls { margin: 18px 0; }
+.yield-path { scroll-margin-top: calc(var(--header-height, 85px) + 10px); }
+.yield-path .lab-prompt { margin: 12px 0 0; font-size: 14px; line-height: 1.7; }
 .yield-slider-label, .yield-axis { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .yield-slider-label output { color: var(--accent); font-variant-numeric: tabular-nums; }
 .yield-path input[type=range] { touch-action: pan-y; }
