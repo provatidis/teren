@@ -52,14 +52,14 @@
       <header class="case-intro">
         <p class="eyebrow">Pendle · Historical case</p>
         <h1>A month of sDAI</h1>
-        <p>One Ethereum market, from entry on February 27 to maturity on March 28, 2024.</p>
+        <p>One Ethereum market, from entry on 27 February to maturity on 28 March 2024.</p>
       </header>
       <nav class="case-navigation" aria-label="Explore the sDAI case">
         <a href="#entry" aria-current="step">Entry</a><a href="#size">Order size</a><a href="#results">Results</a><a href="#evidence">Evidence</a>
       </nav>
 
       <section id="entry" class="case-panel" aria-labelledby="entry-title">
-        <p class="case-date">February 27 · 30 days to maturity</p>
+        <p class="case-date">27 February · 30 days to maturity</p>
         <h2 id="entry-title" tabindex="-1">What would you do with 1,000 DAI?</h2>
         <dl class="case-rates">
           <div><dt>Dai Savings Rate</dt><dd><strong data-value="entrySavingsApy">—</strong><span>The annual rate the deposit was earning that day. Maker governance could change it.</span></dd></div>
@@ -70,7 +70,7 @@
       </section>
 
       <section id="size" class="case-panel" aria-labelledby="size-title" hidden>
-        <p class="case-date">February 27 · Same entry block</p>
+        <p class="case-date">27 February · Same entry block</p>
         <h2 id="size-title" tabindex="-1">Could the pool fill a 1,000 DAI order?</h2>
         <p>The historical contracts could fill the PT purchase and accept the full savings deposit. A single YT purchase ran into the pool’s trading limit.</p>
         <figure class="case-capacity">
@@ -79,20 +79,20 @@
           <meter id="case-capacity-meter" min="0" max="1000" value="0" aria-label="YT purchase capacity out of the 1,000 DAI budget"></meter>
           <div class="case-scale"><span>0 DAI</span><span>1,000 DAI budget</span></div>
         </figure>
-        <div class="case-reading"><h3>Try the same choice with 100 DAI</h3>
-          <p>At this size, all three trades could go through. The simulated YT purchase bought the interest on about <strong data-value="ytUnits">—</strong> of principal for the remaining month.</p>
+        <div class="case-reading"><h3>At 100 DAI, all three choices fit</h3>
+          <p>The simulated YT purchase bought the interest on about <strong data-value="ytUnits">—</strong> of principal for the remaining month.</p>
         </div>
         <a class="button primary case-next" href="#results">See what the deposit earned →</a>
       </section>
 
       <section id="results" class="case-panel" aria-labelledby="results-title" hidden>
-        <p class="case-date">March 10 · While the positions were open</p>
+        <p class="case-date">10 March · While the positions were open</p>
         <h2 id="results-title" tabindex="-1">Maker raised the savings rate</h2>
         <ol class="case-rate-path" aria-label="Dai Savings Rate changes">
-          <li><span>February 27 · Entry</span><strong data-value="entrySavingsApy">—</strong></li>
-          <li><span>March 10 · Rate change</span><strong data-value="changedSavingsApy">—</strong></li>
+          <li><span>27 February · Entry</span><strong data-value="entrySavingsApy">—</strong></li>
+          <li><span>10 March · Rate change</span><strong data-value="changedSavingsApy">—</strong></li>
         </ol>
-        <p>The deposit earned <strong data-value="periodYieldPercent">—</strong> over the 30 days, equivalent to <span data-value="annualizedYieldPercent">—</span> annualized. On entry day, the March vote was still ahead.</p>
+        <p>By settlement, about 97 minutes after maturity, the deposit had earned <strong data-value="periodYieldPercent">—</strong>, equivalent to <span data-value="annualizedYieldPercent">—</span> annualized. On entry day, the March vote was still ahead.</p>
         <h3 class="case-table-title" id="balances-title">What each budget was worth at settlement</h3>
         <table class="case-balances" aria-labelledby="balances-title" aria-describedby="balances-note">
           <thead><tr><th scope="col">Strategy</th><th scope="col">From 1,000 DAI</th><th scope="col">From 100 DAI</th></tr></thead>
@@ -103,10 +103,14 @@
           </tbody>
         </table>
         <p id="balances-note" class="case-caption">Simulated purchases, valued in DAI at the first actual settlement. Includes trading fees and the market’s <span data-value="feePercent">—</span> fee on YT interest. Excludes gas and points.</p>
+        <p id="balances-reading">From 100 DAI, the PT buyer ended with <span data-value="small.pt">—</span> DAI. Holding sDAI ended at <span data-value="small.hold">—</span>: it kept earning the savings rate after the rise, and the PT buyer’s return was fixed at entry. The YT buyer received <span data-value="small.yt">—</span> DAI for the interest they bought up front.</p>
         <div class="case-reading"><h3>If the rate had stayed at <span data-value="entrySavingsApy">—</span></h3>
-          <p>The same 100 DAI purchase would have paid about <strong data-value="flatYtDai">—</strong> at scheduled maturity. The buyer paid up front for interest on about <span data-value="ytUnits">—</span> of principal. That made the rate change matter much more to YT than to someone holding 100 DAI in savings.</p>
+          <p>The same 100 DAI purchase of YT would have paid about <strong data-value="flatYtDai">—</strong> at scheduled maturity. The buyer paid up front for interest on about <span data-value="ytUnits">—</span> of principal. That made the rate change matter much more to YT than to someone holding 100 DAI in savings.</p>
         </div>
-        <div class="case-actions"><a class="button primary case-next" href="#evidence">Inspect the evidence →</a><a class="case-link" href="yield.html">Open the hypothetical yield lab →</a></div>
+        <div class="case-lab"><a id="case-lab-link" class="case-link" href="yield.html?from=case&amp;show=path&amp;ask=later#yield=pendle-split-v1&amp;ytPrice=0.0044&amp;days=30&amp;firstApy=5&amp;secondApy=15&amp;switchDay=13&amp;budget=100">Open this month in the lab →</a>
+          <p class="case-caption">This USDC example uses whole days and ends at maturity. It takes 5% of YT interest as a fee. The recorded DAI market took <span data-value="feePercent">—</span>.</p>
+        </div>
+        <div class="case-actions"><a class="button primary case-next" href="#evidence">Inspect the evidence →</a></div>
       </section>
 
       <section id="evidence" class="case-panel" aria-labelledby="evidence-title" hidden>
@@ -114,16 +118,16 @@
         <h2 id="evidence-title" tabindex="-1">Trace the comparison</h2>
         <p>The entry purchases were simulated separately against the same pool state. Two actual transactions let us check the payout calculation against what the contracts sent to holders.</p>
         <ul class="case-receipts">
-          <li><a href="https://etherscan.io/tx/0x3813f5216294922de90b79982a9e0ca897cc0aea0eb3a20d2dd1692f275ea8ad#eventlog" target="_blank" rel="noopener noreferrer">PT redemption ↗</a><span>The first settlement locked the final interest index. The calculation reproduces the amount of the deposit wrapper (SY) the redeemer received.</span></li>
-          <li><a href="https://etherscan.io/tx/0x45367012f6706ce0c0c407cc67b89d1154106e5ec699338109c38e3046204224#eventlog" target="_blank" rel="noopener noreferrer">YT interest claim ↗</a><span>Using the holder’s prior balance and accrued interest reproduces the payments to the holder and the treasury to the smallest unit.</span></li>
+          <li><a href="https://etherscan.io/tx/0x3813f5216294922de90b79982a9e0ca897cc0aea0eb3a20d2dd1692f275ea8ad#eventlog" target="_blank" rel="noopener noreferrer">PT redemption ↗</a><span>The first settlement locked the final interest index. The calculation reproduces the amount of the deposit wrapper (SY) the redemption returned, in log 142.</span></li>
+          <li><a href="https://etherscan.io/tx/0x45367012f6706ce0c0c407cc67b89d1154106e5ec699338109c38e3046204224#eventlog" target="_blank" rel="noopener noreferrer">YT interest claim ↗</a><span>Using the holder’s prior balance and accrued interest reproduces the payments to the holder and the treasury to the smallest unit, in logs 230 to 232.</span></li>
         </ul>
         <details class="case-details"><summary>Entry, rate change and settlement blocks</summary>
           <p>Entry was fixed at the first block at or after 30 days before expiry. The 1,000 DAI budget was chosen before calculating returns. The separate 100 DAI comparison was chosen after the large YT order failed and before calculating outcomes.</p>
           <ul class="case-blocks">
-            <li><span>February 27 · Entry, 00:00:11 UTC</span><a href="https://etherscan.io/block/19315170" target="_blank" rel="noopener noreferrer">Block 19,315,170 ↗</a></li>
-            <li><span>March 10 · New savings rate, 19:56:23 UTC</span><a href="https://etherscan.io/tx/0xe240a729ad47657367fa85cb28bb1aed25588394f80464c78bdcd1c95c6d89ca" target="_blank" rel="noopener noreferrer">Governance execution ↗</a></li>
-            <li><span>March 28 · First block after midnight expiry, 00:00:11 UTC</span><a href="https://etherscan.io/block/19528924" target="_blank" rel="noopener noreferrer">Block 19,528,924 ↗</a></li>
-            <li><span>March 28 · First settlement, 01:36:47 UTC</span><a href="https://etherscan.io/block/19529386" target="_blank" rel="noopener noreferrer">Block 19,529,386 ↗</a></li>
+            <li><span>27 February · Entry, 00:00:11 UTC</span><a href="https://etherscan.io/block/19315170" target="_blank" rel="noopener noreferrer">Block 19,315,170 ↗</a></li>
+            <li><span>10 March · New savings rate, 19:56:23 UTC</span><a href="https://etherscan.io/tx/0xe240a729ad47657367fa85cb28bb1aed25588394f80464c78bdcd1c95c6d89ca" target="_blank" rel="noopener noreferrer">Governance execution ↗</a></li>
+            <li><span>28 March · First block after midnight expiry, 00:00:11 UTC</span><a href="https://etherscan.io/block/19528924" target="_blank" rel="noopener noreferrer">Block 19,528,924 ↗</a></li>
+            <li><span>28 March · First settlement, 01:36:47 UTC</span><a href="https://etherscan.io/block/19529386" target="_blank" rel="noopener noreferrer">Block 19,529,386 ↗</a></li>
           </ul>
           <p>The contract locked the final interest index 96 minutes and 47 seconds after scheduled expiry, when someone first settled. All three outcomes use that block. Settling in the first expiry block would have paid <span data-value="expiryYtDai">—</span> on the 100 DAI YT purchase.</p>
         </details>

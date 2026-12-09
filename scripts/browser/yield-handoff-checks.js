@@ -78,9 +78,11 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
           if (!await evaluate("document.getElementById('yl-feedback').hidden")) break;
         }
       }
-      if (id !== 'exit') continue;
+      if (id !== 'exit') { assert.equal(await evaluate("document.getElementById('yl-case').hidden"), true, id + ' has no link to the recorded month'); continue; }
       // The course ends in the reader's own lab, in the same tab.
       assert.deepEqual(await evaluate("(a => [a.textContent, a.getAttribute('href'), a.target, a.checkVisibility()])(document.getElementById('yl-next'))"), ['Try your own exit →', 'yield.html#early-exit', '', true]);
+      // The last lesson also leads to the recorded month, in the words the lab uses for it. It is a link, quieter than the button, and tall enough to tap.
+      assert.deepEqual(await evaluate("(a => [a.textContent, a.getAttribute('href'), a.target, a.checkVisibility(), a.getBoundingClientRect().height >= 44, a.getBoundingClientRect().top > document.getElementById('yl-next').getBoundingClientRect().bottom - 1])(document.getElementById('yl-case'))"), ['See how PT, YT and holding compared in a real sDAI market →', 'yield-inspect.html', '', true, true, true]);
     }
     for (const [id, href] of Object.entries(links)) {
       const url = new URL(href);
@@ -192,6 +194,29 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
       assert.equal(await saved(), own, id + ': and so does a reset');
     }
 
+    // The recorded sDAI month opens the same way from Inspect: an example beside the slider, with lesson 3's question asked of it.
+    await phone(390, 844);
+    await navigate(base + 'yield-inspect.html#results');
+    const month = await evaluate(`(() => { const a = document.getElementById('case-lab-link'); return { href: a.href, text: a.textContent, target: a.target, note: a.nextElementSibling.textContent }; })()`);
+    assert.deepEqual([month.text, month.target, month.note], ['Open this month in the lab →', '', 'This USDC example uses whole days and ends at maturity. It takes 5% of YT interest as a fee. The recorded DAI market took 3%.']);
+    for (const [width, height] of [[390, 844], [320, 568]]) {
+      await phone(width, height); await open(month.href);
+      const seen = await screen(), at = ' at ' + width;
+      assert.deepEqual([seen.search, seen.notice, seen.prompt?.label, seen.prompt?.copy, seen.prompt?.between, seen.rates, seen.budget, seen.fits],
+        ['?from=case', 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.', 'From A month of sDAI:', ANSWER.copy, true, '5% APY for 13 days, then 15% for 17 days.', '100', true], 'the month' + at);
+      assert.ok(seen.panel.top >= seen.header && seen.panel.top <= seen.header + 24 && seen.prompt.top > seen.panel.top, 'the month' + at + ': the heading stays above the question');
+      assert.match(seen.reading.text, /^At maturity, YT has earned 7\.87 USDC after fees, 3\.47 USDC above the purchase price\./, 'the month' + at);
+    }
+    // One more day at the lower rate turns the gain into a loss. None of it reaches the reader's own setup.
+    await phone(390, 844);
+    await fill('split-switch', '27');
+    assert.match(await text('split-reading'), /above the purchase price/);
+    await fill('split-switch', '28');
+    assert.match(await text('split-reading'), /short of the purchase price/);
+    assert.equal(await saved(), own, 'Editing the recorded month leaves the reader’s setup alone.');
+    await reload(); await settle();
+    assert.deepEqual([await evaluate("document.getElementById('split-switch').value"), (await screen()).prompt, await saved()], ['28', null, own], 'A reload keeps the edited month, brings no question back and saves nothing.');
+
     // "Try your own exit" opens that setup, in the same tab, on the early-sale comparison. What changes there is saved.
     await navigate(base + 'yield-learn.html#lesson=exit');
     assert.equal(await evaluate("document.getElementById('yl-next').checkVisibility()"), true, 'The finished lesson still shows its last button');
@@ -213,5 +238,5 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     await evaluate(`${JSON.stringify(local)}.forEach(([k, v]) => v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v))`);
     await desktop();
   }
-  console.log('PASS: the five yield lesson links say what they open and land on their subject at 390, 320 and 1440px; lesson 3’s answer link brings one question that stays true while the lab is edited; “Try your own exit” opens the reader’s own setup; lesson examples save nothing');
+  console.log('PASS: the five yield lesson links say what they open and land on their subject at 390, 320 and 1440px; lesson 3’s answer link brings one question that stays true while the lab is edited; the recorded sDAI month opens as an example with that question; “Try your own exit” opens the reader’s own setup; lesson examples save nothing');
 }

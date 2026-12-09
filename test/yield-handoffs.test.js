@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { YIELD_LESSONS } from '../public/learning/yield-lessons.js';
-import { yieldLessonPath, readYieldArrival, yieldPrompt } from '../public/lib/yield-links.js';
+import { readFile } from 'node:fs/promises';
+import { yieldLessonPath, readYieldArrival, yieldPrompt, yieldExampleSource, SDAI_MONTH_PATH } from '../public/lib/yield-links.js';
+import { summarizeSdaiCase } from '../public/data/sdai-case.js';
 import { readSplitSetup } from '../public/data/split-yield-state.js';
-import { SPLIT_DEFAULTS, splitDeposit } from '../public/models/split-yield-v1.js';
+import { SPLIT_DEFAULTS, splitDeposit, splitAtMaturity } from '../public/models/split-yield-v1.js';
 
 const lesson = id => YIELD_LESSONS.find(item => item.id === id);
 const parts = href => { const url = new URL(href, 'https://teren.sh/'); return { page: url.pathname, arrival: readYieldArrival(url.search), setup: readSplitSetup(url.hash) }; };
@@ -85,4 +87,40 @@ test('a place or question the lab does not have shows nothing, and “from=lesso
     assert.deepEqual([read.place, read.ask, read.marked, /show=|ask=/.test(read.search)], [null, null, true, false], search);
   }
   assert.equal(readYieldArrival('?a=1&from=lesson&show=path&ask=falling&b=2').search, '?a=1&from=lesson&b=2');
+});
+
+test('the recorded sDAI month opens in the lab as an example, with lesson 3’s question asked of it', async () => {
+  const page = await readFile(new URL('../public/yield-inspect.html', import.meta.url), 'utf8');
+  const [, href, label] = page.match(/<a id="case-lab-link" class="case-link" href="([^"]+)">([^<]+)<\/a>/);
+  assert.equal(href.replaceAll('&amp;', '&'), SDAI_MONTH_PATH); assert.equal(label, 'Open this month in the lab →');
+  assert.match(page, /This USDC example uses whole days and ends at maturity\. It takes 5% of YT interest as a fee\. The recorded DAI market took <span data-value="feePercent">—<\/span>\./);
+  const { arrival, setup } = parts(SDAI_MONTH_PATH);
+  assert.deepEqual(arrival, { place: 'path', ask: 'later', marked: true, search: '?from=case' });
+  assert.equal(yieldExampleSource(arrival.search), 'case', 'The marker that keeps an example out of the reader’s own setup stays.');
+  assert.deepEqual(yieldPrompt('later'), { label: 'From A month of sDAI:', copy: yieldPrompt('falling').copy });
+  // The month in the lab's terms comes from the record: the price the 100 DAI of YT paid, and 30 days.
+  const record = summarizeSdaiCase(JSON.parse(await readFile(new URL('../public/examples/pendle-sdai-march-2024.json', import.meta.url), 'utf8')));
+  assert.deepEqual(setup.inputs, { ytPrice: Number((100 / record.ytUnits).toFixed(4)), days: 30, firstApy: record.entrySavingsApy, secondApy: record.changedSavingsApy, switchDay: 13, budget: 100 });
+  // Near the record, not equal to it: whole days, maturity, no trading cost on PT and the lab's 5% fee.
+  const lab = splitAtMaturity(setup.inputs);
+  assert.deepEqual([lab.ptFinal, lab.ytFinal, lab.holdFinal].map(cents), ['100.44', '178.80', '100.83']);
+  assert.deepEqual([record.small.pt, record.small.yt, record.small.hold].map(cents), ['100.41', '183.96', '100.83']);
+  // Lesson 3's point on this month: one more day at the lower rate turns the gain into a loss.
+  const at = day => cents(splitAtMaturity({ ...setup.inputs, switchDay: day }).ytFinal);
+  assert.deepEqual([at(27), at(28)], ['102.97', '97.57']);
+});
+
+test('each kind of example keeps its own question, and only “lesson” and “case” mark an example', () => {
+  assert.deepEqual(['?from=lesson', '?from=case', '?from=saved', '', '?from=case&from=lesson'].map(yieldExampleSource), ['lesson', 'case', null, null, null]);
+  assert.equal(readYieldArrival('?from=case&show=path&ask=falling').ask, null);
+  assert.equal(readYieldArrival('?from=lesson&show=path&ask=later').ask, null);
+  assert.deepEqual(readYieldArrival('?from=case&show=path'), { place: 'path', ask: null, marked: true, search: '?from=case' });
+  assert.throws(() => yieldLessonPath('path', 'later'), RangeError, 'A lesson link cannot carry the case’s question.');
+});
+
+test('the last yield lesson also leads to the recorded month', async () => {
+  const page = await readFile(new URL('../public/yield-learn.html', import.meta.url), 'utf8');
+  assert.match(page, /<a id="yl-case" class="learn-explore" href="yield-inspect\.html" hidden>See how PT, YT and holding compared in a real sDAI market →<\/a>/);
+  // The lab already says it in these words.
+  assert.match(await readFile(new URL('../public/yield.html', import.meta.url), 'utf8'), />See how PT, YT and holding compared in a real sDAI market →</);
 });

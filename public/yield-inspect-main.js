@@ -64,3 +64,7 @@ for (const link of [...links, ...document.querySelectorAll('.case-next')]) {
 }
 window.addEventListener('hashchange', () => showStage(true));
 showStage(false);
+// "#entry" names the stage already on show, so the browser scrolls to it and past the case's
+// title. The other stage addresses open at the top, and a first arrival here does too. A reload
+// or a step through history keeps the place the reader was at.
+if (location.hash === '#entry' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') scrollTo({ top: 0, behavior: 'instant' });

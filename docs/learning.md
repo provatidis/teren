@@ -81,6 +81,8 @@ The course’s last button, “Try your own exit”, opens the reader’s own la
 
 The address names the place in `show` and the question in `ask`. Both leave the address once read. `from=lesson` stays: the lab reads it again on a reload, and it is what keeps a lesson example out of the reader’s saved setup and Home’s link. Unit tests pin the labels, the answer link’s case and day 36. A browser check opens all five links at 390, 320 and 1440px, edits the lab with the question on screen, and holds the saved-setup protection in place.
 
+**The recorded month as an example.** Since 1.72.24 the recorded sDAI case opens itself in the lab the same way, from the Results stage of Inspect: 30 days, 5% then 15% from day 13, the YT price the simulated 100 DAI purchase paid, and a budget of 100. It lands beside the slider with lesson 3’s question, headed “From A month of sDAI:”. `from=case` marks it as an example, so it never replaces the reader’s own setup, and the lab says “Example from the recorded sDAI month.” The lab counts whole days, ends at maturity, has no trading cost on PT and takes its own 5% fee where that market took 3%, so it shows 100.44, 178.80 and 100.83 where the record has 100.41, 183.96 and 100.83. The link says so in one line. With the rate change moved from day 27 to day 28 the YT result falls from 102.97 to 97.57: one more day at the lower rate turns the gain into a loss. The last lesson also links to the case, in the words the lab already uses: “See how PT, YT and holding compared in a real sDAI market”.
+
 To observe understanding, ask a learner to explain an early sale from the seller’s point of view using their own example. A useful follow-up is what else they would need to know after seeing only the sale price.
 
 ## Lending foundations

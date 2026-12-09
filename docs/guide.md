@@ -20,7 +20,7 @@ Valid edits are kept in this browser and appear under **Continue experimenting**
 
 ## A month of sDAI on Pendle
 
-Open [Yield trading → Inspect](https://teren.sh/yield-inspect.html) to see what a buyer knew 30 days before maturity in March 2024. Start with the 1,000 DAI budget and see which orders the pool could fill. A separate comparison uses 100 DAI each for PT, YT and holding sDAI. Follow the change in Maker’s savings rate to settlement, or go straight to the outcomes and receipts. [Case methods](https://teren.sh/methods.html#sdai-case)
+Open [Yield trading → Inspect](https://teren.sh/yield-inspect.html) to see what a buyer knew 30 days before maturity in March 2024. Start with the 1,000 DAI budget and see which orders the pool could fill. A separate comparison uses 100 DAI each for PT, YT and holding sDAI. Follow the change in Maker’s savings rate to settlement, or go straight to the outcomes and receipts. The return stated on Results is measured to settlement, where the table is valued, so the figures there multiply out. **Open this month in the lab** opens the month as an example in the yield lab, with one question beside the slider; it uses whole days, ends at maturity and takes the lab’s 5% fee, so its figures sit near the record’s, and it does not replace your own saved setup. Evidence names the log numbers to look at in each receipt. [Case methods](https://teren.sh/methods.html#sdai-case)
 
 ## Fees, time and costs in liquidity labs
 

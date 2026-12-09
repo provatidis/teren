@@ -102,6 +102,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-feedback .learn-continue{display:grid;gap:8px;margin-top:16px}
 .learn-feedback .learn-continue .primary{justify-content:center;text-align:center;line-height:1.6}
 .learn-feedback .learn-continue .learn-text-button{justify-self:start;min-height:44px}
+.learn-feedback .learn-continue .learn-explore{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font-size:14px;line-height:1.5}
 .learn-assessment:has(.learn-pass:not([hidden])) button[type=submit],.learn-assessment:has(.learn-pass:not([hidden])) .learn-hint{display:none}
 .learn-share-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}
 .learn-share-url{font-size:12px}
