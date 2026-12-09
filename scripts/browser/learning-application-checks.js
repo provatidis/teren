@@ -45,12 +45,11 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   // the panel and the one question after it wait below it.
   const visible = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).checkVisibility()`);
   const order = (first, second) => evaluate(`Boolean(document.querySelector(${JSON.stringify(first)}).compareDocumentPosition(document.querySelector(${JSON.stringify(second)})) & Node.DOCUMENT_POSITION_FOLLOWING)`);
-  assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await order('.learning-application-scene .benchmark-figure', '#liquidity-task-price'), true, 'The figure comes before its sliders.');
   assert.equal(await order('#liquidity-task-fees', '.scene-prediction-question'), true, 'The question follows the challenge as a first step.');
   assert.equal(await evaluate("document.querySelector('.challenge-scene .scene-prediction-invite').textContent"), 'Need a first step?');
   assert.equal(await text('learn-prediction-question'), 'Which price move can leave holding worth less than your start?');
-  for (const id of ['learn-run', 'learn-setup', 'learn-explanation']) assert.equal(await visible('#' + id), false, id + ' is not part of the pool-first layout.');
+  assert.deepEqual(await evaluate("['learn-run', 'learn-setup', 'learn-explanation', 'learn-level', 'learn-skill', 'learn-controls', 'learn-input-status', 'learn-model', 'learn-metrics', 'learn-visual'].filter(id => document.getElementById(id))"), [], 'The lesson builds nothing it does not show.');
   assert.equal(await visible('#challenge-outcome'), false);
   assert.equal(await hidden('learn-results'), true);
   assert.equal(await hidden('learn-assessment'), true);

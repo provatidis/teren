@@ -1,7 +1,7 @@
 export const COURSE = { id: 'liquidity-essentials-v1', title: 'Liquidity essentials' };
 export const LESSONS = [
   {
-    id: 'swap-impact', completion: 'You connected trade size and pool depth to the price a swap receives.', protocol: 'Uniswap v2-style', title: 'Trade size and the price you receive', short: 'Swaps & price impact', concept: 'Swaps', skill: 'Explain how trade size affects the price you receive.',
+    id: 'swap-impact', completion: 'You connected trade size and pool depth to the price a swap receives.', protocol: 'Uniswap v2-style', title: 'Trade size and the price you receive', short: 'Swaps & price impact', concept: 'Swaps',
     intro: 'Sell ETH to a pool for USDC. Watch its balances change, then try a larger trade.',
     // The question and its choices name the lesson's own amounts: see tradePrediction.
     prediction: 'You sell ETH to the pool. Will it pay you less, the same, or more than the starting pool price?',
@@ -9,7 +9,7 @@ export const LESSONS = [
     explanation: 'Each ETH you sell moves the pool price down a little, so the next one sells for less. The pool also takes a 0.3% fee from each swap, and these averages include it.',
   },
   {
-    id: 'pool-share', completion: 'You separated your share of the pool from the tokens behind it.', protocol: 'Uniswap v2-style', title: 'Ownership after a liquidity deposit', short: 'Providing liquidity', concept: 'Ownership', skill: 'Explain what your share represents after a matching deposit.',
+    id: 'pool-share', completion: 'You separated your share of the pool from the tokens behind it.', protocol: 'Uniswap v2-style', title: 'Ownership after a liquidity deposit', short: 'Providing liquidity', concept: 'Ownership',
     intro: 'Add both tokens to the pool and receive a share of it. Then watch what happens to your share when someone trades.',
     // The question and its choices name the lesson's own amounts: see depositPrediction.
     prediction: 'You add tokens to the pool. What share of it will you own?',
@@ -17,7 +17,7 @@ export const LESSONS = [
     explanation: 'Your deposit becomes part of the pool, so your share is measured against the enlarged pool. Liquidity provider (LP) tokens record that share. A swap changes the tokens behind it, not the share itself.',
   },
   {
-    id: 'token-balances', completion: 'You traced how trades change the tokens behind your share.', protocol: 'Uniswap v2-style', title: 'Token balances after a price change', short: 'Changing token balances', concept: 'Allocation', skill: 'Explain what a price move does to token quantities.',
+    id: 'token-balances', completion: 'You traced how trades change the tokens behind your share.', protocol: 'Uniswap v2-style', title: 'Token balances after a price change', short: 'Changing token balances', concept: 'Allocation',
     intro: 'Watch what a price move does to your claim, the tokens behind your share.',
     // The question names the lesson's own price move: see priceMovePrediction.
     prediction: 'After the price move, will your claim hold less, the same, or more ETH?',
@@ -25,7 +25,7 @@ export const LESSONS = [
     explanation: 'When ETH costs more elsewhere, traders buy it from the pool until the pool’s price catches up. When it costs less, they sell it to the pool. This is called arbitrage, and it leaves your claim with more of whichever token got cheaper.',
   },
   {
-    id: 'loss-vs-profit', completion: 'You distinguished dollar profit or loss from performance against holding.', protocol: 'Uniswap v2-style', title: 'Dollar profit and impermanent loss', short: 'Loss versus profit', concept: 'Benchmarks', skill: 'Separate dollar profit from impermanent loss.',
+    id: 'loss-vs-profit', completion: 'You distinguished dollar profit or loss from performance against holding.', protocol: 'Uniswap v2-style', title: 'Dollar profit and impermanent loss', short: 'Loss versus profit', concept: 'Benchmarks',
     intro: 'You could have left your tokens in your wallet instead. That is called holding. Compare your claim in the pool with holding, and with what you started with.',
     // The question carries the lesson's own price move and holding's value: see benchmarkPrediction.
     prediction: 'After the price move, will your claim be worth less, the same, or more than holding?',
@@ -34,7 +34,7 @@ export const LESSONS = [
     explanation: 'Before fees, your claim never beats holding. As ETH rises, traders buy ETH from the pool. As it falls, they sell ETH to it. Holding makes neither trade, so a gap opens when the price moves either way and closes only at the starting price. This gap is called impermanent loss. It is a comparison, not a charge: your claim can be up in dollars and still behind holding.',
   },
   {
-    id: 'fee-break-even', completion: 'You separated the fees a claim would need from the fees it earns.', protocol: 'Uniswap v2-style', title: 'Fees needed to match holding', short: 'Fees & break-even', concept: 'Fee income', skill: 'Distinguish a fee target from assumed and earned fees.',
+    id: 'fee-break-even', completion: 'You separated the fees a claim would need from the fees it earns.', protocol: 'Uniswap v2-style', title: 'Fees needed to match holding', short: 'Fees & break-even', concept: 'Fee income',
     intro: 'A price move leaves your claim behind holding. See how much in trading fees it takes to catch up.',
     // The question carries the lesson's own price, gap and fees: see feePrediction.
     prediction: 'Your claim is behind holding, then earns trading fees. Where does that leave it?',
@@ -43,7 +43,7 @@ export const LESSONS = [
     explanation: 'Whether a pool pays that much depends on how much trading it sees and for how long. The fees here are an amount you choose, not a record of earnings.',
   },
   {
-    id: 'range-boundaries', completion: 'You connected where the price sits in a range with what a claim holds and whether it can earn.', protocol: 'Uniswap v3-style', title: 'Token balances at range boundaries', short: 'Concentrated liquidity', concept: 'Ranges', skill: 'Identify the token held at either range boundary.',
+    id: 'range-boundaries', completion: 'You connected where the price sits in a range with what a claim holds and whether it can earn.', protocol: 'Uniswap v3-style', title: 'Token balances at range boundaries', short: 'Concentrated liquidity', concept: 'Ranges',
     intro: 'Here your liquidity works only inside a price range you choose. See what your claim holds when ETH leaves it.',
     // The question carries the lesson's own prices and range: see rangePrediction.
     prediction: 'ETH moves against your range. What does your claim hold then?',
@@ -51,7 +51,7 @@ export const LESSONS = [
     explanation: 'Inside your range your claim trades as it would in a pool that covers every price, only faster: a rising price turns your ETH into USDC, and a falling price does the reverse. At either end of the range it runs out of one token. Outside the range your claim does not trade: its amounts stay as they are and no new fees come in.',
   },
   {
-    id: 'final-challenge', completion: 'You built an example where matching holding still leaves a dollar loss.', protocol: 'Uniswap v2-style', title: 'Can you match holding and still lose dollars?', short: 'Final challenge', concept: 'Apply what you learned', skill: 'Build your own example.',
+    id: 'final-challenge', completion: 'You built an example where matching holding still leaves a dollar loss.', protocol: 'Uniswap v2-style', title: 'Can you match holding and still lose dollars?', short: 'Final challenge', concept: 'Apply what you learned',
     intro: 'Use what you know. Pick a price and a fee income so that your claim matches holding, and both are worth less than you started with.',
     // A first step with one true answer: asking which move to "try first" had none.
     prediction: 'Which price move can leave holding worth less than your start?',

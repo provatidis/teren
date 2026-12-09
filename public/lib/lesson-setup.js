@@ -26,32 +26,6 @@ export function renderLessonSetup(container, { facts, action, assumptions, title
   container.replaceChildren(...nodes);
 }
 
-export function liquidityLessonSetup(id, input) {
-  const s = input;
-  if (id === 'swap-impact' || id === 'pool-share') return {
-    facts: [['ETH in the pool', fmt(s.reserveEth, 0) + ' ETH', 'eth'],
-      ['USDC in the pool', fmt(s.reserveEth * s.initialPrice, 0) + ' USDC', 'usdc'],
-      ['Starting price', usd(s.initialPrice) + ' per ETH']],
-    action: id === 'swap-impact' ? 'Swap ' + fmt(s.amount, 0) + ' ETH for USDC.'
-      : 'Add ' + fmt(s.depositEth, 0) + ' ETH and ' + fmt(s.depositEth * s.initialPrice, 0) + ' USDC together.',
-    assumptions: id === 'swap-impact' ? 'The swap pays a 0.3% fee.' : 'Deposit both tokens in the pool’s existing ratio.',
-  };
-  if (id === 'final-challenge') return {
-    facts: [['Starting budget', usd(s.investment)], ['ETH in each strategy', fmt(s.investment / 2 / s.initialPrice, 4) + ' ETH', 'eth'],
-      ['USDC in each strategy', fmt(s.investment / 2, 2) + ' USDC', 'usdc']],
-    actionLabel: 'Starting price', action: usd(s.initialPrice) + ' per ETH.',
-    assumptions: 'USDC stays at $1. You choose the fee income for the pool position.',
-  };
-  const fees = id === 'fee-break-even';
-  const facts = [['Starting budget', usd(s.investment)], ['Starting ETH price', usd(s.initialPrice)]];
-  if (id === 'range-boundaries') facts.push(['Your range', usd(s.initialPrice * (1 - s.width)) + '–' + usd(s.initialPrice * (1 + s.width))]);
-  if (fees) facts.push(['Assumed cash fees', usd(s.fees)]);
-  return {
-    facts, action: 'ETH’s price moves to ' + usd(s.futurePrice) + '.',
-    assumptions: 'USDC stays at $1. ' + (fees ? 'Fee income is an assumption, kept separate from principal.' : 'Exclude fees from this comparison.'),
-  };
-}
-
 export function lendingLessonSetup(id, { input: s, result: r }) {
   const eth = fmt(s.collateral, 0) + ' ETH', debt = fmt(s.borrow ?? 0, 0) + ' USDC';
   if (id === 'supply') return {

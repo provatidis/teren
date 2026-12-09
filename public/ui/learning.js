@@ -1,5 +1,5 @@
 import { saveLearningLocation } from '../data/learning-location.js';
-import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed, foldPrediction, sceneNode } from '../lib/lesson-scene.js';
+import { createPredictionPrompt, markPredictionRevealed, foldPrediction, sceneNode } from '../lib/lesson-scene.js';
 import { createTokenBalanceScene } from '../lib/liquidity-lesson-scenes.js';
 import { createRangeBoundaryScene } from '../lib/range-lesson-scene.js';
 import { createFoundationScene } from '../lib/foundation-lesson-scenes.js';
@@ -9,39 +9,34 @@ import { createLiquidityApplication } from '../lib/liquidity-application-scene.j
 import { stageForLesson } from '../learning/example-path.js';
 import { DEEPER_READING } from '../learning/deeper-reading.js';
 import { lessonWalkthrough } from '../lib/lesson-walkthrough.js';
-import { renderLessonSetup, liquidityLessonSetup } from '../lib/lesson-setup.js';
 import { LESSONS } from '../learning/liquidity-essentials.js';
 import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../models/lesson-experiments.js';
 import { checkLessonUnderstanding, essentialQuestionRevisions } from '../models/lesson-application.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningMetric, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { managementLessonFromHash } from '../lib/management-links.js';
 import { readProgress, saveProgress } from '../data/learning-progress.js';
-import { fmt, usd, signedUSD, percent, formatTokenQuantity } from '../lib/format.js';
+import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
 import { resultCardBlob } from '../lib/result-card.js';
 import { appliedLessonFromHash } from '../lib/applied-lessons.js';
-import { benchmarkNarration, lessonFinding, predictionNote, lessonPrediction } from '../lib/lesson-narration.js';
+import { lessonFinding, predictionNote, lessonPrediction } from '../lib/lesson-narration.js';
 
 export function initLearning() {
   const $ = id => document.getElementById(id);
   const predictionFeedbackElement = $('learn-prediction-feedback');
-  const predictionField = $('learn-prediction-field'), controls = $('learn-controls');
+  const predictionField = $('learn-prediction-field');
   let lessonScene, applicationScene;
   // Lessons 1 to 6 put the figure before the question and reveal the outcome in
   // place. Lesson 7 puts its challenge first and reveals when it is solved.
   // Links from lesson 1's pilot (&layout=play) still open it.
-  const POOL_FIRST = ['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge'];
-  let poolFirst = false;
   // Lessons 1 to 6 ask their prediction in the setup's own numbers.
   const predictionCopy = () => lessonPrediction(lesson, draft.inputs, () => runLesson(lesson.id, draft.inputs, draft.variant).result);
   const pitfallElement = $('learn-pitfall');
   const foundationLesson = () => ['swap-impact', 'pool-share'].includes(lesson?.id);
-  const comparisonLesson = () => ['loss-vs-profit', 'fee-break-even', 'final-challenge'].includes(lesson?.id);
-  const visualLesson = () => foundationLesson() || ['token-balances', 'range-boundaries'].includes(lesson?.id) || comparisonLesson();
   const restored = readProgress();
   const progress = restored.progress;
   let available = restored.available;
@@ -82,14 +77,11 @@ export function initLearning() {
   function selection(name) { return document.querySelector('input[name="' + name + '"]:checked')?.value || ''; }
   function choices(container, name, values, selected) {
     learningChoices($(container),{name,values,selected,seed:draft.choiceSeed,group:lesson.id+name,shuffle:name!=='learn-prediction',onChange:value=>{
-      if(name==='learn-prediction') {draft.prediction=value;$('learn-run').disabled=false;if(draft.ran)renderPrediction(!arrowing);arrowing=false;}
+      if(name==='learn-prediction') {draft.prediction=value;if(draft.ran)renderPrediction(!arrowing);arrowing=false;}
       else {draft.application=value;draft.taskChecked=false;clearUnderstandingFeedback('learn');$('learn-feedback').hidden=true;$('learn-continue').hidden=true;$('learn-record').hidden=true;$('learn-share').hidden=true;clearCard();}
       persist();
     }});
   }
-  // No lesson edits its question's inputs any more: each scene explores beside
-  // the question instead. A saved range width from the earlier editor still loads.
-  function renderControls() { controls.replaceChildren(); }
   function questionLabel() {
     const s = draft.inputs;
     if (lesson.id === 'swap-impact') return formatTokenQuantity(s.amount, 4) + ' ETH swap';
@@ -98,10 +90,6 @@ export function initLearning() {
     if (lesson.id === 'fee-break-even') return usd(s.fees) + ' in fees';
     return 'ETH at ' + usd(s.futurePrice) + (lesson.id === 'final-challenge' ? ' · ' + usd(s.fees) + ' in fees' : '');
   }
-  function explanationLabel() {
-    const s = draft.inputs;
-    return 'Explain the ' + (foundationLesson() ? questionLabel() : usd(s.futurePrice) + ' outcome') + ' ↓';
-  }
   // Arrow keys select each answer in a radio group as they move through it. While
   // a reader revises a prediction that way, the verdict follows and the answers
   // stay open; Enter, Space or leaving the group folds them. A click folds at once.
@@ -109,7 +97,7 @@ export function initLearning() {
   predictionField.addEventListener('keydown', event => {
     if (event.key.startsWith('Arrow')) { arrowing = true; return; }
     const input = event.target;
-    if (!draft.ran || !poolFirst || input.name !== 'learn-prediction' || !(event.key === 'Enter' || (event.key === ' ' && input.checked))) return;
+    if (!draft.ran || input.name !== 'learn-prediction' || !(event.key === 'Enter' || (event.key === ' ' && input.checked))) return;
     event.preventDefault();
     renderPrediction();
     predictionFeedbackElement.tabIndex = -1; predictionFeedbackElement.focus({ preventScroll: true });
@@ -118,14 +106,14 @@ export function initLearning() {
   // A click on the answer already chosen confirms it too; a new one folds through its change.
   predictionField.addEventListener('click', event => {
     const input = event.target;
-    if (event.detail > 0 && draft.ran && poolFirst && input.name === 'learn-prediction' && input.checked && input.value === draft.prediction) renderPrediction();
+    if (event.detail > 0 && draft.ran && input.name === 'learn-prediction' && input.checked && input.value === draft.prediction) renderPrediction();
   });
   // Moving focus to a control outside the prompt confirms the choice. The prompt
   // is rebuilt with each lesson, so this listens on the lesson around it. A click
   // on the page around it moves focus nowhere and leaves the answers open.
   $('learn-essential').addEventListener('focusout', event => {
     const prompt = predictionField.closest('.scene-prediction');
-    if (!draft?.ran || !poolFirst || !prompt?.contains(event.target) || prompt.dataset.folded !== 'false'
+    if (!draft?.ran || !prompt?.contains(event.target) || prompt.dataset.folded !== 'false'
       || !event.relatedTarget || prompt.contains(event.relatedTarget)) return;
     renderPrediction();
   });
@@ -135,7 +123,7 @@ export function initLearning() {
       // A prediction that differs is answered with what it would need to be true.
       predictionNote(lesson.id, outcome, draft.prediction));
     markPredictionRevealed(predictionField);
-    if (poolFirst && fold) foldPrediction(predictionField, lesson.id === 'final-challenge' ? 'Your answer on the price move'
+    if (fold) foldPrediction(predictionField, lesson.id === 'final-challenge' ? 'Your answer on the price move'
       : 'Your prediction for ' + (foundationLesson() ? 'the ' : '') + questionLabel());
   }
   function prepareChallenge(input) {
@@ -156,7 +144,6 @@ export function initLearning() {
   }
   function updateSetup() {
     const s = draft.inputs;
-    renderLessonSetup($('learn-setup'), liquidityLessonSetup(lesson.id, s));
     const hasTask = lesson.id === 'final-challenge';
     // The challenge comes before its question; other lessons have no task.
     if (hasTask) $('learn-application-task').after($('learn-scene')); else $('learn-application-task').before($('learn-scene'));
@@ -166,81 +153,61 @@ export function initLearning() {
     $('learn-worked-scene').replaceChildren();
     if (hasTask) prepareChallenge(s);
     else { applicationScene = null; $('learn-application-task').replaceChildren(); }
-    $('learn-variation-label').textContent = 'Variation ' + (draft.variant + 1) + ' of ' + VARIANTS;
-    const model = lesson.protocol + (lesson.id === 'range-boundaries' ? ' · Price range' : ['swap-impact', 'pool-share'].includes(lesson.id) ? ' · Virtual pool' : ' · Full-range 50/50');
-    $('learn-model').textContent = model + ' · Illustrative inputs · USDC = $1';
-    if (visualLesson()) {
-      $('learn-prediction-question').textContent = predictionCopy().question;
-      const prediction = createPredictionPrompt(predictionField, { selected: draft.prediction, feedback: predictionFeedbackElement, onShow: () => showResult(true) });
-      prediction.querySelector('.scene-prediction-show').id = 'learn-reveal';
-      lessonScene = foundationLesson() ? createFoundationScene(lesson.id, s, draft.variant, prediction, { explanation: lesson.explanation })
-        : lesson.id === 'loss-vs-profit' ? createBenchmarkScene(s, prediction, { explanation: lesson.explanation })
-        : lesson.id === 'fee-break-even' ? createFeeScene(s, prediction, { explanation: lesson.explanation })
-        : hasTask ? createComparisonScene(s)
-        : lesson.id === 'range-boundaries' ? createRangeBoundaryScene(s, prediction, { explanation: lesson.explanation })
-        : createTokenBalanceScene(s, prediction, { explanation: lesson.explanation });
-      $('learn-prediction-home').replaceChildren();
-      if (hasTask) {
-        // The worked example stays an optional comparison under "Look closer". The
-        // lesson's own scene is the challenge above, its question and one panel.
-        const worked = lessonScene;
-        $('learn-worked-scene').replaceChildren(worked.element);
-        const frame = sceneNode('div', undefined, 'lesson-scene challenge-scene');
-        const panel = sceneNode('section', undefined, 'foundation-outcome'); panel.id = 'challenge-outcome';
-        panel.setAttribute('aria-labelledby', 'challenge-outcome-title');
-        const heading = sceneNode('h4', 'Two results, not one'); heading.id = 'challenge-outcome-title';
-        const why = sceneNode('p', lesson.explanation, 'foundation-why'); why.id = 'challenge-why';
-        panel.append(heading, '\n', why); panel.hidden = true;
-        // The challenge is already in hand, so its question reads as a first step.
-        prediction.querySelector('.scene-prediction-invite').textContent = 'Need a first step?';
-        frame.append(prediction, '\n', panel);
-        $('learn-scene').replaceChildren(frame);
-        // The answer opens where the question is, below the sliders: the challenge
-        // figure above it stays where the reader left it.
-        lessonScene = { element: frame, figure: frame, verdictBefore: prediction,
-          showQuestion() { panel.hidden = false; worked.showQuestion(); } };
-      } else $('learn-scene').replaceChildren(lessonScene.element);
-      if (poolFirst) {
-        // The verdict sits right under the figure and its control, the pitfall joins
-        // the panel it warns about, and one note holds the assumptions.
-        if (lessonScene.verdictBefore) lessonScene.verdictBefore.before(predictionFeedbackElement);
-        else (lessonScene.verdictAfter || lessonScene.element.querySelector('.scene-player')).after(predictionFeedbackElement);
-        lessonScene.element.querySelector('.foundation-outcome').append(pitfallElement);
-        const about = sceneNode('details', undefined, 'learn-about-example');
-        about.append(sceneNode('summary', 'About this example'),
-          sceneNode('p', lesson.protocol + ' pool with illustrative inputs. USDC = $1. ' + (lesson.id === 'range-boundaries'
-            // A range does not start half and half, unlike the pools of lessons 3 to 5.
-            ? 'You put ' + usd(s.investment) + ' into one range, ' + usd(s.initialPrice * (1 - s.width)) + '–' + usd(s.initialPrice * (1 + s.width)) + ', at ' + usd(s.initialPrice)
-              + ' per ETH. A range does not start half and half: this one starts with '
-              + (start => fmt(start.eth, 4) + ' ETH + ' + fmt(start.usdc, 2) + ' USDC')(runLesson(lesson.id, { futurePrice: s.initialPrice, width: s.width }, draft.variant).result.pooled)
-              + '. Each price you explore is a separate outcome, as if traders had already moved the pool’s price there. Fees are left out.'
-            : foundationLesson()
-            ? liquidityLessonSetup(lesson.id, s).assumptions
-              + (lesson.id === 'pool-share' ? ' Each deposit size you explore starts from the same pool. The later trade pays a 0.3% fee. Claims use proportional ownership before withdrawal rounding.'
-                : ' Each trade size you explore starts from the same pool.')
-            : 'You start with ' + usd(s.investment) + ', half in ETH and half in USDC, at ' + usd(s.initialPrice) + ' per ETH. '
-              + (hasTask ? 'Holding keeps those tokens in your wallet. Each price you pick is a separate outcome, as if traders had already brought the pool’s price to the market’s. Fees are cash you choose, added to your claim. Gas and other costs are left out.'
-                : lesson.id === 'loss-vs-profit' ? 'Holding keeps those tokens in your wallet. Each price you explore is a separate outcome, as if traders had already brought the pool’s price to the market’s. Fees are left out here; the next lesson adds them.'
-                : lesson.id === 'fee-break-even' ? 'ETH has moved to ' + usd(s.futurePrice) + ' and stays there while you change the fees. Fees are cash you choose, added to your claim after any protocol share. Gas and other costs are left out.'
-                  : 'Each price you explore is compared with that same start, as if traders had already brought the pool’s price to the market’s. Fees are left out.'))),
-          sceneNode('p', $('learn-variation-label').textContent + '. Try another variation for new ' + (foundationLesson() ? 'pool balances' : 'prices') + '.'));
-        lessonScene.element.append(about);
-      }
-      $('learn-run').textContent = explanationLabel();
-    } else {
-      $('learn-prediction-home').replaceChildren(createPredictionPrompt(predictionField, { selected: draft.prediction, onShow: () => showResult() }));
-    }
-  }
-  const metric=learningMetric;
-  function bar(label, percentValue, detail) {
-    const row = document.createElement('div'); row.className = 'learn-bar-row';
-    const heading = document.createElement('div'); heading.className = 'learn-bar-label';
-    const title = document.createElement('span'); title.textContent = label;
-    const amount = document.createElement('span'); amount.textContent = detail;
-    heading.append(title, ' ', amount);
-    const rail = document.createElement('div'); rail.className = 'learn-bar'; rail.setAttribute('aria-hidden', 'true');
-    const fill = document.createElement('span'); fill.style.width = Math.max(0, Math.min(100, percentValue)) + '%'; rail.append(fill);
-    row.append(heading, rail); return row;
+    $('learn-prediction-question').textContent = predictionCopy().question;
+    const prediction = createPredictionPrompt(predictionField, { selected: draft.prediction, feedback: predictionFeedbackElement, onShow: () => showResult() });
+    prediction.querySelector('.scene-prediction-show').id = 'learn-reveal';
+    lessonScene = foundationLesson() ? createFoundationScene(lesson.id, s, draft.variant, prediction, { explanation: lesson.explanation })
+      : lesson.id === 'loss-vs-profit' ? createBenchmarkScene(s, prediction, { explanation: lesson.explanation })
+      : lesson.id === 'fee-break-even' ? createFeeScene(s, prediction, { explanation: lesson.explanation })
+      : hasTask ? createComparisonScene(s)
+      : lesson.id === 'range-boundaries' ? createRangeBoundaryScene(s, prediction, { explanation: lesson.explanation })
+      : createTokenBalanceScene(s, prediction, { explanation: lesson.explanation });
+    if (hasTask) {
+      // The worked example stays an optional comparison under "Look closer". The
+      // lesson's own scene is the challenge above, its question and one panel.
+      const worked = lessonScene;
+      $('learn-worked-scene').replaceChildren(worked.element);
+      const frame = sceneNode('div', undefined, 'lesson-scene challenge-scene');
+      const panel = sceneNode('section', undefined, 'foundation-outcome'); panel.id = 'challenge-outcome';
+      panel.setAttribute('aria-labelledby', 'challenge-outcome-title');
+      const heading = sceneNode('h4', 'Two results, not one'); heading.id = 'challenge-outcome-title';
+      const why = sceneNode('p', lesson.explanation, 'foundation-why'); why.id = 'challenge-why';
+      panel.append(heading, '\n', why); panel.hidden = true;
+      // The challenge is already in hand, so its question reads as a first step.
+      prediction.querySelector('.scene-prediction-invite').textContent = 'Need a first step?';
+      frame.append(prediction, '\n', panel);
+      $('learn-scene').replaceChildren(frame);
+      // The answer opens where the question is, below the sliders: the challenge
+      // figure above it stays where the reader left it.
+      lessonScene = { element: frame, figure: frame, verdictBefore: prediction,
+        showQuestion() { panel.hidden = false; worked.showQuestion(); } };
+    } else $('learn-scene').replaceChildren(lessonScene.element);
+    // The verdict sits right under the figure and its control, the pitfall joins
+    // the panel it warns about, and one note holds the assumptions.
+    if (lessonScene.verdictBefore) lessonScene.verdictBefore.before(predictionFeedbackElement);
+    else (lessonScene.verdictAfter || lessonScene.element.querySelector('.scene-player')).after(predictionFeedbackElement);
+    lessonScene.element.querySelector('.foundation-outcome').append(pitfallElement);
+    const variationNote = sceneNode('p', 'Variation ' + (draft.variant + 1) + ' of ' + VARIANTS + '. Try another variation for new ' + (foundationLesson() ? 'pool balances' : 'prices') + '.');
+    variationNote.id = 'learn-variation-label';
+    const about = sceneNode('details', undefined, 'learn-about-example');
+    about.append(sceneNode('summary', 'About this example'),
+      sceneNode('p', lesson.protocol + ' pool with illustrative inputs. USDC = $1. ' + (lesson.id === 'range-boundaries'
+        // A range does not start half and half, unlike the pools of lessons 3 to 5.
+        ? 'You put ' + usd(s.investment) + ' into one range, ' + usd(s.initialPrice * (1 - s.width)) + '–' + usd(s.initialPrice * (1 + s.width)) + ', at ' + usd(s.initialPrice)
+          + ' per ETH. A range does not start half and half: this one starts with '
+          + (start => fmt(start.eth, 4) + ' ETH + ' + fmt(start.usdc, 2) + ' USDC')(runLesson(lesson.id, { futurePrice: s.initialPrice, width: s.width }, draft.variant).result.pooled)
+          + '. Each price you explore is a separate outcome, as if traders had already moved the pool’s price there. Fees are left out.'
+        : foundationLesson()
+        ? (lesson.id === 'swap-impact' ? 'The swap pays a 0.3% fee.' : 'Deposit both tokens in the pool’s existing ratio.')
+          + (lesson.id === 'pool-share' ? ' Each deposit size you explore starts from the same pool. The later trade pays a 0.3% fee. Claims use proportional ownership before withdrawal rounding.'
+            : ' Each trade size you explore starts from the same pool.')
+        : 'You start with ' + usd(s.investment) + ', half in ETH and half in USDC, at ' + usd(s.initialPrice) + ' per ETH. '
+          + (hasTask ? 'Holding keeps those tokens in your wallet. Each price you pick is a separate outcome, as if traders had already brought the pool’s price to the market’s. Fees are cash you choose, added to your claim. Gas and other costs are left out.'
+            : lesson.id === 'loss-vs-profit' ? 'Holding keeps those tokens in your wallet. Each price you explore is a separate outcome, as if traders had already brought the pool’s price to the market’s. Fees are left out here; the next lesson adds them.'
+            : lesson.id === 'fee-break-even' ? 'ETH has moved to ' + usd(s.futurePrice) + ' and stays there while you change the fees. Fees are cash you choose, added to your claim after any protocol share. Gas and other costs are left out.'
+              : 'Each price you explore is compared with that same start, as if traders had already brought the pool’s price to the market’s. Fees are left out.'))),
+      variationNote);
+    lessonScene.element.append(about);
   }
   function renderDeeper() {
     const reading = DEEPER_READING[lesson.id];
@@ -271,36 +238,7 @@ export function initLearning() {
   function renderResults() {
     outcome = runLesson(lesson.id, draft.inputs, draft.variant);
     applicationCopy = lessonApplicationCopy(lesson.id, outcome, draft.task);
-    const s = outcome.setup, r = outcome.result, metrics = [], visual = [];
-    if (lesson.id === 'swap-impact') {
-      metrics.push(metric('USDC received', fmt(outcome.out, 2), 'After the 0.3% swap fee'), metric('Price impact', fmt(outcome.impact, 2) + '%', 'Excludes the fee itself'), metric('Average price you receive', usd(outcome.out / s.amount), 'USDC per ETH, including fee'));
-      const max = outcome.impact;
-      const small = 0.997 / (s.reserveEth + 0.997) * 100;
-      visual.push(bar('A 1 ETH swap', small / Math.max(max, small) * 100, fmt(small, 2) + '% impact'), bar('Your ' + s.amount + ' ETH swap', max / Math.max(max, small) * 100, fmt(max, 2) + '% impact'));
-    } else if (lesson.id === 'pool-share') {
-      metrics.push(metric('Your pool ownership', fmt(outcome.share, 2) + '%', 'Your claim on both reserves'), metric('Your matching deposit', fmt(s.depositEth, 0) + ' ETH', '+ ' + fmt(outcome.usdcDeposit, 0) + ' USDC'), metric('Enlarged ETH reserve', fmt(s.reserveEth + s.depositEth, 0) + ' ETH', 'Includes your deposit'));
-      visual.push(bar('Your share of the enlarged pool', outcome.share, fmt(outcome.share, 2) + '%'));
-    } else if (lesson.id === 'range-boundaries') {
-      const state = { inside: 'Inside the range', above: 'Above the upper bound', below: 'Below the lower bound', 'upper-edge': 'At the upper bound', 'lower-edge': 'At the lower bound' }[r.state];
-      metrics.push(metric('Final ETH', fmt(r.pooled.eth, 6) + ' ETH', 'Position principal, excluding fees'), metric('Final USDC', fmt(r.pooled.usdc, 2), 'USDC = $1'), metric('ETH share of value', fmt(r.finalEthPercent, 2) + '%', state));
-      visual.push(bar('ETH portion of principal', r.finalEthPercent, fmt(r.finalEthPercent, 2) + '%'), bar('USDC portion of principal', 100 - r.finalEthPercent, fmt(100 - r.finalEthPercent, 2) + '%'));
-    } else if (lesson.id === 'token-balances') {
-      metrics.push(metric('Starting ETH', fmt(r.held.eth, 6) + ' ETH', 'Holding keeps this amount'), metric('Final LP ETH', fmt(r.pooled.eth, 6) + ' ETH', 'After ideal arbitrage'), metric('Final LP USDC', fmt(r.pooled.usdc, 2), 'Starting USDC: ' + fmt(r.held.usdc, 2)));
-      const max = Math.max(r.held.eth, r.pooled.eth);
-      visual.push(bar('Starting ETH', r.held.eth / max * 100, fmt(r.held.eth, 6)), bar('Final LP ETH', r.pooled.eth / max * 100, fmt(r.pooled.eth, 6)));
-    } else {
-      metrics.push(metric('Holding starting tokens', usd(r.holdValue), fmt(r.held.eth, 4) + ' ETH + ' + fmt(r.held.usdc, 2) + ' USDC'),
-        metric('LP ' + (s.fees ? '+ assumed fees' : 'before fees'), usd(r.lpValue), 'Dollar return: ' + percent(r.lpReturn)),
-        metric('LP minus holding', signedUSD(r.difference), 'Before-fee IL: ' + percent(r.impermanentLoss)));
-      const max = Math.max(r.holdValue, r.lpValue);
-      visual.push(bar('Holding', r.holdValue / max * 100, usd(r.holdValue)), bar('LP before fees', r.lpBeforeFees / max * 100, usd(r.lpBeforeFees)));
-      if (s.fees) visual.push(bar('LP + ' + usd(s.fees) + ' assumed fees', r.lpValue / max * 100, usd(r.lpValue)));
-    }
-    $('learn-metrics').replaceChildren(...metrics); $('learn-visual').replaceChildren(...visual);
-    $('learn-results-title').textContent = poolFirst ? 'Look closer' : questionLabel();
     renderPrediction();
-    // Pool-first lessons keep their one explanation in the scene's panel.
-    $('learn-explanation').textContent = benchmarkNarration(lesson.id, outcome) || lesson.explanation;
     // One question follows the figure: its case, the question, and a hint.
     $('learn-application-context').textContent = applicationCopy.context;
     // The challenge's case is the reader's own example, already on screen.
@@ -314,8 +252,6 @@ export function initLearning() {
     learningPitfall(pitfallElement,POOL_PITFALLS[lesson.id]);
     renderDeeper();
     $('learn-results').hidden = false; $('learn-assessment').hidden = false;
-    $('learn-run').textContent = visualLesson() ? explanationLabel() : 'Run again →';
-    $('learn-input-status').textContent = '';
     renderHandoff();
   }
   // "Look closer": one question to take into a lab, and a link that names the
@@ -342,10 +278,7 @@ export function initLearning() {
     const id = valid ? requested : progress.lastLesson;
     $('learn-route-note').hidden = !location.hash || valid;
     lesson = LESSONS.find(item => item.id === id);
-    poolFirst = POOL_FIRST.includes(id);
-    $('learn-essential').toggleAttribute('data-pool-first', poolFirst);
     $('learn-explore').before(pitfallElement);
-    $('learn-check-title').textContent = poolFirst ? 'What does this tell you?' : 'Explain the result and apply the idea';
     saveLearningLocation('learn.html#lesson=' + id);
     const index = LESSON_IDS.indexOf(id);
     draft = progress.drafts[id] || { variant: 0, inputs: lessonSetup(id), prediction: '', answer: '', application: '', choiceSeed: newChoiceSeed(), ran: false };
@@ -355,28 +288,22 @@ export function initLearning() {
     draft.application ||= '';
     if (!lesson.predictions.some(([value]) => value === draft.prediction)) draft.prediction = '';
 
-    $('learn-level').textContent = lesson.protocol + ' · ' + stageForLesson(lesson.id).title;
     $('learn-lesson-title').textContent = lesson.title; document.title = lesson.short + ' · Liquidity lessons · Teren';
     $('learn-lesson-number').textContent = 'LESSON ' + (index + 1) + ' OF 7';
-    $('learn-concept').textContent = lesson.concept; $('learn-skill').textContent = lesson.skill;
+    $('learn-concept').textContent = lesson.concept;
     $('learn-intro').textContent = lesson.intro; $('learn-prediction-question').textContent = lesson.prediction;
     $('learn-hint').open = false;
     $('learn-deeper').open = false; $('learn-math').open = false;
     $('learn-results').hidden = true; $('learn-assessment').hidden = true; $('learn-feedback').hidden = true; $('learn-share').hidden = true; $('learn-continue').hidden = true; $('learn-record').hidden = true;
-    $('learn-input-status').textContent = ''; $('learn-run').disabled = false; $('learn-run').textContent = 'Run experiment →';
     choices('learn-predictions', 'learn-prediction', predictionCopy().choices, draft.prediction);
-    $('learn-scene').hidden = !visualLesson();
-    $('learn-setup').hidden = false;
-    $('learn-metrics').hidden = visualLesson(); $('learn-visual').hidden = visualLesson();
     $('learn-experiment-title').textContent = {
       'swap-impact': 'Follow the swap', 'pool-share': 'Watch your pool share', 'token-balances': 'Watch your claim',
       'loss-vs-profit': 'Profit compared with what?', 'fee-break-even': 'Can fees close the gap?', 'final-challenge': 'Your challenge', 'range-boundaries': 'Watch the price cross your range',
     }[lesson.id] || 'Your experiment';
     $('learn-results-title').after(predictionFeedbackElement);
-    $('learn-controls-home').replaceChildren(controls);
-    renderControls(); updateSetup(); updateProgress();
+    updateSetup(); updateProgress();
     if (draft.ran) {
-      if (visualLesson()) lessonScene.showQuestion();
+      lessonScene.showQuestion();
       renderResults();
       if ((id !== 'final-challenge' || draft.taskChecked) && checkLessonUnderstanding(id, draft.inputs, draft.variant, draft.application, draft.task).passed) showCheck(false);
     }
@@ -440,19 +367,14 @@ export function initLearning() {
     const delta = poolTop < 0 ? poolTop : Math.min(Math.max(below, 0), poolTop);
     if (delta) scrollBy({ top: delta, behavior: 'instant' });
   }
-  function showResult(sceneFirst = false) {
+  function showResult() {
     draft.prediction = selection('learn-prediction');
-    if (sceneFirst && visualLesson()) lessonScene.showQuestion(true);
+    lessonScene.showQuestion(true);
     if (!draft.ran) { draft.ran = true; renderResults(); }
     else renderPrediction();
     persist();
-    if (sceneFirst && poolFirst) { revealInPlace(); return; }
-    if (sceneFirst && visualLesson()) { focusSceneOutcome($('learn-scene')); return; }
-    const title = $('learn-results-title');
-    title.tabIndex = -1; title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: 'start', behavior: 'instant' });
+    revealInPlace();
   }
-  $('learn-run').addEventListener('click', () => showResult());
   $('learn-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (!draft.ran) return; draft.application = selection('learn-application'); showCheck(); });
   function changeVariation() {
     const variant = (draft.variant + 1) % VARIANTS;

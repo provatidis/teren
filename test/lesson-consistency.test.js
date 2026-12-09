@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { checkLessonUnderstanding } from '../public/models/lesson-application.js';
-import { tokenBalanceNarration, untradedMarketQuestion, claimText, benchmarkNarration } from '../public/lib/lesson-narration.js';
+import { tokenBalanceNarration, untradedMarketQuestion, claimText } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { lessonWalkthrough } from '../public/lib/lesson-walkthrough.js';
 import { readFile } from 'node:fs/promises';
@@ -64,19 +64,16 @@ test('every wrong answer is rejected and has its own feedback in every variation
     assert.ok(copy.feedbackByChoice[copy.expected] || copy.feedback, lesson.id);
   }
 });
-test('benchmark explanations follow actual profit, total targets and additional fees including no price change', () => {
+test('benchmark predictions follow the price move, and a challenge with enough fees is not behind holding', () => {
   for (let variant = 0; variant < 3; variant++) for (const factor of [.5, 1, 2]) {
     const base = lessonSetup('loss-vs-profit', variant), price = base.initialPrice * factor;
     const loss = runLesson('loss-vs-profit', {futurePrice: price}, variant);
     // Before fees the claim trails holding whenever the price has moved, either way.
     assert.equal(loss.prediction, factor === 1 ? 'same' : 'less');
-    assert.ok(benchmarkNarration('loss-vs-profit', loss).includes('before-fee shortfall'));
     if (factor === 1) assert.equal(loss.result.breakEvenFees, 0);
     const fees = runLesson('fee-break-even', {futurePrice: price, fees: 0}, variant);
     const covered = runLesson('final-challenge', {futurePrice: price, fees: Math.min(base.investment / 2, fees.result.breakEvenFees + 1)}, variant);
     assert.equal(covered.prediction, 'lower-price'); assert.ok(covered.result.difference >= 0);
-    assert.match(benchmarkNarration('fee-break-even', fees), /total target/);
-    assert.match(benchmarkNarration('final-challenge', covered), /conditional on/);
   }
 });
 test('range boundary questions and predictions agree across all widths and variations', () => {

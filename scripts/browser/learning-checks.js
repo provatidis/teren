@@ -11,11 +11,10 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await text('learn-progress-count'), '0 of 7 done');
   assert.equal(await evaluate("document.querySelector('.product-nav a[aria-current=page]').textContent"), 'Learn');
   assert.equal(await evaluate("document.querySelectorAll('[data-lesson-id]').length"), 7);
-  assert.equal(await text('learn-level'), 'Uniswap v3-style · Ranges');
+  assert.match(await evaluate("document.querySelector('#learn-essential .learn-about-example p').textContent"), /^Uniswap v3-style pool/);
   assert.equal(await evaluate("document.querySelector('.learn-sidebar').getBoundingClientRect().height <= innerHeight - 48"), true);
   assert.equal(await evaluate("(()=>{const sidebar=document.querySelector('.learn-sidebar').getBoundingClientRect(),active=document.querySelector('[data-lesson-id=range-boundaries]').getBoundingClientRect();return active.top>=sidebar.top&&active.bottom<=sidebar.bottom;})()"), true);
   assert.equal(await evaluate("document.querySelectorAll('.learn-path-group').length"), 4);
-  assert.equal(await evaluate("document.getElementById('learn-run').disabled"), false);
   await click('learn-resume');
   assert.equal(await evaluate('location.hash'), '#lesson=range-boundaries');
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), true);
@@ -36,7 +35,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     await choose('learn-prediction', id === 'swap-impact' ? 'same' : prediction);
     // Every lesson reveals the outcome from its question; none has a separate explanation button.
     await click('learn-reveal');
-    assert.equal(await evaluate("document.getElementById('learn-run').checkVisibility()"), false);
+    assert.equal(await evaluate("document.getElementById('learn-run')"), null);
     assert.equal(await evaluate("document.getElementById('learn-results').hidden"), false);
     assert.ok((await text('learn-pitfall')).length>40);
     assert.equal(await evaluate("document.getElementById('learn-deeper').open"),false);
@@ -146,7 +145,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false);
 
   await click('learn-variation');
-  assert.equal(await text('learn-variation-label'), 'Variation 2 of 3');
+  assert.match(await text('learn-variation-label'), /^Variation 2 of 3\./);
   assert.equal(await evaluate("document.getElementById('learn-results').hidden"), true);
   assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), true);
   assert.equal(await evaluate("document.getElementById('learn-share').hidden"), true);
@@ -154,7 +153,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("document.getElementById('learn-reveal').disabled"), false, 'The challenge shows its answer without a prediction.');
   assert.equal(await text('learn-progress-count'), '7 of 7 done');
   await reload();
-  assert.equal(await text('learn-variation-label'), 'Variation 2 of 3');
+  assert.match(await text('learn-variation-label'), /^Variation 2 of 3\./);
   await navigate(base + 'learn.html#lesson=not-a-lesson');
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
   assert.equal(await text('learn-lesson-title'), 'Can you match holding and still lose dollars?');

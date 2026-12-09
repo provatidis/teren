@@ -26,11 +26,10 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   await navigate(base + 'learn.html#lesson=swap-impact');
   await reset();
   assert.equal(await stage(), '0');
-  assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await evaluate("Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The pool comes before its question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), await text('learn-prediction-question'));
   assert.equal(await shown('.scene-prediction input'), true);
-  assert.deepEqual(await evaluate("['#learn-run', '#learn-setup', '#foundation-amount', '#foundation-invite', '#foundation-replay', '#foundation-average', '#foundation-comparison'].filter(id => document.querySelector(id)?.checkVisibility())"), [],
+  assert.deepEqual(await evaluate("['#foundation-amount', '#foundation-invite', '#foundation-replay', '#foundation-average', '#foundation-comparison'].filter(id => document.querySelector(id)?.checkVisibility())"), [],
     'Before the swap is shown there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelectorAll('#learn-controls input[type=range]').length"), 0, 'The scene is the only amount editor.');
   assert.equal(await text('foundation-pool-price'), 'Starting pool price: $2,000.00 per ETH');
@@ -52,7 +51,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   assert.equal(await text('foundation-invite'), 'Now sell more. What happens to the average price you receive?');
   assert.deepEqual(await evaluate("['learn-prediction-feedback', 'foundation-why', 'learn-pitfall'].map(id => document.getElementById(id).closest('#learn-scene') !== null && document.getElementById(id).checkVisibility())"), [true, true, true],
     'The verdict, one explanation and the pitfall sit with the pool and its comparison.');
-  assert.deepEqual(await evaluate("['#learn-explanation', '#learn-results > .eyebrow', '#learn-assessment > .eyebrow'].filter(id => document.querySelector(id).checkVisibility())"), []);
+  assert.deepEqual(await evaluate("['#learn-explanation', '#learn-results > .eyebrow', '#learn-assessment > .eyebrow'].filter(id => document.querySelector(id))"), []);
   assert.deepEqual([await text('learn-results-title'), await text('learn-check-title')], ['Look closer', 'What does this tell you?']);
   assert.equal(await evaluate("document.querySelector('.scene-prediction-invite').textContent"), 'What do you expect?');
   // One question to take into the lab, and a link that names the lab it opens.
@@ -153,12 +152,11 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   await navigate(base + 'learn.html#lesson=pool-share');
   await reset();
   assert.equal(await stage(), '0');
-  assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await evaluate("Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The pool comes before its question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'The pool holds 100 ETH. You add 5 ETH, with USDC to match. What share of the pool will you own?');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"),
     ['Less than 5%', 'Exactly 5%', 'More than 5%'], 'The prediction is asked in the setup’s own numbers, and no answer shows its working.');
-  assert.deepEqual(await evaluate("['#learn-run', '#learn-setup', '#foundation-amount', '#foundation-invite', '#foundation-replay', '#foundation-later', '#foundation-claim', '#foundation-ownership'].filter(id => document.querySelector(id)?.checkVisibility())"), [],
+  assert.deepEqual(await evaluate("['#foundation-amount', '#foundation-invite', '#foundation-replay', '#foundation-later', '#foundation-claim', '#foundation-ownership'].filter(id => document.querySelector(id)?.checkVisibility())"), [],
     'Before the deposit is shown there is one thing to do: answer or skip the question.');
   assert.equal(await text('foundation-pool-share'), 'Your share: 0% · before deposit');
   await key('learn-reveal', 'Enter');

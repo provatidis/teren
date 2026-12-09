@@ -18,13 +18,12 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
       await evaluate(`localStorage.removeItem('${progressKey}')`);
       await navigate(base + 'learn.html#lesson=swap-impact');
       const layout = await evaluate(`({
-        poolFirst: document.getElementById('learn-essential').hasAttribute('data-pool-first'),
         route: document.getElementById('learn-route-note').hidden,
         order: Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING),
-        visible: ['#learn-setup', '#learn-level', '#learn-skill', '.scene-player', '#foundation-amount', '#learn-run', '.foundation-execution'].filter(id => document.querySelector(id)?.checkVisibility()),
+        visible: ['.scene-player', '#foundation-amount', '.foundation-execution'].filter(id => document.querySelector(id)?.checkVisibility()),
         about: document.querySelector('.learn-about-example summary')?.textContent,
       })`);
-      assert.deepEqual(layout, { poolFirst: true, route: true, order: true, visible: [], about: 'About this example' }, `${width}px: ` + JSON.stringify(layout));
+      assert.deepEqual(layout, { route: true, order: true, visible: [], about: 'About this example' }, `${width}px: ` + JSON.stringify(layout));
       const arrive = await evaluate(`({ bars: ${box('.foundation-balances')}, pool: ${box('.foundation-pool')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
       assert.ok(arrive.question[0] - arrive.pool[1] < 120, 'The question sits right under the pool: ' + JSON.stringify(arrive));
       if (width === 390) assert.ok(arrive.bars[0] >= arrive.header && arrive.bars[1] <= arrive.height, 'Arriving from a link shows the pool on the first screen: ' + JSON.stringify(arrive));
@@ -46,7 +45,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
       assert.ok(reveal.underPool, 'Replay and the verdict sit right under the pool.');
       if (width === 390) assert.ok(await evaluate(`document.getElementById('learn-prediction-feedback').getBoundingClientRect().bottom <= innerHeight`), 'The verdict is on screen too.');
       for (const id of ['#foundation-replay', '#foundation-invite', '#foundation-amount', '#foundation-comparison']) assert.equal(await evaluate(shown(id)), true, id + ' appears once the swap has been shown.');
-      assert.equal(await evaluate(shown('#learn-run')), false, 'There is no separate explanation button.');
+      assert.equal(await evaluate("document.getElementById('learn-run')"), null, 'There is no separate explanation button.');
       // With the slider near the top of the screen, the comparison it drives is on screen with it.
       const together = await evaluate(`(() => { document.getElementById('foundation-invite').scrollIntoView({ block: 'start', behavior: 'instant' });
         const slider = document.getElementById('foundation-amount').getBoundingClientRect(), last = document.getElementById('foundation-comparison-copy').getBoundingClientRect();
@@ -57,7 +56,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
 
     // Links from the pilot still open the lesson. Other layout values are not routes.
     await navigate(base + 'learn.html#lesson=swap-impact&layout=play');
-    assert.deepEqual(await evaluate("[document.getElementById('learn-route-note').hidden, document.getElementById('learn-essential').hasAttribute('data-pool-first')]"), [true, true]);
+    assert.deepEqual(await evaluate("[document.getElementById('learn-route-note').hidden, document.getElementById('learn-lesson-title').textContent]"), [true, 'Trade size and the price you receive']);
     await navigate(base + 'learn.html#lesson=swap-impact&layout=classic');
     assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
     await navigate(base + 'learn.html#lesson=pool-share&layout=play');
@@ -67,9 +66,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
       await navigate(base + 'learn.html#lesson=pool-share');
-      const arrive = await evaluate(`({ poolFirst: document.getElementById('learn-essential').hasAttribute('data-pool-first'), setup: ${shown('#learn-setup')},
-        bars: ${box('.foundation-balances')}, pool: ${box('.foundation-pool')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
-      assert.deepEqual([arrive.poolFirst, arrive.setup], [true, false]);
+      const arrive = await evaluate(`({ bars: ${box('.foundation-balances')}, pool: ${box('.foundation-pool')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
       assert.ok(arrive.question[0] - arrive.pool[1] < 120, 'The question sits right under the pool: ' + JSON.stringify(arrive));
       if (width === 390) assert.ok(arrive.bars[0] >= arrive.header && arrive.bars[1] <= arrive.height, 'Arriving from a link shows the pool on the first screen: ' + JSON.stringify(arrive));
       await evaluate(`(b => scrollBy(0, b.bottom - innerHeight + 40))(document.getElementById('learn-reveal').getBoundingClientRect())`);
@@ -92,10 +89,9 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
       await navigate(base + 'learn.html#lesson=token-balances');
-      const arrive = await evaluate(`({ poolFirst: document.getElementById('learn-essential').hasAttribute('data-pool-first'),
-        visible: ['#learn-setup', '#learn-level', '#learn-skill', '#learn-run', '#token-scene-price', '#token-scene-invite', '#token-scene-outcome'].filter(id => document.querySelector(id)?.checkVisibility()),
+      const arrive = await evaluate(`({ visible: ['#token-scene-price', '#token-scene-invite', '#token-scene-outcome'].filter(id => document.querySelector(id)?.checkVisibility()),
         figure: ${box('.scene-token-figure')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
-      assert.deepEqual([arrive.poolFirst, arrive.visible], [true, []], `${width}px: ` + JSON.stringify(arrive));
+      assert.deepEqual(arrive.visible, [], `${width}px: ` + JSON.stringify(arrive));
       assert.ok(arrive.question[0] - arrive.figure[1] < 120, 'The question sits right under the claim: ' + JSON.stringify(arrive));
       if (width === 390) assert.ok(arrive.figure[0] >= arrive.header && arrive.figure[1] <= arrive.height, 'Arriving from a link shows the claim on the first screen: ' + JSON.stringify(arrive));
       await evaluate("document.querySelector('.scene-prediction input[value=more]').click()");
@@ -129,9 +125,8 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     for (const id of ['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge']) {
       await navigate(base + 'learn.html#lesson=' + id);
       await evaluate("document.getElementById('learn-reveal').click()");
-      assert.deepEqual(await evaluate(`({ poolFirst: document.getElementById('learn-essential').hasAttribute('data-pool-first'), setup: ${shown('#learn-setup')}, run: ${shown('#learn-run')},
-        pitfall: document.getElementById('learn-pitfall').closest('#learn-scene .foundation-outcome') !== null && (${shown('#learn-pitfall')}), title: document.getElementById('learn-check-title').textContent })`),
-        { poolFirst: true, setup: false, run: false, pitfall: true, title: 'What does this tell you?' }, id);
+      assert.deepEqual(await evaluate(`({ pitfall: document.getElementById('learn-pitfall').closest('#learn-scene .foundation-outcome') !== null && (${shown('#learn-pitfall')}), title: document.getElementById('learn-check-title').textContent })`),
+        { pitfall: true, title: 'What does this tell you?' }, id);
     }
 
     // A report, not a limit: how much each lesson shows on a 390px phone once its
