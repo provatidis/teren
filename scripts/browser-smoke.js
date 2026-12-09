@@ -58,6 +58,7 @@ import assert from 'node:assert/strict';
 import { checkEntry } from './browser/entry-checks.js';
 import { checkSdaiCase } from './browser/sdai-case-checks.js';
 import { checkSplitYield } from './browser/split-yield-checks.js';
+import { checkYieldHandoffs } from './browser/yield-handoff-checks.js';
 import { checkYieldLearning } from './browser/yield-learning-checks.js';
 import { checkStartup } from './browser/startup-checks.js';
 import { spawn } from 'node:child_process';
@@ -264,6 +265,7 @@ try {
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'yield') {
     await checkSplitYield({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
+    await checkYieldHandoffs({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
     assert.deepEqual(errors, [], 'No uncaught errors in the yield experiment');
     if (process.env.BROWSER_CHECKS === 'yield') return;
   }

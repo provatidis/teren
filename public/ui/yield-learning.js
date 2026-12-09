@@ -4,6 +4,7 @@ import { saveLearningLocation } from '../data/learning-location.js';
 import { learningChoices, learningSources, focusInitialLesson, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { renderLessonSetup } from '../lib/lesson-setup.js';
+import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { createPredictionPrompt, markPredictionRevealed, focusSceneOutcome, sceneNode } from '../lib/lesson-scene.js';
 import { createYieldLessonScene } from '../lib/yield-lesson-scene.js';
 
@@ -65,6 +66,7 @@ export function initYieldLearning() {
   }
   function clearCheck() {
     clearUnderstandingFeedback('yl');
+    renderQuestionEvidence(el('answer-evidence'));
     el('feedback').hidden = true;
     el('continue').hidden = true;
   }
@@ -77,6 +79,8 @@ export function initYieldLearning() {
       container: 'yl-application-choices', selected, correct: passed,
       explanation: selected ? question.feedback[selected] : 'Choose an answer, or open the hint below.',
     }]);
+    // A lab link for the question's own case follows any checked answer.
+    renderQuestionEvidence(el('answer-evidence'), selected ? lesson.answerEvidence : undefined);
     el('feedback').hidden = !passed;
     el('feedback-title').textContent = 'Lesson ' + (YIELD_LESSONS.indexOf(lesson) + 1) + ' done.';
     el('feedback-copy').textContent = lesson.accomplishment;
@@ -104,15 +108,13 @@ export function initYieldLearning() {
     el('reading').replaceChildren(...entry.deeper.map(copy => sceneNode('p', copy)));
     learningSources(el('sources'), entry.sources);
     el('explore').href = entry.experimentHref;
-    el('explore').textContent = (entry.experimentLabel ?? 'Explore this question in Experiment') + ' ↗';
+    el('explore').textContent = entry.experimentLabel + ' ↗';
     el('explore-note').textContent = entry.experimentNote ?? '';
     el('explore-note').hidden = !entry.experimentNote;
     const next = YIELD_LESSONS[index + 1];
-    el('next').href = next ? route(next.id) : entry.experimentHref;
-    el('next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own exit in Experiment ↗';
-    if (next) el('next').removeAttribute('target');
-    else el('next').target = '_blank';
-    el('next').rel = 'noopener noreferrer';
+    // The course ends in the reader's own lab, on the early-sale comparison, where their changes are saved.
+    el('next').href = next ? route(next.id) : 'yield.html#early-exit';
+    el('next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own exit →';
     el('deeper').open = false;
     el('hint').open = false;
     el('observe').hidden = true;

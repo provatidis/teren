@@ -32,7 +32,7 @@ export async function checkSplitYield({ evaluate, click, fill, text, navigate, r
     assert.match(await text('split-benchmark-note'), /[Hh]olding.*ahead/);
     await click('split-reset');
     await stage('purchase');
-    assert.match(await text('split-reading'), /up front/);
+    assert.equal(await text('split-reading'), 'The YT buyer pays 20.00 USDC for the right to any interest the 1,000 USDC deposit earns before maturity.');
     await stage('change');
     assert.match(await text('split-reading'), /By day 80/);
     assert.equal(await text('strategy-yt-value'), '694.87 USDC', 'Maturity comparison is independent of the timeline point.');

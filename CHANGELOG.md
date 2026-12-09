@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.20 · 2026-12-09
+
+- **Each yield lesson’s link says what it opens.** “See this deposit from the buyers’ side in the lab”, “See what each buyer gets at 0%” and “See the rise on day 10 in the lab” replace “Explore this question in Experiment” in lessons 1 to 3. “Explore the 15% offer” stays.
+- **Lessons 2 and 3 land on the panel with the slider.** The three links used to open at the top of the lab, where their setups look the same. Lesson 4’s link lands 10px under the header, where it left 74, and keyboard focus moves to the heading a link lands on.
+- **Lesson 3 gains an answer link, “Try the falling rate in the lab”.** It opens the question’s own case, 15% for the first 10 days and 5% for the other 80, with one question between the panel’s heading and the slider: “Move the rate change later. By maturity, can the interest cover what the YT buyer paid?” The question shows once and names no rate and no price, so it stays true while the reader edits the lab.
+- **“Try your own exit” opens the reader’s own lab.** The course’s last button opened the lesson’s 15% example in a new tab, where nothing the reader changed was kept. It now opens their own setup on the early-sale comparison, in the same tab.
+- **Three wording changes in the yield lab.** The panel heading reads “Will the interest cover the cost of YT?” and its legend “Interest earned after fees”. “At purchase” reads “The YT buyer pays 20.00 USDC for the right to any interest the 1,000 USDC deposit earns before maturity.” It used to say interest starts accruing, which is not true at 0%.
+- The landing place and the question leave the address once read. `from=lesson` stays: it is what keeps a lesson example out of the reader’s own saved setup. A browser check holds that in place.
+
 ## 1.72.19 · 2026-12-09
 
 - **A lending lesson’s link lands on its subject in the lab.** The three lending labs are several phone screens long, and eleven of the thirteen lesson links opened them at the top. Each link now opens where the lesson’s subject is: the supplied ETH under “What time adds”, assets minus debt, the health factor, “Repay or add collateral?”, a loop compared with holding, the unwind walkthrough, or the wstETH lab’s market discount.

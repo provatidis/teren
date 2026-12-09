@@ -81,14 +81,15 @@
         </section>
 
         <section class="yield-panel yield-path" aria-labelledby="path-title">
-          <h2 id="path-title">Will the yield cover its price?</h2>
+          <h2 id="path-title" tabindex="-1">Will the interest cover the cost of YT?</h2>
+          <div id="yield-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="yield-lesson-prompt-label"></strong> <span id="yield-lesson-prompt-copy"></span></p></div>
           <div class="yield-path-controls">
             <div class="yield-slider-label"><label for="split-switch">Day the underlying rate changes</label><output id="split-switch-value" for="split-switch">—</output></div>
             <input id="split-switch" class="touch-range" type="range" min="0" max="90" step="1" value="80" aria-describedby="split-rates">
             <p id="split-rates" class="yield-caption">—</p>
           </div>
           <div id="yield-plot-panel">
-            <div class="yield-legend"><span class="yield-earned-key">Yield earned after fees</span><span class="yield-cost-key" id="split-cost-label">YT cost</span></div>
+            <div class="yield-legend"><span class="yield-earned-key">Interest earned after fees</span><span class="yield-cost-key" id="split-cost-label">YT cost</span></div>
             <svg id="yield-plot" viewBox="0 0 480 130" preserveAspectRatio="none" role="img" aria-labelledby="yield-chart-title yield-chart-description">
               <title id="yield-chart-title">Interest accruing on the 1,000 USDC deposit</title><desc id="yield-chart-description"></desc>
               <line class="plot-baseline" x1="3" x2="477" y1="122" y2="122"></line>
