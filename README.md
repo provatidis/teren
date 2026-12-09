@@ -57,7 +57,7 @@ Open http://127.0.0.1:3000/ after starting the development server. `npm run buil
 | Start here for… | Document |
 | --- | --- |
 | Using a lab, lesson, recorded case or saved setup | [User guide](docs/guide.md) |
-| Lesson goals, misconceptions and observation tasks | [Learning design](docs/learning.md) |
+| Lesson goals, misconceptions and prompts for feedback | [Learning design](docs/learning.md) |
 | Formulas, benchmarks and model assumptions | [Calculation models](docs/models.md), with [LST-loop accounting](docs/lst-loops.md) |
 | Historical selection, capture evidence and reproduction | [Liquidity cases](docs/replay.md) · [sDAI case methods](https://teren.sh/methods.html#sdai-case) |
 | Live reads, fee accounting and snapshot-file validation | [Chain data](docs/data.md) |

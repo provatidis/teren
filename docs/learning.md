@@ -1,6 +1,6 @@
 # Lesson goals and misconceptions
 
-[Project overview](../README.md) · [User guide](guide.md) · [Current review](review.md) · [Observation plan](#observation-plan)
+[Project overview](../README.md) · [User guide](guide.md) · [Current review](review.md) · [Prompts for feedback](#prompts-for-feedback)
 
 Teren has 25 lessons across liquidity, lending and yield trading. The visible method is **Predict → Observe → Check**. In every lesson, Check is one question that takes the idea to another case. Predictions are ungraded, and no question asks the learner to type or round a result. One question turns on a share of a stated figure: the borrowing lesson’s, where 80% of the collateral’s value counts. One weighs two stated multiples: the fee-tier lesson’s, where six times the fee meets twelve times the trading. Go deeper retains worked examples, formulas and original sources. The wstETH/WETH lab has an optional advanced lesson that can be opened directly.
 
@@ -8,7 +8,7 @@ Teren has 25 lessons across liquidity, lending and yield trading. The visible me
 
 Uniswap's primary documentation describes active ranges, token ownership and fee accounting. Published LP research separates holding benchmarks from rebalancing benchmarks. Public user questions illustrate mistaken expectations about [fee tiers](https://www.reddit.com/r/UniSwap/comments/n9oec4/), [fee APR](https://www.reddit.com/r/UniSwap/comments/zbmqz5/) and [stablecoin risk](https://www.reddit.com/r/UniSwap/comments/1cbavf6/). These questions demonstrate that confusion exists; they are not a representative survey or a measurement of how common each error is. Forum answers are not used as technical authority.
 
-The normal lesson flow includes short, sourced pitfalls alongside the mechanisms. The practical chapter connects those mechanisms to decisions without claiming to identify the best investment. The observation plan below separates research informing the content, engineering checks and evidence about people using Teren.
+The normal lesson flow includes short, sourced pitfalls alongside the mechanisms. The practical chapter connects those mechanisms to decisions without claiming to identify the best investment. The last section separates research informing the content, engineering checks and evidence about people using Teren.
 
 ## Progression and purpose
 
@@ -286,11 +286,11 @@ Lessons 3 to 7 use one set of names: your claim, holding, your start, impermanen
 
 Anything above a slider keeps its height while the slider moves, so the slider stays under a dragging thumb. Lines whose numbers follow the slider use a label and a value in fixed columns or stay on one line, and sentences above a slider do not contain those numbers.
 
-## Observation plan
+## Prompts for feedback
 
-Automated tests establish calculation and interaction consistency in their covered cases. Research and public questions inform which misconceptions to address. The owner's informal feedback from experienced friends is encouraging, but no documented observation sessions yet establish improved understanding or repeat use. [The current review](review.md#evidence-and-what-it-establishes) summarizes those distinct evidence types.
+Automated tests establish calculation and interaction consistency in their covered cases. Research and public questions inform which misconceptions to address. The owner's informal feedback from experienced friends is encouraging. Teren runs no measured sessions, [by decision](../DECISIONS.md#learning-and-explanation), so nothing here establishes improved understanding or repeat use. [The current review](review.md#evidence-and-what-it-establishes) summarizes those distinct evidence types.
 
-Use this task bank when participants are available. Choose two or three tasks suited to a person's experience and purpose; it is not an exam or a release gate. Record their starting explanation, let them explore, then ask about an unfamiliar variation. Supply any needed totals and avoid calculation or rounding tasks. Capture their words and navigation difficulties before offering hints, and record any help given. A correct choice alone is weaker evidence than an explanation applied to a changed situation.
+These prompts are for when someone offers feedback. They are not an exam, a release gate or a plan to recruit anyone. Choose two or three suited to the person's experience and purpose. Record their starting explanation, let them explore, then ask about an unfamiliar variation. Supply any needed totals and avoid calculation or rounding tasks. Capture their words and navigation difficulties before offering hints, and record any help given. A correct choice alone is weaker evidence than an explanation applied to a changed situation.
 
 | Task | Prompt and distinction to observe |
 | --- | --- |
@@ -300,8 +300,9 @@ Use this task bank when participants are available. Choose two or three tasks su
 | Fees and benchmarks | Show an LP dollar gain that trails holding, then a falling-price case that matches holding. Ask what each comparison establishes. Change a target window from 7 to 30 days and ask what additional evidence would be needed to expect the fees. |
 | Fee competition and width | Add a batch, leave the range and tighten competitors' range at unchanged capital. Ask what happens to existing tokens and the next-batch preview. Ask whether higher fee income settles the holding comparison. If using JIT, ask what fee dilution alone establishes about total LP profit. |
 | Recorded observations | Open the inactive week and an interval whose sampled endpoints are outside. Ask what the fees, counters and sampled prices establish separately. Ask what the matched pair can show when its ranges and starting baskets differ. |
-| Correlated-asset loops | Change only ETH/USD, then a market discount under each oracle assumption. Ask what happens to WETH debt, net value and health factor. Compare with unlooped wstETH, then pause during the flash-funded exit and identify every obligation. Ask what changes when the exit is unavailable. |
+| Correlated-asset loops | Change only ETH/USD, then a market discount under each oracle assumption. Ask what happens to WETH debt, net value and health factor. Compare with unlooped wstETH, then pause during the flash-funded exit and identify every obligation. Ask what changes when the exit is unavailable, and why a positive yield spread need not pay for the exit. |
+| Yield trading | Change the sale-day implied APY. Ask which part of the YT seller’s proceeds moved. At maturity, ask why recovering the purchase price and matching holding are separate targets. Open the recorded sDAI month in the lab and move the rate change by a day. |
 
 For an experienced user's direct workflow, start from a question they already care about. Observe them finding the tool without lessons, editing assumptions, saving a variation and sharing or reopening it. Ask which missing evidence would change their interpretation. A later return visit can establish whether the saved setup is useful again; one guided session cannot establish repeated use.
 
-Keep observation notes with the session's date, app version, device/browser, experience level, chosen task, initial and changed-situation explanations, assistance given and unresolved problems. Add findings to the current review when they change the evidence status, rather than copying every task into release notes. Real-device and assistive-technology checks have their own access goals; they should not be reported as learning measurements.
+If notes are kept, record the date, app version, device/browser, experience level, chosen task, initial and changed-situation explanations, assistance given and unresolved problems. Add findings to the current review when they change the evidence status, rather than copying every task into release notes. Real-device and assistive-technology checks have their own access goals; they should not be reported as learning measurements.

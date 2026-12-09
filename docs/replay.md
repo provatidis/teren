@@ -185,6 +185,6 @@ One shared day changes both positions. Plot new fees as a percentage of each pos
 
 These are differently placed ranges with different starting mixes, not a controlled experiment isolating width. Their results do not establish typical income or fees for an arbitrary deposit. Broader context needs predetermined consecutive periods, including quiet weeks and losses. Active management remains excluded. Arbitrary hypothetical bounds require historical tick/swap reconstruction and an explicit assumption about adding liquidity; hourly price and global fee growth alone cannot establish arbitrary-range allocation.
 
-## Observation before further expansion
+## Feedback before further expansion
 
-Use the [shared observation plan](learning.md#observation-plan) for fee targets, recorded income and the difference between matching holding and making a dollar profit. The [current review](review.md) tracks the evidence status; this method document owns the historical accounting and reproduction procedure.
+When someone offers feedback, use the [shared prompts](learning.md#prompts-for-feedback) for fee targets, recorded income and the difference between matching holding and making a dollar profit. The [current review](review.md) tracks the evidence status; this method document owns the historical accounting and reproduction procedure.
