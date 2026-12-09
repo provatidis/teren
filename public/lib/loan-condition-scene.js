@@ -77,7 +77,7 @@ export function createLoanConditionScene(input, prediction) {
     shortcuts: [{ label: 'Start', value: 0 }, { label: 'One year · question', value: input.days }],
     scopeText: days => days === input.days
       ? 'Showing the question: one year at the same ETH price.'
-      : 'Exploring elapsed time. The question and Experiment link use one full year.',
+      : 'Exploring elapsed time. The question and lab link use one full year.',
     onChange: value => show('time', value),
   });
   const price = createSceneExplorer({
@@ -85,7 +85,7 @@ export function createLoanConditionScene(input, prediction) {
     start: input.start, target: input.start, format: usd,
     labelText: 'ETH · after one year', valueText: value => usd(value) + ' per ETH after one year',
     shortcuts: [{ label: 'Unchanged', value: input.start }, { label: 'Boundary · ' + usd(initial.questionBoundary), value: initial.questionBoundary }],
-    scopeText: () => 'Time is fixed at one year. The question and Experiment link keep ETH at ' + usd(input.start) + '.',
+    scopeText: () => 'Time is fixed at one year. The question and lab link keep ETH at ' + usd(input.start) + '.',
     onChange: value => show('price', value),
   });
   let selectedMode;

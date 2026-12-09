@@ -22,7 +22,7 @@ export function initAppliedLearning() {
   function focus(id) { $(id).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start', behavior: 'instant' }); }
   function navigation() {
     $('applied-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
-    if (appliedLessonFromHash(location.hash)) learningChapter('Recorded cases', progress.completed.length, total);
+    if (appliedLessonFromHash(location.hash)) learningChapter('Real positions', progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-applied-id]')) {
       const id = link.dataset.appliedId, active = id === appliedLessonFromHash(location.hash), complete = progress.completed.includes(id);
       link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);

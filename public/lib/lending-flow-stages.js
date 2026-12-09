@@ -29,7 +29,7 @@ function supplyFlow(result) {
   return {
     questionIndex: 2,
     intro: 'Start with ' + fmt(input.collateral, 2) + ' ETH. ETH stays at ' + usd(input.start) + '. Supply earns an assumed ' + fmt(input.supplyAPR, 0) + '% simple annual interest.',
-    scope: 'The question and Experiment link use one year with collateral off. Enabling it is a separate change to explore.',
+    scope: 'The question and lab link use one year with collateral off. Enabling it is a separate change to explore.',
     note: 'Supplied ETH is your claim on the lending pool. The example leaves out costs and assumes a constant rate. When enabled, borrowing is limited to ' + fmt(input.maxLTV, 0) + '% of the supply’s value.',
     stages: [
       { action: 'start', label: 'In your wallet', group: 'Supply and interest', position: wallet, changed: [],
@@ -58,7 +58,7 @@ function borrowFlow(result) {
   return {
     questionIndex: 1,
     intro: 'Start with ' + fmt(input.collateral, 2) + ' ETH already supplied as collateral at ' + usd(input.start) + ' per ETH. No time passes; costs are excluded.',
-    scope: 'The question and Experiment link use the ' + fmt(input.borrow, 0) + ' USDC loan. The borrowed cash stays in the wallet.',
+    scope: 'The question and lab link use the ' + fmt(input.borrow, 0) + ' USDC loan. The borrowed cash stays in the wallet.',
     note: 'USDC = $1. The ' + fmt(input.maxLTV, 0) + '% limit controls new borrowing; the separate ' + fmt(input.threshold, 0) + '% liquidation threshold applies to existing debt. Both are teaching assumptions.',
     stages: [
       { action: 'start', label: 'Before borrowing', group: 'One loan', position: before, changed: [],

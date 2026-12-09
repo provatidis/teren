@@ -24,12 +24,12 @@ test('every lending lesson says where its first link lands, in the lab that link
 test('seven answer links hand a question over, each to its own place, in the lab’s words and under the lesson’s name', () => {
   const named = id => [...LENDING_LESSONS, ...LOOP_LESSONS, LST_DISCOUNT_LESSON].find(item => item.id === id).short;
   const prompts = {
-    supply: ['price', 'supply', 'Lower ETH’s price again, then open Full result. What happened to your 5.1 ETH, and to its dollar value?'],
+    supply: ['price', 'supply', 'Lower ETH’s price again. What happens to your supplied ETH, and to its dollar value?'],
     borrow: ['loan', 'borrow', 'Keep ETH at $1,800. Borrow less in your starting loan. What happens to the health factor?'],
-    conditions: ['time', 'conditions', 'Move the time from the start to one year. ETH’s price stays fixed and the debt grows. The health factor rises too. Which side grew faster?'],
+    conditions: ['time', 'conditions', 'Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?'],
     respond: ['responses', 'respond', 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?'],
     unwind: ['unwind', 'unwind', 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.'],
-    discount: ['discount', 'discount', 'At a 10% discount the health factor is already below 1. Lower the market discount. Where does the loan move back above the liquidation boundary?'],
+    discount: ['discount', 'discount', 'Move the market discount. Can it push this loan below a health factor of 1?'],
     bonus: ['liquidation', 'discount', 'Keep the debt repaid at 50%. Raise the liquidation bonus. Does more debt get repaid, or is more wstETH removed?'],
   };
   for (const [ask, [place, lesson, copy]] of Object.entries(prompts)) {
@@ -40,6 +40,9 @@ test('seven answer links hand a question over, each to its own place, in the lab
   for (const ask of [undefined, null, '', 'build', 'stress', 'lesson', '__proto__', 'constructor']) assert.equal(lendingPrompt(ask), null, String(ask));
   // The labs keep their own labels. The lessons say "can be liquidated"; the lab says "liquidation boundary".
   assert.doesNotMatch(JSON.stringify(Object.keys(prompts).map(lendingPrompt)), /your claim|can be liquidated|position/);
+  // The reader edits beside a prompt. These three once stated a number or a result the reader could change,
+  // and one sent them to a button only a phone has. The threshold of 1 is the only figure left in them.
+  for (const ask of ['supply', 'conditions', 'discount']) assert.doesNotMatch(lendingPrompt(ask).copy.replace('a health factor of 1?', ''), /\d|Full result|already|rises|grows|stays fixed/, ask);
 });
 
 test('a landing or a question the lab does not have shows nothing, and “from=lesson” always stays', () => {

@@ -94,7 +94,7 @@ export function createLoopStressScene(input, prediction) {
       { label: 'Boundary', value: initial.result.end.boundaryPrice },
     ],
     scopeText: value => value === input.future ? 'Showing the question: ETH at ' + usd(input.future) + ', with no interest.'
-      : 'Exploring another price. The question and Experiment link keep ETH at ' + usd(input.future) + ', with no interest.',
+      : 'Exploring another price. The question and lab link keep ETH at ' + usd(input.future) + ', with no interest.',
     onChange: value => show('price', value),
   });
   const time = createSceneExplorer({
@@ -102,7 +102,7 @@ export function createLoopStressScene(input, prediction) {
     labelText: 'Time · fixed price', format: days => days === 365 ? 'One year' : fmt(days, 0) + ' days',
     valueText: days => fmt(days, 0) + ' days at the original ETH price',
     shortcuts: [{ label: 'Start', value: 0 }, { label: 'One year', value: LOOP_STRESS_TIME.days }],
-    scopeText: () => 'A separate interest example. The question and Experiment link keep the original price-fall setup.',
+    scopeText: () => 'A separate interest example. The question and lab link keep the original price-fall setup.',
     onChange: value => show('time', value),
   });
   let selected;

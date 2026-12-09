@@ -73,7 +73,7 @@ The period model lives in `public/models/fixed-position-period.js`; record valid
 - public/models/: pure hypothetical calculations, lesson experiments and exact protocol/period arithmetic. They do not read the DOM, browser storage or network.
 - public/data/: deployment configuration, read-only Uniswap v2/v3 adapters, snapshot/period schemas, saved experiments, learning progress and temporary Learn-return storage.
 - public/lib/: compatible scenario links, exports, formatting and rendering utilities.
-- public/lib/lesson-setup.js: shared lesson setup presentation; balances come from the selected lesson inputs and results. public/lib/recorded-lesson-scene.js draws a recorded position’s checks without inferring the price path between them. Keep required context before predictions when adding or changing scenes.
+- public/lib/lesson-setup.js: shared lesson setup presentation; balances come from the selected lesson inputs and results. public/lib/recorded-lesson-scene.js draws a recorded position’s checks without inferring the price path between them. Under 750px it draws on a 340-wide canvas at the same height, because the 620-wide one shrunk to fit a phone was 109px tall with dots 3.5px wide; the shape is picked when the lesson opens. Keep required context before predictions when adding or changing scenes.
 - public/learning/: essential, range-choice and recorded-case lesson definitions, optional deeper reading and the eleven-example progression.
 - `public/examples/` holds the liquidity snapshots, fixed-position cases, matched-week comparison and sDAI capture. All open without RPC requests.
 - public/styles/: shared foundation and components followed by feature styles. public/styles.css preserves the existing cascade order.
