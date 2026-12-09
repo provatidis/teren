@@ -166,6 +166,7 @@ test('each subject has complete optional reading and supported primary-source li
       const steps=lessonWalkthrough(id,runLesson(id,lessonSetup(id,variant),variant));
       assert.equal(steps.length,4);
       assert.doesNotMatch(JSON.stringify(steps),/NaN|Infinity|undefined/);
+      assert.doesNotMatch(steps.flat().join(' '), /\bLP (?:principal|value|total|finishes)\b/i, id);
     }
   }
   assert.throws(()=>lessonWalkthrough('unknown',{setup:{}}));
