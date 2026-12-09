@@ -111,7 +111,7 @@ export const LENDING_LESSONS = [
       higher: '“It rises” would be true if the debt had shrunk. It grew by 500 USDC.',
     },
     accomplishment: 'You followed interest on both sides of a loan, including a case where debt grows but health factor improves.',
-    pitfall: 'This example uses simple interest. Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.',
+    pitfall: 'This example uses simple interest. On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.',
     applicationLabel: 'Interest on both sides',
     applicationContext: 'Start again with the original loan and fixed prices. Over a year, supplied ETH grows by 3% and USDC debt grows by 2%. The liquidation threshold stays the same.',
     applicationQuestion: 'What happens to the health factor?',

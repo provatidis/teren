@@ -166,6 +166,8 @@ test('each subject has complete optional reading and supported primary-source li
       const steps=lessonWalkthrough(id,runLesson(id,lessonSetup(id,variant),variant));
       assert.equal(steps.length,4);
       assert.doesNotMatch(JSON.stringify(steps),/NaN|Infinity|undefined/);
+      // The worked example sits in the same panel as the reading and keeps the same words.
+      assert.doesNotMatch(steps.flat().join(' '), /\bLPs?\b|\bpositions?\b|\bexercises?\b/, id);
     }
   }
   assert.throws(()=>lessonWalkthrough('unknown',{setup:{}}));

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const LESSONS = [
   { route: 'lesson=supply', title: /one year with collateral off/, lines: [true, false], caution: /^Even without debt/ },
   { route: 'lesson=borrow', title: /borrowing 5,000 USDC/, lines: [false, true], caution: /^Keeping the borrowed USDC/ },
-  { route: 'lesson=conditions', title: /one year at \$2,000\.00 per ETH/, lines: [false, false], caution: /^This example uses simple interest\. Real debt compounds/ },
+  { route: 'lesson=conditions', title: /one year at \$2,000\.00 per ETH/, lines: [false, false], caution: /^This example uses simple interest\. On a protocol like Aave, debt compounds/ },
   { route: 'lesson=respond', title: /\$1,000\.00 per choice/, lines: [false, true], caution: /^If the loan is already eligible for liquidation/ },
   { route: 'loop-lesson=build', title: /borrowing, buying and supplying/, lines: [true, false], caution: /^The USDC was spent on ETH/ },
   { route: 'loop-lesson=stress', title: /ETH at \$1,500\.00/, lines: [false, false], caution: /^Borrow interest can push the loan/ },
