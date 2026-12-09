@@ -2,7 +2,7 @@
 
 Assessed against **Teren 1.72.24, 9 December 2026**. This maintainer assessment draws on the implementation, committed records and automated checks. This update re-read the seven liquidity essentials, the lab links they hand off to, the swap sandbox, the four lending lessons, the three borrowing-loop lessons, the wstETH lesson, the four yield lessons, the three range-choice lessons and the three recorded-case lessons. The three lending labs and the yield lab were walked at phone width as a reader arriving from each lesson link; their models were not re-read. The recorded sDAI month was walked stage by stage at phone width, its figures were recomputed from the capture it loads, and the amounts and log numbers on its Evidence stage were matched against the recorded receipts. The sections on recorded liquidity evidence and the yield lab’s model, and on the lending and loop models, stand as assessed at 1.55.0 and were not re-read for this update.
 
-[Project overview](../README.md) · [Models](models.md) · [Learning and observation plan](learning.md) · [Roadmap](roadmap.md) · [Historical reviews](review-history.md)
+[Project overview](../README.md) · [Models](models.md) · [Learning](learning.md) · [Roadmap](roadmap.md) · [Historical reviews](review-history.md)
 
 ## Current assessment
 
@@ -10,7 +10,7 @@ Teren provides a coherent way to learn DeFi mechanisms and test personal assumpt
 
 The strongest established work is explicit accounting under stated assumptions: token ownership, matching assets and debt, exact starting-basket comparisons, and separate principal and fee balances. Recorded liquidity and yield trading cases add historical observations with reproducible accounting checks. Model, data and UI responsibilities remain separated; the static deployment has automated release checks and no wallet transactions.
 
-The most useful next validation is how people interpret and reuse these results. New protocols or broader history should answer a specific user question and bring the evidence needed for that stronger scope. A deliberately bounded model can already answer useful questions within its assumptions.
+How people interpret and reuse these results is not measured; the table below says what is known instead. New protocols or broader history should answer a specific user question and bring the evidence needed for that stronger scope. A deliberately bounded model can already answer useful questions within its assumptions.
 
 ## Evidence and what it establishes
 
@@ -18,11 +18,11 @@ The most useful next validation is how people interpret and reuse these results.
 | --- | --- | --- |
 | Model arithmetic and accounting | [Reference and invariant tests](../test/) check formulas, conservation, rounding, boundaries, remaining obligations and reproducible inputs. Continuous scenario models use floating point; v3 contract accounting uses integer units. | Passing covered cases is not a formal proof or an external audit. |
 | Automated interactions | [Browser checks](../scripts/browser/) exercise navigation, keyboard/touch input, persistence, imports, links and recovery at desktop and narrow-phone sizes. [Release CI](../.github/workflows/pages.yml) checks supported Node versions and the generated site. | Emulation does not establish actual-device accessibility, field performance or understanding. |
-| Lesson question form | [Unit tests](../test/question-form.test.js) read every question of the seven liquidity essentials in every variation: one right answer among distinct choices, no question about the drawing or a record, no lone “Yes” or “No”, no right answer always listed first outside a less-or-more scale, and one answer order for less-or-more questions. | These catch known faults of form. They cannot tell whether a question is worth asking or is understood, and they do not cover the other eighteen lessons. |
+| Lesson question form | [Unit tests](../test/question-form.test.js) read every question of all 25 lessons, the seven liquidity essentials in every variation: one right answer among distinct choices, no question about the drawing or a record, no lone “Yes” or “No”, no right answer always listed first outside a less-or-more scale, and one answer order for less-or-more questions. | These catch known faults of form. They cannot tell whether a question is worth asking or is understood. |
 | Recorded blockchain evidence | [Capture procedures and records](replay.md) preserve blocks, counters, complete position-event coverage, collection simulations and, where applicable, receipt payments. Separate calculation/check methods support the recorded accounting. | These are checks at capture, not an outside audit or a fresh Ethereum query on every page load. |
 | Repeat verification | [Read-only scripts and a manual CI workflow](replay.md#recheck-the-bundled-evidence-in-ci) can recapture the bundled liquidity cases. The [sDAI evidence bundle](https://teren.sh/examples/pendle-sdai-march-2024.zip) has a separate archive-node reproduction script. | A dated successful report establishes a recheck; the existence of a script does not. File validation alone cannot authenticate chain origin. |
 | Informal feedback | The owner reports positive reactions from a few experienced DeFi friends, including interest in lessons. | This is useful qualitative input, not a representative sample or measured learning result. |
-| Observed understanding and repeat use | [Concrete observation tasks](learning.md#observation-plan) are defined for learners and experienced users. | No documented sessions yet establish transfer to unfamiliar situations or repeated practical use. |
+| Observed understanding and repeat use | None. Teren runs no measured sessions, [by decision](../DECISIONS.md#learning-and-explanation); feedback is taken as it arrives. | No claim is made that Teren improves understanding, that an idea transfers to an unfamiliar situation, or that people return to use it. |
 
 Independent accounting methods should not be described as independent human review. Keep those meanings explicit when adding evidence.
 
@@ -48,8 +48,8 @@ From 1.62.0 to 1.72.5 the seven liquidity essentials were rebuilt on one layout,
 
 Earlier reviews identified confusing entry routes, uneven comparison visuals, weak fee context and the absence of a same-period reference. Home and direct lesson entry, visual comparisons, the fee-flow experiment, the inactive week and the matched pair now address those concrete gaps. Their accounting and interactions have checks. The remaining questions concern interpretation, representativeness and real execution; they should not be presented as missing shipped features. [Historical reviews](review-history.md) retain the original findings and [release history](../CHANGELOG.md) records their treatment.
 
-1. **Observe useful understanding and reuse.** Use a small selection from the observation plan with newcomers and experienced users. Record explanations, mistaken inferences and navigation difficulties without arithmetic tasks or coaching first. Check that the public feedback mailbox actually delivers when arranging sessions; a mail link or MX record alone establishes no delivery.
+1. **Make sure feedback can arrive.** Feedback is taken as it comes, so the public mailbox has to deliver. A mail link or MX record alone establishes no delivery; send a message to it and see that it lands.
 2. **Exercise real access paths.** Check Android Chrome and a keyboard/screen-reader workflow through a lesson, a changed experiment and a return visit. Measure deployed loading under stated conditions before making performance claims.
 3. **Define the next stronger claim before building it.** For protocol-specific loops, specify market identity, rates, oracle, liquidation and exit rules. For editable historical ranges, specify swap/path and changing-liquidity evidence. Keep those choices in [the roadmap](roadmap.md), rather than treating every model exclusion as a commitment.
 
-Update this assessment when scope or evidence changes. Keep detailed observation prompts in Learning, durable constraints in Decisions and dated reviews in the archive. Preserve negative results and raise newly discovered omissions with the owner.
+Update this assessment when scope or evidence changes. Keep feedback prompts in Learning, durable constraints in Decisions and dated reviews in the archive. Preserve negative results and raise newly discovered omissions with the owner.

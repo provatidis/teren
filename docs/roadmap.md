@@ -18,7 +18,7 @@ In 1.72.15 the three range-choice lessons followed. Each had held three situatio
 
 In 1.72.16 the three recorded cases followed, the last lessons that asked two questions. One of their nine questions did real work. The second lesson asked what two samples of a price allow, which is a question about the record, so it has a new subject: what a claim holds just under the upper end of its range. In the third, the question is now a step where the record shows no new fees, and the claim passes holding on a price move alone.
 
-Every lesson now asks one prediction and one question. A reread is a reading of the text. It does not show what a learner understands, which still needs the [observation plan](learning.md#observation-plan).
+Every lesson now asks one prediction and one question. A reread is a reading of the text. It does not show what a learner understands.
 
 ## Labs
 
@@ -32,11 +32,11 @@ Release 1.44.0 made single-loan interest explicit and consistent across balances
 
 ## Yield trading
 
-The [yield lessons](https://teren.sh/yield-learn.html) and [Split the yield](https://teren.sh/yield.html) cover the original deposit, the claims on it, holding to maturity and an early sale. Ask people to change the sale-day implied APY and explain which part of the YT seller’s proceeds moved. At maturity, can they explain why recovering the purchase price and matching holding are separate targets? The [March 2024 sDAI case](https://teren.sh/yield-inspect.html) now provides a historical reference for what a YT buyer could purchase and earn. It opens in the lab as an example, where moving the rate change by a day turns the YT gain into a loss, and the last lesson links to it. Ask whether people follow that link and move the slider. PT-backed borrowing is a separate potential link to the lending labs.
+The [yield lessons](https://teren.sh/yield-learn.html) and [Split the yield](https://teren.sh/yield.html) cover the original deposit, the claims on it, holding to maturity and an early sale. The [March 2024 sDAI case](https://teren.sh/yield-inspect.html) now provides a historical reference for what a YT buyer could purchase and earn. It opens in the lab as an example, where moving the rate change by a day turns the YT gain into a loss, and the last lesson links to it. PT-backed borrowing is a separate potential link to the lending labs.
 
 ## Learning depth
 
-Every lesson keeps Predict → Observe → Check, with one prediction and one question (see [Lesson questions](#lesson-questions)). Applications include constructing an example where matching holding still leaves a dollar loss, saying what a sale cost does to a withdrawal, and saying what a fall in ETH does to a recorded claim that holds only USDC. Next, use the [observation plan](learning.md#observation-plan): ask learners to explain an unfamiliar variation and note which hints they need before extending the patterns. [Learning design](learning.md) describes the current questions and visual interactions.
+Every lesson keeps Predict → Observe → Check, with one prediction and one question (see [Lesson questions](#lesson-questions)). Applications include constructing an example where matching holding still leaves a dollar loss, saying what a sale cost does to a withdrawal, and saying what a fall in ETH does to a recorded claim that holds only USDC. [Learning design](learning.md) describes the current questions and visual interactions.
 
 The optional wstETH walkthrough covers debt repaid, collateral removed and the liquidation bonus. The first lending lesson stays focused on supply.
 
@@ -44,7 +44,7 @@ The optional wstETH walkthrough covers debt repaid, collateral removed and the l
 
 The first wstETH/WETH experiment shipped in 1.39.0: build the balances, separate staking and collateral lending growth from WETH borrow costs, stress sale/oracle prices, and inspect a hypothetical atomic exit. The optional [wstETH discount lesson](https://teren.sh/lending.html#lst-lesson=discount) shipped in 1.56.0 and opens directly from that lab.
 
-Release 1.49.0 adds two exact exposure targets under shared conditions, with the main setup’s break-even borrow APR beside its rate controls. Next, observe which shared assumptions experienced users change and whether the paired results help them explain the trade-off. Test whether a person can distinguish a shared ETH-dollar move, a market discount and an oracle change, and whether they understand why a positive yield spread need not pay for the exit.
+Release 1.49.0 adds two exact exposure targets under shared conditions, with the main setup’s break-even borrow APR beside its rate controls.
 
 Candidates for a later release are an explicit utilization-to-rate experiment and a separately validated protocol adapter. Aave e-mode and Morpho Blue require their own market identity, oracle behavior, limits and liquidation rules. A captured rate is a point-in-time observation, not a future borrowing cost. Do not treat wrapping, redemption and a liquid market sale as equivalent exits.
 
@@ -52,11 +52,10 @@ Candidates for a later release are an explicit utilization-to-rate experiment an
 
 - Shareable recorded-case cards, with the period, benchmark, exclusions and link to reproducible evidence. Extend the current hypothetical sharing and record exports rather than adding a monitoring dashboard.
 - Broader position discovery, chain coverage and lifetime accounting. Treat these as separately scoped work; a snapshot cannot establish acquisition cost or complete position PnL.
-- A way to reset lesson progress. Progress is saved in this browser, and today it can only be cleared with the browser’s own site data. Not decided.
 - Historical fee estimates for editable ranges. Require swap/path and changing-liquidity evidence; a single snapshot or hourly price series is insufficient. Keep this separate from the fixed-price fee allocation experiment.
 
 ## Before expanding
 
-Use the [current review](review.md) to distinguish scope boundaries from evidence still needed for a stronger claim. Choose relevant tasks from the [observation plan](learning.md#observation-plan) when feedback sessions are available. Keep the next feature decision tied to a question people want to explore.
+Use the [current review](review.md) to distinguish scope boundaries from evidence still needed for a stronger claim. When someone offers feedback, the [prompts](learning.md#prompts-for-feedback) give a place to start. Keep the next feature decision tied to a question people want to explore.
 
 [Product decisions](../DECISIONS.md) · [Models](models.md)

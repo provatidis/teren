@@ -107,13 +107,13 @@ Use the [current review](review.md) for unresolved evidence gaps and [Decisions]
 - Is a chart showing independent endpoints, connected recorded samples or an actual reconstructed path? Does the benchmark retain the exact original tokens?
 - Which checks cover calculation, interaction and chain evidence? Identify capture/check dates and distinguish an independent calculation method from an outside reviewer.
 - In each lesson, can the explorer reverse an outcome without making the explanation, feedback or handoff appear to describe the wrong case? Open optional controls and follow the full flow through explanation, answers, handoff and return. Keep separately introduced application situations distinct.
-- Can a visitor enter directly, keep a coherent draft, return to it and give feedback? Select an appropriate [observation task](learning.md#observation-plan) to investigate interpretation when participants are available.
+- Can a visitor enter directly, keep a coherent draft, return to it and give feedback? When someone offers feedback, a [prompt](learning.md#prompts-for-feedback) can help investigate interpretation.
 
 Report a newly found omission, including one deliberately retained. Engineering fixes and observed user understanding remain separately recorded evidence.
 
 ## Documentation upkeep
 
-The [README documentation map](../README.md#documentation) identifies each document's role. Keep formulas and exclusions in Models, capture evidence in Replay/Data, user actions in the Guide, learning goals and observation prompts in Learning, and durable choices in Decisions. Roadmap holds candidate work. Review summarizes current strengths, consequential limits and next validation; dated observations belong in [the review archive](review-history.md).
+The [README documentation map](../README.md#documentation) identifies each document's role. Keep formulas and exclusions in Models, capture evidence in Replay/Data, user actions in the Guide, learning goals and feedback prompts in Learning, and durable choices in Decisions. Roadmap holds candidate work. Review summarizes current strengths, consequential limits and next validation; dated observations belong in [the review archive](review-history.md).
 
 Update the current review when scope or evidence changes, rather than appending one disclaimer per release. Link to detailed boundaries instead of copying them. Preserve useful negative results and source provenance. Historical statements remain dated; a resolved gap should not reappear as current work merely because it survives in the archive.
 
