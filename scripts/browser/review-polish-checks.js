@@ -18,6 +18,13 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
       assert.equal(entry.active, id, route + ' focuses the requested lesson.');
       assert.ok(entry.top >= entry.header && entry.top < entry.header + 180, route + ' opens below the sticky navigation.');
       assert.equal(entry.overflow, false);
+      if (!route.startsWith('learn.html')) continue;
+      // The row above the title says which lesson this is; it opens below the header too.
+      const row = await evaluate(`document.getElementById('${id}').closest('article').querySelector('.learn-lesson-heading').getBoundingClientRect().top`);
+      assert.ok(row >= entry.header && row < entry.top, route + ' shows its lesson number below the sticky navigation at ' + width + '.');
+      if (width !== 1440) continue;
+      const menu = await evaluate(`(()=>{const item=document.querySelector('.learn-sidebar [aria-current="step"]').getBoundingClientRect(),box=document.querySelector('.learn-sidebar').getBoundingClientRect();return item.top>=box.top&&item.bottom<=box.bottom})()`);
+      assert.equal(menu, true, route + ' keeps its entry in view in the lesson menu.');
     }
   }
   await navigate(base + 'learn.html#lesson=swap-impact'); await settle(evaluate);

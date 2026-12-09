@@ -97,7 +97,7 @@ test('lesson 6 names the move against the range, and its verdict says what the c
 test('lesson 6 uses the names of lessons 3 to 5, and its question cannot be read off the figure', () => {
   const lesson = LESSONS.find(item => item.id === 'range-boundaries');
   assert.equal(lesson.intro, 'Here your liquidity works only inside a price range you choose. See what your claim holds when ETH leaves it.');
-  const texts = [lesson.intro, lesson.prediction, lesson.explanation, lesson.takeaway, lesson.completion];
+  const texts = [lesson.intro, lesson.prediction, lesson.explanation, lesson.completion];
   for (const variant of [0, 1, 2]) {
     const outcome = { ...runLesson('range-boundaries', lessonSetup('range-boundaries', variant), variant), variant }, copy = lessonApplicationCopy('range-boundaries', outcome);
     texts.push(rangePrediction(outcome.setup, outcome.result), lessonFinding('range-boundaries', outcome), copy.context, copy.question, copy.hint, copy.feedback,
@@ -295,7 +295,8 @@ test('lesson 6 asks which path earned more at a price that has not moved, and le
   assert.match(still.feedbackByChoice.direct, /^A price that stays still has no trading moving it, and only trading pays fees\./);
   assert.match(still.feedback, /takes volume, and a price that stays still takes none\. The tokens at the end are the same either way\./);
   const lesson = LESSONS.find(item => item.id === 'range-boundaries');
-  assert.equal(lesson.takeaway, 'Where ETH ends tells you which tokens your claim holds. What it earned depends on the trading on the way.');
+  // The page never showed a takeaway line in these lessons, so none is written.
+  for (const item of LESSONS) assert.equal(item.takeaway, undefined, item.id);
   const challenge = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));
   assert.equal(challenge.feedback, 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars.');
 });

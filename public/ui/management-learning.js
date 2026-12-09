@@ -8,7 +8,7 @@ import { MANAGEMENT_IDS, checkManagementUnderstanding } from '../models/range-de
 import { managementLessonFromHash } from '../lib/management-links.js';
 import { readManagementProgress, saveManagementProgress, freshManagementDraft } from '../data/management-progress.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson,
+import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 // Lesson 2 has no ranges to draw. Its figure is the fee panel, and it holds the
@@ -27,7 +27,7 @@ export function initManagementLearning() {
   const total = MANAGEMENT_LESSONS.length;
   let lesson, draft, figure, scene;
 
-  function focus(id) { $(id).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  function focus(id) { showLessonTitle($(id)); }
   function navigation() {
     $('manage-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
     if (managementLessonFromHash(location.hash)) learningChapter('Range choices', progress.completed.length, total);
@@ -137,12 +137,7 @@ export function initManagementLearning() {
       if (checkManagementUnderstanding(id, draft.application).passed) check(false);
     }
     persist();
-    if (!matchMedia('(max-width: 750px)').matches) {
-      const sidebar = document.querySelector('.learn-sidebar'), selected = document.querySelector('[data-management-id="' + id + '"]');
-      const bounds = selected.getBoundingClientRect(), visible = sidebar.getBoundingClientRect();
-      if (bounds.bottom > visible.bottom) sidebar.scrollTop += bounds.bottom - visible.bottom + 24;
-      else if (bounds.top < visible.top) sidebar.scrollTop += bounds.top - visible.top - 24;
-    }
+    showMenuEntry(document.querySelector('[data-management-id="' + id + '"]'));
     if (scroll) focus('manage-title');
   }
   MANAGEMENT_LESSONS.forEach((item, index) => {

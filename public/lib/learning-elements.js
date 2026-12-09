@@ -82,8 +82,26 @@ export function focusInitialLesson(id) {
   requestAnimationFrame(() => {
     const heading = document.getElementById(id);
     if (location.hash !== hash || !heading || heading.closest('[hidden]')) return;
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    showLessonTitle(heading);
+  });
+}
+// A lesson's title takes focus, and the page shows the row above it that says
+// which lesson this is. Scrolling to the title alone leaves that row under the header.
+export function showLessonTitle(heading) {
+  heading.focus({ preventScroll: true });
+  const row = heading.closest('article')?.querySelector('.learn-lesson-heading');
+  (row ?? heading).scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+// Keeps the open lesson's entry in view in the lesson menu on a wide screen. It
+// measures on the next frame, once every chapter has added its own list to the menu.
+export function showMenuEntry(selected) {
+  if (!selected || matchMedia('(max-width: 750px)').matches) return;
+  requestAnimationFrame(() => {
+    const sidebar = selected.closest('.learn-sidebar');
+    if (!sidebar) return;
+    const bounds = selected.getBoundingClientRect(), visible = sidebar.getBoundingClientRect();
+    if (bounds.bottom > visible.bottom) sidebar.scrollTop += bounds.bottom - visible.bottom + 24;
+    else if (bounds.top < visible.top) sidebar.scrollTop += bounds.top - visible.top - 24;
   });
 }
 

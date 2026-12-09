@@ -69,7 +69,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
     $('experiment-dialog-title').textContent = mode === 'edit' ? 'Edit name and notes' : 'Save experiment';
     $('experiment-save-confirm').textContent = mode === 'edit' ? 'Save changes' : 'Save experiment';
     $('experiment-dialog-context').textContent = view.modelName + ' · ' + experimentSummary(draft)
-      + (view.family === 'liquidity' ? ' · ' + usd(view.result.fees) + ' assumed LP cash fees' : ' · hypothetical, before liquidation')
+      + (view.family === 'liquidity' ? ' · ' + usd(view.result.feeIncome ?? view.result.fees) + ' assumed LP cash fees' : ' · hypothetical, before liquidation')
       + (mode === 'edit' ? '. The saved assumptions stay the same.' : '. This saves a new copy of the current assumptions.');
     $('experiment-name').value = mode === 'edit' ? draft.name : mode === 'duplicate' ? (draft.name.slice(0, 68) + ' · variation') : defaultExperimentName(draft);
     $('experiment-notes').value = mode === 'new' ? '' : draft.notes;

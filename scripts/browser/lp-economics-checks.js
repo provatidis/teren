@@ -31,7 +31,11 @@ export async function checkLPEconomics({ evaluate, click, fill, text, navigate, 
     assert.equal(await text('scenario-lp-value'), '$20,900.00');
     assert.equal(await value('scenario-fee-mode'), 'apr');
     assert.equal(await value('scenario-fees'), '100', 'Inactive cash draft survives a share.');
-    await click('scenario-save'); await fill('experiment-name', 'APR and costs ' + width); await click('experiment-save-confirm');
+    await click('scenario-save');
+    const earned = (await text('scenario-cash-fees')).match(/^\S+/)[0];
+    assert.notEqual(earned, '$100.00');
+    assert.ok((await text('experiment-dialog-context')).includes(earned + ' assumed LP cash fees'), 'The save dialog quotes the fees the APR produced, not the unused cash field.');
+    await fill('experiment-name', 'APR and costs ' + width); await click('experiment-save-confirm');
     const entry = await evaluate("JSON.parse(localStorage.getItem('degenerator-experiments-v1')).experiments[0]");
     assert.equal(entry.model, 'cp50-v2'); assert.equal(entry.inputs.collectionCost, 10);
     await navigate(base + 'learn.html#lesson=fee-break-even');
@@ -57,7 +61,7 @@ export async function checkLPEconomics({ evaluate, click, fill, text, navigate, 
     await fill('scenario-closing-cost', '1100');
     assert.equal(await text('scenario-lp-value'), '−$1,050.00');
     assert.match(await text('scenario-chart-title'), /LP after fees and costs is −\$1,050\.00/);
-    assert.match(await text('scenario-comparisons'), /LP after costs−\$1,050\.00/);
+    assert.match(await text('scenario-comparisons'), /LP after fees and costs−\$1,050\.00/);
     assert.match(await text('scenario-y-zero'), /^−\$/);
     await click('lab-range-tab'); await click('cl-reset');
     await evaluate("document.getElementById('cl-setup-details').open=true;document.getElementById('cl-fee-details').open=true;document.getElementById('cl-cost-details').open=true");

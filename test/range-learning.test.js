@@ -99,7 +99,7 @@ test('the fee-tier lesson hands its question to Follow the fees, and the lab’s
 test('the real week in lesson 1’s Go deeper is what the record holds', async () => {
   const lesson = MANAGEMENT_LESSONS.find(item => item.id === 'range-width');
   assert.equal(lesson.deeper.at(-1), 'In one recorded week, the narrower of two real ranges in the same pool earned more dollars in fees and less for each dollar put in. It was inside its range for 40 hours of the seven days. The two started with different token mixes, so the record does not isolate width.');
-  assert.deepEqual(lesson.sources.at(-1), { title: 'Teren: two real ranges over the same week', url: 'https://teren.sh/liquidity.html#fee-comparison' });
+  assert.deepEqual(lesson.sources.at(-1), { title: 'Teren: two real ranges over the same week', url: 'liquidity.html#fee-comparison' });
   const comparison = validateMatchedComparison(JSON.parse(await readFile(new URL('../public/examples/uniswap-v3-matched-week.json', import.meta.url), 'utf8')));
   const [a, b] = matchedChartSeries(comparison).map(series => ({ first: series.points[0], last: series.points.at(-1) }));
   const span = view => view.range.upperPrice - view.range.lowerPrice, ethShare = view => Number(view.principal.amount1) / 1e18 * view.price / view.principalUSD;
@@ -197,7 +197,7 @@ test('each lesson asks one prediction and one question, with one right answer an
     for (const value of ['', 'unknown', undefined]) assert.equal(checkManagementUnderstanding(item.id, value).passed, false);
     for (const key of ['title', 'short', 'intro', 'sceneTitle', 'finding', 'applicationLabel', 'applicationContext', 'hint', 'accomplishment']) assert.ok(item[key], item.id + ' ' + key);
     assert.ok(item.setup.facts.length >= 3 && item.setup.action && item.setup.assumptions, item.id);
-    assert.ok(item.deeper.length >= 2 && item.sources.every(source => new URL(source.url).protocol === 'https:'));
+    assert.ok(item.deeper.length >= 2 && item.sources.every(source => new URL(source.url, 'https://teren.sh/').protocol === 'https:'));
     assert.doesNotMatch(JSON.stringify([item, managementFigure(item.id), managementAnswerEvidence(item.id)]), /NaN|undefined|Infinity/);
     // The chapter uses the essentials' words. Source titles are other people's.
     assert.doesNotMatch(JSON.stringify({ ...item, sources: [] }), /\bposition|principal|shortfall|eligible|\bactive\b/i, item.id);
