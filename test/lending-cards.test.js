@@ -15,7 +15,7 @@ test('the card after a lending figure keeps a line only where the page has not s
   assert.deepEqual(card('borrow'), [null, 'The liquidation rule counts 80% of your ETH’s value against what you owe.',
     'Keeping the borrowed USDC in your wallet does not repay the loan. Interest can keep adding to what you owe.']);
   assert.deepEqual(card('conditions'), [null, null,
-    'This example uses simple interest. Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.']);
+    'This example uses simple interest. On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.']);
   assert.deepEqual(card('respond'), [null,
     'Repaying takes $1,000 off the debt. Adding collateral adds $1,000 of ETH, and the liquidation rule counts 80% of it. Both use outside money; a higher health factor does not make either action a profit.',
     'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.']);

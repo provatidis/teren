@@ -1,5 +1,10 @@
 # Release history
 
+## 1.72.23 · 2026-12-09
+
+- **The worked examples in Go deeper say “your claim”.** Seven lines under Loss versus profit, Fees & break-even and the Final challenge still said “LP principal”, “total LP value” or “The LP finishes ahead”. They now use the words of the figures they explain: “Your claim before fees ($7,071.07) − your starting budget ($5,000.00) = +$2,071.07”. 1.72.21 reworded the reading in the same panel and missed these lines, which are written in another file. A test now reads every worked example in every variation.
+- **The interest lesson’s caution names where debt compounds.** “Real debt compounds” said more than is true of every loan. It reads “On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.”
+
 ## 1.72.22 · 2026-12-09
 
 - **The card after a lending figure stops repeating the page.** By the card a reader has the outcome, the figure’s caption and its fine print. In six of the eight lessons the card’s takeaway or explanation said one of those again. A line now stays only if the page has not said it yet, and every “Watch for this” stays. On a 390px phone the cards run from 420 to 604px, where they ran from 539 to 850.

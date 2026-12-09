@@ -36,10 +36,10 @@ export function lessonWalkthrough(id, outcome) {
     ['Value the original tokens', fmt(r.held.eth, 6) + ' ETH × ' + usd(s.futurePrice) + ' + ' + fmt(r.held.usdc, 2) + ' USDC = ' + usd(r.holdValue) + ' from holding.'],
     ['Measure dollar profit', 'Your claim before fees (' + usd(r.lpBeforeFees) + ') − your starting budget (' + usd(s.investment) + ') = ' + signedUSD(r.lpBeforeFees - s.investment) + ', a ' + percent(r.lpReturn) + ' dollar return.'],
     ['Change the benchmark', 'Holding the starting tokens (' + usd(r.holdValue) + ') − your claim before fees (' + usd(r.lpBeforeFees) + ') = ' + usd(r.breakEvenFees) + '. That is the gap to holding.'],
-    ['Express the relative gap', 'Your claim’s value before fees ÷ the value of holding those same tokens − 1 = ' + percent(r.impermanentLoss) + '.'],
+    ['Express the relative gap', 'Your claim before fees ÷ holding the starting tokens − 1 = ' + percent(r.impermanentLoss) + '. The comparison is with the starting tokens, not with the starting budget.'],
   ];
   if (id === 'fee-break-even') return [
-    ['Measure the gap before fees', 'Holding the starting tokens (' + usd(r.holdValue) + ') − your claim before fees (' + usd(r.lpBeforeFees) + ') = ' + usd(r.breakEvenFees) + ' in fees needed to match holding.'],
+    ['Measure the before-fee hurdle', 'Holding the starting tokens (' + usd(r.holdValue) + ') − your claim before fees (' + usd(r.lpBeforeFees) + ') = ' + usd(r.breakEvenFees) + ' in total fees needed to match holding.'],
     ['Add the fees in this example', 'Your claim before fees (' + usd(r.lpBeforeFees) + ') + assumed cash fees (' + usd(s.fees) + ') = ' + usd(r.lpValue) + ' in total.'],
     ['Distinguish total from additional', 'The remaining hurdle is max(0, ' + usd(r.breakEvenFees) + ' − ' + usd(s.fees) + ') = ' + usd(Math.max(0, r.breakEvenFees - s.fees)) + ' additional fee income needed.'],
     ['Name the missing evidence', 'Nothing in these endpoint inputs measures the volume, active-liquidity share or time path needed to support an earnings estimate.'],
@@ -47,7 +47,7 @@ export function lessonWalkthrough(id, outcome) {
   if (id === 'final-challenge') return [
     ['Use the same starting tokens', usd(s.investment) + ' buys ' + fmt(r.held.eth, 6) + ' ETH + ' + fmt(r.held.usdc, 2) + ' USDC. Holding those amounts at the selected price is worth ' + usd(r.holdValue) + '.'],
     ['Add fees to your claim', 'Your claim before fees (' + usd(r.lpBeforeFees) + ') + assumed cash fees (' + usd(s.fees) + ') = ' + usd(r.lpValue) + ' in total.'],
-    ['Compare the final values', 'Your claim including fees − holding the starting tokens = ' + signedUSD(r.difference) + '. ' + (Math.abs(r.difference) < 0.005 ? 'The two values match to within half a cent.' : r.difference > 0 ? 'Your claim finishes ahead in this example.' : 'Holding finishes ahead in this example.')],
+    ['Compare the final values', 'Your claim including fees − holding the starting tokens = ' + signedUSD(r.difference) + '. ' + (Math.abs(r.difference) < 0.005 ? 'The two values match to within half a cent.' : r.difference > 0 ? 'Your claim finishes ahead under these assumptions.' : 'Holding finishes ahead under these assumptions.')],
     ['Calculate the additional hurdle', 'max(0, ' + usd(r.holdValue) + ' − ' + usd(r.lpValue) + ') = ' + usd(Math.max(0, -r.difference)) + ' additional assumed fees. This is a target before costs, not a forecast.'],
   ];
   throw new Error('Choose a supported lesson walkthrough.');

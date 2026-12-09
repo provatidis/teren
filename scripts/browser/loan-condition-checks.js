@@ -78,7 +78,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   // The figure's own line says what a health factor below 1 allows. The card keeps one caution and repeats nothing.
   assert.match(await evaluate("document.querySelector('.condition-scene').textContent"), /Equal bars = health factor 1\. Below 1, the loan can be liquidated\. Dashed marks = comparison start\./);
   assert.deepEqual(await evaluate("['lend-takeaway', 'lend-explanation'].map(id => document.getElementById(id).hidden)"), [true, true]);
-  assert.equal(await text('lend-pitfall'), 'This example uses simple interest. Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.');
+  assert.equal(await text('lend-pitfall'), 'This example uses simple interest. On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.');
   await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
   assert.equal(await mode(), 'time');
   assert.equal(await evaluate("document.getElementById('condition-time').value"), '365');
