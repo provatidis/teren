@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.24 · 2026-12-09
+
+- **The numbers on the sDAI case’s Results stage multiply out.** “The deposit earned 0.8324% over the 30 days” was measured at the first block after expiry, and the table under it at settlement, 96 minutes and 47 seconds later. Multiplying the page’s own figures gave 183.39 DAI for YT where the table says 183.96. The sentence now reads “By settlement, about 97 minutes after maturity, the deposit had earned 0.8350%, equivalent to 10.62% annualized.”
+- **Results reads its table in words.** The PT buyer ended with 100.41 DAI and holding with 100.83, because holding kept earning the savings rate after the rise and the PT buyer’s return was fixed at entry. The YT buyer received 183.96 DAI. The box below says “The same 100 DAI purchase of YT”.
+- **“Open this month in the lab” opens the month.** The link used to open the lab as the reader left it. It now opens 30 days at 5% then 15% from day 13 as an example, beside the slider, with one question: “Move the rate change later. By maturity, can the interest cover what the YT buyer paid?” One line says how the lab’s version differs: whole days, maturity and a 5% fee where this market took 3%. An example never replaces the reader’s own setup.
+- **The last yield lesson links to the case**: “See how PT, YT and holding compared in a real sDAI market”, under “Try your own exit”.
+- **Evidence names the logs to look at**: log 142 in the PT redemption and logs 230 to 232 in the YT claim. “The redeemer received” became “the redemption returned”: in the recorded transaction the deposit wrapper went to a contract.
+- Smaller: “At 100 DAI, all three choices fit” replaces a heading that said “Try”, dates are written day first, and the address ending `#entry` opens at the top with the case’s title on screen.
+
 ## 1.72.23 · 2026-12-09
 
 - **The worked examples in Go deeper say “your claim”.** Seven lines under Loss versus profit, Fees & break-even and the Final challenge still said “LP principal”, “total LP value” or “The LP finishes ahead”. They now use the words of the figures they explain: “Your claim before fees ($7,071.07) − your starting budget ($5,000.00) = +$2,071.07”. 1.72.21 reworded the reading in the same panel and missed these lines, which are written in another file. A test now reads every worked example in every variation.

@@ -115,6 +115,8 @@ export function initYieldLearning() {
     // The course ends in the reader's own lab, on the early-sale comparison, where their changes are saved.
     el('next').href = next ? route(next.id) : 'yield.html#early-exit';
     el('next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own exit →';
+    // The last lesson also leads to the recorded month, where the same three choices met a real rate change.
+    el('case').hidden = Boolean(next);
     el('deeper').open = false;
     el('hint').open = false;
     el('observe').hidden = true;

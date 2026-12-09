@@ -67,7 +67,8 @@ export function summarizeSdaiCase(record) {
   const original = outcomes(1000, SETTLEMENT);
   const small = outcomes(100, SETTLEMENT);
   const atExpiry = outcomes(100, EXPIRY);
-  const periodGrowth = atExpiry.hold / 100 - 1;
+  // The return a reader can multiply by: measured to the settlement block, where the table is valued.
+  const periodGrowth = small.hold / 100 - 1;
   const feePercent = toUnits(read('yt_fee_at_claim')) * 100;
   const ytUnits = toUnits(fill('yt_100', 3));
   // Subtract one in ray precision before converting Maker's tiny per-second rate.
@@ -83,7 +84,7 @@ export function summarizeSdaiCase(record) {
     flatYtDai: ytUnits * Math.expm1(Math.log1p(entryGrowthPerSecond) * remaining) * (1 - feePercent / 100),
     expiryYtDai: atExpiry.yt,
     periodYieldPercent: periodGrowth * 100,
-    annualizedYieldPercent: annualizedApy(periodGrowth, (timestamp(EXPIRY) - entryTime) / SECONDS_PER_DAY),
+    annualizedYieldPercent: annualizedApy(periodGrowth, (timestamp(SETTLEMENT) - entryTime) / SECONDS_PER_DAY),
     settlementDelaySeconds: timestamp(SETTLEMENT) - expiryTime,
   };
 }
