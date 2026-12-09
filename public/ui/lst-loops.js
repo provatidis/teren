@@ -369,7 +369,7 @@ export function initLSTLoops({ arrival } = {}) {
     url.hash = lstHash(current.input, view, comparison);
     try {
       await navigator.clipboard.writeText(url.href);
-      if (currentRevision === revision) $('lst-share-status').textContent = 'LST loop link copied with all assumptions.';
+      if (currentRevision === revision) $('lst-share-status').textContent = 'Setup link copied with all assumptions.';
     } catch {
       if (currentRevision !== revision) return;
       $('lst-share-url').value = url.href; $('lst-share-url').hidden = false;

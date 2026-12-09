@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.27 · 2026-12-09
+
+- **On a wide screen a lab’s setup stays beside its results.** In the single loan the setup column was 742px tall beside 3,093px of results and scrolled away with the page, leaving an empty column. The full-range lab, the range lab, the single loan and the borrowing loops now keep it in view below the header and the lab tabs. Where it is taller than the window it scrolls on its own.
+- **The final challenge shares what the reader built.** Its link and result card carried the lesson’s worked example and said so. They now carry the price and fees the reader set, once the challenge is checked. The card reads “Share the example you built”.
+- **One name for the link button.** Seven names across the labs became “Copy setup link”; a link to a comparison is “Copy comparison link”. The line shown after copying says “Setup link copied”.
+- **The wstETH lab has one name.** It was “LST loops” on its tab, “Correlated-asset loop” among saved experiments, “Correlated loops” in Methods and “wstETH/WETH correlated loops” on Home, and “LST” was spelled out nowhere. It is “wstETH loops” in each place.
+- Smaller: a pool snapshot offers “Use in full-range lab” where it said “50/50 lab”, saved experiments name the two liquidity models as the lab tabs do, and the full-range chart’s legend says “LP after fees and costs” as its table and title do.
+- Looked at and left: the first screen of the liquidity lab on a phone. Its first input starts at 1,017px on an 844px screen. Everything above it does a job: the title, “Try an example”, which loads a simple case and jumps to the inputs, the lab tabs, the lab’s one-line description and the live result. A lesson’s lab link already lands beside the control it names.
+
 ## 1.72.26 · 2026-12-09
 
 Nothing a reader sees changes, apart from About, Methods and the 404 page loading less.

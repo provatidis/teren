@@ -326,7 +326,6 @@ export function initLearning() {
     $('learn-explore-question').textContent = handoff.question;
     $('learn-explore').href = home.href; $('learn-explore').textContent = handoff.link;
     $('learn-explore-note').textContent = handoff.note;
-    if (outcome.result && lesson.id === 'final-challenge') $('learn-share-url').value = new URL('liquidity.html' + scenarioHash(outcome.setup), location.href).href;
   }
   function loadLesson() {
     clearUnderstandingFeedback('learn');
@@ -384,6 +383,9 @@ export function initLearning() {
     persist();
     return true;
   }
+  // The example the reader built in the challenge: the lesson's budget and starting
+  // price, at the price and fees they chose. This is what the challenge shares.
+  function builtExample() { return { ...outcome.setup, futurePrice: draft.task.price, fees: draft.task.fees }; }
   function showCheck(save = true) {
     const check = checkLessonUnderstanding(lesson.id, draft.inputs, draft.variant, draft.application, draft.task);
     if (applicationScene && save) draft.taskChecked = true;
@@ -403,6 +405,7 @@ export function initLearning() {
     const taskFeedback = applicationScene?.showFeedback();
     $('learn-continue').hidden = !check.passed;
     $('learn-share').hidden = !(check.passed && lesson.id === 'final-challenge');
+    if (!$('learn-share').hidden) $('learn-share-url').value = new URL('liquidity.html' + scenarioHash(builtExample()), location.href).href;
     // Lessons 5 and 6 end on "you need a record". The site has one, and a reader
     // who answered otherwise needs it most: it follows the feedback on any answer.
     $('learn-record').hidden = !draft.application || !['fee-break-even', 'range-boundaries'].includes(lesson.id);
@@ -460,18 +463,18 @@ export function initLearning() {
   $('learn-variation').addEventListener('click', changeVariation);
   $('learn-fresh').addEventListener('click', changeVariation);
   $('learn-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('learn-share-url').value); $('learn-card-status').textContent = 'Scenario link copied.'; }
-    catch { $('learn-card-status').textContent = 'Select and copy the scenario link below.'; $('learn-share-url').focus(); $('learn-share-url').select(); }
+    try { await navigator.clipboard.writeText($('learn-share-url').value); $('learn-card-status').textContent = 'Setup link copied.'; }
+    catch { $('learn-card-status').textContent = 'Select and copy the setup link below.'; $('learn-share-url').focus(); $('learn-share-url').select(); }
   });
   $('learn-create-card').addEventListener('click', async () => {
     if (lesson.id !== 'final-challenge' || !outcome || !draft.taskChecked || !checkLessonUnderstanding(lesson.id, draft.inputs, draft.variant, draft.application, draft.task).passed) return;
     const token = generation; $('learn-card-status').textContent = 'Creating your result card…';
     try {
-      const blob = await resultCardBlob(outcome.setup, new URL('liquidity.html', location.href).href);
+      const blob = await resultCardBlob(builtExample(), new URL('liquidity.html', location.href).href);
       if (generation !== token) return;
       if (cardURL) URL.revokeObjectURL(cardURL);
       cardURL = URL.createObjectURL(blob); $('learn-card-image').src = cardURL; $('learn-card-download').href = cardURL;
-      $('learn-card-preview').hidden = false; $('learn-card-status').textContent = 'Card ready. The scenario link reproduces its assumptions.';
+      $('learn-card-preview').hidden = false; $('learn-card-status').textContent = 'Card ready. The setup link reproduces its assumptions.';
     } catch (error) { if (generation === token) $('learn-card-status').textContent = error.message; }
   });
   const overview = $('learn-lesson-list');

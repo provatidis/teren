@@ -255,7 +255,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     $('scenario-share-wrap').hidden = false;
     try {
       await navigator.clipboard.writeText(url.href);
-      $('scenario-share-status').textContent = 'Link copied. It includes only scenario inputs and the model version.';
+      $('scenario-share-status').textContent = 'Setup link copied. It includes only the inputs and the model version.';
     } catch {
       $('scenario-share-status').textContent = 'Copy the link below to share these inputs.';
       $('scenario-share-url').focus();

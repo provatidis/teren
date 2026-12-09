@@ -98,15 +98,14 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   const original = await draft();
   const completedBefore = (await progress()).completed;
   const working = await isolated();
-  const originalShare = await evaluate("document.getElementById('learn-share-url').value");
   const originalObservation = await observed();
   assert.equal(await taskPrice(), '2000');
   assert.equal(await hidden('learn-application-task'), false);
   assert.deepEqual(await evaluate("(context => [context.textContent, context.parentElement.checkVisibility()])(document.getElementById('learn-application-context'))"), ['', false], 'The example on screen is the case: no line sets one up.');
   assert.equal(await text('learn-check'), 'Check this setup and answer →');
-  // After Start again the link is back at the starting price with no fees; the result card keeps the worked example.
+  // After Start again the link is back at the starting price with no fees. The share card holds no link until the challenge is done.
   assert.match(await handoff(), /future=2000.*fees=0(&|$)/);
-  assert.match(originalShare, /future=4000.*fees=100/);
+  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), '');
   await noDuplicateIds();
 
   await choose('application', 'relative-gap');
@@ -121,7 +120,7 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await taskPrice(), '1500');
   assert.equal(await observed(), originalObservation);
   assert.match(await handoff(), /future=1500/, 'The lab link follows the example on the sliders.');
-  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), originalShare);
+  assert.equal(await hidden('learn-share'), true, 'An example that has not been checked is not shared.');
   assert.deepEqual((await draft()).inputs, original.inputs);
   await choose('application', 'capital-restored');
   await click('learn-check');
@@ -177,6 +176,9 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await text('liquidity-task-hold'), '$3,750.00');
   assert.match(await handoff(), /future=1000/);
   const ownHandoff = await handoff();
+  const ownShare = await evaluate("document.getElementById('learn-share-url').value");
+  assert.equal(await hidden('learn-share'), false);
+  assert.match(ownShare, /future=1000&fees=214\.466/, 'The share link carries the price and fees the reader set.');
   assert.deepEqual((await draft()).inputs, original.inputs);
   const taskBeforeExploration = await draft();
   const taskResult = await text('liquidity-task-finding');
@@ -184,7 +186,7 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await text('liquidity-task-finding'), taskResult);
   assert.deepEqual(await draft(), taskBeforeExploration, 'Observe exploration does not edit the assessed task.');
   assert.equal(await handoff(), ownHandoff, 'Exploring the worked example does not move the link to the reader’s own example.');
-  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), originalShare);
+  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), ownShare, 'Exploring the worked example does not move the share link either.');
   assert.deepEqual(await isolated(), working);
   // The two goals and the solved state follow the sliders at once, before any check.
   const goals = () => evaluate("Array.from(document.querySelectorAll('#liquidity-task-goals li'), item => item.dataset.met)");
