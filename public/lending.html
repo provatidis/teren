@@ -24,12 +24,12 @@
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Teren. Liquidity and lending lessons and experiments, with a hypothetical range comparison.">
+    <meta property="og:image:alt" content="Teren. Liquidity, lending and yield lessons and experiments, with a hypothetical range comparison.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Lending lab · Teren">
     <meta name="twitter:description" content="Explore loans, ETH/USDC borrowing loops and wstETH/WETH correlated-asset loops. Test interest, collateral values and exits, with guided lending lessons.">
     <meta name="twitter:image" content="https://teren.sh/assets/social-preview.png">
-    <meta name="twitter:image:alt" content="Teren. Liquidity and lending lessons and experiments, with a hypothetical range comparison.">
+    <meta name="twitter:image:alt" content="Teren. Liquidity, lending and yield lessons and experiments, with a hypothetical range comparison.">
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="lending-entry.js"></script>
   </head>
@@ -326,7 +326,7 @@
           <p>ETH represents supplied WETH, with wrapping costs excluded. USDC is fixed at $1. Borrowed USDC stays in the wallet without earning interest; it is not spent or reinvested. Supply interest increases ETH, and borrow interest increases USDC debt.</p>
           <p>Choose simple interest or continuous compounding for both supply and debt. Simple interest grows only on the original amount. Continuous compounding also grows earlier interest, giving annual growth of exp(APR / 100) − 1. Rates stay fixed, and the year is 365 days. This is a mathematical comparison, not Aave’s reserve-index accounting or a rate forecast. Older scenarios and the existing lessons keep their simple-interest assumptions.</p>
           <p>Health factor = collateral value × liquidation threshold / debt value. Below 1, the position is eligible for liquidation. With no debt, there is no loan liquidation boundary. Initial borrowing is limited by maximum LTV; later price and interest changes may move a loan above that ratio.</p>
-          <p>The separate liquidation illustration applies one event at your chosen price, using the requested repayment percentage and bonus. Available collateral caps the repayment. It separates debt repayment from the bonus cost and leaves unpaid debt visible if collateral runs out. It does not enforce Aave’s close-factor or dust rules or resolve protocol shortfalls.</p><p>The main loan result is an endpoint before liquidation. The model does not reconstruct the intervening path or execute a liquidation. It excludes oracle delays, market liquidity, caps, E-mode, additional assets and transaction costs. Inspect currently contains liquidity records; independently verified lending records are a later step.</p>
+          <p>The separate liquidation illustration applies one event at your chosen price, using the requested repayment percentage and bonus. Available collateral caps the repayment. It separates debt repayment from the bonus cost and leaves unpaid debt visible if collateral runs out. It does not enforce Aave’s close-factor or dust rules or resolve protocol shortfalls.</p><p>The main loan result is an endpoint before liquidation. The model does not reconstruct the intervening path or execute a liquidation. It excludes oracle delays, market liquidity, caps, E-mode, additional assets and transaction costs. Inspect holds recorded liquidity positions and one recorded yield market. It has no lending records.</p>
           <p><a href="https://aave.com/help/supplying/toggle-collateral-status" target="_blank" rel="noopener noreferrer">Aave: collateral rules ↗</a> · <a href="https://aave.com/faq" target="_blank" rel="noopener noreferrer">Aave: borrowing and liquidation mechanics ↗</a></p>
         </details>
       </section>
@@ -1058,7 +1058,7 @@
       </div>
     <footer class="site-footer">
         <p>Teren · Look closely.</p>
-        <nav aria-label="Project information"><a href="methods.html">Methods →</a><a href="https://github.com/provatidis/teren" target="_blank" rel="noopener noreferrer">Source ↗</a><a href="about.html">About →</a><a href="mailto:hello@teren.sh?subject=Teren%20feedback">Email feedback</a><a href="https://github.com/provatidis/teren/issues/new?title=Feedback%3A%20&amp;body=Topic%20or%20page%3A%0A%0AWhat%20felt%20unclear%20or%20unexpected%3F%0A%0AWhat%20were%20you%20trying%20to%20understand%3F%0A" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
+        <nav aria-label="Project information"><a href="methods.html" target="_blank" rel="noopener noreferrer">Methods ↗</a><a href="https://github.com/provatidis/teren" target="_blank" rel="noopener noreferrer">Source ↗</a><a href="about.html" target="_blank" rel="noopener noreferrer">About ↗</a><a href="mailto:hello@teren.sh?subject=Teren%20feedback">Email feedback</a><a href="https://github.com/provatidis/teren/issues/new?title=Feedback%3A%20&amp;body=Topic%20or%20page%3A%0A%0AWhat%20felt%20unclear%20or%20unexpected%3F%0A%0AWhat%20were%20you%20trying%20to%20understand%3F%0A" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
         </nav>
       </footer>
     </main>

@@ -1,5 +1,19 @@
 # Release history
 
+## 1.72.25 · 2026-12-09
+
+Small fixes from an outside read of 1.72.17.
+
+- **The save dialog shows the fees the lab used.** With fees entered as an APR, “Save experiment” quoted the unused cash-fee field instead of the fee income the APR produced. The saved copy and the comparison were already right.
+- **A lesson opened by its link shows which lesson it is.** On a wide screen “LESSON 1 OF 7” sat half under the header. The page now brings that row into view with the title.
+- **On a phone a link lands under the folded header.** The header folds from two rows to one as the page scrolls, but a link placed its target under the full two rows. Targets now sit one row higher, on every page that shares this header.
+- **The lesson menu keeps the open lesson in view.** Opening a recorded lesson by its link left its entry below the menu’s visible part.
+- **Lesson 1 introduces the fee it mentions.** “These averages include the 0.3% swap fee” spoke of a fee the lesson had not named. It now reads “The pool also takes a 0.3% fee from each swap, and these averages include it.”
+- **Yield is named where it was missing**: the social preview image and its description, the lending lab’s note on what Inspect holds, and the closing line of Methods.
+- Smaller: the full-range table says “LP after fees and costs” as its chart does, the lending page’s footer opens Methods and About in a new tab like the other pages, Methods’ section labels lose a numbering only half of them had, “playground” is gone from the 404 page and the liquidity page’s no-JavaScript line, two lesson sources link to this site’s own pages relatively, and the changelog’s last link names this repository.
+- Removed: seven takeaway lines in the liquidity essentials that the page never showed.
+- Left as it is: the early-sale implied APY has no upper limit. A sale at the purchase’s own rate has to stay valid when the purchase discount is extreme, and tests hold that.
+
 ## 1.72.24 · 2026-12-09
 
 - **The numbers on the sDAI case’s Results stage multiply out.** “The deposit earned 0.8324% over the 30 days” was measured at the first block after expiry, and the table under it at settlement, 96 minutes and 47 seconds later. Multiplying the page’s own figures gave 183.39 DAI for YT where the table says 183.96. The sentence now reads “By settlement, about 97 minutes after maturity, the deposit had earned 0.8350%, equivalent to 10.62% annualized.”
@@ -967,4 +981,4 @@ A second outside read of the lessons found three defects and two sentences that 
 - Add block-pinned v3 fee accounting and distinguish new fee credits, recorded owed tokens and estimated collectable balances.
 - Add an applied fee-accounting example and read-only collection verification.
 
-Earlier changes are available in the [commit history](https://github.com/provatidis/passiko/commits/main/).
+Earlier changes are available in the [commit history](https://github.com/provatidis/teren/commits/main/).

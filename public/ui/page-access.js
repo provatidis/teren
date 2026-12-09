@@ -9,6 +9,11 @@ export function initPageAccess() {
     const bounds = header.getBoundingClientRect();
     const visibleHeight = Math.max(0, Math.min(bounds.height, bounds.bottom));
     document.documentElement.style.setProperty('--header-height', visibleHeight + 'px');
+    // A scroll that starts at the top of the page ends with the header at its stuck height,
+    // so a scroll target is placed under that height and not under the full header.
+    const style = getComputedStyle(header);
+    const stuckHeight = style.position === 'sticky' ? Math.max(0, bounds.height + Math.min(0, parseFloat(style.top) || 0)) : 0;
+    document.documentElement.style.setProperty('--header-stuck-height', stuckHeight + 'px');
     const tabHeight = tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.getBoundingClientRect().height : 0;
     document.documentElement.style.setProperty('--lab-tabs-height', tabHeight + 'px');
     document.documentElement.style.setProperty('--lab-feedback-height', Math.max(0, ...feedback.map(node => node.getBoundingClientRect().height)) + 'px');

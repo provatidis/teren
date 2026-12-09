@@ -94,7 +94,7 @@ export function initFullRangeLab({ navigation, arrival }) {
       priceCell.append(button);
       row.append(priceCell);
       for (const [label, value, className] of [
-        ['Holding', usd(comparison.holdValue), ''], ['LP after costs', usd(comparison.lpValue), ''],
+        ['Holding', usd(comparison.holdValue), ''], ['LP after fees and costs', usd(comparison.lpValue), ''],
         ['LP minus holding', signedUSD(comparison.difference), comparison.difference >= 0 ? 'gain' : 'loss'],
         ['IL before fees', percent(comparison.impermanentLoss), 'muted'],
       ]) {

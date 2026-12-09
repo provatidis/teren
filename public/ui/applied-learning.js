@@ -9,7 +9,7 @@ import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft } from '../
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { periodPointView } from '../lib/period-presentation.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson,
+import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { formatUnits } from '../models/units.js';
 
@@ -19,7 +19,7 @@ export function initAppliedLearning() {
   const total = APPLIED_LESSONS.length;
   let item, lesson, period, draft, scene, revision = 0;
 
-  function focus(id) { $(id).focus({ preventScroll: true }); $(id).scrollIntoView({ block: 'start', behavior: 'instant' }); }
+  function focus(id) { showLessonTitle($(id)); }
   function navigation() {
     $('applied-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
     if (appliedLessonFromHash(location.hash)) learningChapter('Real positions', progress.completed.length, total);
@@ -143,7 +143,7 @@ export function initAppliedLearning() {
     }
     persist();
     // The record arrives after the page has settled. A lesson opened at its heading stays at its heading.
-    if (document.activeElement === $('applied-title')) $('applied-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (document.activeElement === $('applied-title')) showLessonTitle($('applied-title'));
   }
   async function activate(scroll = false) {
     const token = ++revision, id = appliedLessonFromHash(location.hash);
@@ -162,12 +162,7 @@ export function initAppliedLearning() {
     $('applied-activity').hidden = true; $('applied-observe').hidden = true; $('applied-assessment').hidden = true; clearFeedback();
     $('applied-load-status').textContent = 'Opening the recorded case.'; $('applied-retry').hidden = true;
     $('learn-applied').setAttribute('aria-busy', 'true'); persist();
-    if (!matchMedia('(max-width: 750px)').matches) {
-      const sidebar = document.querySelector('.learn-sidebar'), selected = document.querySelector('[data-applied-id="' + id + '"]');
-      const bounds = selected.getBoundingClientRect(), visible = sidebar.getBoundingClientRect();
-      if (bounds.bottom > visible.bottom) sidebar.scrollTop += bounds.bottom - visible.bottom + 24;
-      else if (bounds.top < visible.top) sidebar.scrollTop += bounds.top - visible.top - 24;
-    }
+    showMenuEntry(document.querySelector('[data-applied-id="' + id + '"]'));
     if (scroll) focus('applied-title');
     try {
       const record = await loadRecord(item.caseId);

@@ -85,7 +85,7 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       'These are calculated examples at chosen prices, not a price history or a backtest. The model leaves out ticks.',
       'In one recorded week, the narrower of two real ranges in the same pool earned more dollars in fees and less for each dollar put in. It was inside its range for 40 hours of the seven days. The two started with different token mixes, so the record does not isolate width.',
     ],
-    sources: [ranges, fees, { title: 'Teren: two real ranges over the same week', url: 'https://teren.sh/liquidity.html#fee-comparison' }],
+    sources: [ranges, fees, { title: 'Teren: two real ranges over the same week', url: 'liquidity.html#fee-comparison' }],
   },
   {
     id: 'fee-tiers', short: 'Fee tiers and APR', title: 'Does a higher fee pay you more?',
@@ -126,7 +126,7 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       'In Uniswap v3, earned fee tokens stay separate from the claim until they are collected or reinvested. Collecting earned fees does not change your share. An automatic manager may add its own behavior and costs.',
       `The ${apr} is one day’s fees multiplied by 365, with no compounding. It leaves out what the tokens gained or lost, and costs.`,
     ],
-    sources: [fees, { title: 'Teren: explore arbitrage and changing fee competition', url: 'https://teren.sh/liquidity.html#fee-mechanics' }, { title: 'Revert: performance comparisons and omitted gas', url: 'https://docs.revert.finance/revert/open-positions' }],
+    sources: [fees, { title: 'Teren: explore arbitrage and changing fee competition', url: 'liquidity.html#fee-mechanics' }, { title: 'Revert: performance comparisons and omitted gas', url: 'https://docs.revert.finance/revert/open-positions' }],
   },
   {
     id: 'range-management', short: 'Exits, returns and costs', title: 'What happens after a range exit?',

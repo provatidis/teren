@@ -39,7 +39,7 @@
 .learn-reset [data-reset-note]{margin:8px 0 0}
 .learn-independence{font-size:11px;line-height:1.8;color:var(--muted);margin:16px 8px}
 .learn-lesson{min-width:0;max-width:850px}
-.learn-lesson-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.learn-lesson-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;scroll-margin-top:16px}
 .learn-lesson-heading .eyebrow{margin:0}
 .learn-lesson-heading .small-badge{padding:6px 10px;font-size:10px}
 #learn-lesson-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.18;margin:20px 0 12px;scroll-margin-top:24px}

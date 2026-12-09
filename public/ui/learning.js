@@ -15,7 +15,7 @@ import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../models/lesson-e
 import { checkLessonUnderstanding, essentialQuestionRevisions } from '../models/lesson-application.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningMetric, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningMetric, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { managementLessonFromHash } from '../lib/management-links.js';
 import { readProgress, saveProgress } from '../data/learning-progress.js';
@@ -71,13 +71,7 @@ export function initLearning() {
       link.querySelector('.learn-step-state').textContent = progress.completed.includes(id) ? 'Done' : active ? 'Now exploring' : 'Open lesson';
       link.classList.toggle('learn-step-done', progress.completed.includes(id));
     }
-    if (lesson && !managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash) && !matchMedia('(max-width: 750px)').matches) {
-      const sidebar = document.querySelector('.learn-sidebar');
-      const selected = document.querySelector('[data-lesson-id="' + lesson.id + '"]');
-      const bounds = selected.getBoundingClientRect(), visible = sidebar.getBoundingClientRect();
-      if (bounds.bottom > visible.bottom) sidebar.scrollTop += bounds.bottom - visible.bottom + 24;
-      else if (bounds.top < visible.top) sidebar.scrollTop += bounds.top - visible.top - 24;
-    }
+    if (lesson && !managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) showMenuEntry(document.querySelector('[data-lesson-id="' + lesson.id + '"]'));
   }
   function clearCard() {
     generation++;
@@ -369,8 +363,6 @@ export function initLearning() {
     $('learn-intro').textContent = lesson.intro; $('learn-prediction-question').textContent = lesson.prediction;
     $('learn-hint').open = false;
     $('learn-deeper').open = false; $('learn-math').open = false;
-    $('learn-takeaway').textContent = lesson.takeaway;
-    $('learn-takeaway').hidden = true;
     $('learn-results').hidden = true; $('learn-assessment').hidden = true; $('learn-feedback').hidden = true; $('learn-share').hidden = true; $('learn-continue').hidden = true; $('learn-record').hidden = true;
     $('learn-input-status').textContent = ''; $('learn-run').disabled = false; $('learn-run').textContent = 'Run experiment →';
     choices('learn-predictions', 'learn-prediction', predictionCopy().choices, draft.prediction);
@@ -463,7 +455,7 @@ export function initLearning() {
     const variant = (draft.variant + 1) % VARIANTS;
     draft = { variant, inputs: lessonSetup(lesson.id, variant), prediction: '', answer: '', application: '', choiceSeed: newChoiceSeed(), ran: false };
     progress.drafts[lesson.id] = draft; loadLesson();
-    $('learn-lesson-title').focus({ preventScroll: true }); $('learn-lesson-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+    showLessonTitle($('learn-lesson-title'));
   }
   $('learn-variation').addEventListener('click', changeVariation);
   $('learn-fresh').addEventListener('click', changeVariation);
@@ -501,16 +493,15 @@ export function initLearning() {
     link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) courseDetails.open = false; });
   });
   $('learn-topics').addEventListener('click', () => { courseDetails.open = true; const summary = courseDetails.querySelector('summary'); summary.focus({ preventScroll: true }); courseDetails.scrollIntoView({ block: 'start', behavior: 'instant' }); });
-  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash) || managementLessonFromHash(location.hash)) return; $('learn-lesson-title').focus({ preventScroll: true }); $('learn-lesson-title').scrollIntoView({ block: 'start', behavior: 'instant' }); });
-  window.addEventListener('hashchange', () => { if (!loadLesson()) return; $('learn-lesson-title').focus({ preventScroll: true }); $('learn-lesson-title').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash) || managementLessonFromHash(location.hash)) return; showLessonTitle($('learn-lesson-title')); });
+  window.addEventListener('hashchange', () => { if (!loadLesson()) return; showLessonTitle($('learn-lesson-title')); });
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#lesson="]');
     if (link && link.hash === location.hash && link.hash === '#lesson=' + lesson?.id) {
       event.preventDefault();
       if (matchMedia('(max-width: 750px)').matches) courseDetails.open = false;
-      $('learn-lesson-title').focus({ preventScroll: true });
-      $('learn-lesson-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+      showLessonTitle($('learn-lesson-title'));
     }
   });
   window.addEventListener('pagehide', () => { if (cardURL) URL.revokeObjectURL(cardURL); });

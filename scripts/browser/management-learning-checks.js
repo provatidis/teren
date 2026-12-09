@@ -184,7 +184,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     await evaluate("document.querySelector('#manage-deeper summary').click()");
     assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), saved, 'Reading cannot change answers or completion.');
     assert.ok(await evaluate("document.querySelectorAll('#manage-deeper-copy p').length") >= 3);
-    assert.equal(await evaluate("Array.from(document.querySelectorAll('#manage-sources a')).every(a=>a.href.startsWith('https:')&&a.target==='_blank'&&a.rel.includes('noopener'))"), true);
+    assert.equal(await evaluate("Array.from(document.querySelectorAll('#manage-sources a')).every(a=>(a.href.startsWith('https:')||a.origin===location.origin)&&a.target==='_blank'&&a.rel.includes('noopener'))"), true);
     assert.deepEqual(Object.keys(JSON.parse(saved).drafts[id]).sort(), ['application', 'choiceSeed', 'prediction', 'questionRevisions', 'revealed']);
 
     // A reload restores the finished lesson as it was.
