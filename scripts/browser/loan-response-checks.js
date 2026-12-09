@@ -5,7 +5,7 @@ const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFram
 
 export async function checkLoanResponseLesson({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const saved = () => evaluate("localStorage.getItem('teren-lending-learning-v1')");
-  const working = () => evaluate("[sessionStorage.getItem('teren-lending-draft-v1'),sessionStorage.getItem('teren-loop-draft-v1'),localStorage.getItem('teren-loop-learning-v1')]");
+  const working = () => evaluate("[localStorage.getItem('teren-lending-draft-v1'),localStorage.getItem('teren-loop-draft-v1'),localStorage.getItem('teren-loop-learning-v1')]");
   const choose = (name, value) => evaluate(`document.querySelector('input[name="lend-${name}"][value="${value}"]').click()`);
   const key = async name => {
     await evaluate("document.getElementById('response-budget').focus()");

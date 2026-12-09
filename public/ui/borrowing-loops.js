@@ -285,8 +285,8 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     }
     const resumable = saveExperimentLocation(LOOP_MODEL, hash);
     $('loop-storage').textContent = saveLoopDraft(input, undefined, comparisonRounds, comparisonBorrowPercent, event.assumptions)
-      ? 'Working loop kept in this tab.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
-      : 'Tab storage is unavailable. Copy a loop link to keep your setup.';
+      ? 'Working loop kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
+      : 'Browser saving is unavailable. Copy a setup link to keep your setup.';
   }
   function refreshFlow(kind) {
     const disclosure = $('loop-' + kind + '-visual');
@@ -315,7 +315,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   $('loop-storage').textContent = isLendingLessonExample() ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
     : stored.status === 'unavailable'
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
-    : 'Working loop kept in this tab, separately from your single loan. Copy a link to keep or share it.';
+    : 'Working loop kept in this browser, separately from your single loan. Copy a link to keep or share it.';
   restore();
   // A lesson's link names the part of the lab its subject is on. A lesson about
   // getting out opens the unwind walkthrough itself, open, with its first step on

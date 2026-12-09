@@ -5,7 +5,7 @@ const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFram
 export async function checkBorrowingLoops({ evaluate, click, fill, text, navigate, base, call }) {
   const checkPresetValidation = async () => {
     const selected = type => evaluate(`Array.from(document.querySelectorAll('[data-loop-${type}][aria-pressed=true]')).map(button=>button.getAttribute('data-loop-${type}'))`);
-    const saved = await evaluate("sessionStorage.getItem('teren-loop-draft-v1')");
+    const saved = await evaluate("localStorage.getItem('teren-loop-draft-v1')");
     assert.deepEqual(await selected('price'), ['1']);
     assert.deepEqual(await selected('rounds'), ['1']);
     for (const id of ['loop-future', 'loop-start']) {
@@ -13,7 +13,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.deepEqual(await selected('price'), [], 'Incomplete prices cannot retain a selected price shortcut.');
       assert.deepEqual(await selected('rounds'), ['1'], 'Valid rounds remain selected while a price is incomplete.');
       assert.equal(await evaluate("document.getElementById('loop-results').hidden && document.getElementById('loop-share').disabled"), true);
-      assert.equal(await evaluate("sessionStorage.getItem('teren-loop-draft-v1')"), saved);
+      assert.equal(await evaluate("localStorage.getItem('teren-loop-draft-v1')"), saved);
       await fill(id, '2000');
       assert.deepEqual(await selected('price'), ['1']);
     }
@@ -22,7 +22,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.deepEqual(await selected('rounds'), [], 'An incomplete or fractional round count cannot select an example.');
       assert.deepEqual(await selected('price'), ['1']);
       assert.equal(await evaluate("document.getElementById('loop-results').hidden && document.getElementById('loop-share').disabled"), true);
-      assert.equal(await evaluate("sessionStorage.getItem('teren-loop-draft-v1')"), saved, 'Invalid edits preserve the last valid loop draft.');
+      assert.equal(await evaluate("localStorage.getItem('teren-loop-draft-v1')"), saved, 'Invalid edits preserve the last valid loop draft.');
     }
     await fill('loop-rounds', '1');
     assert.deepEqual(await selected('rounds'), ['1']);
@@ -30,11 +30,11 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     await fill('loop-days', ''); await fill('loop-future', '1500'); await fill('loop-rounds', '3');
     assert.deepEqual(await selected('price'), ['0.75']);
     assert.deepEqual(await selected('rounds'), ['3'], 'Valid presets still update while elapsed time is incomplete.');
-    assert.equal(await evaluate("sessionStorage.getItem('teren-loop-draft-v1')"), saved);
+    assert.equal(await evaluate("localStorage.getItem('teren-loop-draft-v1')"), saved);
     await fill('loop-future', '2000'); await fill('loop-rounds', '1'); await fill('loop-days', '0');
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  const oldLoan = await evaluate("sessionStorage.getItem('teren-lending-draft-v1')");
+  const oldLoan = await evaluate("localStorage.getItem('teren-lending-draft-v1')");
   const oldLearning = await evaluate("localStorage.getItem('teren-lending-learning-v1')");
   await navigate(base + 'lending.html#loops');
   assert.equal(await evaluate("document.getElementById('lending-experiment').hidden"), true);
@@ -107,7 +107,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate("document.getElementById('loop-rounds').value"), '3');
   await click('lending-tool-loan');
   assert.equal(await evaluate("document.getElementById('lending-loops').hidden"), true);
-  assert.equal(await evaluate("sessionStorage.getItem('teren-lending-draft-v1')"), oldLoan);
+  assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), oldLoan);
   await click('lending-tool-loops');
   assert.equal(await evaluate("document.getElementById('loop-days').value"), '365');
 
@@ -327,7 +327,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate('location.hash'), '#loops');
   assert.equal(await evaluate("document.getElementById('loop-days').value"), '365');
   assert.equal(await evaluate("localStorage.getItem('teren-lending-learning-v1')"), oldLearning);
-  assert.equal(await evaluate("sessionStorage.getItem('teren-lending-draft-v1')"), oldLoan);
+  assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), oldLoan);
   console.log('PASS: loop ledger, exposure, compounding, unwind blocking, strict links, independent drafts and three conceptual lessons');
 
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

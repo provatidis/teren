@@ -8,7 +8,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'lending.html#lst-loops');
   const saved = await evaluate(`${JSON.stringify(keys)}.map(key=>[key,localStorage.getItem(key)])`);
-  const legacy = await evaluate("sessionStorage.getItem('teren-loop-draft-v1')");
+  const legacy = await evaluate("localStorage.getItem('teren-loop-draft-v1')");
   const chapter = await evaluate("sessionStorage.getItem('teren-lending-chapter-v1')");
   const state = () => evaluate("JSON.parse(localStorage.getItem('teren-lst-loop-draft-v1'))");
   const visible = id => evaluate(`!document.getElementById('${id}').hidden`);
@@ -81,7 +81,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     assert.equal(await visible('lst-hold'), true);
     assert.equal(await evaluate("document.getElementById('lst-laterAPR').value"), '12');
     assert.deepEqual(readLSTHash(new URL(link).hash).input, (await state()).input);
-    assert.equal(await evaluate("sessionStorage.getItem('teren-loop-draft-v1')"), legacy);
+    assert.equal(await evaluate("localStorage.getItem('teren-loop-draft-v1')"), legacy);
     console.log('PASS: dollar prices, market discounts, oracle rules and two-phase borrowing costs remain distinct and survive reload');
     await checkReturnFromLearn('lending-start');
 
@@ -215,7 +215,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     // Successful clipboard copies do not change an intentionally invalid address.
     if (new URL(shareURL).hash.includes('&view=')) assert.equal(readLSTHash(new URL(shareURL).hash).status, 'ready');
     await navigate(base);
-    assert.match(await evaluate("document.querySelector('a[href*=\"#lst=lst-loop-v2\"]')?.textContent || ''"), /correlated-asset loops/i);
+    assert.match(await evaluate("document.querySelector('a[href*=\"#lst=lst-loop-v2\"]')?.textContent || ''"), /wstETH loops/i);
     assert.ok(await evaluate("!!document.querySelector('a[href=\"lending.html#lst-loops\"]')"));
     console.log('PASS: named LST experiments reopen across topics, malformed links preserve drafts, and Home offers direct access and resumption');
 

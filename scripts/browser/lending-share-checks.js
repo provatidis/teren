@@ -18,8 +18,7 @@ export async function checkLendingShareLinks({ evaluate, click, fill, navigate, 
   ];
   await navigate(page);
   const saved = await evaluate(`[
-    ...['teren-experiment-location-v1', 'teren-lst-loop-draft-v1'].map(key => ['localStorage', key, localStorage.getItem(key)]),
-    ...['teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1'].map(key => ['sessionStorage', key, sessionStorage.getItem(key)])
+    ...['teren-experiment-location-v1', 'teren-lst-loop-draft-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1'].map(key => ['localStorage', key, localStorage.getItem(key)])
   ]`);
   try {
     for (const { lab, daysField, hash } of cases) {

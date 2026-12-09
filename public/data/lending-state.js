@@ -1,4 +1,5 @@
 import { LOAN_DEFAULTS } from '../models/collateral-loan-v2.js';
+import { draftStorage } from './draft-storage.js';
 import { loanModelForInput } from '../models/loan-models.js';
 import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation } from '../models/loan-explanations.js';
 
@@ -14,7 +15,7 @@ export const LENDING_QUESTION_REVISIONS = Object.freeze({
   respond: Object.freeze({ application: 2 }),
 });
 
-export function readLoanDraft(getStorage = () => globalThis.sessionStorage) {
+export function readLoanDraft(getStorage = draftStorage) {
   try {
     const raw = getStorage().getItem(LOAN_DRAFT_KEY);
     if (!raw) return { input: { ...LOAN_DEFAULTS }, status: 'empty' };
@@ -25,14 +26,14 @@ export function readLoanDraft(getStorage = () => globalThis.sessionStorage) {
   } catch { return { input: { ...LOAN_DEFAULTS }, status: 'unavailable' }; }
 }
 
-export function saveLoanDraft(input, getStorage = () => globalThis.sessionStorage) {
+export function saveLoanDraft(input, getStorage = draftStorage) {
   const { version, validateLoan } = loanModelForInput(input);
   if (Object.keys(validateLoan(input)).length) return false;
   try { getStorage().setItem(LOAN_DRAFT_KEY, JSON.stringify({ version, input })); return true; }
   catch { return false; }
 }
 
-export function readLiquidationDraft(getStorage = () => globalThis.sessionStorage) {
+export function readLiquidationDraft(getStorage = draftStorage) {
   try {
     const saved = JSON.parse(getStorage().getItem(LIQUIDATION_DRAFT_KEY));
     if (saved?.version !== 1 || Object.keys(validateLiquidation(saved.input)).length) return { ...LIQUIDATION_DEFAULTS };
@@ -40,7 +41,7 @@ export function readLiquidationDraft(getStorage = () => globalThis.sessionStorag
   } catch { return { ...LIQUIDATION_DEFAULTS }; }
 }
 
-export function saveLiquidationDraft(input, getStorage = () => globalThis.sessionStorage) {
+export function saveLiquidationDraft(input, getStorage = draftStorage) {
   if (Object.keys(validateLiquidation(input)).length) return false;
   try { getStorage().setItem(LIQUIDATION_DRAFT_KEY, JSON.stringify({ version: 1, input })); return true; }
   catch { return false; }
