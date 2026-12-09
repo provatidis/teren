@@ -1,13 +1,13 @@
 /* Liquidity lessons 1 to 3 put the figure first. The question sits under it, the
    outcome is revealed in place, and the verdict appears between them. The figure's
    own labels carry the setup, so the framing lines and the setup box are not shown. */
-#learn-essential[data-pool-first] :is(#learn-level, #learn-skill, #learn-setup, .learn-experiment-footer, #learn-run, #learn-input-status,
-  #learn-explanation, #learn-results > .eyebrow, #learn-assessment > .eyebrow) { display: none; }
-#learn-essential[data-pool-first] .lesson-scene .foundation-pool { margin-top: 4px; }
-#learn-essential[data-pool-first] .lesson-scene > .learn-prediction-feedback { margin: 4px 0 0; }
+#learn-essential .lesson-scene .foundation-pool { margin-top: 4px; }
+/* Room under the figure and its note before the card ends. */
+#learn-scene { padding-bottom: 26px; }
+#learn-essential .lesson-scene > .learn-prediction-feedback { margin: 4px 0 0; }
 /* Lesson 3: the claim's caption keeps the price on its right, and each bar's change
    sits on one line, so nothing above the slider can rewrap while the price moves. */
-#learn-essential[data-pool-first] .token-scene .scene-token-figure { margin-top: 4px; }
+#learn-essential .token-scene .scene-token-figure { margin-top: 4px; }
 .token-scene-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .token-scene-title > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .token-scene .scene-token-detail { white-space: nowrap; overflow: hidden; }
@@ -16,7 +16,7 @@
 .token-scene > .learn-prediction-feedback + .scene-prediction { margin-top: 14px; }
 /* Lesson 4: holding and the claim on one dollar scale, with the tokens behind each.
    Its lines keep their place while the price moves, as lesson 3's do. */
-#learn-essential[data-pool-first] .benchmark-scene .benchmark-figure { margin-top: 4px; }
+#learn-essential .benchmark-scene .benchmark-figure { margin-top: 4px; }
 .benchmark-figure .scene-token-row { padding: 10px 12px; margin: 8px 0; }
 .benchmark-figure .scene-token-track { margin: 10px 0 6px; }
 .benchmark-figure .scene-token-heading { flex-wrap: nowrap; }
@@ -59,7 +59,7 @@
 .benchmark-figure .benchmark-with-fees > span { white-space: pre; }
 /* Lesson 7: the challenge sits directly in its card, above its question. Each goal
    is one line with the amount that decides it, so ticking a goal moves nothing. */
-#learn-essential[data-pool-first] .learning-application-scene { margin: 4px 0 0; padding: 0; border: 0; background: none; }
+#learn-essential .learning-application-scene { margin: 4px 0 0; padding: 0; border: 0; background: none; }
 .learning-application-scene .benchmark-figure { margin-top: 12px; }
 .learning-application-scene .learning-task-goals { display: grid; gap: 2px; margin: 10px 0 4px; }
 /* A goal may take two lines on a narrow phone or in a wide font. A fixed amount

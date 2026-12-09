@@ -1,5 +1,13 @@
 # Release history
 
+## 1.72.29 · 2026-12-10
+
+Nothing a reader sees changes. The seven liquidity essentials were compared pixel for pixel with 1.72.28, in four states at two widths, and came out the same.
+
+- **The liquidity essentials build only what they show.** Since they were rebuilt on one layout, each lesson still filled in a setup card, a “Run experiment” button, a status line, an explanation paragraph, a row of tiles, a row of bars, a level line, a skill line and a footer, and one style rule hid them all. They are gone from the page, with the script that filled them and the styles that drew them.
+- With them went the branches the lesson script kept for a layout no lesson uses, two functions that fed only the hidden parts, and the `skill` line of each lesson.
+- The checks that confirmed those parts stayed hidden now confirm they are not there.
+
 ## 1.72.28 · 2026-12-09
 
 - **The single loan and the borrowing loop keep their setup in the browser.** They kept it in the tab, so a new tab or a later visit opened with the defaults while the wstETH loop, the yield lab and the liquidity labs opened with the reader’s last setup. All of them now do the same. A tab that was open across this release still finds the setup it had.

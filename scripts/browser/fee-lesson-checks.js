@@ -17,10 +17,9 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
     for (let i = 0; i < 3 && !(await text('learn-variation-label')).includes('1 of 3'); i++) await click('learn-variation');
   };
   const gapBar = () => evaluate("document.querySelector('#fee-gap .scene-token-fill').style.width");
-  const shownParts = "['#learn-run', '#learn-setup', '#learn-explanation', '#fee-amount', '#fee-invite', '#fee-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
+  const shownParts = "['#fee-amount', '#fee-invite', '#fee-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'learn.html#lesson=fee-break-even'); await reset();
-  assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await evaluate("Boolean(document.querySelector('.benchmark-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"),

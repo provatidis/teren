@@ -11,8 +11,8 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
   }
   for (const [id, protocol] of [['swap-impact','v2'],['pool-share','v2'],['range-boundaries','v3']]) {
     await navigate(base+'learn.html#lesson='+id);
-    assert.match(await evaluate("document.getElementById('learn-level').textContent"),new RegExp('Uniswap '+protocol+'-style'));
-    const model=await evaluate("document.getElementById('learn-model').textContent");
+    // The lesson names its protocol in the note about its example.
+    const model=await evaluate("document.querySelector('#learn-essential .learn-about-example p').textContent");
     assert.match(model,new RegExp('Uniswap '+protocol+'-style'));
     assert.doesNotMatch(model,/cp50-v1|cl-range-v1/);
   }

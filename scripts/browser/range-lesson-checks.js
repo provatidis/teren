@@ -18,13 +18,12 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
     for (let i = 0; i < 3 && !(await text('learn-variation-label')).includes('1 of 3'); i++) await click('learn-variation');
   };
   const shortcut = label => evaluate(`Array.from(document.querySelectorAll('.boundary-scene .scene-shortcut')).find(button => button.textContent === ${JSON.stringify(label)}).click()`);
-  const shownParts = "['#learn-run', '#learn-setup', '#learn-explanation', '#boundary-price', '#boundary-invite', '#boundary-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
+  const shownParts = "['#boundary-price', '#boundary-invite', '#boundary-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'learn.html#lesson=range-boundaries'); await reset();
-  assert.equal(await evaluate("document.getElementById('learn-essential').hasAttribute('data-pool-first')"), true);
   assert.equal(await evaluate("Boolean(document.querySelector('.boundary-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
-  assert.deepEqual(await evaluate("[document.getElementById('learn-input-width'), document.getElementById('learn-controls').childElementCount, document.getElementById('learn-controls').getBoundingClientRect().height]"), [null, 0, 0], 'The question no longer has a width editor of its own.');
+  assert.deepEqual(await evaluate("[document.getElementById('learn-input-width'), document.getElementById('learn-controls')]"), [null, null], 'The question no longer has a width editor of its own.');
   assert.equal(await text('learn-intro'), 'Here your liquidity works only inside a price range you choose. See what your claim holds when ETH leaves it.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), 'ETH rises from $2,000.00 to $2,400.00, above your range. What does your claim hold then?');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())"), ['Only ETH', 'ETH and USDC', 'Only USDC']);
