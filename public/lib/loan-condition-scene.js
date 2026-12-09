@@ -38,7 +38,7 @@ function comparisonFigure(input) {
     value.textContent = healthLabel(result.end.healthFactor);
     status.textContent = loanStatus(result.end) + '. Balances before any liquidation.';
     element.dataset.state = result.end.status;
-    key.textContent = 'Equal bars = health factor 1. Dashed marks = comparison start.';
+    key.textContent = 'Equal bars = health factor 1. Below 1, the loan can be liquidated. Dashed marks = comparison start.';
   } };
 }
 

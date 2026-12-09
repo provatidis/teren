@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.22 · 2026-12-09
+
+- **The card after a lending figure stops repeating the page.** By the card a reader has the outcome, the figure’s caption and its fine print. In six of the eight lessons the card’s takeaway or explanation said one of those again. A line now stays only if the page has not said it yet, and every “Watch for this” stays. On a 390px phone the cards run from 420 to 604px, where they ran from 539 to 850.
+- **The button under the figure shows what happens.** “Explain the question outcome” opened the card on a fresh lesson while the outcome appeared above the screen and, in seven lessons, the figure stayed at its start. It now reads “See what happens ↑” and does what the prediction’s own button does. Once the outcome has shown it reads “Continue ↓”, moves to the card and leaves an explored figure in place.
+- **Borrow says what the 80% counts.** The card’s one line is “The liquidation rule counts 80% of your ETH’s value against what you owe.” The page had named the threshold without saying it, and the lesson’s question turns on it.
+- **Prices, interest and time says what “below 1” means.** The line under the bars reads “Equal bars = health factor 1. Below 1, the loan can be liquidated.” The caution says what compounding is: “Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.”
+- **Two passages move to Go deeper.** A debt past the borrowing limit that is not yet liquidatable sat on Borrow’s card, right above a question whose own loan can be liquidated. The recovery after a partial liquidation leaves the caution in Repay or add collateral, which keeps the one about a liquidator acting first.
+- The small heading “CONNECT THE IDEA” is gone from all eight cards. Three explanations no card ever showed are deleted with the removed lines.
+
 ## 1.72.21 · 2026-12-09
 
 - **Three lab prompts stay true while the reader edits.** A prompt sits beside inputs the reader can change. “Your 5.1 ETH” went stale as soon as the time moved, “the health factor rises too” depended on two rates the reader can edit, and “already below 1” at a 10% discount was undone by a year of staking yield. They now read “Lower ETH’s price again. What happens to your supplied ETH, and to its dollar value?”, “Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?” and “Move the market discount. Can it push this loan below a health factor of 1?” Each question has an answer whatever the reader has set, and none names **Full result**, a button that exists on a phone only.

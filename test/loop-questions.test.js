@@ -117,7 +117,7 @@ test('lesson 3: repaying frees the next withdrawal, and a lower price makes the 
   close(lower.roundTripCost, result.buildCosts + result.unwind.costs, 1e-6);
   assert.equal(item.pitfall, 'Going in and coming out both cost swaps. At an unchanged price you get back 4.97 of your 5 ETH: about $52 less.');
   // The old caution points at the new answer, so it is said with the answer and not before it.
-  for (const copy of [item.intro, item.question, item.finding, ...Object.values(item.predictionNotes), item.takeaway, item.pitfall]) assert.doesNotMatch(copy, /price fall|lower price|block/i, copy);
+  for (const copy of [item.intro, item.question, item.finding, ...Object.values(item.predictionNotes), item.pitfall]) assert.doesNotMatch(copy, /price fall|lower price|block/i, copy);
   assert.deepEqual(example, before);
 });
 

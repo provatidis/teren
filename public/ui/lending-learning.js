@@ -87,8 +87,12 @@ export function initLendingLearning() {
     $('lend-continue').hidden = true;
     $('lst-lesson-followup').hidden = true;
   }
+  // Under the figure. On a fresh lesson it shows what happens, as the prediction's own
+  // button does; once that has shown it leads on to the card.
+  function labelReveal() { revealButton.textContent = draft.revealed ? 'Continue ↓' : 'See what happens ↑'; }
   function reveal() {
     draft.revealed = true;
+    labelReveal();
     updatePredictionFeedback();
     $('lend-observe').hidden = false;
     $('lend-assessment').hidden = false;
@@ -143,7 +147,9 @@ export function initLendingLearning() {
     $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' steps · Open any lesson';
     $('lend-own-question').href = course.experiment;
     $('lend-title').textContent = lesson.title;
-    for (const key of ['intro', 'question', 'takeaway', 'explanation', 'pitfall']) $('lend-' + key).textContent = lesson[key];
+    for (const key of ['intro', 'question', 'pitfall']) $('lend-' + key).textContent = lesson[key];
+    // The card keeps a line only where the page has not said it yet, so a lesson may have neither of these.
+    for (const key of ['takeaway', 'explanation']) { $('lend-' + key).textContent = lesson[key] ?? ''; $('lend-' + key).hidden = !lesson[key]; }
     renderLessonSetup($('lend-setup'), discount ? lesson.setup : lendingLessonSetup(lesson.id, example));
     const conditions = chapter === 'essentials' && lesson.id === 'conditions';
     const responses = chapter === 'essentials' && lesson.id === 'respond';
@@ -154,7 +160,6 @@ export function initLendingLearning() {
       : conditions ? 'Change one condition and compare what backs the debt.'
       : responses ? 'Compare two choices using the same extra budget.' : 'Take one action, then look at what changed.';
     $('lend-flow-instruction').hidden = discount;
-    $('lend-explanation').hidden = !foundationLesson() && !stress;
     $('lend-observe-title').textContent = questionOutcome();
     $('lend-observe-title').after(predictionFeedbackElement);
     lessonScene = null; loopScene = null;
@@ -210,6 +215,7 @@ export function initLendingLearning() {
       });
     }
     $('lend-observe').hidden = true; $('lend-assessment').hidden = true; clearFeedback();
+    labelReveal();
     if (draft.revealed) {
       lessonScene?.showQuestion();
       loopScene?.showQuestion();
@@ -234,7 +240,7 @@ export function initLendingLearning() {
   }
   buildNavigation();
   function showResult(sceneFirst = false) {
-    if (sceneFirst || chapter === 'lst' && !draft.revealed) {
+    if (sceneFirst) {
       lessonScene?.showQuestion();
       loopScene?.showQuestion();
     }
@@ -244,7 +250,7 @@ export function initLendingLearning() {
     title.tabIndex = -1; title.focus({ preventScroll: true });
     title.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
-  $('lend-reveal').addEventListener('click', () => showResult());
+  $('lend-reveal').addEventListener('click', () => showResult(!draft.revealed));
   $('lend-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
   $('lend-retry').addEventListener('click', () => { progress.drafts[lesson.id] = fresh(); activate(lesson.id, true, chapter); });
   $('lend-topics').addEventListener('click', () => {

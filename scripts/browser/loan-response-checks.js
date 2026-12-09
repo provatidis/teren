@@ -57,8 +57,17 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   assert.equal(await saved(), initial);
   assert.deepEqual(await working(), drafts);
   assert.equal(await evaluate("document.getElementById('lend-explore').href"), handoff);
+  // On a fresh lesson the button under the figure shows what happens, as the prediction's own button does.
+  assert.equal(await text('lend-reveal'), 'See what happens ↑');
   await click('lend-reveal');
-  assert.equal(await evaluate("document.getElementById('response-budget').value"), '0', 'Reading the question explanation preserves the explored budget.');
+  assert.equal(await evaluate("document.getElementById('response-budget').value"), '1000', 'The figure shows the question’s result.');
+  assert.equal(await text('lend-reveal'), 'Continue ↓');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-prediction-feedback', 'The first press moves to the outcome.');
+  assert.equal(await evaluate("(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('lend-prediction-feedback').getBoundingClientRect())"), true, 'The outcome is on the screen.');
+  // After that it leads on to the card and leaves an explored figure in place.
+  await key('Home'); await click('lend-reveal');
+  assert.equal(await evaluate("document.getElementById('response-budget').value"), '0', 'Continuing preserves the explored budget.');
+  assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
   assert.equal(await text('lend-observe-title'), 'With $1,000.00 per choice');
   await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
   assert.equal(await evaluate("document.getElementById('response-budget').value"), '1000');
@@ -70,7 +79,10 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   // The lab link names the idea the question asks for, so it waits for an answer.
   assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), true);
   assert.doesNotMatch(await text('lend-observe') + await text('lend-application-context'), /exposed/);
-  assert.match(await text('lend-pitfall'), /After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\./);
+  // One caution on the card. The recovery after a partial liquidation is optional reading.
+  assert.equal(await text('lend-pitfall'), 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.');
+  assert.match(await text('lend-explanation'), /^Repaying takes \$1,000 off the debt\..*does not make either action a profit\.$/);
+  assert.match(await evaluate("document.getElementById('lend-deeper-copy').textContent"), /After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\./);
   await choose('application', 'repaid'); await click('lend-check');
   assert.match(await text('lend-application-choices-feedback'), /\$750 from 5 ETH, against \$850 from 5\.67 ETH/);
   assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');

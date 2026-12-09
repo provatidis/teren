@@ -316,7 +316,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.');
     assert.equal(await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').textContent"), 'Show the outcome again ↓');
     await click('lend-reveal');
-    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.', 'Reading the explanation does not erase checked answers.');
+    assert.equal(await text('lend-feedback-title'), 'Lesson ' + (index + 1) + ' done.', 'Continuing to the card does not erase checked answers.');
     assert.equal(await text('lend-progress'), (index + 1) + ' of 3 done');
     assert.match(await evaluate("document.getElementById('lend-explore').href"), /loop=borrowing-loop-v1/);
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');

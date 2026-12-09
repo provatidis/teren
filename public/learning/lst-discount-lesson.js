@@ -83,7 +83,6 @@ export const LST_DISCOUNT_LESSON = {
     ' off the price takes ' + percent((keptBefore - keptAfter) / keptBefore * 100) + ' of what you would keep. A ' +
     percent(nothingLeft.input.discount) + ' discount would leave you with zero WETH after repaying. Your health factor would still read ' +
     fmt(nothingLeft.result.end.healthFactor) + '.',
-  explanation: `If you close at the discounted price, ${weth(after.debt)} still goes to repay the loan. You would keep ${weth(keptAfter)}, down from ${weth(keptBefore)} at the original price.`,
   pitfall: 'Unwrapping wstETH gives you stETH. To repay this loan you still need WETH.',
   applicationLabel: 'The same loan at a market-price lender',
   applicationContext: 'Back at the ' + percent(discount.input.discount) + ' discount. A second lender values wstETH at what buyers offer for it. You have the same loan there: ' +

@@ -22,7 +22,6 @@ export const LENDING_LESSONS = [
     },
     takeaway: 'Borrowers pay interest to use ETH from the pool. As a supplier, you receive part of that interest.',
     accomplishment: 'You separated earning interest, enabling collateral and taking a loan.',
-    explanation: 'Interest adds to the supplied ETH. Enabling collateral can make borrowing possible, but it does not take out a loan.',
     pitfall: 'Even without debt, the token’s price can fall, the protocol can have problems, or funds may be unavailable when you want to withdraw.',
     // One question after the figure. It takes the lesson's idea, that collateral
     // and a loan are separate choices, to a case the figure does not show.
@@ -60,9 +59,9 @@ export const LENDING_LESSONS = [
       less: '“It falls by $5,000” would be true if you owed the USDC without receiving it.',
       more: '“It rises by $5,000” would be true if the USDC came with no debt.',
     },
-    takeaway: 'Borrowing adds cash and debt together. The borrowed cash is not profit.',
     accomplishment: 'You counted the debt beside the borrowed cash and distinguished borrowing limits from liquidation rules.',
-    explanation: 'The 75% borrowing limit applies to new loans. The 80% liquidation threshold is a separate rule for existing debt. A price fall can take the debt past the borrowing limit without yet making the loan eligible for liquidation.',
+    // The one line the page had not said yet: what the 80% counts. The question below turns on it.
+    explanation: 'The liquidation rule counts 80% of your ETH’s value against what you owe.',
     pitfall: 'Keeping the borrowed USDC in your wallet does not repay the loan. Interest can keep adding to what you owe.',
     // The reader decides where the loan stands before seeing the boundary. The
     // panel with the price room holds the answer, so it follows the feedback.
@@ -95,7 +94,7 @@ export const LENDING_LESSONS = [
     },
     hint: 'The liquidation rule counts 80% of the ETH’s value. Compare that with what you owe.',
     deeper: [
-      'The loan starts with a 50% debt-to-collateral ratio. The model uses 75% maximum starting LTV and an 80% liquidation threshold as illustrative settings, not current Aave market parameters.',
+      'The loan starts with a 50% debt-to-collateral ratio. The model uses 75% maximum starting LTV and an 80% liquidation threshold as illustrative settings, not current Aave market parameters. A price fall can take the debt past the borrowing limit without yet making the loan eligible for liquidation.',
       'Health factor compares collateral value weighted by the liquidation threshold with debt value. Below 1, a position is eligible for liquidation. A value above 1 describes the current calculation; it does not guarantee future protection.',
       'The wallet cash is held unchanged in this model. Spending it, buying another asset or looping it would change the portfolio and needs a separate model.',
     ], sources: [collateralSource, loanSource],
@@ -111,10 +110,8 @@ export const LENDING_LESSONS = [
       // Not "if the backing had grown faster": the question after the figure asks about that case.
       higher: '“It rises” would be true if the debt had shrunk. It grew by 500 USDC.',
     },
-    takeaway: 'Watch both collateral and debt. Unchanged prices do not mean an unchanged loan.',
     accomplishment: 'You followed interest on both sides of a loan, including a case where debt grows but health factor improves.',
-    explanation: 'Here, interest adds to debt while the counted backing stays unchanged. Health factor falls. A later price fall reduces the backing without reducing the debt. Below 1, liquidation is possible; the diagram shows balances before any liquidation.',
-    pitfall: 'This example uses simple interest. Real debt can compound, and rates or collateral rules can change. A long period at a high rate makes the difference much larger.',
+    pitfall: 'This example uses simple interest. Real debt compounds: interest is charged on earlier interest too, so the gap grows with time.',
     applicationLabel: 'Interest on both sides',
     applicationContext: 'Start again with the original loan and fixed prices. Over a year, supplied ETH grows by 3% and USDC debt grows by 2%. The liquidation threshold stays the same.',
     applicationQuestion: 'What happens to the health factor?',
@@ -148,10 +145,9 @@ export const LENDING_LESSONS = [
       add: 'Only $800 of the new ETH counts as backing, and the whole debt stays.',
       same: 'A dollar off the debt moves it further than a dollar of new ETH.',
     },
-    takeaway: 'Repayment reduces debt. Adding collateral leaves the debt in place. Both responses use money from outside this setup.',
     accomplishment: 'You distinguished less debt from more ETH exposure.',
     explanation: 'Repaying takes $1,000 off the debt. Adding collateral adds $1,000 of ETH, and the liquidation rule counts 80% of it. Both use outside money; a higher health factor does not make either action a profit.',
-    pitfall: 'Adding collateral does not stop interest on the debt. If the loan is already eligible for liquidation, a liquidator may act before your response goes through. After a partial liquidation, a price recovery raises the value of the ETH you still hold. It does not return the ETH already taken.',
+    pitfall: 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.',
     // Both choices are already made at $1,500. The second fall is the lesson's
     // own: the lab works out a response at whatever price is set, so its link
     // asks what the lab can show, the ETH each choice leaves exposed. The link
@@ -175,7 +171,7 @@ export const LENDING_LESSONS = [
     deeper: [
       'The response budget is additional money outside the original setup. The repayment option keeps any unused budget if it exceeds the debt. The collateral option converts the whole budget to ETH at the selected price.',
       'The comparison excludes gas, swap costs, market liquidity and execution ordering. Actual repayment, collateral supply and withdrawal depend on the protocol’s current rules and available liquidity.',
-      'In a liquidation, someone repays debt and receives collateral plus a bonus. The repayment reduces what is owed; the extra collateral taken as the bonus reduces net assets. Experiment shows a separate, hypothetical single-event illustration.',
+      'In a liquidation, someone repays debt and receives collateral plus a bonus. The repayment reduces what is owed; the extra collateral taken as the bonus reduces net assets. After a partial liquidation, a price recovery raises the value of the ETH you still hold. It does not return the ETH already taken. Experiment shows a separate, hypothetical single-event illustration.',
       'Repayment lowers the debt balance on which future interest accrues; it does not change the rate here. Adding ETH leaves that debt in place and increases exposure to ETH’s price. A higher health factor is not a prediction of returns.',
       'This model tests one collateral asset and one debt. Borrowing loops have their own chapter and model; E-mode and historical loan records are outside this comparison.',
     ], sources: [repaySource, healthSource, collateralSource],
