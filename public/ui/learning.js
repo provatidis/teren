@@ -62,8 +62,8 @@ export function initLearning() {
     if (!managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) learningChapter('Essentials', count, 7);
     $('learn-progress-count').textContent = count + ' of 7 done';
     $('learn-progress').value = count;
-    $('learn-progress').setAttribute('aria-label', count + ' of 7 exercises done');
-    $('learn-course-status').textContent = count === 7 ? 'All essentials exercises done. Continue with range choices or revisit an experiment.' : 'Swaps and ownership, then comparisons and price ranges.';
+    $('learn-progress').setAttribute('aria-label', count + ' of 7 lessons done');
+    $('learn-course-status').textContent = count === 7 ? 'All essentials lessons done. Continue with range choices or revisit an experiment.' : 'Swaps and ownership, then comparisons and price ranges.';
     for (const link of document.querySelectorAll('[data-lesson-id]')) {
       const id = link.dataset.lessonId;
       const active = !managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash) && id === lesson?.id;

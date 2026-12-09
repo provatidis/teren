@@ -40,6 +40,19 @@ test('home progress counts what a course saved and never writes', () => {
   assert.deepEqual(topicProgress(lessons, 'yield'), { done: 4, total: 4, next: null });
 });
 
+test('a lesson finished under its old name is finished on Home too', () => {
+  // Recorded lesson 2 was once at another address. Learn reads the old name as the lesson that replaced it.
+  const saved = storage({ [APPLIED_KEY]: record(['fees-over-time', 'between-samples']) });
+  const before = JSON.stringify([...saved.values]);
+  const lessons = readLearningOverview(() => saved);
+  assert.equal(JSON.stringify([...saved.values]), before, 'Home still writes nothing.');
+  const done = lessons.filter(lesson => lesson.done).map(lesson => lesson.route);
+  assert.deepEqual(done, ['learn.html#applied=fees-over-time', 'learn.html#applied=claim-tokens']);
+  // The old name means nothing in another course.
+  const elsewhere = readLearningOverview(() => storage({ [YIELD_LEARNING_KEY]: record(['between-samples']) }));
+  assert.equal(elsewhere.filter(lesson => lesson.done).length, 0);
+});
+
 test('unreadable or outdated progress counts as nothing done', () => {
   for (const value of ['not json', 'null', '[]', JSON.stringify({ version: 2, completed: ['split'] }), JSON.stringify({ version: 1, completed: 'split' })]) {
     const lessons = readLearningOverview(() => storage({ [YIELD_LEARNING_KEY]: value }));

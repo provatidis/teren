@@ -69,6 +69,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     if (chart) {
       assert.equal(await evaluate("document.querySelectorAll('#applied-chart .period-sample').length"), lesson.checks, 'ETH’s price at every check is on show from the start.');
       assert.equal(await evaluate("document.querySelectorAll('#applied-chart .period-sample[data-selected=true]').length"), 0);
+      assert.equal(await evaluate("document.getElementById('applied-chart').viewBox.baseVal.width"), 620, 'A wide page keeps the wide canvas.');
       assert.equal(await shown('#applied-slider') || await shown('#applied-tiles') || await shown('#applied-note'), false, 'The slider and the tiles come with the outcome.');
       assert.match(await evaluate("document.querySelector('#applied-scene figcaption').textContent"), /^Each dot is ETH’s price in the pool at one check\. The line between two dots is not the price’s path\./);
     } else {
@@ -309,6 +310,10 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false);
     assert.equal(await fits('#applied-setup') && await fits('#applied-source') && await fits('#applied-scene .applied-figure'), true);
     await noOverflow('lesson 1 before the outcome at ' + width);
+    // A phone draws the chart on its own canvas: it keeps its height, the dots can be told apart, and the labels stay on it.
+    const drawn = await evaluate("(()=>{const svg=document.getElementById('applied-chart'),box=svg.getBoundingClientRect(),dots=[...svg.querySelectorAll('.period-sample')].map(d=>d.getBoundingClientRect()),labels=[...svg.querySelectorAll('.chart-label')].map(l=>l.getBoundingClientRect());return {canvas:svg.viewBox.baseVal.width,ratio:box.height/box.width,dot:Math.min(...dots.map(d=>d.width)),inside:[...dots,...labels].every(r=>r.left>=box.left-1&&r.right<=box.right+1),apart:labels[0].right<labels[1].left,font:parseFloat(getComputedStyle(svg.querySelector('.chart-label')).fontSize)*box.width/svg.viewBox.baseVal.width}})()");
+    assert.equal(drawn.canvas, 340); assert.ok(drawn.ratio > 0.6, 'The chart keeps its height at ' + width + ': ' + drawn.ratio);
+    assert.ok(drawn.dot >= 4.5 && drawn.inside && drawn.apart && drawn.font >= 9.5, JSON.stringify(drawn));
     await evaluate("document.querySelector('input[name=applied-prediction][value=apart]').click()"); await reveal();
     assert.equal(await fits('#applied-slider') && await fits('#applied-tiles') && await fits('#applied-note'), true);
     // The token amounts read as text, one tile under the other, each inside the card.
@@ -317,7 +322,7 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     await noOverflow('lesson 1 outcome at ' + width);
     await answer('same');
     assert.equal(await text('applied-feedback-title'), 'Lesson 1 done.');
-    assert.equal(await text('learn-current-chapter'), 'Recorded cases');
+    assert.equal(await text('learn-current-chapter'), 'Real positions');
     assert.equal(await text('learn-current-progress'), await text('applied-progress-count'));
     assert.equal(await evaluate('document.activeElement.dataset.check'), 'applied', 'The reader stays with the answer’s feedback.');
     assert.equal(await fits('#applied-answer-evidence'), true);

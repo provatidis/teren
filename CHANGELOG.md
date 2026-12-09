@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.21 · 2026-12-09
+
+- **Three lab prompts stay true while the reader edits.** A prompt sits beside inputs the reader can change. “Your 5.1 ETH” went stale as soon as the time moved, “the health factor rises too” depended on two rates the reader can edit, and “already below 1” at a 10% discount was undone by a year of staking yield. They now read “Lower ETH’s price again. What happens to your supplied ETH, and to its dollar value?”, “Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?” and “Move the market discount. Can it push this loan below a health factor of 1?” Each question has an answer whatever the reader has set, and none names **Full result**, a button that exists on a phone only.
+- **Go deeper in the liquidity essentials says “your claim”.** Sixteen phrases under five lessons still said “the LP” or “the position” where the lesson pages say “your claim”. “Principal”, “LP token” and the lines about positions on a real protocol stay.
+- **The recorded chart keeps its height on a phone.** The chart of checks was drawn for a wide page and shrunk to fit: 308 × 109px on a 390px phone, with dots 3.5px wide. Under 750px it is now drawn on a narrower canvas: 308 × 199px, with dots 6.3px wide.
+- **Home counts recorded lesson 2 under its old name.** Learn already read a lesson finished before its rename as finished. Home showed it as not done until Learn next saved progress.
+- **Small wording.** The Learn menu says “Real positions” for the chapter “Two real liquidity positions”. Three lines say “lessons” where they said “exercises”. Seven notes inside the lending figures say “lab link”, the name the link has had since 1.72.19.
+- The guide’s section on the liquidity essentials is corrected in eleven places where it described controls or behaviour the lessons no longer have.
+
 ## 1.72.20 · 2026-12-09
 
 - **Each yield lesson’s link says what it opens.** “See this deposit from the buyers’ side in the lab”, “See what each buyer gets at 0%” and “See the rise on day 10 in the lab” replace “Explore this question in Experiment” in lessons 1 to 3. “Explore the 15% offer” stays.

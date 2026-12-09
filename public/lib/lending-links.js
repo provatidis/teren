@@ -16,19 +16,22 @@ const PLACES = {
   lst: ['discount', 'liquidation'],
 };
 // Each question a lesson hands over: the place it belongs to and the lab's own words for it.
+// The reader can change the inputs beside it, so it states no number or result they can
+// change, its question has an answer whatever they set, and it names no control that only
+// one screen size has.
 const ASKS = {
   supply: { place: 'price', route: 'lending.html#lesson=supply',
-    copy: 'Lower ETH’s price again, then open Full result. What happened to your 5.1 ETH, and to its dollar value?' },
+    copy: 'Lower ETH’s price again. What happens to your supplied ETH, and to its dollar value?' },
   borrow: { place: 'loan', route: 'lending.html#lesson=borrow',
     copy: 'Keep ETH at $1,800. Borrow less in your starting loan. What happens to the health factor?' },
   conditions: { place: 'time', route: 'lending.html#lesson=conditions',
-    copy: 'Move the time from the start to one year. ETH’s price stays fixed and the debt grows. The health factor rises too. Which side grew faster?' },
+    copy: 'Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?' },
   respond: { place: 'responses', route: 'lending.html#lesson=respond',
     copy: 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?' },
   unwind: { place: 'unwind', route: 'lending.html#loop-lesson=unwind',
     copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.' },
   discount: { place: 'discount', route: 'lending.html#lst-lesson=discount',
-    copy: 'At a 10% discount the health factor is already below 1. Lower the market discount. Where does the loan move back above the liquidation boundary?' },
+    copy: 'Move the market discount. Can it push this loan below a health factor of 1?' },
   bonus: { place: 'liquidation', route: 'lending.html#lst-lesson=discount',
     copy: 'Keep the debt repaid at 50%. Raise the liquidation bonus. Does more debt get repaid, or is more wstETH removed?' },
 };

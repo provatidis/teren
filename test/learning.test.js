@@ -140,6 +140,16 @@ test('worked examples refresh edited fees and a falling-price variation without 
   assert.ok(alternate[1][1].includes('$2,121.32'));
   assert.ok(alternate[3][1].includes('$78.68 additional'));
 });
+test('optional reading keeps the lesson pages’ words: your claim, not the LP or the position', () => {
+  for (const id of LESSON_IDS) {
+    const entry=DEEPER_READING[id];
+    // Source titles and formula names are quoted as they are. An LP token and a position on a real protocol keep their names.
+    const prose=[...entry.paragraphs,entry.misconception.title,entry.misconception.text,entry.math.introduction,entry.math.note].join(' ')
+      .replace(/LP[- ]token|A real position’s|Real v3 positions/g,'');
+    assert.doesNotMatch(prose,/\bLPs?\b|\bpositions?\b|\bexercises?\b/,id);
+  }
+  assert.match(DEEPER_READING['loss-vs-profit'].paragraphs[0],/whether your claim is worth more than the starting budget\. Impermanent loss asks whether its principal/);
+});
 test('each subject has complete optional reading and supported primary-source links', () => {
   assert.deepEqual(Object.keys(DEEPER_READING),LESSON_IDS);
   for (const id of LESSON_IDS) {

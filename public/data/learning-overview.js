@@ -1,4 +1,5 @@
 import { LEARNING_ROUTES } from '../lib/entry-links.js';
+import { currentAppliedId } from '../lib/applied-lessons.js';
 
 // Each course keeps its own versioned progress record. Home reads only their
 // completion lists and never writes them. The keys are repeated here so Home
@@ -14,6 +15,9 @@ export const LEARNING_COURSES = Object.freeze([
   ['yield', 'yield-learn.html#lesson=', 'teren-yield-learning-v1'],
 ].map(([topic, prefix, key]) => Object.freeze({ topic, prefix, key })));
 
+// A course that renamed a lesson counts it as finished under its old name. Home does too.
+const CURRENT_ID = Object.freeze({ 'learn.html#applied=': currentAppliedId });
+
 function completedIn(key, getStorage) {
   try {
     const record = JSON.parse(getStorage().getItem(key));
@@ -26,7 +30,7 @@ function completedIn(key, getStorage) {
 export function readLearningOverview(getStorage = () => globalThis.localStorage) {
   const lessons = [];
   for (const { topic, prefix, key } of LEARNING_COURSES) {
-    const completed = completedIn(key, getStorage);
+    const completed = completedIn(key, getStorage).map(CURRENT_ID[prefix] ?? (id => id));
     for (const [route, title] of Object.entries(LEARNING_ROUTES)) {
       if (route.startsWith(prefix)) lessons.push({ topic, route, title, done: completed.includes(route.slice(prefix.length)) });
     }

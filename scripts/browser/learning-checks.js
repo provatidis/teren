@@ -98,7 +98,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     }
   }
   assert.equal(await text('learn-progress-count'), '7 of 7 done');
-  assert.match(await text('learn-course-status'), /All essentials exercises done/);
+  assert.match(await text('learn-course-status'), /All essentials lessons done/);
   assert.equal(await evaluate("document.getElementById('learn-share').hidden"), false);
   await evaluate("Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{writeText:async value=>{window.learningCopied=value}} });");
   await click('learn-copy');

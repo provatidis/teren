@@ -23,22 +23,28 @@ export function createRecordChartScene({ prefix, period, start, until, tiles, wi
   let last = until ?? views.length - 1, revealed = false;
 
   const figure = node('figure', undefined, 'applied-figure');
-  const chart = shape('svg', { viewBox: '0 0 620 220', role: 'img' }); chart.id = prefix + '-chart';
-  const x = view => 42 + view.durationSeconds / end.durationSeconds * 536;
+  // A phone gets a narrower canvas at the same height. Shrinking the wide one to fit
+  // halved its height and left dots too small to tell sage from amber. The shape is
+  // picked when the lesson opens.
+  const narrow = globalThis.matchMedia?.('(max-width: 750px)').matches ?? false;
+  const width = narrow ? 340 : 620, left = narrow ? 14 : 42, right = width - left;
+  const chart = shape('svg', { viewBox: '0 0 ' + width + ' 220', role: 'img' }); chart.id = prefix + '-chart';
+  if (narrow) chart.dataset.narrow = 'true';
+  const x = view => left + view.durationSeconds / end.durationSeconds * (right - left);
   const y = price => 168 - (price - domain.bottom) / (domain.top - domain.bottom) * 126;
   function draw(selected) {
     const title = shape('title', {}, 'ETH’s price in the pool at each check. The line between two dots is not the price’s path.');
     title.id = prefix + '-chart-title'; chart.setAttribute('aria-labelledby', title.id);
     const nodes = [title];
     const top = Math.max(42, y(first.range.upperPrice)), bottom = Math.min(168, y(first.range.lowerPrice));
-    if (bottom > top) nodes.push(shape('rect', { x: 42, y: top, width: 536, height: bottom - top, class: 'applied-range-area' }));
+    if (bottom > top) nodes.push(shape('rect', { x: left, y: top, width: right - left, height: bottom - top, class: 'applied-range-area' }));
     for (const [visible, price] of [[domain.lowerVisible, first.range.lowerPrice], [domain.upperVisible, first.range.upperPrice]]) {
-      if (visible) nodes.push(shape('path', { d: 'M42 ' + y(price) + 'H578', class: 'period-bound' }));
+      if (visible) nodes.push(shape('path', { d: 'M' + left + ' ' + y(price) + 'H' + right, class: 'period-bound' }));
     }
     nodes.push(shape('path', { d: views.map((view, index) => (index ? 'L' : 'M') + x(view) + ' ' + y(view.price)).join(' '), class: 'applied-price-line' }));
     for (const index of marked) nodes.push(shape('circle', { cx: x(views[index]), cy: y(views[index].price), r: 11, class: 'applied-marked-check' }));
     views.forEach((view, index) => nodes.push(shape('circle', { cx: x(view), cy: y(view.price), r: index === selected ? 6 : 3.5, class: 'period-sample', 'data-state': view.state, 'data-selected': index === selected })));
-    nodes.push(shape('text', { x: 42, y: 201, class: 'chart-label' }, 'First check'), shape('text', { x: 578, y: 201, 'text-anchor': 'end', class: 'chart-label' }, periodDuration(end.durationSeconds) + ' later'));
+    nodes.push(shape('text', { x: left, y: 201, class: 'chart-label' }, 'First check'), shape('text', { x: right, y: 201, 'text-anchor': 'end', class: 'chart-label' }, periodDuration(end.durationSeconds) + ' later'));
     chart.replaceChildren(...nodes);
   }
   // The ends of the range are dashed lines. A label on them would sit on the dots.
