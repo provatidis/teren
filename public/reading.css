@@ -1,0 +1,9 @@
+/* About, Methods and the 404 page: the shared foundation without the labs' and
+   lessons' styles. The order matches styles.css. pools.css is here for the
+   focus outline on links and buttons, which it defines for every page. */
+@import url("./styles/foundation.css");
+@import url("./styles/components.css");
+@import url("./styles/pools.css");
+@import url("./styles/readability.css");
+@import url("./styles/workspaces.css");
+@import url("./styles/navigation.css");

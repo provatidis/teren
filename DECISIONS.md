@@ -42,7 +42,7 @@ These are durable working choices. Revisit them when evidence or the owner's dir
 
 - Keep the frontend static while that serves the product. Add dependencies or maintained services when their benefit justifies their cost. Separate models, data, utilities and UI.
 - Rebrands preserve storage keys, scenario versions and file-format identifiers. They are compatibility contracts independent of public names. New models and schemas need explicit versioning and migrations where required.
-- Generate production content hashes throughout the dependency graph and test the generated output in CI. Source stays readable, and storage identity remains independent of asset URLs.
+- Generate production content hashes throughout the dependency graph and test the generated output in CI. Source stays readable, and storage identity remains independent of asset URLs. Publish each script and stylesheet once, under its hashed name, and stop the build on a script or stylesheet that no page reaches.
 - Review blind spots with each mechanism release: misleading interpretations, accounting boundaries and execution assumptions. Report newly found omissions, including deliberately retained ones. Keep [Review](docs/review.md) concise and current; preserve dated observations in [its archive](docs/review-history.md). Automated checks, chain verification and observed understanding establish different things.
 
 Technical references: [models](docs/models.md), [data](docs/data.md), [learning](docs/learning.md) and [development](docs/development.md).

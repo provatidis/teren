@@ -93,13 +93,15 @@ export async function buildSite({ sourceRoot, outputRoot, version }) {
     assets.set(name, operation);
     return operation;
   }
-  // Resolve the graph before clearing output. Bad input must not erase an existing build.
+  // Resolve the graph and every page before clearing output. Bad input must not erase an existing build.
   for (const name of files.filter(name => /\.(js|css)$/.test(name))) await asset(name);
-  await rm(outputRoot, { recursive: true, force: true });
-  await cp(sourceRoot, outputRoot, { recursive: true });
-  for (const result of await Promise.all(assets.values())) {
-    await mkdir(resolve(outputRoot, posix.dirname(result.name)), { recursive: true });
-    await writeFile(resolve(outputRoot, result.name), result.source);
+  const pages = new Map();
+  const published = new Set();
+  const reached = new Set();
+  function reach(name) {
+    if (reached.has(name)) return;
+    reached.add(name);
+    for (const child of dependencies.get(name) || []) reach(child);
   }
   for (const name of files.filter(name => name.endsWith('.html'))) {
     let source = await readFile(resolve(sourceRoot, name), 'utf8');
@@ -112,6 +114,7 @@ export async function buildSite({ sourceRoot, outputRoot, version }) {
       const built = await assets.get(target);
       if (!built) throw new Error('Asset was not compiled: ' + target);
       if (tag.startsWith('<script') && tag.includes('type="module"')) entries.push(target);
+      published.add(target); reach(target);
       return tag.replace(path, relativeAsset(name, built.name, path.startsWith('/')));
     });
     const preload = new Set();
@@ -126,10 +129,23 @@ export async function buildSite({ sourceRoot, outputRoot, version }) {
       const built = await assets.get(item);
       return '    <link rel="modulepreload" href="' + relativeAsset(name, built.name) + '">';
     }));
-    source = source.replace('</head>', hints.join('\n') + '\n  </head>');
-    await writeFile(resolve(outputRoot, name), source);
+    pages.set(name, source.replace('</head>', hints.join('\n') + '\n  </head>'));
   }
-  const mapping = Object.fromEntries(await Promise.all([...assets].map(async ([source, promise]) => [source, (await promise).name])));
+  // A script or stylesheet that no page reaches is not part of the site.
+  const unreached = [...assets.keys()].filter(name => !reached.has(name));
+  if (unreached.length) throw new Error('No page reaches: ' + unreached.join(', '));
+  // Every script a page reaches is published under its hashed name. A stylesheet is
+  // published where a page links it; one that is only imported lives inside its bundle.
+  for (const name of reached) if (name.endsWith('.js')) published.add(name);
+  await rm(outputRoot, { recursive: true, force: true });
+  await cp(sourceRoot, outputRoot, { recursive: true, filter: source => !/\.(?:js|css)$/.test(source) });
+  for (const name of published) {
+    const result = await assets.get(name);
+    await mkdir(resolve(outputRoot, posix.dirname(result.name)), { recursive: true });
+    await writeFile(resolve(outputRoot, result.name), result.source);
+  }
+  for (const [name, source] of pages) await writeFile(resolve(outputRoot, name), source);
+  const mapping = Object.fromEntries(await Promise.all([...published].sort().map(async source => [source, (await assets.get(source)).name])));
   const manifest = { version, assets: mapping };
   await writeFile(resolve(outputRoot, 'build-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
