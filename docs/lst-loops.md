@@ -100,7 +100,7 @@ Health factor is `Qt × oracle price × threshold / Dt`. Zero debt has no loan b
 
 Before applying the endpoint discount, the rate-only path has at most two exponential segments. Each segment's log-health slope is `(ln(1+s) + ln(1+l) − borrow APR) / 365`. An analytic crossing check preserves the first boundary even when a subsequent rate reduction restores endpoint health. If it crossed, later balances are explicitly a thought experiment without liquidation. This is not a claim that the actual position survived.
 
-The optional endpoint liquidation event repays the requested fraction of debt, capped by collateral value at the oracle divided by `(1 + bonus)`. Seized wstETH is repayment times `(1 + bonus)` divided by oracle price, capped by available collateral. Remaining debt is retained, including when collateral is exhausted. Oracle-valued bonus and market value removed are labelled separately; they need not be equal. It does not model a complete liquidation sequence, incentives, close-factor rules or an actual earlier event.
+The optional endpoint liquidation event is offered only below a health factor of 1, as in the single loan and the borrowing loop; until 1.72.30 it was also offered at exactly 1. It repays the requested fraction of debt, capped by collateral value at the oracle divided by `(1 + bonus)`. Seized wstETH is repayment times `(1 + bonus)` divided by oracle price, capped by available collateral. Remaining debt is retained, including when collateral is exhausted. Oracle-valued bonus and market value removed are labelled separately; they need not be equal. It does not model a complete liquidation sequence, incentives, close-factor rules or an actual earlier event.
 
 ## Exit accounting
 

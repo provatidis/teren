@@ -1,5 +1,6 @@
 import { APPLIED_IDS, currentAppliedId } from '../lib/applied-lessons.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
+import { mergeStoredProgress, adoptMerged } from './lesson-progress-merge.js';
 
 export const APPLIED_KEY = 'passiko-applied-liquidity-v1';
 // Raise a number when its question changes, so an answer to the old question
@@ -37,7 +38,11 @@ export function readAppliedProgress(getStorage = () => globalThis.localStorage) 
   try { const raw = getStorage().getItem(APPLIED_KEY); return { progress: raw ? parseAppliedProgress(JSON.parse(raw)) : emptyAppliedProgress(), available: true }; }
   catch { return { progress: emptyAppliedProgress(), available: false }; }
 }
-export function saveAppliedProgress(progress, getStorage = () => globalThis.localStorage) {
-  try { getStorage().setItem(APPLIED_KEY, JSON.stringify(parseAppliedProgress(progress))); return true; }
-  catch { return false; }
+export function saveAppliedProgress(progress, id, getStorage = () => globalThis.localStorage) {
+  try {
+    const merged = mergeStoredProgress(readAppliedProgress(getStorage).progress, progress, id);
+    getStorage().setItem(APPLIED_KEY, JSON.stringify(parseAppliedProgress(merged)));
+    adoptMerged(progress, merged);
+    return true;
+  } catch { return false; }
 }

@@ -49,7 +49,10 @@ export function initLearning() {
     $('learn-resume').textContent = started ? 'Continue: ' + lesson.short + ' ↓' : index === 6 ? 'Open the final challenge ↓' : 'Start lesson ' + (index + 1) + ' ↓';
     progress.lastLesson = lesson.id;
     progress.drafts[lesson.id] = draft;
-    available = saveProgress(progress);
+    const known = progress.completed.length;
+    available = saveProgress(progress, lesson.id);
+    // The save takes in lessons finished in another tab; the menu then says so.
+    if (progress.completed.length !== known) updateProgress();
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
   }
   function updateProgress() {

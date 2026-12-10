@@ -45,7 +45,7 @@ test('the optional LST lesson resumes separately from the directional loop cours
   const draft = { version: 1, completed: ['discount', 'build'], currentLesson: 'discount', drafts: {
     discount: { revealed: true, seed: 4, application: 'choice' },
   } };
-  assert.equal(saveLSTLessonProgress(draft, storage), true);
+  assert.equal(saveLSTLessonProgress(draft, 'discount', storage), true);
   assert.equal(data.get('teren-loop-learning-v1'), 'existing loop progress');
   assert.deepEqual(readLSTLessonProgress(storage).progress.completed, ['discount']);
   assert.equal(readLSTLessonProgress(storage).progress.drafts.discount.application, 'choice');
@@ -56,7 +56,7 @@ test('the optional LST lesson resumes separately from the directional loop cours
   assert.equal(saveLearningLocation('lending.html#lst-lesson=other', storage), false);
   const blocked = () => { throw new Error('Storage blocked'); };
   assert.equal(readLSTLessonProgress(blocked).available, false);
-  assert.equal(saveLSTLessonProgress(draft, blocked), false);
+  assert.equal(saveLSTLessonProgress(draft, 'discount', blocked), false);
 });
 
 test('resume bookmark allows only known local routes and tolerates blocked storage', () => {

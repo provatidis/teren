@@ -39,7 +39,7 @@ export function initManagementLearning() {
   }
   function persist() {
     progress.drafts[lesson.id] = draft;
-    const available = saveManagementProgress(progress);
+    const available = saveManagementProgress(progress, lesson.id);
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + lesson.short + ' ↓'; navigation();
   }

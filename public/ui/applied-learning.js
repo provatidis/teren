@@ -31,7 +31,7 @@ export function initAppliedLearning() {
   }
   function persist() {
     progress.drafts[item.id] = draft;
-    const available = saveAppliedProgress(progress);
+    const available = saveAppliedProgress(progress, item.id);
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + item.short + ' ↓'; navigation();
   }

@@ -3,6 +3,7 @@ import { draftStorage } from './draft-storage.js';
 import { parseLendingProgress } from './lending-state.js';
 import { validReferenceRounds, validReferenceBorrowPercent } from '../models/loop-comparison.js';
 import { LIQUIDATION_LIMITS, validateLiquidation } from '../models/single-liquidation-v1.js';
+import { mergeStoredProgress, adoptMerged } from './lesson-progress-merge.js';
 
 export const LOOP_DRAFT_KEY = 'teren-loop-draft-v1';
 export const LOOP_LEARNING_KEY = 'teren-loop-learning-v1';
@@ -49,9 +50,13 @@ export function readLoopProgress(getStorage = () => globalThis.localStorage) {
   catch { return { progress: parseLendingProgress(null, LOOP_LESSON_IDS, LOOP_QUESTION_REVISIONS), available: false }; }
 }
 
-export function saveLoopProgress(progress, getStorage = () => globalThis.localStorage) {
-  try { getStorage().setItem(LOOP_LEARNING_KEY, JSON.stringify(parseLendingProgress(progress, LOOP_LESSON_IDS, LOOP_QUESTION_REVISIONS))); return true; }
-  catch { return false; }
+export function saveLoopProgress(progress, id, getStorage = () => globalThis.localStorage) {
+  try {
+    const merged = mergeStoredProgress(readLoopProgress(getStorage).progress, progress, id);
+    getStorage().setItem(LOOP_LEARNING_KEY, JSON.stringify(parseLendingProgress(merged, LOOP_LESSON_IDS, LOOP_QUESTION_REVISIONS)));
+    adoptMerged(progress, merged);
+    return true;
+  } catch { return false; }
 }
 
 export function readLendingChapter(getStorage = () => globalThis.sessionStorage) {

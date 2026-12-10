@@ -243,7 +243,7 @@ test('loop storage and learning stay independent from existing single-loan draft
   assert.equal(readLoopDraft(get).status, 'unavailable');
   assert.equal(storage.getItem(LOOP_DRAFT_KEY), '{broken');
   const progress = { version: 1, currentLesson: 'stress', completed: ['build', 'borrow'], drafts: { build: { seed: 5, prediction: 'same', revealed: true } } };
-  assert.equal(saveLoopProgress(progress, get), true);
+  assert.equal(saveLoopProgress(progress, 'build', get), true);
   const parsed = readLoopProgress(get).progress;
   assert.deepEqual(parsed.completed, ['build']);
   assert.equal(parsed.currentLesson, 'stress');
@@ -258,7 +258,7 @@ test('loop storage and learning stay independent from existing single-loan draft
   assert.equal(readLoopDraft(blocked).status, 'unavailable');
   assert.equal(saveLoopDraft(LOOP_DEFAULTS, blocked), false);
   assert.equal(readLoopProgress(blocked).available, false);
-  assert.equal(saveLoopProgress(progress, blocked), false);
+  assert.equal(saveLoopProgress(progress, 'build', blocked), false);
   assert.equal(readLendingChapter(blocked), 'essentials');
   assert.equal(saveLendingChapter('loops', blocked), false);
 });

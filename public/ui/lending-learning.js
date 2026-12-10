@@ -76,7 +76,7 @@ export function initLendingLearning() {
     progress.currentLesson = lesson.id;
     progress.drafts[lesson.id] = draft;
     saveLendingChapter(chapter);
-    $('lend-storage').textContent = course.save(progress)
+    $('lend-storage').textContent = course.save(progress, lesson.id)
       ? 'Lesson progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     navigation();
   }

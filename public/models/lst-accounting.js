@@ -27,7 +27,8 @@ function rateBoundary(start, input) {
 }
 
 function liquidation(end, input) {
-  if (!['eligible', 'boundary'].includes(end.status)) return null;
+  // Below 1 a loan can be liquidated; at exactly 1 it cannot yet.
+  if (end.status !== 'eligible') return null;
   const repay = Math.min(end.debt * input.repayPercent / 100,
     end.collateral * end.oraclePrice / (1 + input.bonus / 100));
   const seized = Math.min(end.collateral, repay * (1 + input.bonus / 100) / end.oraclePrice);

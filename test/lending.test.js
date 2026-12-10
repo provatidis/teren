@@ -153,7 +153,7 @@ test('unavailable browser storage does not prevent calculation or learning', () 
   assert.equal(readLoanDraft(blocked).status, 'unavailable');
   assert.equal(saveLoanDraft(LOAN_DEFAULTS, blocked), false);
   assert.equal(readLendingProgress(blocked).available, false);
-  assert.equal(saveLendingProgress({ version: 1 }, blocked), false);
+  assert.equal(saveLendingProgress({ version: 1 }, 'supply', blocked), false);
 });
 
 test('lending progress rejects unrelated chapters and malformed values', () => {
@@ -165,7 +165,7 @@ test('lending progress rejects unrelated chapters and malformed values', () => {
   assert.equal(parsed.drafts.supply.prediction, '');
   assert.deepEqual(parseLendingProgress({ version: 1, completed: 'supply' }).completed, []);
   assert.deepEqual(parseLendingProgress({ version: 2, completed: ['supply'] }).completed, []);
-  const storage = memory(); saveLendingProgress(parsed, () => storage);
+  const storage = memory(); saveLendingProgress(parsed, 'supply', () => storage);
   assert.ok(storage.getItem(LOAN_LEARNING_KEY));
   assert.deepEqual(readLendingProgress(() => storage).progress, parsed);
 });
@@ -175,7 +175,7 @@ test('lending resumes a known lesson while preserving older progress and explici
   assert.equal(legacy.currentLesson, 'supply');
   assert.deepEqual(legacy.completed, ['supply']);
   const storage = memory();
-  saveLendingProgress({ ...legacy, currentLesson: 'conditions' }, () => storage);
+  saveLendingProgress({ ...legacy, currentLesson: 'conditions' }, 'supply', () => storage);
   const restored = readLendingProgress(() => storage).progress;
   assert.equal(restored.currentLesson, 'conditions');
   assert.equal(restored.drafts.conditions.prediction, 'lower');

@@ -40,7 +40,7 @@ test('revised loan questions clear obsolete answers and retain compatible answer
   assert.equal(checkLendingUnderstanding('respond', 'none').passed, false);
   const storage = memory();
   parsed.drafts.respond.application = 'added-eth';
-  assert.equal(saveLendingProgress(parsed, () => storage), true);
+  assert.equal(saveLendingProgress(parsed, 'supply', () => storage), true);
   assert.deepEqual(readLendingProgress(() => storage).progress, parsed);
   assert.equal(checkLendingUnderstanding('respond', 'added-eth').passed, true);
   parsed.drafts.respond.questionRevisions.application = 3;
@@ -86,7 +86,7 @@ test('the one-question lessons retire answers to the questions they replaced and
   parsed.drafts.supply.prediction = 'more'; parsed.drafts.supply.application = 'keep';
   parsed.drafts.borrow.application = 'liquidatable'; parsed.drafts.respond.application = 'added-eth';
   const storage = memory();
-  assert.equal(saveLendingProgress(parsed, () => storage), true);
+  assert.equal(saveLendingProgress(parsed, 'supply', () => storage), true);
   assert.deepEqual(readLendingProgress(() => storage).progress, parsed);
   assert.deepEqual(parseLendingProgress(parsed), parsed);
 });
@@ -286,7 +286,7 @@ test('the one-question loop lessons retire answers to the questions they replace
   parsed.drafts.build.application = 'buy-eth'; parsed.drafts.stress.prediction = 'half'; parsed.drafts.stress.application = 'same';
   parsed.drafts.unwind.prediction = 'repaying'; parsed.drafts.unwind.application = 'smaller';
   for (const id of ['build', 'stress', 'unwind']) assert.equal(checkLoopUnderstanding(id, parsed.drafts[id].application).passed, true);
-  assert.equal(saveLoopProgress(parsed, () => storage), true);
+  assert.equal(saveLoopProgress(parsed, 'build', () => storage), true);
   assert.deepEqual(readLoopProgress(() => storage).progress, parsed);
   parsed.drafts.unwind.questionRevisions.application = 4;
   storage.setItem(LOOP_LEARNING_KEY, JSON.stringify(parsed));

@@ -100,12 +100,18 @@ test('an earlier rate-only liquidation boundary is not erased by a later recover
   assert.deepEqual(r.exit.remaining, r.end);
 });
 
-test('an exact endpoint boundary is flagged, and liquidation keeps unpaid debt', () => {
+test('an exact endpoint boundary is flagged without a liquidation; just below it, liquidation keeps unpaid debt', () => {
   const base = calculateLST(input({ days: 0 }));
   const discount = 100 * (1 - 1 / base.end.healthFactor);
-  const r = calculateLST(input({ days: 0, discount, oracleMode: 'market' }));
-  assert.equal(r.end.status, 'boundary');
-  assert.equal(r.exit.status, 'boundary');
+  const exact = calculateLST(input({ days: 0, discount, oracleMode: 'market' }));
+  assert.equal(exact.end.status, 'boundary');
+  assert.equal(exact.exit.status, 'boundary', 'The exit preview still stops at the boundary.');
+  // A loan can be liquidated below a health factor of 1, as the single loan and the
+  // borrowing loop hold. At exactly 1 the lab offers no liquidation.
+  assert.equal(exact.liquidation, null);
+  assert.equal(calculateLST(input({ days: 0, discount: discount - 0.01, oracleMode: 'market' })).liquidation, null);
+  const r = calculateLST(input({ days: 0, discount: discount + 0.01, oracleMode: 'market' }));
+  assert.equal(r.end.status, 'eligible');
   near(r.liquidation.repay, r.end.debt * 0.5);
   near(r.liquidation.remaining.debt, r.end.debt * 0.5);
   near(r.liquidation.netChange, -r.liquidation.bonusAtOracle);
