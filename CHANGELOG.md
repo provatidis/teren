@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.30 · 2026-12-10
+
+Two bugs and one sentence, from an outside read of the live 1.72.29.
+
+- **A lesson finished in one tab stays finished.** With two lessons open in two tabs, finishing the first and then revealing the outcome in the tab opened earlier took the count from 1 of 7 back to 0, and a reload did not bring it back. Each save wrote the tab’s whole copy of the progress over the stored one. Six of the seven lesson chapters saved this way: the liquidity essentials, the range choices, the recorded lessons, the lending essentials, the borrowing loops and the wstETH lesson. They now read the stored copy first and merge, as the yield lessons already did, and the menu shows what the other tab finished.
+- A reset still holds. When one tab resets a topic, the other tabs of that topic reload, so none of them saves the old work back.
+- **The wstETH lab offers a liquidation only below a health factor of 1.** At exactly 1 it said “At the liquidation boundary” and still offered an example that repaid 2.50 WETH and took 4.12 wstETH. The single loan and the borrowing loop offered none there, and the lab’s own notes say only below 1 is eligible. The exit preview still stops at the boundary.
+- **The yield finale says where its 50,000 comes from.** “YT costs what it did before: 20 USDC for the interest on 1,000 USDC until day 90. You spend 1,000 USDC, so you hold the interest on 50,000 USDC. Another trader spends the same amount on PT.” It used to state the 50,000 without the step from the earlier lessons.
+
 ## 1.72.29 · 2026-12-10
 
 Nothing a reader sees changes. The seven liquidity essentials were compared pixel for pixel with 1.72.28, in four states at two widths, and came out the same.

@@ -281,7 +281,7 @@ export const YIELD_LESSONS = [
     intro: 'Each PT in this example repays 1 USDC on day 90. A buyer who pays less today earns a higher annual return if they hold until then. That return is the market’s implied APY.',
     setup: {
       facts: [
-        ['At purchase', 'You spend 1,000 USDC on YT for the next 90 days of interest on 50,000 USDC of principal. Another trader spends the same amount on PT.'],
+        ['At purchase', 'YT costs what it did before: 20 USDC for the interest on 1,000 USDC until day 90. You spend 1,000 USDC, so you hold the interest on 50,000 USDC. Another trader spends the same amount on PT.'],
         ['On day 45', 'You can redeem one PT and its matching YT together for 1 USDC worth of the deposit. That’s why the pair costs 1 USDC in this example.'],
       ],
       action: 'The first quote is at 5% implied APY. The second quote on the same day is at 15%, so a buyer offers less for PT.',

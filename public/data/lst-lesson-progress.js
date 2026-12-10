@@ -1,4 +1,5 @@
 import { parseLendingProgress } from './lending-state.js';
+import { mergeStoredProgress, adoptMerged } from './lesson-progress-merge.js';
 
 export const LST_LEARNING_KEY = 'teren-lst-learning-v1';
 const lessonIds = ['discount'];
@@ -12,9 +13,11 @@ export function readLSTLessonProgress(getStorage = () => globalThis.localStorage
   }
 }
 
-export function saveLSTLessonProgress(progress, getStorage = () => globalThis.localStorage) {
+export function saveLSTLessonProgress(progress, id, getStorage = () => globalThis.localStorage) {
   try {
-    getStorage().setItem(LST_LEARNING_KEY, JSON.stringify(parseLendingProgress(progress, lessonIds)));
+    const merged = mergeStoredProgress(readLSTLessonProgress(getStorage).progress, progress, id);
+    getStorage().setItem(LST_LEARNING_KEY, JSON.stringify(parseLendingProgress(merged, lessonIds)));
+    adoptMerged(progress, merged);
     return true;
   } catch { return false; }
 }

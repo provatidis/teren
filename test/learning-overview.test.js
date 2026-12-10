@@ -27,7 +27,7 @@ test('home progress reads each course under its own storage key', () => {
 
 test('home progress counts what a course saved and never writes', () => {
   const saved = storage();
-  saveProgress({ ...emptyProgress(), completed: ['swap-impact', 'pool-share'] }, () => saved);
+  saveProgress({ ...emptyProgress(), completed: ['swap-impact', 'pool-share'] }, 'swap-impact', () => saved);
   saved.setItem(LOOP_LEARNING_KEY, record(['build']));
   saved.setItem(YIELD_LEARNING_KEY, record(['split', 'buyers', 'timing', 'exit', 'unknown-lesson']));
   const before = JSON.stringify([...saved.values]);

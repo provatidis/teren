@@ -110,14 +110,14 @@ test('progress uses its own key and storage failures leave the exercises usable'
   const map = new Map([['defi-sandbox-v1','personal sandbox']]);
   const storage = { getItem:key=>map.get(key)||null, setItem:(key,value)=>map.set(key,value) };
   const progress = { ...emptyProgress(), completed:['pool-share'], lastLesson:'pool-share' };
-  assert.equal(saveProgress(progress,()=>storage),true);
+  assert.equal(saveProgress(progress, 'swap-impact',()=>storage),true);
   assert.deepEqual(readProgress(()=>storage).progress.completed,['pool-share']);
   assert.equal(map.get('defi-sandbox-v1'),'personal sandbox');
   assert.ok(map.has(LEARNING_KEY));
   const blocked=()=>{throw new Error('Blocked')};
   assert.equal(readProgress(blocked).available,false);
-  assert.equal(saveProgress(progress,blocked),false);
-  assert.equal(saveProgress(progress,()=>({setItem(){throw new Error('Full')}})),false);
+  assert.equal(saveProgress(progress, 'swap-impact',blocked),false);
+  assert.equal(saveProgress(progress, 'swap-impact',()=>({setItem(){throw new Error('Full')}})),false);
   assert.deepEqual(readProgress(()=>({getItem:()=>'{broken'})).progress,emptyProgress());
 });
 

@@ -2,6 +2,7 @@ import { LOAN_DEFAULTS } from '../models/collateral-loan-v2.js';
 import { draftStorage } from './draft-storage.js';
 import { loanModelForInput } from '../models/loan-models.js';
 import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation } from '../models/loan-explanations.js';
+import { mergeStoredProgress, adoptMerged } from './lesson-progress-merge.js';
 
 export const LOAN_DRAFT_KEY = 'teren-lending-draft-v1';
 export const LOAN_LEARNING_KEY = 'teren-lending-learning-v1';
@@ -78,7 +79,11 @@ export function readLendingProgress(getStorage = () => globalThis.localStorage) 
   catch { return { progress: parseLendingProgress(null), available: false }; }
 }
 
-export function saveLendingProgress(progress, getStorage = () => globalThis.localStorage) {
-  try { getStorage().setItem(LOAN_LEARNING_KEY, JSON.stringify(parseLendingProgress(progress))); return true; }
-  catch { return false; }
+export function saveLendingProgress(progress, id, getStorage = () => globalThis.localStorage) {
+  try {
+    const merged = mergeStoredProgress(readLendingProgress(getStorage).progress, progress, id);
+    getStorage().setItem(LOAN_LEARNING_KEY, JSON.stringify(parseLendingProgress(merged)));
+    adoptMerged(progress, merged);
+    return true;
+  } catch { return false; }
 }

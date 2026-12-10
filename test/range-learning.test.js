@@ -277,9 +277,9 @@ test('saved answers are bounded, survive reloads, and do not disturb other saved
   assert.deepEqual(parseManagementProgress({ version: 2 }), emptyManagementProgress());
   const map = new Map([['degenerator-learning-liquidity-v1', 'old essentials'], ['passiko-applied-liquidity-v1', 'old history'], ['defi-sandbox-v1', 'old balances']]);
   const storage = { getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value) };
-  assert.equal(saveManagementProgress(value, () => storage), true); assert.deepEqual(readManagementProgress(() => storage).progress, clean);
+  assert.equal(saveManagementProgress(value, 'range-width', () => storage), true); assert.deepEqual(readManagementProgress(() => storage).progress, clean);
   assert.equal(map.get('defi-sandbox-v1'), 'old balances'); assert.equal(map.get('degenerator-learning-liquidity-v1'), 'old essentials'); assert.equal(map.get('passiko-applied-liquidity-v1'), 'old history'); assert.ok(map.has(MANAGEMENT_KEY));
-  assert.equal(readManagementProgress(() => { throw Error('Blocked'); }).available, false); assert.equal(saveManagementProgress(value, () => ({ setItem() { throw Error('Full'); } })), false);
+  assert.equal(readManagementProgress(() => { throw Error('Blocked'); }).available, false); assert.equal(saveManagementProgress(value, 'range-width', () => ({ setItem() { throw Error('Full'); } })), false);
   assert.deepEqual(readManagementProgress(() => ({ getItem: () => '{bad' })).progress, emptyManagementProgress());
   const draft = freshManagementDraft('fee-tiers');
   assert.deepEqual([draft.prediction, draft.application, draft.revealed], ['', '', false]); assert.ok(Number.isInteger(draft.choiceSeed));

@@ -309,10 +309,10 @@ test('progress has its own key, keeps finished lessons finished and drops answer
   assert.deepEqual(parseAppliedProgress({ version: 99 }), emptyAppliedProgress());
   const map = new Map([['degenerator-learning-liquidity-v1', 'existing lessons'], ['defi-sandbox-v1', 'existing balances']]);
   const storage = { getItem: key => map.get(key) || null, setItem: (key, value) => map.set(key, value) };
-  assert.equal(saveAppliedProgress(old, () => storage), true); assert.deepEqual(readAppliedProgress(() => storage).progress, clean);
+  assert.equal(saveAppliedProgress(old, 'fees-over-time', () => storage), true); assert.deepEqual(readAppliedProgress(() => storage).progress, clean);
   assert.ok(map.has(APPLIED_KEY)); assert.equal(APPLIED_KEY, 'passiko-applied-liquidity-v1');
   assert.equal(map.get('degenerator-learning-liquidity-v1'), 'existing lessons'); assert.equal(map.get('defi-sandbox-v1'), 'existing balances');
-  assert.equal(saveAppliedProgress(old, () => ({ setItem() { throw Error('Full'); } })), false);
+  assert.equal(saveAppliedProgress(old, 'fees-over-time', () => ({ setItem() { throw Error('Full'); } })), false);
   assert.equal(readAppliedProgress(() => { throw Error('Blocked'); }).available, false);
   assert.deepEqual(readAppliedProgress(() => ({ getItem: () => '{broken' })).progress, emptyAppliedProgress());
 });
