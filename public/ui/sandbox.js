@@ -96,12 +96,15 @@ export function initSandbox({ arrival } = {}) {
       $('fee').textContent = tokenFmt(quote.fee, token);
       $('impact').textContent = `${fmt(quote.priceImpact)}%`;
       $('minimum').textContent = tokenFmt(minimum, other);
-      $('swap-button').disabled = amount > state.wallet[token];
-      $('swap-error').textContent = amount > state.wallet[token] ? 'Not enough virtual funds.' : quote.priceImpact > 5 ? 'Large trade: price impact exceeds 5%.' : '';
+      const short = amount > state.wallet[token];
+      $('swap-button').disabled = short;
+      $('swap-error').textContent = short ? 'Not enough virtual funds.' : quote.priceImpact > 5 ? 'Large trade: price impact exceeds 5%.' : '';
+      $('swap-reset').hidden = !short;
     } catch (error) {
       for (const id of ['swap-output', 'average-price', 'fee', 'impact', 'minimum']) $(id).textContent = '—';
       $('swap-button').disabled = true;
       $('swap-error').textContent = error.message;
+      $('swap-reset').hidden = true;
     }
   }
 
@@ -133,11 +136,13 @@ export function initSandbox({ arrival } = {}) {
       const insufficient = quote.eth > state.wallet.eth || quote.usdc > state.wallet.usdc;
       $('deposit-button').disabled = insufficient;
       $('lp-error').textContent = insufficient ? 'Not enough virtual funds for both tokens.' : '';
+      $('lp-reset').hidden = !insufficient;
     } catch (error) {
       $('deposit-usdc').textContent = '—';
       $('deposit-lp').textContent = '—';
       $('deposit-button').disabled = true;
       $('lp-error').textContent = error.message;
+      $('lp-reset').hidden = true;
     }
   }
 
@@ -238,7 +243,7 @@ export function initSandbox({ arrival } = {}) {
     activeClass: 'active',
   });
   const selectTab = actionTabs.select;
-  $('reset').addEventListener('click', () => {
+  function resetSandbox(tab = 'swap') {
     state = initialState();
     actions = 0;
     history = [];
@@ -251,10 +256,16 @@ export function initSandbox({ arrival } = {}) {
     $('deposit-amount').value = '1';
     $('slippage').value = '0.01';
     $('price-ratio').value = '2';
-    selectTab('swap');
+    selectTab(tab);
     renderLoss();
     render();
-  });
+  }
+  $('reset').addEventListener('click', () => resetSandbox());
+  // The same reset beside the message that an empty wallet leaves: the heading's button is a
+  // long scroll above it. The reader stays on the tab they were using.
+  for (const [tab, action] of [['swap', 'swap-button'], ['lp', 'deposit-button']]) {
+    $(tab + '-reset').addEventListener('click', () => { resetSandbox(tab); $(action).focus({ preventScroll: true }); });
+  }
   function renderLoss() {
     const ratio = Number($('price-ratio').value);
     const change = (ratio - 1) * 100;

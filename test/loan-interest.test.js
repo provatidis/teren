@@ -136,7 +136,7 @@ test('v2 requires a known interest choice and links reject ambiguous model assum
   }
 });
 
-test('old and new tab drafts retain their version, with invalid edits preserving the valid draft', () => {
+test('old and new drafts retain their version, with invalid edits preserving the valid draft', () => {
   const storage = memory(), get = () => storage;
   assert.equal(readLoanDraft(get).input.interestMode, 'compound');
   for (const input of [OLD_DEFAULTS, { ...LOAN_DEFAULTS, days: 12.345 }]) {

@@ -95,8 +95,12 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   // A wallet that spent all its ETH cannot add liquidity. The prompt says how to go on; nothing is reset for the reader.
   await click('swap-tab');
   await fill('swap-amount', await evaluate("String(JSON.parse(localStorage.getItem('defi-sandbox-v1')).state.wallet.eth)")); await click('swap-button');
+  // The form still holds the amount just spent. The reset offered there sits with the message, above the action.
+  const place = await evaluate("(() => { const r = id => document.getElementById(id).getBoundingClientRect(); const link = r('swap-reset'), message = r('swap-error'), action = r('swap-button'); return { message: document.getElementById('swap-error').textContent, shown: document.getElementById('swap-reset').checkVisibility(), fromMessage: link.top - message.bottom, toAction: action.top - link.bottom, height: link.height }; })()");
+  assert.ok(place.message === 'Not enough virtual funds.' && place.shown && place.fromMessage < 20 && place.toAction >= 0 && place.toAction < 40 && place.height >= 44, 'The sandbox reset sits with its message: ' + JSON.stringify(place));
   const before = await evaluate("localStorage.getItem('defi-sandbox-v1')");
   await navigate(second); await settle();
+  assert.equal(await evaluate("document.getElementById('lp-reset').checkVisibility()"), true, 'The prompt names the reset and the form under it offers it.');
   assert.equal(await text('sandbox-lesson-liquidity'), '✦From lesson 2: Add liquidity, make a trade, then compare what you could withdraw with what you put in. Your virtual wallet has no ETH left. Swap some USDC for it, or reset the sandbox, first.');
   assert.equal(await evaluate("localStorage.getItem('defi-sandbox-v1')"), before, 'Arriving from a lesson changes nothing in the saved sandbox.');
   await click('swap-tab');
@@ -146,7 +150,13 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   await evaluate("localStorage.removeItem('defi-sandbox-v1'); dispatchEvent(new StorageEvent('storage', { key: 'defi-sandbox-v1', newValue: null }))");
   assert.deepEqual([await text('share'), await text('lp-claim'), await text('activity-count')], ['0.00%', 'Nothing yet', '0 actions']);
 
-  await navigate(base + 'liquidity.html#swap-sandbox'); await click('reset');
+  await navigate(base + 'liquidity.html#swap-sandbox');
+  // The reset beside an amount the wallet cannot pay keeps the reader on their tab and hands them the action.
+  await click('lp-tab'); await fill('deposit-amount', '11'); await click('lp-reset');
+  assert.deepEqual(await evaluate("[document.getElementById('lp-panel').hidden, document.getElementById('deposit-amount').value, document.activeElement.id]"), [false, '1', 'deposit-button']);
+  await click('swap-tab'); await fill('swap-amount', '11'); await click('swap-reset');
+  assert.deepEqual(await evaluate("[document.getElementById('swap-panel').hidden, document.getElementById('swap-amount').value, document.activeElement.id]"), [false, '1', 'swap-button']);
+  await click('reset');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   console.log('PASS: lessons 1 and 2 land beside their control in the sandbox, which shows the average price and what could be withdrawn, and an older tab does not erase a newer one');
 }

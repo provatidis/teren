@@ -368,10 +368,13 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     await evaluate("document.getElementById('loop-setup').open=true");
     await fill('loop-threshold', '70');
     await evaluate("document.getElementById('loop-setup').open=false");
+    // The button names where it leads: back to the highlighted field, as in the loan lab.
+    assert.equal(await text('loop-show-result'), 'Check inputs ↑');
     await click('loop-show-result'); await settle(evaluate);
     assert.equal(await evaluate('document.activeElement.id'), 'loop-threshold');
     assert.equal(await evaluate("document.getElementById('loop-setup').open"), true);
     await fill('loop-threshold', '80');
+    assert.equal(await text('loop-show-result'), 'Full result ↓');
     await fill('loop-future', '1500');
     await evaluate("document.getElementById('loop-unwind-details').open=true;document.querySelector('#loop-ledger details').open=true");
     await settle(evaluate);

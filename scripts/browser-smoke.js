@@ -702,9 +702,28 @@ try {
   await fill('swap-amount', '999999');
   assert.equal(await evaluate("document.getElementById('swap-button').disabled"), true);
   assert.match(await text('swap-error'), /funds/);
+  assert.equal(await evaluate("document.getElementById('swap-reset').hidden"), false);
   await fill('swap-amount', '-1');
   assert.match(await text('swap-error'), /positive/);
+  assert.equal(await evaluate("document.getElementById('swap-reset').hidden"), true);
   console.log('PASS: swap, reversed swap, activity log, and input validation');
+
+  // Spending a whole balance leaves the form on an amount the wallet no longer has. The reset
+  // offered beside that message is the heading's reset, and it keeps the reader on their tab.
+  const resetLabel = await text('reset');
+  await fill('swap-amount', await evaluate("String(JSON.parse(localStorage.getItem('defi-sandbox-v1')).state.wallet.usdc)"));
+  assert.equal(await evaluate("document.getElementById('swap-reset').hidden"), true);
+  await click('swap-button');
+  assert.deepEqual([await text('swap-error'), await text('swap-reset'), await evaluate("document.getElementById('swap-reset').hidden")], ['Not enough virtual funds.', resetLabel, false]);
+  await click('lp-tab');
+  assert.deepEqual([await text('lp-error'), await text('lp-reset'), await evaluate("document.getElementById('lp-reset').hidden")], ['Not enough virtual funds for both tokens.', resetLabel, false]);
+  await click('lp-reset');
+  assert.deepEqual(await evaluate("[document.getElementById('lp-panel').hidden, document.getElementById('lp-reset').hidden, document.getElementById('lp-error').textContent, document.getElementById('deposit-button').disabled, document.getElementById('activity-count').textContent, document.getElementById('portfolio').textContent, localStorage.getItem('defi-sandbox-v1')]"),
+    [false, true, '', false, '0 actions', '$40,000.00', null]);
+  await click('swap-tab'); await fill('swap-amount', '11');
+  await click('swap-reset');
+  assert.deepEqual(await evaluate("[document.getElementById('swap-panel').hidden, document.getElementById('swap-reset').hidden, document.getElementById('swap-amount').value, document.getElementById('swap-button').disabled]"), [false, true, '1', false]);
+  console.log('PASS: an empty wallet offers the sandbox reset beside its message, on either tab');
 
   await click('reset');
   await click('lp-tab');
