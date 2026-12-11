@@ -223,7 +223,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       button.setAttribute('aria-pressed', String(!errors.start && !errors.future && input.future === input.start * Number(button.dataset.loopPrice)));
     }
     $('loop-quick-result').dataset.state = firstInvalid ? 'invalid' : 'above';
-    $('loop-show-result').textContent = firstInvalid ? 'Check inputs ↑' : 'Full result ↓';
+    $('loop-show-result').textContent = firstInvalid ? 'Check inputs ↑' : invalidReference ? 'Check comparison ↑' : 'Full result ↓';
     if (firstInvalid) {
       current = null;
       $('loop-quick-value').textContent = 'Check loop inputs';

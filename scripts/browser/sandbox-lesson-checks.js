@@ -151,8 +151,23 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   assert.deepEqual([await text('share'), await text('lp-claim'), await text('activity-count')], ['0.00%', 'Nothing yet', '0 actions']);
 
   await navigate(base + 'liquidity.html#swap-sandbox');
+  // A deposit of the whole wallet goes through and leaves nothing for another. The form says the
+  // deposit was made, in the activity list's words, above the message about the next one.
+  await click('lp-tab'); await fill('deposit-amount', '10'); await click('deposit-button');
+  assert.deepEqual([await text('lp-done'), await text('lp-error'), await evaluate("document.getElementById('lp-reset').hidden"), await text('lp-balance')],
+    ['Liquidity added: 10.000000 ETH + 20,000.00 USDC', 'Not enough virtual funds for both tokens.', false, '447.213595']);
+  assert.equal(await text('lp-done'), 'Liquidity added: ' + await evaluate("document.querySelector('#activity li .muted').textContent"));
+  assert.ok(await evaluate("document.getElementById('lp-done').getBoundingClientRect().bottom <= document.getElementById('lp-error').getBoundingClientRect().top + 1"), 'The deposit is reported above the warning.');
+  await click('swap-tab'); await click('lp-tab');
+  assert.equal(await text('lp-done'), 'Liquidity added: 10.000000 ETH + 20,000.00 USDC', 'Looking at the other tab does not clear it.');
+  await click('withdraw');
+  assert.deepEqual([await text('lp-done'), await text('lp-error'), await text('lp-claim')], ['', '', 'Nothing yet'], 'Another action clears it.');
+  await click('deposit-button');
+  assert.equal(await text('lp-done'), 'Liquidity added: 10.000000 ETH + 20,000.00 USDC');
+  await fill('deposit-amount', '11');
+  assert.equal(await text('lp-done'), '', 'Editing the amount clears it.');
   // The reset beside an amount the wallet cannot pay keeps the reader on their tab and hands them the action.
-  await click('lp-tab'); await fill('deposit-amount', '11'); await click('lp-reset');
+  await click('lp-reset');
   assert.deepEqual(await evaluate("[document.getElementById('lp-panel').hidden, document.getElementById('deposit-amount').value, document.activeElement.id]"), [false, '1', 'deposit-button']);
   await click('swap-tab'); await fill('swap-amount', '11'); await click('swap-reset');
   assert.deepEqual(await evaluate("[document.getElementById('swap-panel').hidden, document.getElementById('swap-amount').value, document.activeElement.id]"), [false, '1', 'swap-button']);

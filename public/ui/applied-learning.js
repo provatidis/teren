@@ -5,7 +5,8 @@ import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed, scen
 import { createRecordChartScene, createRecordRangeScene } from '../lib/recorded-lesson-scene.js';
 import { APPLIED_CHAPTER, APPLIED_SUBTITLE, APPLIED_LESSONS, appliedLesson } from '../learning/applied-liquidity.js';
 import { APPLIED_IDS, appliedLessonFromHash, checkAppliedUnderstanding } from '../lib/applied-lessons.js';
-import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft } from '../data/applied-progress.js';
+import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft, APPLIED_KEY } from '../data/applied-progress.js';
+import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { periodPointView } from '../lib/period-presentation.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
@@ -15,6 +16,7 @@ import { formatUnits } from '../models/units.js';
 
 export function initAppliedLearning() {
   const $ = id => document.getElementById(id), { progress } = readAppliedProgress(), loadRecord = createAppliedRecordLoader();
+  noteStored(progress, APPLIED_KEY);
   const field = $('applied-prediction-field'), feedback = $('applied-prediction-feedback'), show = $('applied-reveal');
   const total = APPLIED_LESSONS.length;
   let item, lesson, period, draft, scene, revision = 0;
@@ -32,6 +34,7 @@ export function initAppliedLearning() {
   function persist() {
     progress.drafts[item.id] = draft;
     const available = saveAppliedProgress(progress, item.id);
+    noteStored(progress, APPLIED_KEY);
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + item.short + ' ↓'; navigation();
   }
@@ -147,6 +150,8 @@ export function initAppliedLearning() {
   }
   async function activate(scroll = false) {
     const token = ++revision, id = appliedLessonFromHash(location.hash);
+    // Another tab may have worked on this lesson since this one last read: open what is stored.
+    if (id) takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
     $('learn-applied').hidden = !id; navigation(); if (!id) return;
     // An address from before lesson 2 changed its subject.
     if (location.hash !== '#applied=' + id) history.replaceState(null, '', '#applied=' + id);
@@ -184,7 +189,7 @@ export function initAppliedLearning() {
   });
   $('applied-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (lesson && draft?.revealed) check(); });
   $('applied-retry').addEventListener('click', () => activate(true));
-  $('applied-fresh').addEventListener('click', () => { progress.drafts[item.id] = freshAppliedDraft(item.id); activate(true); });
+  $('applied-fresh').addEventListener('click', () => { draft = freshAppliedDraft(item.id); persist(); activate(true); });
   $('applied-topics').addEventListener('click', () => { $('learn-course').open = true; const summary = $('learn-course').querySelector('summary'); summary.focus({ preventScroll: true }); $('learn-course').scrollIntoView({ block: 'start', behavior: 'instant' }); });
   $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash)) focus('applied-title'); });
   document.addEventListener('click', event => {

@@ -375,6 +375,17 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     assert.equal(await evaluate("document.getElementById('loop-setup').open"), true);
     await fill('loop-threshold', '80');
     assert.equal(await text('loop-show-result'), 'Full result ↓');
+    // A reference fraction above the maximum is the comparison's own input. The loop's result is
+    // still valid, so the button names the comparison and leads to that field.
+    await click('loop-compare-toggle');
+    await evaluate("(() => { const box = document.getElementById('loop-reference-shared'); box.checked = false; box.dispatchEvent(new Event('change', { bubbles: true })); })()");
+    await fill('loop-reference-borrow', '99');
+    assert.deepEqual([await text('loop-show-result'), await evaluate("document.getElementById('loop-reference-error').hidden"), await evaluate("document.getElementById('loop-quick-result').dataset.state")], ['Check comparison ↑', false, 'above']);
+    await click('loop-show-result'); await settle(evaluate);
+    assert.equal(await evaluate('document.activeElement.id'), 'loop-reference-borrow');
+    await fill('loop-reference-borrow', '40');
+    assert.equal(await text('loop-show-result'), 'Full result ↓');
+    await click('loop-compare-toggle');
     await fill('loop-future', '1500');
     await evaluate("document.getElementById('loop-unwind-details').open=true;document.querySelector('#loop-ledger details').open=true");
     await settle(evaluate);
