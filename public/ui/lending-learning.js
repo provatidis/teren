@@ -4,11 +4,12 @@ import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { LENDING_LESSONS } from '../learning/lending-essentials.js';
 import { LOOP_LESSONS } from '../learning/borrowing-loops.js';
 import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../learning/lst-discount-lesson.js';
-import { readLSTLessonProgress, saveLSTLessonProgress } from '../data/lst-lesson-progress.js';
+import { readLSTLessonProgress, saveLSTLessonProgress, LST_LEARNING_KEY } from '../data/lst-lesson-progress.js';
+import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { lendingCase, checkLendingUnderstanding } from '../models/lending-lessons.js';
 import { loopCase, checkLoopUnderstanding } from '../models/loop-lessons.js';
-import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS } from '../data/lending-state.js';
-import { readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChapter, LOOP_QUESTION_REVISIONS } from '../data/loop-state.js';
+import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS, LOAN_LEARNING_KEY } from '../data/lending-state.js';
+import { readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChapter, LOOP_QUESTION_REVISIONS, LOOP_LEARNING_KEY } from '../data/loop-state.js';
 import { loanHash, lessonLabPath } from '../lib/lending-links.js';
 import { loopHash } from '../lib/loop-links.js';
 import { fmt, usd } from '../lib/format.js';
@@ -29,14 +30,18 @@ export function initLendingLearning() {
   const courses = {
     essentials: { lessons: LENDING_LESSONS, example: lendingCase, check: checkLendingUnderstanding,
       hash: loanHash, save: saveLendingProgress, progress: readLendingProgress().progress,
+      key: LOAN_LEARNING_KEY, read: () => readLendingProgress().progress,
       route: '#lesson=', name: 'Essentials', experiment: '#experiment', revisions: LENDING_QUESTION_REVISIONS },
     loops: { lessons: LOOP_LESSONS, example: loopCase, check: checkLoopUnderstanding,
       hash: loopHash, save: saveLoopProgress, progress: readLoopProgress().progress,
+      key: LOOP_LEARNING_KEY, read: () => readLoopProgress().progress,
       route: '#loop-lesson=', name: 'Borrowing loops', experiment: '#loops', revisions: LOOP_QUESTION_REVISIONS },
     lst: { lessons: [LST_DISCOUNT_LESSON], example: lstDiscountCase, check: checkLSTDiscountUnderstanding,
       save: saveLSTLessonProgress, progress: readLSTLessonProgress().progress,
+      key: LST_LEARNING_KEY, read: () => readLSTLessonProgress().progress,
       route: '#lst-lesson=', name: 'wstETH discounts', experiment: '#lst-loops', revisions: {} },
   };
+  for (const each of Object.values(courses)) noteStored(each.progress, each.key);
   let chapter = 'essentials', course = courses.essentials, progress = course.progress;
   let lesson, draft, example, lessonScene, loopScene;
   const foundationLesson = () => chapter === 'essentials' && ['supply', 'borrow', 'conditions', 'respond'].includes(lesson?.id);
@@ -76,8 +81,9 @@ export function initLendingLearning() {
     progress.currentLesson = lesson.id;
     progress.drafts[lesson.id] = draft;
     saveLendingChapter(chapter);
-    $('lend-storage').textContent = course.save(progress, lesson.id)
-      ? 'Lesson progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    const saved = course.save(progress, lesson.id);
+    noteStored(progress, course.key);
+    $('lend-storage').textContent = saved ? 'Lesson progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     navigation();
   }
   function clearFeedback() {
@@ -132,6 +138,8 @@ export function initLendingLearning() {
     lesson = course.lessons.find(item => item.id === id);
     if (!lesson) return;
     saveLearningLocation('lending.html' + course.route + id);
+    // Another tab may have worked on this lesson since this one last read: open what is stored.
+    takeStored(progress, course.key, course.read);
     draft = progress.drafts[id] || fresh();
     if (course.revisions[id]) draft.questionRevisions = { ...course.revisions[id] };
     example = course.example(id);
@@ -252,7 +260,7 @@ export function initLendingLearning() {
   }
   $('lend-reveal').addEventListener('click', () => showResult(!draft.revealed));
   $('lend-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
-  $('lend-retry').addEventListener('click', () => { progress.drafts[lesson.id] = fresh(); activate(lesson.id, true, chapter); });
+  $('lend-retry').addEventListener('click', () => { draft = fresh(); persist(); activate(lesson.id, true, chapter); });
   $('lend-topics').addEventListener('click', () => {
     $('lend-course').open = true; $('lend-course').querySelector('summary').focus({ preventScroll: true });
     $('lend-course').scrollIntoView({ block: 'start', behavior: 'instant' });

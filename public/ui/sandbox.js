@@ -26,9 +26,9 @@ export function initSandbox({ arrival } = {}) {
     element.replaceChildren(...lines.flatMap((line, index) => [index ? ' ' : '', Object.assign(document.createElement('span'), { textContent: line })]));
   };
   let displayedQuote = null;
-  // The swap just made, shown beside its button until the form or the sandbox changes. The
-  // activity list records the same line, a long scroll below the form on a phone.
-  let swapDone = '';
+  // The swap or deposit just made, shown beside its button until the form or the sandbox changes.
+  // The activity list records the same line, a long scroll below the form on a phone.
+  let swapDone = '', depositDone = '';
   const emptyActivity = $('activity').firstElementChild.cloneNode(true);
 
   function storageNotice(status) {
@@ -133,6 +133,7 @@ export function initSandbox({ arrival } = {}) {
   function renderDeposit() {
     renderPosition();
     renderLessonPrompt();
+    $('lp-done').textContent = depositDone;
     try {
       const quote = quoteDeposit(state.pool, Number($('deposit-amount').value));
       $('deposit-usdc').textContent = tokenFmt(quote.usdc, 'usdc');
@@ -150,8 +151,9 @@ export function initSandbox({ arrival } = {}) {
     }
   }
 
-  function render(done = '') {
-    swapDone = done;
+  function render(done = {}) {
+    swapDone = done.swap ?? '';
+    depositDone = done.deposit ?? '';
     $('portfolio').textContent = usd(portfolioValue(state));
     $('price').textContent = usd(state.pool.usdc / state.pool.eth);
     $('liquidity').textContent = usd(state.pool.eth * MARKET_PRICE + state.pool.usdc);
@@ -211,7 +213,7 @@ export function initSandbox({ arrival } = {}) {
       const details = `${tokenFmt(amount, token)} → ${tokenFmt(received, other)}`;
       state = next;
       logAction('Swap complete', details, '→');
-      render('Swap complete: ' + details);
+      render({ swap: 'Swap complete: ' + details });
     } catch (error) { $('swap-error').textContent = error.message; }
   });
   const editSwap = () => { swapDone = ''; renderSwap(); };
@@ -221,7 +223,7 @@ export function initSandbox({ arrival } = {}) {
     $('swap-amount').value = $('input-token').value === 'eth' ? '1' : '2000';
     editSwap();
   });
-  $('deposit-amount').addEventListener('input', renderDeposit);
+  $('deposit-amount').addEventListener('input', () => { depositDone = ''; renderDeposit(); });
   $('deposit-form').addEventListener('submit', (event) => {
     event.preventDefault();
     if (staleAction('lp-error')) return;
@@ -230,8 +232,9 @@ export function initSandbox({ arrival } = {}) {
       const quote = quoteDeposit(state.pool, amount);
       state = deposit(state, amount);
       if (deposited) deposited = { eth: deposited.eth + quote.eth, usdc: deposited.usdc + quote.usdc };
-      logAction('Liquidity added', `${tokenFmt(amount, 'eth')} + ${tokenFmt(quote.usdc, 'usdc')}`, '+');
-      render();
+      const details = `${tokenFmt(amount, 'eth')} + ${tokenFmt(quote.usdc, 'usdc')}`;
+      logAction('Liquidity added', details, '+');
+      render({ deposit: 'Liquidity added: ' + details });
     } catch (error) { $('lp-error').textContent = error.message; }
   });
   $('withdraw').addEventListener('click', () => {

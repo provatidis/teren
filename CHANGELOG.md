@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.33 · 2026-12-11
+
+One bug and two labels, from an outside read of the live 1.72.32.
+
+- **An older tab no longer erases work done in another tab when it opens that lesson.** With one tab left on another lesson, a second tab built and checked the final challenge at ETH $1,040 with $194.45 in fees. Opening the final challenge in the first tab put $2,000 and $0 back, and the answer and share link were gone after a reload. The count still said 1 of 7, which is why the 1.72.30 check passed. The same sequence lost saved answers in six of the seven lesson chapters; the yield lessons kept them but showed the lesson unanswered. A tab now takes the stored copy before it opens a lesson, when another tab has saved since. One tab on its own behaves as before.
+- One case is left as it was: with the same lesson showing in two tabs, the tab acted in last is the one kept for that lesson.
+- **A deposit says it was made, beside its button.** “Liquidity added: 10.000000 ETH + 20,000.00 USDC”, the line the activity list records. After a deposit of the whole wallet the only message there was “Not enough virtual funds for both tokens.” with a reset, and the new LP balance could be off screen on a phone. 1.72.32 gave swaps this line and left deposits out on the grounds that the position box shows the result. That was wrong when the box is not in view.
+- **The borrowing-loop lab’s summary button names the comparison when that is what it leads to.** With a reference borrowing fraction above the maximum it read “Full result ↓” and went to that field. It now reads “Check comparison ↑” there.
+
 ## 1.72.32 · 2026-12-11
 
 - **The swap sandbox says a swap was made, beside its button.** “Swap complete: 20,000.00 USDC → 9.066109 ETH”, the line the activity list already records. On a phone that list is 1,570 pixels below the button. After a whole-balance swap the form showed only a new quote for the same amount and “Not enough virtual funds.”, which read as a failed order. The line goes when the form or the sandbox changes.

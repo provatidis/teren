@@ -155,6 +155,7 @@ test('spending a whole balance empties it, and the page offers the reset beside 
   }
   // The swap just made is reported in the same row, in a region of its own that is always in the page.
   assert.match(page, /<div class="form-error-row"><p class="form-done" id="swap-done" role="status"><\/p><p class="form-error" id="swap-error" role="status"><\/p>/);
+  assert.match(page, /<div class="form-error-row"><p class="form-done" id="lp-done" role="status"><\/p><p class="form-error" id="lp-error" role="status"><\/p>/);
 });
 
 test('both liquidity labs describe invalid inputs with the same sentence', () => {

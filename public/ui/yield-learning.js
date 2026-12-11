@@ -1,5 +1,6 @@
 import { YIELD_LESSONS } from '../learning/yield-lessons.js';
-import { freshYieldDraft, readYieldProgress, saveYieldProgress } from '../data/yield-lesson-progress.js';
+import { freshYieldDraft, readYieldProgress, saveYieldProgress, YIELD_LEARNING_KEY } from '../data/yield-lesson-progress.js';
+import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { saveLearningLocation } from '../data/learning-location.js';
 import { learningChoices, learningSources, focusInitialLesson, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -13,6 +14,7 @@ const route = id => '#lesson=' + id;
 
 export function initYieldLearning() {
   const progress = readYieldProgress(YIELD_LESSONS);
+  noteStored(progress, YIELD_LEARNING_KEY);
   const field = el('prediction-field'), feedback = el('prediction-feedback'), reveal = el('reveal');
   const course = el('course');
   const phone = matchMedia('(max-width: 750px)');
@@ -44,6 +46,7 @@ export function initYieldLearning() {
   function save() {
     progress.drafts[lesson.id] = draft;
     const saved = saveYieldProgress(progress, YIELD_LESSONS, lesson.id);
+    noteStored(progress, YIELD_LEARNING_KEY);
     el('storage').textContent = saved ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     updateNavigation();
   }
@@ -90,6 +93,8 @@ export function initYieldLearning() {
 
   function activate(entry) {
     lesson = entry;
+    // Another tab may have worked on this lesson since this one last read: open what is stored.
+    takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
     draft = progress.drafts[entry.id] || freshYieldDraft(entry);
     saveLearningLocation('yield-learn.html' + route(entry.id));
     const index = YIELD_LESSONS.indexOf(entry);
@@ -189,9 +194,9 @@ export function initYieldLearning() {
     focusLearningFeedback('yl', true);
   });
   el('retry').addEventListener('click', () => {
-    progress.drafts[lesson.id] = freshYieldDraft(lesson);
-    activate(lesson);
+    draft = freshYieldDraft(lesson);
     save();
+    activate(lesson);
     focusLesson();
   });
   window.addEventListener('hashchange', fromLocation);

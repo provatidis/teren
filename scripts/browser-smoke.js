@@ -6,7 +6,7 @@ import { checkLoanInterest } from './browser/loan-interest-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
 import { checkLendingArrivals } from './browser/lending-arrival-checks.js';
 import { checkLendingCards } from './browser/lending-card-checks.js';
-import { checkOtherTabProgress } from './browser/other-tab-checks.js';
+import { checkOtherTabProgress, checkOtherTabOpening } from './browser/other-tab-checks.js';
 import { checkLendingShareLinks } from './browser/lending-share-checks.js';
 import { checkFeeFlow } from './browser/fee-flow-checks.js';
 import { checkLSTLoops } from './browser/lst-loop-checks.js';
@@ -261,6 +261,7 @@ try {
     await checkLendingArrivals({ evaluate, navigate, reload, fill, click, text, call, base });
     await checkLendingCards({ evaluate, navigate, reload, click, text, call, base });
     await checkOtherTabProgress({ evaluate, navigate, click, base });
+    await checkOtherTabOpening({ evaluate, navigate, click, fill, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Lending lesson handoffs or copied links');
     if (process.env.BROWSER_CHECKS === 'lending-links') return;
   }

@@ -17,7 +17,8 @@ import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { managementLessonFromHash } from '../lib/management-links.js';
-import { readProgress, saveProgress } from '../data/learning-progress.js';
+import { readProgress, saveProgress, LEARNING_KEY } from '../data/learning-progress.js';
+import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
@@ -39,6 +40,7 @@ export function initLearning() {
   const foundationLesson = () => ['swap-impact', 'pool-share'].includes(lesson?.id);
   const restored = readProgress();
   const progress = restored.progress;
+  noteStored(progress, LEARNING_KEY);
   let available = restored.available;
   let lesson, draft, outcome = null, applicationCopy = null, cardURL = null, generation = 0;
   const courseDetails = $('learn-course');
@@ -51,6 +53,7 @@ export function initLearning() {
     progress.drafts[lesson.id] = draft;
     const known = progress.completed.length;
     available = saveProgress(progress, lesson.id);
+    noteStored(progress, LEARNING_KEY);
     // The save takes in lessons finished in another tab; the menu then says so.
     if (progress.completed.length !== known) updateProgress();
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
@@ -279,6 +282,8 @@ export function initLearning() {
     const pilotLink = requested === 'swap-impact' && params.getAll('layout').length === 1 && params.get('layout') === 'play';
     const valid = LESSON_IDS.includes(requested) && params.getAll('lesson').length === 1 && [...params.keys()].every(key => key === 'lesson' || (pilotLink && key === 'layout'));
     const id = valid ? requested : progress.lastLesson;
+    // Another tab may have worked on this lesson since this one last read: open what is stored.
+    takeStored(progress, LEARNING_KEY, () => readProgress().progress);
     $('learn-route-note').hidden = !location.hash || valid;
     lesson = LESSONS.find(item => item.id === id);
     $('learn-explore').before(pitfallElement);
@@ -382,7 +387,7 @@ export function initLearning() {
   function changeVariation() {
     const variant = (draft.variant + 1) % VARIANTS;
     draft = { variant, inputs: lessonSetup(lesson.id, variant), prediction: '', answer: '', application: '', choiceSeed: newChoiceSeed(), ran: false };
-    progress.drafts[lesson.id] = draft; loadLesson();
+    persist(); loadLesson();
     showLessonTitle($('learn-lesson-title'));
   }
   $('learn-variation').addEventListener('click', changeVariation);

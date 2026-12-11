@@ -6,7 +6,8 @@ import { createRangesScene } from '../lib/liquidity-lesson-scenes.js';
 import { MANAGEMENT_CHAPTER, MANAGEMENT_SUBTITLE, MANAGEMENT_LESSONS, managementFigure, managementAnswerEvidence } from '../learning/choosing-ranges.js';
 import { MANAGEMENT_IDS, checkManagementUnderstanding } from '../models/range-decisions.js';
 import { managementLessonFromHash } from '../lib/management-links.js';
-import { readManagementProgress, saveManagementProgress, freshManagementDraft } from '../data/management-progress.js';
+import { readManagementProgress, saveManagementProgress, freshManagementDraft, MANAGEMENT_KEY } from '../data/management-progress.js';
+import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -23,6 +24,7 @@ function createEvidenceScene(evidence, prediction) {
 
 export function initManagementLearning() {
   const $ = id => document.getElementById(id), { progress } = readManagementProgress();
+  noteStored(progress, MANAGEMENT_KEY);
   const field = $('manage-prediction-field'), feedback = $('manage-prediction-feedback'), show = $('manage-reveal');
   const total = MANAGEMENT_LESSONS.length;
   let lesson, draft, figure, scene;
@@ -40,6 +42,7 @@ export function initManagementLearning() {
   function persist() {
     progress.drafts[lesson.id] = draft;
     const available = saveManagementProgress(progress, lesson.id);
+    noteStored(progress, MANAGEMENT_KEY);
     $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + lesson.short + ' ↓'; navigation();
   }
@@ -94,7 +97,10 @@ export function initManagementLearning() {
     focusSceneOutcome($('manage-scene'));
   }
   function activate(scroll = false) {
-    const id = managementLessonFromHash(location.hash); $('learn-management').hidden = !id; navigation(); if (!id) return;
+    const id = managementLessonFromHash(location.hash);
+    // Another tab may have worked on this lesson since this one last read: open what is stored.
+    if (id) takeStored(progress, MANAGEMENT_KEY, () => readManagementProgress().progress);
+    $('learn-management').hidden = !id; navigation(); if (!id) return;
     saveLearningLocation('learn.html#manage=' + id);
     lesson = MANAGEMENT_LESSONS.find(item => item.id === id); draft = progress.drafts[id] || freshManagementDraft(id);
     if (!validChoiceSeed(draft.choiceSeed)) draft.choiceSeed = newChoiceSeed();
@@ -148,7 +154,7 @@ export function initManagementLearning() {
     link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) $('learn-course').open = false; });
   });
   $('manage-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
-  $('manage-fresh').addEventListener('click', () => { progress.drafts[lesson.id] = freshManagementDraft(lesson.id); activate(true); });
+  $('manage-fresh').addEventListener('click', () => { draft = freshManagementDraft(lesson.id); persist(); activate(true); });
   $('manage-topics').addEventListener('click', () => { $('learn-course').open = true; const summary = $('learn-course').querySelector('summary'); summary.focus({ preventScroll: true }); $('learn-course').scrollIntoView({ block: 'start', behavior: 'instant' }); });
   $('learn-resume').addEventListener('click', () => { if (managementLessonFromHash(location.hash)) focus('manage-title'); });
   document.addEventListener('click', event => {

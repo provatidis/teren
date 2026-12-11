@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeStoredProgress } from '../public/data/lesson-progress-merge.js';
-import { readProgress, saveProgress } from '../public/data/learning-progress.js';
+import { mergeStoredProgress, noteStored, takeStored } from '../public/data/lesson-progress-merge.js';
+import { readProgress, saveProgress, LEARNING_KEY } from '../public/data/learning-progress.js';
 import { lessonSetup } from '../public/models/lesson-experiments.js';
+import { essentialQuestionRevisions } from '../public/models/lesson-application.js';
 import { readManagementProgress, saveManagementProgress } from '../public/data/management-progress.js';
 import { readAppliedProgress, saveAppliedProgress } from '../public/data/applied-progress.js';
-import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS } from '../public/data/lending-state.js';
+import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS, LOAN_LEARNING_KEY } from '../public/data/lending-state.js';
 import { readLoopProgress, saveLoopProgress } from '../public/data/loop-state.js';
 import { readLSTLessonProgress, saveLSTLessonProgress } from '../public/data/lst-lesson-progress.js';
 
@@ -80,4 +81,84 @@ test('the liquidity essentials keep both tabs’ setups, and the single wstETH l
   done.completed.push('discount'); saveLSTLessonProgress(done, 'discount', getLST);
   open.drafts.discount = { ...answers }; saveLSTLessonProgress(open, 'discount', getLST);
   assert.deepEqual(readLSTLessonProgress(getLST).progress.completed, ['discount']);
+});
+
+// A tab opens a lesson. It holds the chapter as it last read or saved it.
+test('opening a lesson takes the stored copy only when another tab has saved since', () => {
+  const storage = memory(), get = () => storage, key = 'chapter';
+  const read = () => JSON.parse(storage.getItem(key) ?? '{"completed":[],"drafts":{}}');
+  storage.setItem(key, JSON.stringify({ completed: [], drafts: { one: 'mine' } }));
+  const tab = read();
+  noteStored(tab, key, get);
+  assert.equal(takeStored(tab, key, read, get), false, 'Nothing was saved elsewhere.');
+  // A draft the tab prepared itself, as "start again" does, is left alone.
+  tab.drafts.two = 'prepared here';
+  assert.equal(takeStored(tab, key, read, get), false);
+  assert.equal(tab.drafts.two, 'prepared here');
+  storage.setItem(key, JSON.stringify({ completed: ['two'], drafts: { one: 'mine', two: 'built in the other tab' } }));
+  assert.equal(takeStored(tab, key, read, get), true);
+  assert.deepEqual(tab, { completed: ['two'], drafts: { one: 'mine', two: 'built in the other tab' } });
+  assert.equal(takeStored(tab, key, read, get), false, 'Taken once.');
+  // A chapter object that was never noted is treated as out of date.
+  assert.equal(takeStored(read(), key, read, get), true);
+});
+
+test('a tab that cannot reach storage keeps what it holds', () => {
+  const storage = memory(), blocked = () => { throw new Error('blocked'); }, key = 'chapter';
+  const empty = () => ({ completed: [], drafts: {} });
+  const never = { completed: ['one'], drafts: { one: 'kept' } };
+  noteStored(never, key, blocked);
+  assert.equal(takeStored(never, key, empty, blocked), false);
+  // Storage that worked and then stopped: the read finds nothing, and nothing is taken away.
+  storage.setItem(key, 'saved');
+  const later = { completed: ['one'], drafts: { one: 'kept' } };
+  noteStored(later, key, () => storage);
+  takeStored(later, key, empty, blocked);
+  assert.deepEqual(later, { completed: ['one'], drafts: { one: 'kept' } });
+});
+
+// The sequence an outside read found on the live 1.72.32. One tab sits on another lesson. A second
+// tab builds and checks the final challenge. The first tab then opens the final challenge. Opening
+// saves, and before 1.72.33 it saved the first tab's empty copy over the built example. The count
+// of finished lessons stayed right, so a check of the count alone passed.
+test('an older tab that opens a lesson does not erase what another tab built there', () => {
+  const storage = memory(), get = () => storage;
+  const older = readProgress(get).progress;
+  noteStored(older, LEARNING_KEY, get);
+  older.drafts['pool-share'] = { variant: 0, inputs: lessonSetup('pool-share'), prediction: '', answer: '', application: '', ran: false };
+  saveProgress(older, 'pool-share', get); noteStored(older, LEARNING_KEY, get);
+  const revisions = essentialQuestionRevisions('final-challenge', 0);
+  const built = { variant: 0, inputs: lessonSetup('final-challenge'), prediction: '', answer: '', application: 'relative-gap', ran: true,
+    predictionRevision: revisions.prediction, applicationRevision: revisions.application, task: { price: 1040, fees: 194.45 }, taskChecked: true };
+  const newer = readProgress(get).progress;
+  newer.drafts['final-challenge'] = built; newer.completed.push('final-challenge');
+  saveProgress(newer, 'final-challenge', get);
+  const kept = readProgress(get).progress.drafts['final-challenge'];
+  assert.deepEqual([kept.task, kept.taskChecked, kept.application], [{ price: 1040, fees: 194.45 }, true, 'relative-gap']);
+  // The page opens the lesson: take what is stored, use it, and save as it always does on opening.
+  assert.equal(takeStored(older, LEARNING_KEY, () => readProgress(get).progress, get), true);
+  assert.deepEqual(older.drafts['final-challenge'], kept, 'The older tab opens the built example.');
+  saveProgress(older, 'final-challenge', get);
+  const after = readProgress(get).progress;
+  assert.deepEqual(after.drafts['final-challenge'], kept, 'Opening it changes nothing that was saved.');
+  assert.deepEqual(after.completed, ['final-challenge']);
+  // Without the stored copy, the same opening saves the older tab's own empty lesson: the loss.
+  const unaware = readProgress(() => memory()).progress;
+  unaware.drafts['final-challenge'] = { variant: 0, inputs: lessonSetup('final-challenge'), prediction: '', answer: '', application: '', ran: false };
+  saveProgress(unaware, 'final-challenge', get);
+  const lost = readProgress(get).progress;
+  assert.deepEqual([lost.drafts['final-challenge'].taskChecked, lost.drafts['final-challenge'].application, lost.completed], [false, '', ['final-challenge']]);
+});
+
+test('the same holds for answers in a lending lesson', () => {
+  const storage = memory(), get = () => storage;
+  const older = readLendingProgress(get).progress;
+  noteStored(older, LOAN_LEARNING_KEY, get);
+  const newer = readLendingProgress(get).progress;
+  newer.drafts.borrow = { ...answers, prediction: 'less', questionRevisions: LENDING_QUESTION_REVISIONS.borrow };
+  saveLendingProgress(newer, 'borrow', get);
+  takeStored(older, LOAN_LEARNING_KEY, () => readLendingProgress(get).progress, get);
+  saveLendingProgress(older, 'borrow', get);
+  assert.equal(readLendingProgress(get).progress.drafts.borrow.prediction, 'less');
+  assert.equal(readLendingProgress(get).progress.drafts.borrow.revealed, true);
 });
