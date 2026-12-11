@@ -1,5 +1,10 @@
 # Release history
 
+## 1.72.32 · 2026-12-11
+
+- **The swap sandbox says a swap was made, beside its button.** “Swap complete: 20,000.00 USDC → 9.066109 ETH”, the line the activity list already records. On a phone that list is 1,570 pixels below the button. After a whole-balance swap the form showed only a new quote for the same amount and “Not enough virtual funds.”, which read as a failed order. The line goes when the form or the sandbox changes.
+- **The range lab’s invalid-input note no longer speaks only of prices.** It said “Use positive prices, with the upper boundary above the lower one” whichever field was highlighted. It now reads as in the full-range lab: “Check the highlighted input message. Results and sharing will return when all inputs are valid.”
+
 ## 1.72.31 · 2026-12-11
 
 A message that stops the reader now carries the way out.
