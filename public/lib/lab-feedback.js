@@ -4,7 +4,7 @@ import { moneyMetric } from './money-metric.js';
 // Present feedback beside inputs; calculation models remain the source of validity.
 export function labFeedback({ prefix, fields, limits, optional = [], range = false, invested = false }) {
   const $ = id => document.getElementById(id);
-  let hasFieldErrors = false;
+  let firstInvalid = '';
   function validate(input) {
     const messages = {};
     for (const [key, id] of Object.entries(fields)) {
@@ -25,8 +25,8 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
       $(id + '-error').textContent = messages[key];
       $(id + '-error').hidden = !messages[key];
     }
-    hasFieldErrors = Object.values(messages).some(Boolean);
-    $(prefix + '-error').classList.toggle('sr-only', hasFieldErrors);
+    firstInvalid = fields[Object.keys(fields).find(key => messages[key])] ?? '';
+    $(prefix + '-error').classList.toggle('sr-only', Boolean(firstInvalid));
     return Object.values(messages).find(Boolean) || '';
   }
   function result(value, state = '') {
@@ -45,6 +45,7 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
     const amount = Object.assign(document.createElement('span'), { className: 'quick-invested', textContent: ' · Invested ' + usd(value.investment) });
     $(prefix + '-quick-values').replaceChildren('LP ' + usd(value.lpValue) + ' · Holding ' + usd(value.holdValue), ...(invested ? [amount] : []));
     $(prefix + '-quick-note').textContent = (state ? state + ' · ' : '') + usd(value.feeIncome ?? value.fees) + ' assumed fees' + (value.costs !== undefined ? ' · ' + usd(value.costs) + ' costs' : '');
+    $(prefix + '-show-results').textContent = 'Full results ↓';
     $(prefix + '-show-results').disabled = false;
   }
   function invalid(message) {
@@ -52,10 +53,23 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
     $(prefix + '-quick-gap').className = 'muted';
     $(prefix + '-quick-values').textContent = 'No outcome calculated.';
     $(prefix + '-quick-note').textContent = 'Correct the message beside each highlighted field.';
-    $(prefix + '-show-results').disabled = true;
+    // With a highlighted field, this button leads back to it, as the loan lab's does. The summary
+    // stays in view on a phone; the field can be a long scroll above.
+    $(prefix + '-show-results').textContent = firstInvalid ? 'Check inputs ↑' : 'Full results ↓';
+    $(prefix + '-show-results').disabled = !firstInvalid;
     $(prefix + '-error').textContent = message;
   }
+  function showField(field) {
+    for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    requestAnimationFrame(() => {
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
   $(prefix + '-show-results').addEventListener('click', () => {
+    if (firstInvalid) { showField($(firstInvalid)); return; }
     const target = $(prefix + '-results');
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start', behavior: 'instant' });

@@ -37,9 +37,16 @@ export async function checkExperimentFlow({ evaluate, click, fill, text, navigat
       assert.match(await text(prefix + '-investment-error'), /Enter the investment/);
       assert.equal(await text(prefix + '-quick-gap'), 'Check the inputs');
       assert.equal(await evaluate(`document.getElementById('${prefix}-results').hidden`), true);
-      assert.equal(await evaluate(`document.getElementById('${prefix}-show-results').disabled`), true);
+      // With a highlighted field the summary's button leads back to it, as the loan lab's does.
+      assert.deepEqual(await evaluate(`(() => { const b = document.getElementById('${prefix}-show-results'); return [b.textContent.trim(), b.disabled]; })()`), ['Check inputs ↑', false]);
+      await evaluate(`document.getElementById('${prefix}-invalid').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      await click(prefix + '-show-results'); await settle(evaluate);
+      const back = await evaluate(`(() => { const f = document.getElementById('${prefix}-investment').getBoundingClientRect(), box = document.getElementById('${prefix}-show-results').getBoundingClientRect(); return { focus: document.activeElement.id, top: f.top, bottom: f.bottom, boxBottom: box.bottom, height: innerHeight }; })()`);
+      assert.equal(back.focus, prefix + '-investment');
+      assert.ok(back.top >= back.boxBottom && back.bottom <= back.height, 'The highlighted field is in view below the summary: ' + JSON.stringify({ width, prefix, ...back }));
       await fill(prefix + '-investment', '5000');
       assert.equal(await evaluate(`document.getElementById('${prefix}-investment-error').hidden`), true);
+      assert.equal(await text(prefix + '-show-results'), 'Full results ↓');
       await click(prefix + '-show-results'); await settle(evaluate);
       assert.equal(await evaluate('document.activeElement.id'), prefix + '-results');
       const resultsTop = await evaluate(`document.getElementById('${prefix}-results').getBoundingClientRect().top`);

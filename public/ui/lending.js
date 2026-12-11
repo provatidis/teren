@@ -239,7 +239,7 @@ export function initLending({ arrival } = {}) {
   render();
   $('loan-storage').textContent = isLendingLessonExample() ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
     : stored.status === 'unavailable'
-    ? 'The previous tab draft could not be read. Default inputs are shown; copy a link to keep your work.'
+    ? 'The previous draft could not be read. Default inputs are shown; copy a link to keep your work.'
     : 'Working setup kept in this browser. Copy a link to keep or share it.';
   restoreLocation();
   if (matchMedia('(max-width: 750px)').matches) $('loan-setup').open = false;

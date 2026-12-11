@@ -58,6 +58,9 @@ h3{font-size:14px; margin:0 0 5px}
 .quote-details select{background:var(--surface); border:1px solid var(--border-strong); border-radius:5px; color:var(--text); padding:3px 5px}
 .muted{color:var(--muted)}
 .form-error{color:var(--error); font-size:12px; min-height:16px; margin:0 0 9px}
+.form-error-row{display:flex; flex-wrap:wrap; align-items:center; column-gap:10px; min-height:16px; margin:0 0 9px}
+.form-error-row .form-error{margin:0}
+.form-error-row .text-button{color:var(--accent)}
 .fine-print{font-size:11px; line-height:1.7; color:var(--muted); margin:16px 0 0}
 .card-heading{display:flex; justify-content:space-between; align-items:center; gap:16px}
 .formula{border:1px solid var(--border-strong); color:var(--accent); padding:8px 12px; border-radius:8px; font-family:ui-monospace,monospace; white-space:nowrap}

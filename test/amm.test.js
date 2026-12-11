@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue } from '../public/amm.js';
 
 const close = (actual, expected, tolerance = 1e-9) => assert.ok(Math.abs(actual - expected) < tolerance, `${actual} ≠ ${expected}`);
@@ -136,4 +137,20 @@ test('the tokens that could be withdrawn are what a withdrawal then pays, withou
   const before = deposit(initialState(), 5), traded = swap(before, 'eth', 2);
   close(traded.wallet.lp / traded.pool.supply, before.wallet.lp / before.pool.supply);
   assert.ok(withdrawable(traded).eth > 5 && withdrawable(traded).usdc < 10000);
+});
+
+// Spending a whole balance is allowed and leaves nothing to pay with. The page then offers the
+// sandbox reset beside its message. Those buttons sit inside forms, so they must not submit them.
+test('spending a whole balance empties it, and the page offers the reset beside the message', () => {
+  const state = swap(initialState(), 'usdc', 20000);
+  assert.equal(state.wallet.usdc, 0);
+  assert.throws(() => swap(state, 'usdc', 20000), /Not enough virtual funds\./);
+  const page = readFileSync(new URL('../public/liquidity.html', import.meta.url), 'utf8');
+  const heading = page.match(/<button[^>]*id="reset"[^>]*>([^<]*)<\/button>/)[1];
+  for (const id of ['swap-reset', 'lp-reset']) {
+    const [tag, label] = page.match(new RegExp('<button([^>]*id="' + id + '"[^>]*)>([^<]*)</button>')).slice(1);
+    assert.match(tag, /type="button"/);
+    assert.match(tag, /\bhidden\b/);
+    assert.equal(label, heading);
+  }
 });

@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.31 · 2026-12-11
+
+A message that stops the reader now carries the way out.
+
+- **The swap sandbox offers its reset beside “Not enough virtual funds.”** Spending a whole balance leaves the form on an amount the wallet no longer has, with the button off. “↻ Reset sandbox” was only in the heading, 1,091 pixels above the message on a phone. The same reset now also sits beside the message, on the swap tab and on the liquidity tab, and leaves the reader on the tab they were using.
+- **On a phone, the full-range and range labs lead back to a highlighted field.** With an invalid input, the summary that stays in view showed “Full results ↓” switched off. It now reads “Check inputs ↑” and goes to the first highlighted field, opening its section if that is closed, as the loan lab already did.
+- The borrowing-loop lab’s summary button already led back to a highlighted field while still reading “Full result ↓”. It now reads “Check inputs ↑” there too.
+- The loan lab no longer calls its working setup a “tab draft” when it cannot be read. Since 1.72.28 the setup is kept in the browser. The guide’s two mentions are corrected as well.
+
 ## 1.72.30 · 2026-12-10
 
 Two bugs and one sentence, from an outside read of the live 1.72.29.
