@@ -268,7 +268,7 @@
           </div>
         </details>
         <div class="cl-results-column">
-          <div id="cl-invalid" class="card cl-invalid" hidden><span class="small-badge">Check your setup</span><h3>Check the range inputs</h3><p class="body-copy">Use positive prices, with the upper boundary above the lower one. Your results will return as soon as the setup is valid.</p></div>
+          <div id="cl-invalid" class="card cl-invalid" hidden><span class="small-badge">Check your setup</span><h3>Check the range inputs</h3><p class="body-copy">Check the highlighted input message. Results and sharing will return when all inputs are valid.</p></div>
           <div id="cl-results" class="card cl-output" role="region" aria-label="Range outcomes" tabindex="-1">
             <div class="cl-state-line"><span id="cl-state" class="cl-state-badge">In range</span><span id="cl-range-label" class="cl-range-label"></span></div>
             <p id="cl-state-note" class="cl-state-note"></p>
@@ -723,7 +723,7 @@
             <button class="direction" id="reverse" type="button" aria-label="Reverse swap direction">↓</button>
             <div class="token-box output-box"><div class="token-label"><span>You receive (estimated)</span><span id="output-balance"></span></div><div class="token-row"><output id="swap-output">—</output><span id="output-token" class="token-pill">USDC</span></div></div>
             <dl class="quote-details"><div><dt>Average price <span class="muted">(fee included)</span></dt><dd id="average-price">—</dd></div><div><dt>Pool fee <span class="muted">(0.3%)</span></dt><dd id="fee">—</dd></div><div><dt>Price impact <span class="muted">(excluding fee)</span></dt><dd id="impact">—</dd></div><div><dt><label for="slippage">Slippage tolerance</label></dt> <dd><select id="slippage"><option value="0.005">0.5%</option><option value="0.01" selected>1.0%</option><option value="0.03">3.0%</option></select></dd></div><div><dt>Minimum received</dt><dd id="minimum">—</dd></div></dl>
-            <div class="form-error-row"><p class="form-error" id="swap-error" role="status"></p><button class="text-button" id="swap-reset" type="button" hidden>↻ Reset sandbox</button></div><button class="button primary" id="swap-button" type="submit">Simulate swap <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            <div class="form-error-row"><p class="form-done" id="swap-done" role="status"></p><p class="form-error" id="swap-error" role="status"></p><button class="text-button" id="swap-reset" type="button" hidden>↻ Reset sandbox</button></div><button class="button primary" id="swap-button" type="submit">Simulate swap <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           </form>
           <p class="fine-print">Slippage tolerance sets the minimum output you accept. Price impact is already included in the quote. This sandbox executes immediately and does not simulate intervening trades.</p>
           <div id="sandbox-try-slippage" class="learn-note"><span>✦</span><p><strong>Try this:</strong> keep the amount you pay fixed and change the slippage tolerance. Which one moves: “You receive” or “Minimum received”?</p></div>

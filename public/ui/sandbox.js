@@ -26,6 +26,9 @@ export function initSandbox({ arrival } = {}) {
     element.replaceChildren(...lines.flatMap((line, index) => [index ? ' ' : '', Object.assign(document.createElement('span'), { textContent: line })]));
   };
   let displayedQuote = null;
+  // The swap just made, shown beside its button until the form or the sandbox changes. The
+  // activity list records the same line, a long scroll below the form on a phone.
+  let swapDone = '';
   const emptyActivity = $('activity').firstElementChild.cloneNode(true);
 
   function storageNotice(status) {
@@ -87,6 +90,7 @@ export function initSandbox({ arrival } = {}) {
     $('output-balance').textContent = `Balance: ${fmt(state.wallet[other], other === 'eth' ? 4 : 2)}`;
     $('output-token').textContent = other.toUpperCase();
     displayedQuote = null;
+    $('swap-done').textContent = swapDone;
     try {
       const quote = quoteSwap(state.pool, token, amount);
       const minimum = quote.output * (1 - Number($('slippage').value));
@@ -146,7 +150,8 @@ export function initSandbox({ arrival } = {}) {
     }
   }
 
-  function render() {
+  function render(done = '') {
+    swapDone = done;
     $('portfolio').textContent = usd(portfolioValue(state));
     $('price').textContent = usd(state.pool.usdc / state.pool.eth);
     $('liquidity').textContent = usd(state.pool.eth * MARKET_PRICE + state.pool.usdc);
@@ -203,16 +208,18 @@ export function initSandbox({ arrival } = {}) {
       const other = token === 'eth' ? 'usdc' : 'eth';
       const next = swap(state, token, amount, minimum);
       const received = next.wallet[other] - state.wallet[other];
+      const details = `${tokenFmt(amount, token)} → ${tokenFmt(received, other)}`;
       state = next;
-      logAction('Swap complete', `${tokenFmt(amount, token)} → ${tokenFmt(received, other)}`, '→');
-      render();
+      logAction('Swap complete', details, '→');
+      render('Swap complete: ' + details);
     } catch (error) { $('swap-error').textContent = error.message; }
   });
-  for (const id of ['swap-amount', 'input-token', 'slippage']) $(id).addEventListener('input', renderSwap);
+  const editSwap = () => { swapDone = ''; renderSwap(); };
+  for (const id of ['swap-amount', 'input-token', 'slippage']) $(id).addEventListener('input', editSwap);
   $('reverse').addEventListener('click', () => {
     $('input-token').value = $('input-token').value === 'eth' ? 'usdc' : 'eth';
     $('swap-amount').value = $('input-token').value === 'eth' ? '1' : '2000';
-    renderSwap();
+    editSwap();
   });
   $('deposit-amount').addEventListener('input', renderDeposit);
   $('deposit-form').addEventListener('submit', (event) => {
