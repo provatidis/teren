@@ -99,11 +99,11 @@ export function lessonApplicationCopy(id, outcome, task) {
       feedback: 'Fees are a cut of the volume traded, and only volume inside your range pays your claim. Moving the price up and down inside it takes '
         + (still ? 'volume, and a price that stays still takes none' : 'far more volume than one move') + '. The tokens at the end are the same either way. They show what your claim holds, not what it earned.'};
   }
-  // The question is about the example the reader built, which can have moved on by the
-  // time they answer. Its amounts are named only while both goals are met.
-  const example = checkLiquidityChallenge(s, task), start = usd(s.investment);
-  const fees = example.passed ? usd(task.fees) : '', claim = example.passed ? usd(s.investment + task.fees) : '';
-  const later = 'that matched holding at a lower price then put your claim ahead.';
+  // The question is about the example the reader built, so an answer is judged, and gets a
+  // reply, only while that example meets both goals. Without fees "Level with it." is true.
+  const met = checkLiquidityChallenge(s, task).passed, start = usd(s.investment);
+  const fees = met ? usd(task.fees) : '', claim = met ? usd(s.investment + task.fees) : '';
+  const reply = copy => met ? copy : '';
   return {...base,
     // The reader's example is on screen above the question: no case to set up.
     context: '',
@@ -111,12 +111,8 @@ export function lessonApplicationCopy(id, outcome, task) {
     choices: [['ahead', 'Ahead, by the fees.'], ['level', 'Level with it.'], ['behind', 'Behind it. The gap to holding stays.']],
     hint: 'Without any fees, how far behind holding is your claim when ETH is at its starting price?',
     feedbackByChoice: {
-      level: example.passed
-        ? 'They are level now because ' + fees + ' in fees covers a ' + fees + ' gap. The gap closes when ETH is back at its start, and the fees stay. Your claim is worth ' + claim + ' and holding ' + start + '.'
-        : 'They are level only while the fees equal the gap. The gap closes when ETH is back at its start, and fees ' + later,
-      behind: 'The gap doesn’t stay. It comes from the price, and it closes when ETH is back at its start. '
-        + (example.passed ? 'Your fees are still there, so your claim is worth ' + claim + ' and holding ' + start + '.' : 'Fees ' + later),
+      level: reply('They are level now because ' + fees + ' in fees covers a ' + fees + ' gap. The gap closes when ETH is back at its start, and the fees stay. Your claim is worth ' + claim + ' and holding ' + start + '.'),
+      behind: reply('The gap doesn’t stay. It comes from the price, and it closes when ETH is back at its start. Your fees are still there, so your claim is worth ' + claim + ' and holding ' + start + '.'),
     },
-    feedback: 'The gap to holding comes from the price, so it closes when ETH is back at its start. '
-      + (example.passed ? 'The fees stay: your claim is worth ' + claim + ' and holding ' + start + '.' : 'Fees ' + later)};
+    feedback: reply('The gap to holding comes from the price, so it closes when ETH is back at its start. The fees stay: your claim is worth ' + claim + ' and holding ' + start + '.')};
 }

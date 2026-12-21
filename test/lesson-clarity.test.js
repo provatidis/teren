@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
+import { matchChallengeHolding } from '../public/models/liquidity-challenge.js';
 import { lessonFinding, rangePrediction, priceMovePrediction, untradedMarketQuestion, benchmarkPrediction, feePrediction, tradePrediction, predictionNote } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { parseProgress } from '../public/data/learning-progress.js';
@@ -300,6 +301,7 @@ test('lesson 6 asks which path earned more at a price that has not moved, and le
   const lesson = LESSONS.find(item => item.id === 'range-boundaries');
   // The page never showed a takeaway line in these lessons, so none is written.
   for (const item of LESSONS) assert.equal(item.takeaway, undefined, item.id);
-  const challenge = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));
+  const built = runLesson('final-challenge', lessonSetup('final-challenge'));
+  const challenge = lessonApplicationCopy('final-challenge', built, matchChallengeHolding(built.setup, built.setup.initialPrice * .75));
   assert.match(challenge.feedback, /^The gap to holding comes from the price, so it closes when ETH is back at its start\./);
 });

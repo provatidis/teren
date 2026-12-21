@@ -122,13 +122,35 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await evaluate("document.getElementById('learn-share-url').value"), '');
   await noDuplicateIds();
 
-  await choose('application', 'ahead');
-  await click('learn-check');
-  assert.equal(await text('learn-feedback-title'), 'Review your setup.');
-  assert.equal(await evaluate('document.activeElement.id'), 'liquidity-task-feedback');
-  assert.equal(await hidden('learn-continue'), true);
-  assert.equal(await hidden('learn-share'), true);
-  assert.deepEqual((await progress()).completed, completedBefore, 'A correct answer alone does not complete the default task.');
+  // An answer is judged only while both goals are met. With no fees, "Level with it." is true: at the
+  // starting price both sides are worth $5,000.00. So no answer gets a verdict there, and Check leads
+  // to what the setup needs instead.
+  const unjudged = async (answer, needs, where) => {
+    if (answer) await choose('application', answer);
+    await click('learn-check');
+    assert.equal(await evaluate("document.getElementById('learn-applications-feedback')"), null, where + ': no verdict on ' + (answer || 'a missing answer'));
+    assert.equal(await text('learn-feedback-title'), 'Review your setup.', where);
+    assert.equal(await text('liquidity-task-feedback'), needs, where);
+    assert.equal(await evaluate('document.activeElement.id'), 'liquidity-task-feedback', where);
+    assert.ok(await evaluate("(box => box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom <= innerHeight)(document.getElementById('liquidity-task-feedback').getBoundingClientRect())"), where + ': what the setup needs is in view.');
+    assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked')?.value ?? ''"), answer, where + ': the answer stays selected.');
+    assert.deepEqual([await hidden('learn-continue'), await hidden('learn-share')], [true, true]);
+    assert.deepEqual((await progress()).completed, completedBefore, where + ': an answer without the setup completes nothing.');
+  };
+  await unjudged('', 'At this price holding is at your start. Choose a lower ETH price.', 'started again');
+  for (const answer of ['ahead', 'level', 'behind']) {
+    await click('liquidity-task-reset');
+    await unjudged(answer, 'At this price holding is at your start. Choose a lower ETH price.', 'started again');
+    await click('liquidity-task-example'); await fill('liquidity-task-fees', '0');
+    await unjudged(answer, 'Both are below your start. Raise the fees until your claim meets holding.', 'the example without its fees');
+    await fill('liquidity-task-price', '3000'); await fill('liquidity-task-fees', '100');
+    await unjudged(answer, 'At this price holding is $1,250.00 above your start. Choose a lower ETH price.', 'ETH above its start');
+    // Meeting the goals again brings the link back, and the answer is still selected under it.
+    await click('liquidity-task-example');
+    await click('liquidity-task-question');
+    assert.deepEqual([await evaluate('document.activeElement.id'), await evaluate("document.querySelector('input[name=learn-application]:checked').value")], ['learn-check-title', answer]);
+    assert.equal(await hidden('learn-feedback'), true, 'The note about the earlier setup is gone.');
+  }
 
   await click('liquidity-task-example');
   assert.equal(await taskPrice(), '1500');

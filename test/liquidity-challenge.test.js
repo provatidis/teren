@@ -86,10 +86,8 @@ test('the challenge’s question and replies are the agreed text, with the reade
   assert.equal(plain.hint, 'Without any fees, how far behind holding is your claim when ETH is at its starting price?');
   assert.equal(plain.context, '');
   const replies = copy => [copy.feedback, copy.feedbackByChoice.level, copy.feedbackByChoice.behind];
-  const general = ['The gap to holding comes from the price, so it closes when ETH is back at its start. Fees that matched holding at a lower price then put your claim ahead.',
-    'They are level only while the fees equal the gap. The gap closes when ETH is back at its start, and fees that matched holding at a lower price then put your claim ahead.',
-    'The gap doesn’t stay. It comes from the price, and it closes when ETH is back at its start. Fees that matched holding at a lower price then put your claim ahead.'];
-  assert.deepEqual(replies(plain), general, 'With no example yet, no reply makes a claim about one.');
+  const none = ['', '', ''];
+  assert.deepEqual(replies(plain), none, 'With no example yet there is nothing to reply.');
   for (let variant = 0; variant < 3; variant++) {
     const outcome = runLesson('final-challenge', lessonSetup('final-challenge', variant), variant), s = outcome.setup;
     const at = task => replies(lessonApplicationCopy('final-challenge', outcome, task));
@@ -108,8 +106,11 @@ test('the challenge’s question and replies are the agreed text, with the reade
       assert.ok(right.endsWith('your claim is worth ' + usd(back.lpValue) + ' and holding ' + usd(back.holdValue) + '.'), right);
       assert.ok(level.startsWith('They are level now because ' + usd(task.fees) + ' in fees covers a ' + usd(gap) + ' gap.'), level);
     }
-    // Moved on, not matching, above the start, or a value the task cannot hold: the general replies.
-    for (const task of [undefined, null, {}, { price: s.initialPrice, fees: 0 }, { price: s.initialPrice * .75, fees: 0 }, matchChallengeHolding(s, s.initialPrice * 1.5), { price: s.initialPrice * 3, fees: 0 }]) assert.deepEqual(at(task), general);
+    // Without fees "level" is true, so an answer gets a reply only while both goals are met.
+    const bare = calculateScenario({ ...s, futurePrice: s.initialPrice, fees: 0 });
+    assert.ok(Math.abs(bare.lpValue - bare.holdValue) < 1e-8);
+    // Moved on, not matching, above the start, or a value the task cannot hold: no reply.
+    for (const task of [undefined, null, {}, { price: s.initialPrice, fees: 0 }, { price: s.initialPrice * .75, fees: 0 }, matchChallengeHolding(s, s.initialPrice * 1.5), { price: s.initialPrice * 3, fees: 0 }]) assert.deepEqual(at(task), none);
   }
 });
 

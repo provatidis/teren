@@ -336,18 +336,22 @@ export function initLearning() {
   function showCheck(save = true) {
     const check = checkLessonUnderstanding(lesson.id, draft.inputs, draft.variant, draft.application, draft.task);
     if (applicationScene && save) draft.taskChecked = true;
+    // The challenge's answer holds for an example that meets both goals. With no fees another
+    // answer is true, so until both are met Check leads to the setup and judges no answer.
+    const judged = check.demonstration;
     // The answer's own feedback says whether it is right, and why. This box says
     // where the lesson stands: done, or, in the challenge, which part to review.
     $('learn-feedback').hidden = !check.passed && !applicationScene;
     $('learn-feedback').className = 'learn-feedback ' + (check.passed ? 'learn-pass' : 'learn-retry');
     const position = LESSON_IDS.indexOf(lesson.id);
-    $('learn-feedback-title').textContent = check.passed ? (position === 6 ? 'Challenge done.' : 'Lesson ' + (position + 1) + ' done.') : check.application ? 'Review your setup.' : 'Review your answer.';
+    $('learn-feedback-title').textContent = check.passed ? (position === 6 ? 'Challenge done.' : 'Lesson ' + (position + 1) + ' done.') : judged ? 'Review your answer.' : 'Review your setup.';
     // The challenge's feedback describes the reader's example as it stands now.
     if (applicationScene) applicationCopy = lessonApplicationCopy(lesson.id, outcome, draft.task);
     const applicationFeedback = draft.application ? (applicationCopy.feedbackByChoice?.[draft.application] || applicationCopy.feedback) : 'Choose an answer. ' + applicationCopy.hint;
-    renderUnderstandingFeedback('learn', [
+    if (judged) renderUnderstandingFeedback('learn', [
       { container: 'learn-applications', selected: draft.application, correct: check.application, explanation: applicationFeedback },
     ]);
+    else clearUnderstandingFeedback('learn');
     $('learn-feedback-copy').textContent = check.passed ? lesson.completion : 'Read the feedback beside the task or question, then try again.';
     const taskFeedback = applicationScene?.showFeedback();
     $('learn-continue').hidden = !check.passed;
@@ -367,9 +371,9 @@ export function initLearning() {
     if (save) {
       persist();
       // Right or not, the reader stays with the answer and its explanation, and the
-      // done box follows below. In the challenge a right answer with an unfinished
-      // setup goes to the setup's feedback instead.
-      if (!check.demonstration && check.application) {
+      // done box follows below. In the challenge an unfinished setup goes to the
+      // setup's feedback instead, whatever the answer.
+      if (!judged) {
         taskFeedback.focus({ preventScroll: true }); taskFeedback.scrollIntoView({ block: 'center', behavior: 'instant' });
       } else focusLearningFeedback('learn', true);
     }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
 import { checkLessonUnderstanding } from '../public/models/lesson-application.js';
+import { matchChallengeHolding } from '../public/models/liquidity-challenge.js';
 import { tokenBalanceNarration, untradedMarketQuestion, claimText } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { lessonWalkthrough } from '../public/lib/lesson-walkthrough.js';
@@ -56,7 +57,9 @@ test('rising, falling and unchanged prices agree with the explanation and never 
 test('every wrong answer is rejected and has its own feedback in every variation', () => {
   for (const lesson of LESSONS) for (let variant = 0; variant < 3; variant++) {
     const inputs = lessonSetup(lesson.id, variant), result = { ...runLesson(lesson.id, inputs, variant), variant };
-    const copy = lessonApplicationCopy(lesson.id, result);
+    // The challenge replies about the example the reader built.
+    const task = lesson.id === 'final-challenge' ? matchChallengeHolding(result.setup, result.setup.initialPrice * .75) : undefined;
+    const copy = lessonApplicationCopy(lesson.id, result, task);
     for (const [answer] of copy.choices) {
       assert.equal(checkLessonUnderstanding(lesson.id, inputs, variant, answer).application, answer === copy.expected);
       if (answer !== copy.expected) assert.ok(copy.feedbackByChoice[answer], lesson.id + ' ' + answer);

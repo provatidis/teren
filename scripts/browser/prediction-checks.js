@@ -104,7 +104,8 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
           }
           if (id === 'final-challenge') {
             await click('learn-check');
-            assert.equal(await text('learn-feedback-title'),'Review your setup.','A correct answer alone does not complete the construction task.');
+            assert.equal(await text('learn-feedback-title'),'Review your setup.','An answer is not judged until both goals are met.');
+            assert.equal(await evaluate("document.getElementById('learn-applications-feedback')"),null);
             assert.equal(await evaluate("document.getElementById('learn-continue').hidden"),true);
             await click('liquidity-task-example');
           }
