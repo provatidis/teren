@@ -9,7 +9,15 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     ['learn.html#applied=fees-over-time', 'applied-title'],
     ['lending.html#lesson=conditions', 'lend-title'],
     ['lending.html#loop-lesson=stress', 'lend-title'],
+    ['yield-learn.html#lesson=buyers', 'yl-title'],
   ];
+  // A lesson picked from the lesson list, without leaving the page.
+  const switches = [
+    ['lending.html#lesson=supply', 'lend-title', 'lend-topics', '#lend-lesson-list a[data-lending-lesson="borrow"]', 'LESSON 2 OF 4'],
+    ['lending.html#loop-lesson=build', 'lend-title', 'lend-topics', '#lend-lesson-list a[data-lending-lesson="stress"]', 'LESSON 2 OF 3'],
+    ['yield-learn.html#lesson=split', 'yl-title', 'yl-all', '#yl-course a[href="#lesson=buyers"]', 'LESSON 2 OF 4'],
+  ];
+  const landing = id => evaluate(`(()=>{const title=document.getElementById('${id}'),row=title.closest('article').querySelector('.learn-lesson-heading');return {active:document.activeElement.id,number:row.querySelector('.eyebrow').textContent,row:row.getBoundingClientRect().top,title:title.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom}})()`);
   // On a wide screen each lab's setup stays in view beside the results it drives.
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   for (const [route, layout] of [['lending.html#experiment', '.loan-layout'], ['lending.html#loops', '.loop-layout'], ['liquidity.html#experiment', '.scenario-layout'], ['liquidity.html#range-lab', '.cl-layout']]) {
@@ -25,13 +33,24 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
       assert.equal(entry.active, id, route + ' focuses the requested lesson.');
       assert.ok(entry.top >= entry.header && entry.top < entry.header + 180, route + ' opens below the sticky navigation.');
       assert.equal(entry.overflow, false);
-      if (!route.startsWith('learn.html')) continue;
       // The row above the title says which lesson this is; it opens below the header too.
       const row = await evaluate(`document.getElementById('${id}').closest('article').querySelector('.learn-lesson-heading').getBoundingClientRect().top`);
       assert.ok(row >= entry.header && row < entry.top, route + ' shows its lesson number below the sticky navigation at ' + width + '.');
-      if (width !== 1440) continue;
+      if (width !== 1440 || !route.startsWith('learn.html')) continue;
       const menu = await evaluate(`(()=>{const item=document.querySelector('.learn-sidebar [aria-current="step"]').getBoundingClientRect(),box=document.querySelector('.learn-sidebar').getBoundingClientRect();return item.top>=box.top&&item.bottom<=box.bottom})()`);
       assert.equal(menu, true, route + ' keeps its entry in view in the lesson menu.');
+    }
+    // Picking another lesson inside the page lands the same way as opening its link.
+    for (const [route, id, all, link, number] of switches) {
+      await navigate(base + route); await settle(evaluate);
+      if (!await evaluate(`document.querySelector('${link}').checkVisibility()`)) { await click(all); await settle(evaluate); }
+      assert.equal(await evaluate(`document.querySelector('${link}').checkVisibility()`), true, route + ' offers its lesson list at ' + width + '.');
+      await evaluate(`document.querySelector('${link}').click()`);
+      await evaluate(`new Promise((resolve,reject)=>{const end=Date.now()+5000;const poll=()=>{if(document.getElementById('${id}').closest('article').querySelector('.eyebrow').textContent==='${number}')resolve();else if(Date.now()>end)reject(new Error('The picked lesson did not open'));else setTimeout(poll,20)};poll()})`);
+      await settle(evaluate);
+      const picked = await landing(id);
+      assert.equal(picked.active, id, route + ' focuses the picked lesson at ' + width + '.');
+      assert.ok(picked.row >= picked.header && picked.row < picked.title, route + ' shows the picked lesson\'s number below the sticky navigation at ' + width + ': row at ' + picked.row + ', header ends at ' + picked.header + '.');
     }
   }
   await navigate(base + 'learn.html#lesson=swap-impact'); await settle(evaluate);
@@ -100,7 +119,7 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
   await navigate(base + 'learn.html#lesson=unknown'); await settle(evaluate);
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
   assert.ok(await evaluate('scrollY') <= 1, 'Invalid routes keep their explanation visible.');
-  console.log('PASS: direct lesson focus across five chapters, repeat-link keyboard navigation, preserved exploration, reload position and compact mobile overview');
+  console.log('PASS: direct lesson focus across six chapters, a lesson picked from the lesson list, repeat-link keyboard navigation, preserved exploration, reload position and compact mobile overview');
 
   await navigate(base + 'liquidity.html#historical-case');
   await evaluate(`new Promise((resolve,reject)=>{const end=Date.now()+10000;const poll=()=>{if(!document.getElementById('period-result').hidden)resolve();else if(Date.now()>end)reject(new Error('Record did not load'));else setTimeout(poll,20)};poll()})`);

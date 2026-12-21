@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.34 · 2026-12-21
+
+One bug, from a walk of the live 1.72.33 at phone width.
+
+- **Moving to a lesson inside the page shows which lesson it is, in the lending and yield lessons.** Picking a lesson from the lesson list left “LESSON 2 OF 4” under the header, and so did “Next: …” and “Try this lesson again ↻”. On a phone the header ends 67 pixels down the screen; the row with that line started 1 pixel down in the lending lessons and 23 in the yield lessons. On a wide screen the header covered part of it. The page now brings that row into view with the title, as it already did for a lesson opened by its link and in the liquidity lessons.
+- The check for that row covered a lesson opened by its link, in the liquidity lessons only. It now covers the lending and yield lessons as well, and a lesson picked from the lesson list at 1440, 390 and 320 pixels.
+
 ## 1.72.33 · 2026-12-11
 
 One bug and two labels, from an outside read of the live 1.72.32.
