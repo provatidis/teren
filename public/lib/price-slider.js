@@ -32,3 +32,10 @@ export function positionOf(price, initialPrice) {
   const steps = Math.round(Math.log(price / initialPrice) / Math.log(SPAN) * SLIDER_STEPS);
   return Math.max(-SLIDER_STEPS, Math.min(SLIDER_STEPS, steps)) || 0;
 }
+
+// A drag or a tap picks a price to the nearest step the control can resolve, not to the
+// floating-point pixel: $1 on a $1,500 to $4,500 scale.
+export function pickedPrice(price, { low, high }) {
+  const step = 10 ** Math.floor(Math.log10((high - low) / 1000));
+  return Math.max(low, Math.min(high, Number((Math.round(price / step) * step).toPrecision(12))));
+}

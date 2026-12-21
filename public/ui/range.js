@@ -1,12 +1,13 @@
+import { readNumber } from '../lib/number-field.js';
 import { initEconomics, economicsFields, optionalEconomics } from '../lib/lp-economics.js';
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
-import { saveExperimentLocation } from '../data/experiment-location.js';
+import { keepSetup } from '../lib/keep-setup.js';
 import { createFeeContext } from '../lib/fee-context.js';
 import { labFeedback } from '../lib/lab-feedback.js';
 import { MODEL, DEFAULT_RANGE, LIMITS, calculateRange, comparisonRanges, explorerDomain, rangePreset, futurePricePreset, matchHoldingFees, upgradeRange } from '../models/cl-range-v2.js';
 import { rangeHash } from '../lib/range-links.js';
 import { centeredBounds } from '../models/range-width.js';
-import { readSharedScenario } from '../lib/link-router.js';
+import { readSharedScenario, linkedLab } from '../lib/link-router.js';
 import { rangeCSV } from '../lib/range-csv.js';
 import { fmt, usd, percent, signedUSD, compactUSD } from '../lib/format.js';
 import { moneyMetric } from '../lib/money-metric.js';
@@ -16,6 +17,7 @@ import { downloadBlob } from '../lib/download.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { experimentOriginLabel } from '../lib/saved-experiments.js';
 import { exactField } from '../lib/exact-field.js';
+import { pickedPrice } from '../lib/price-slider.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
 
@@ -47,8 +49,8 @@ export function initRangeLab({ navigation, arrival }) {
 
   function readInputs() {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => {
-      const text = $(id).value.trim();
-      return [key, !text && ['fees', 'fullRangeFees', ...optionalEconomics].includes(key) ? 0 : exact[key] ? exact[key].read() : text ? Number(text) : NaN];
+      const empty = !$(id).value.trim();
+      return [key, empty && ['fees', 'fullRangeFees', ...optionalEconomics].includes(key) ? 0 : exact[key] ? exact[key].read() : readNumber($(id))];
     })) };
   }
   function fillInputs(raw) {
@@ -253,21 +255,14 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-results').focus({ preventScroll: true });
     $('cl-results').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
-  // A drag or a tap picks a price to the nearest step the control can resolve,
-  // not to the floating-point pixel: $1 on a $1,500–$4,500 scale.
-  function pickedPrice(price) {
-    const step = 10 ** Math.floor(Math.log10((domain.high - domain.low) / 1000));
-    const rounded = Number((Math.round(price / step) * step).toPrecision(12));
-    return Math.max(domain.low, Math.min(domain.high, rounded));
-  }
-  $('cl-explorer').addEventListener('input', () => setFuturePrice(pickedPrice(Number($('cl-explorer').value)), false));
+  $('cl-explorer').addEventListener('input', () => setFuturePrice(pickedPrice(Number($('cl-explorer').value), domain), false));
   $('cl-reference').addEventListener('toggle', () => { if (current) renderChart(current); });
   $('cl-chart').addEventListener('click', (event) => {
     if (!current || !domain) return;
     const rect = $('cl-chart').getBoundingClientRect();
     const coordinate = (event.clientX - rect.left) / rect.width * 720;
     const fraction = Math.max(0, Math.min(1, (coordinate - 70) / 620));
-    setFuturePrice(pickedPrice(domain.low + fraction * (domain.high - domain.low)), false);
+    setFuturePrice(pickedPrice(domain.low + fraction * (domain.high - domain.low), domain), false);
   });
   for (const button of document.querySelectorAll('[data-range-width], [data-range-centered]')) button.addEventListener('click', () => {
     try { fillInputs(rangeButtonInput(readInputs(), button)); render(); }
@@ -328,6 +323,7 @@ export function initRangeLab({ navigation, arrival }) {
     calculateRange(input);
     leaveLesson();
     source = { price, label, origin }; fillInputs(input); render();
+    keeping.own();
     selectLab('range', { scroll: true });
   }
   function loadShared() {
@@ -347,16 +343,24 @@ export function initRangeLab({ navigation, arrival }) {
   }
   fillInputs(DEFAULT_RANGE);
   // Arriving from lesson 6: its prompt sits beside the price slider, and the page lands there.
-  if (loadShared() && arrival?.lab === 'range' && current) {
+  const opened = loadShared(), example = Boolean(opened) && arrival?.lab === 'range';
+  if (example && current) {
     showLessonPrompt($('cl-lesson-prompt'), labPrompt(arrival.lesson, current), document.querySelector('#range-lab .cl-explorer-heading'));
   }
-  window.addEventListener('hashchange', () => { leaveLesson(); loadShared(); });
+  const keeping = keepSetup({ model: MODEL, hash: () => current ? rangeHash(current) : '', draft: getExperimentDraft,
+    status: $('cl-storage'), example });
+  const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'range') keeping.opened(); };
+  window.addEventListener('hashchange', () => { leaveLesson(); restoreLocation(); });
 
-  function setScenario(input, label, origin = null, { navigate = true } = {}) {
+  function openScenario(input, label, origin) {
     const result = calculateRange(upgradeRange(input));
     leaveLesson();
     source = { price: result.initialPrice, label, origin, range: { investment: result.investment, lowerPrice: result.lowerPrice, upperPrice: result.upperPrice } };
     fillInputs(result); render();
+  }
+  function setScenario(input, label, origin = null, { navigate = true } = {}) {
+    openScenario(input, label, origin);
+    keeping.own();
     if (navigate) selectLab('range', { scroll: true });
   }
 
@@ -364,19 +368,19 @@ export function initRangeLab({ navigation, arrival }) {
     if (!current) return null;
     return validateExperimentDraft({ model: MODEL, inputs: current, origin: sourceApplies(current) ? source.origin : null });
   }
-  function restoreExperimentDraft(entry) {
+  function openDraft(entry) {
     const draft = validateExperimentDraft(entry);
     if (!isRangeModel(draft.model)) throw new Error('Choose a range experiment for this lab.');
-    setScenario(draft.inputs, experimentOriginLabel(draft.origin, MODEL), draft.origin, { navigate: false });
+    openScenario(draft.inputs, experimentOriginLabel(draft.origin, MODEL), draft.origin);
   }
+  function restoreExperimentDraft(entry, options) { openDraft(entry); keeping.opened(options); }
   function setExperiment(entry) {
-    restoreExperimentDraft(entry);
+    openDraft(entry);
+    keeping.own();
     selectLab('range', { scroll: true });
     if (setupMedia.matches) $('cl-setup-details').open = false;
     $('cl-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
-  for (const event of ['input', 'change', 'click']) $('range-lab').addEventListener(event, () => {
-    if (current) saveExperimentLocation(MODEL, rangeHash(current));
-  });
-  return { setStartingPrice: setRangeStartingPrice, setScenario, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation: loadShared };
+  for (const event of ['input', 'change', 'click']) $('range-lab').addEventListener(event, () => keeping.changed());
+  return { setStartingPrice: setRangeStartingPrice, setScenario, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation };
 }

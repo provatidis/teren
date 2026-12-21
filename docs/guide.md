@@ -34,7 +34,9 @@ The optional V2-style reference in the range lab keeps its own cash fees and use
 
 Home introduces Liquidity, Lending and Yield trading. Each topic offers a direct experiment and **Learn step by step**. **Continue experimenting** restores the last valid assumptions edited or saved in this browser, independently of lesson progress. Its local bookmark contains inputs, not recorded provenance; use named saves to retain a source snapshot. **Your saved experiments** opens the shared library. Phones have a shortcut to each topic above the cards. The Teren logo returns Home, and **Continue learning** reopens the most recently visited lesson in this browser after it has been opened in this release. It is a navigation bookmark, not a completion mark.
 
-Valid liquidity drafts survive a same-tab visit to Home, Learn or Lending. An explicit shared scenario takes precedence when reopening the lab.
+The full-range and range labs each keep the last valid setup you made in this browser, so a new tab or a later visit opens with it, on the lab you changed last. Opening a shared link or a lesson’s example shows it without replacing yours; changing a shared link’s setup makes it yours. Every lab keeps the address in step with your edits when the address names a setup, so a reload or Back returns to what you had.
+
+Type amounts either way: 3,000 and 3000 are three thousand, 0.5 and 0,5 are one half. A comma with three digits after it groups thousands, as the pages print them. When you leave a field it shows the number the lab is using.
 
 The liquidity lab now lives at `liquidity.html`. Existing links such as `/#scenario=...`, `/#inspect` and `/#historical-case` still open the corresponding liquidity view and preserve their fragment. Home links and lesson links remain directly shareable.
 
@@ -55,7 +57,7 @@ The top navigation stays visible while scrolling. Within Liquidity, the tool lin
 
 Switching workspaces or calculator tabs preserves their current inputs. If you open **Learn** or **Saved experiments** from a lending lab, the top **Experiment** link returns to that loan, ETH loop or LST loop. The Experiment link inside a lending lesson opens its example in a separate tab. You can edit it there and still use **Continue experimenting** on Home to return to your own setup. Use **Save experiment** to keep the lesson variation, or copy its link to share it. Copied Lending links keep the scenario in the URL fragment and omit referral tags and other query parameters.
 
-Clicking a same-tab Learn or Lending link temporarily retains valid liquidity calculator inputs, the selected lab and any matching source snapshot. Returning restores those working drafts; an explicit shared scenario takes precedence. This handoff uses per-tab session storage and is consumed after restoration. If storage is blocked, navigation still works but the handoff cannot be saved. Invalid/incomplete inputs are not captured. Use **Save experiment** and export the library for a durable, portable liquidity copy.
+Clicking a same-tab Learn or Lending link temporarily retains valid liquidity calculator inputs, the selected lab and any matching source snapshot. Returning restores those working drafts, including a shared setup you had open and not changed; a lab whose setup the address names keeps that one. This handoff uses per-tab session storage and is consumed after restoration. If storage is blocked, navigation still works but the handoff cannot be saved. Invalid/incomplete inputs are not captured. Use **Save experiment** and export the library for a named, portable copy.
 
 ### Lesson controls and saved answers
 

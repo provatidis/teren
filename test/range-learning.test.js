@@ -261,7 +261,7 @@ test('every essential has a plain visible pitfall, and the fee-target question h
   assert.doesNotMatch(LESSONS.find(item=>item.id==='pool-share').prediction,/÷|×|percent|divide/);
   const html=await readFile(new URL('../public/learn.html',import.meta.url),'utf8');
   assert.match(html,/id="learn-pitfall"/);assert.doesNotMatch(html,/id="applied-pitfall"/);
-  assert.doesNotMatch(html.slice(html.indexOf('<article id="learn-management"'),html.indexOf('<article id="learn-applied"')),/type="number"/);
+  assert.doesNotMatch(html.slice(html.indexOf('<article id="learn-management"'),html.indexOf('<article id="learn-applied"')),/data-number/);
 });
 
 test('saved answers are bounded, survive reloads, and do not disturb other saved work', () => {

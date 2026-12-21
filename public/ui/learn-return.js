@@ -1,15 +1,18 @@
-import { isRangeModel } from '../models/liquidity-models.js';
+import { liquidityModel } from '../models/liquidity-models.js';
+import { linkedLab } from '../lib/link-router.js';
+import { readLiquidityDraft } from '../data/liquidity-draft.js';
 import { readLearnReturn, saveLearnReturn, clearLearnReturn } from '../data/learn-return-drafts.js';
 
-// A temporary per-tab handoff, captured when leaving for Learn or another topic.
+// The setups the labs open with: the ones this tab was left with for Learn or another topic,
+// or else the reader's last ones in this browser. A lab whose setup the address names keeps it.
 export function initLearnReturn({ fullRangeLab, rangeLab, navigation }) {
   const labs = { 'cp50-v1': fullRangeLab, 'cp50-v2': fullRangeLab, 'cl-range-v1': rangeLab, 'cl-range-v2': rangeLab };
-  const stored = readLearnReturn();
-  if (stored.draft && !new URLSearchParams(location.hash.slice(1)).has('scenario')) {
-    for (const draft of stored.draft.drafts) labs[draft.model].restoreExperimentDraft(draft);
-    navigation.selectLab(isRangeModel(stored.draft.activeModel) ? 'range' : 'full', { updateURL: false, scroll: false, reveal: false });
-    clearLearnReturn();
-  }
+  const own = readLiquidityDraft(), left = readLearnReturn().draft, linked = linkedLab(location.hash);
+  const kept = (own?.drafts ?? []).map(draft => JSON.stringify(draft));
+  const opening = new Map([...(own?.drafts ?? []), ...(left?.drafts ?? [])].map(draft => [liquidityModel(draft.model).family, draft]));
+  for (const [family, draft] of opening) if (family !== linked) labs[draft.model].restoreExperimentDraft(draft, { kept: kept.includes(JSON.stringify(draft)) });
+  if (opening.size && !linked) navigation.selectLab(liquidityModel((left ?? own).activeModel).family, { updateURL: false, scroll: false, reveal: false });
+  if (left) clearLearnReturn();
   window.addEventListener('pageshow', event => {
     if (event.persisted && readLearnReturn().status === 'ready') clearLearnReturn();
   });

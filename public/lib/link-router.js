@@ -1,3 +1,4 @@
+import { liquidityModel } from '../models/liquidity-models.js';
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
 import { MODEL as FULL_MODEL } from '../models/cp50-v1.js';
 import { MODEL as RANGE_MODEL } from '../models/cl-range-v1.js';
@@ -14,3 +15,10 @@ export function readSharedScenario(hash) {
 }
 
 export { FULL_MODEL, RANGE_MODEL };
+
+// The liquidity lab whose setup an address names, or null. A link neither lab can read is
+// answered, with its message, in the full-range lab.
+export function linkedLab(hash) {
+  const params = new URLSearchParams(hash.replace(/^#/, ''));
+  return params.has('scenario') ? liquidityModel(params.get('scenario'))?.family ?? 'full' : null;
+}

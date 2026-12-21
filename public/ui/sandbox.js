@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { bindTablist } from '../lib/tablist.js';
 import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
 import { sandboxPrompt } from '../lib/lesson-arrival.js';
@@ -24,6 +25,12 @@ export function initSandbox({ arrival } = {}) {
   const showPair = (element, pair) => {
     const lines = pair ? [`${fmt(pair.eth, 4)} ETH`, `${fmt(pair.usdc)} USDC`] : [];
     element.replaceChildren(...lines.flatMap((line, index) => [index ? ' ' : '', Object.assign(document.createElement('span'), { textContent: line })]));
+  };
+  const shownBalance = (value, token) => fmt(value, token === 'eth' ? 4 : 2);
+  // The balance on screen is rounded. An amount that reads the same as it means all of it.
+  const spend = (token, amount) => {
+    const held = state.wallet[token];
+    return held > 0 && amount > held && shownBalance(amount, token) === shownBalance(held, token) ? held : amount;
   };
   let displayedQuote = null;
   // The swap or deposit just made, shown beside its button until the form or the sandbox changes.
@@ -85,9 +92,9 @@ export function initSandbox({ arrival } = {}) {
   function renderSwap() {
     const token = $('input-token').value;
     const other = token === 'eth' ? 'usdc' : 'eth';
-    const amount = Number($('swap-amount').value);
-    $('input-balance').textContent = `Balance: ${fmt(state.wallet[token], token === 'eth' ? 4 : 2)}`;
-    $('output-balance').textContent = `Balance: ${fmt(state.wallet[other], other === 'eth' ? 4 : 2)}`;
+    const amount = spend(token, readNumber($('swap-amount')));
+    $('input-balance').textContent = `Balance: ${shownBalance(state.wallet[token], token)}`;
+    $('output-balance').textContent = `Balance: ${shownBalance(state.wallet[other], other)}`;
     $('output-token').textContent = other.toUpperCase();
     displayedQuote = null;
     $('swap-done').textContent = swapDone;
@@ -135,7 +142,7 @@ export function initSandbox({ arrival } = {}) {
     renderLessonPrompt();
     $('lp-done').textContent = depositDone;
     try {
-      const quote = quoteDeposit(state.pool, Number($('deposit-amount').value));
+      const quote = quoteDeposit(state.pool, spend('eth', readNumber($('deposit-amount'))));
       $('deposit-usdc').textContent = tokenFmt(quote.usdc, 'usdc');
       $('deposit-lp').textContent = fmt(quote.lp, 6);
       const insufficient = quote.eth > state.wallet.eth || quote.usdc > state.wallet.usdc;
@@ -228,7 +235,7 @@ export function initSandbox({ arrival } = {}) {
     event.preventDefault();
     if (staleAction('lp-error')) return;
     try {
-      const amount = Number($('deposit-amount').value);
+      const amount = spend('eth', readNumber($('deposit-amount')));
       const quote = quoteDeposit(state.pool, amount);
       state = deposit(state, amount);
       if (deposited) deposited = { eth: deposited.eth + quote.eth, usdc: deposited.usdc + quote.usdc };

@@ -1,3 +1,4 @@
+import { readNumber } from './number-field.js';
 import { usd } from './format.js';
 import { moneyMetric } from './money-metric.js';
 
@@ -10,7 +11,7 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
     for (const [key, id] of Object.entries(fields)) {
       const field = $(id), { min, max, label, unit } = limits[key];
       const empty = !field.value.trim();
-      messages[key] = field.validity.badInput ? 'Enter a valid number.'
+      messages[key] = !empty && Number.isNaN(readNumber(field)) ? 'Enter a valid number.'
         : empty && !optional.includes(key) ? 'Enter the ' + label.toLowerCase() + '.'
         : !Number.isFinite(input[key]) || input[key] < min || input[key] > max
           ? label + ' must be between ' + (unit ? min + ' ' + unit : usd(min)) + ' and ' + (unit ? max + ' ' + unit : usd(max)) + '.' : '';

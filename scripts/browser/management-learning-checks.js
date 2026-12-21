@@ -40,7 +40,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     // One case per lesson: no situations to step through, no tiles, no number to type, one question after the figure.
     for (const gone of ['manage-variation', 'manage-variation-label', 'manage-metrics', 'manage-reasons', 'manage-pitfall', 'manage-handoffs', 'manage-adds'])
       assert.equal(await evaluate(`document.getElementById('${gone}')`), null, gone);
-    assert.equal(await evaluate("document.querySelectorAll('#learn-management input[type=number]').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('#learn-management input[data-number]').length"), 0);
     assert.equal(await evaluate("document.querySelectorAll('#manage-assessment-form fieldset').length"), 1);
     assert.doesNotMatch(await evaluate("document.getElementById('learn-management').textContent"), /01 · PREDICT|02 · OBSERVE|03 · CHECK|Situation \d|exercise/);
 

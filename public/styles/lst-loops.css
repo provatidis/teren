@@ -36,7 +36,7 @@
 .lst-exact-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lst-exact-heading > label { min-width: 0; }
 .lst-exact-value { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
-.lst-exact-value input[type=number] { width: 8ch; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
+.lst-exact-value input[data-number] { width: 8ch; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 .lst-exact-value input[aria-invalid=true] { border-color: var(--error); }
 .lst-exact-value > span { color: var(--muted); font-size: 13px; }
 .lst-slider-field input[type=range] { display: block; appearance: none; -webkit-appearance: none; height: 48px; padding: 0 12px; margin: 8px 0 0; border: 0; background: transparent; }

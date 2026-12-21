@@ -165,7 +165,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   const lessons = [['build', 'more', 'supply-eth', 'buy-eth'], ['stress', 'quarter', 'loop', 'same'], ['unwind', 'hold', 'larger', 'smaller']];
   for (const [index, [id, prediction, wrong, application]] of lessons.entries()) {
     await navigate(base + 'lending.html#loop-lesson=' + id);
-    assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[data-number]').length"), 0);
     assert.equal(await text('lend-number'), 'LESSON ' + (index + 1) + ' OF 3');
     assert.equal(await evaluate("document.getElementById('lend-visual').hidden"), false);
     if (id !== 'stress') {

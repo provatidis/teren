@@ -32,6 +32,7 @@ import { checkLoanConditionLesson } from './browser/loan-condition-checks.js';
 import { checkLoanResponseLesson } from './browser/loan-response-checks.js';
 import { checkLoopStressLesson } from './browser/loop-stress-checks.js';
 import { checkReviewPolish } from './browser/review-polish-checks.js';
+import { checkOwnSetups } from './browser/own-setup-checks.js';
 import { checkComparisonLessons } from './browser/comparison-lesson-checks.js';
 import { checkBenchmarkLesson } from './browser/benchmark-lesson-checks.js';
 import { checkFeeLesson } from './browser/fee-lesson-checks.js';
@@ -179,7 +180,10 @@ function nextEvent(method, { startup = true } = {}) {
   });
 }
 
-async function navigate(url, { startup = true } = {}) {
+async function navigate(url, { startup = true, revisit = false } = {}) {
+  // The liquidity labs open with the reader's last setup. A check starts from a first visit,
+  // so what an earlier check typed cannot decide its result. One about coming back asks for it.
+  if (!revisit) await evaluate("try { localStorage.removeItem('teren-liquidity-draft-v1'); } catch { /* No storage on a blank page. */ }");
   // Reopen the link as a new document; changing just a fragment is not a page load.
   for (const destination of ['about:blank', url]) {
     const loaded = nextEvent('Page.loadEventFired', { startup });
@@ -300,6 +304,11 @@ try {
       assert.deepEqual(errors, [], 'Normal lesson entry and reload remain intact');
       return;
     }
+  }
+  if (process.env.BROWSER_CHECKS === 'own-setups') {
+    await checkOwnSetups({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
+    assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
   }
   if (process.env.BROWSER_CHECKS === 'recorded-lessons') {
     await navigate(base + 'liquidity.html');
@@ -908,6 +917,7 @@ try {
   await checkSandboxLessons({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLabLessons({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLaterLessonHandoffs({ evaluate, click, fill, text, navigate, reload, base, call });
+  await checkOwnSetups({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
   assert.deepEqual(errors, [], 'No uncaught browser errors');
   console.log('PASS: mobile layout and interaction; no uncaught browser errors');
   }
