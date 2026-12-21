@@ -12,6 +12,7 @@ import { lessonWalkthrough } from '../lib/lesson-walkthrough.js';
 import { LESSONS } from '../learning/liquidity-essentials.js';
 import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../models/lesson-experiments.js';
 import { checkLessonUnderstanding, essentialQuestionRevisions } from '../models/lesson-application.js';
+import { checkLiquidityChallenge } from '../models/liquidity-challenge.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -42,6 +43,8 @@ export function initLearning() {
   const progress = restored.progress;
   noteStored(progress, LEARNING_KEY);
   let available = restored.available;
+  // The challenge's question opens once both goals have been met, and then stays.
+  let questionOpen = false;
   let lesson, draft, outcome = null, applicationCopy = null, cardURL = null, generation = 0;
   const courseDetails = $('learn-course');
   courseDetails.open = !matchMedia('(max-width: 750px)').matches;
@@ -142,11 +145,20 @@ export function initLearning() {
       // questions appear under it. Nothing above the sliders moves, and focus stays put.
       if (solved && !draft.ran) { draft.ran = true; lessonScene.showQuestion(); renderResults(); }
       // The lab link carries the reader's own example, so it follows the sliders.
-      else if (outcome) renderHandoff();
+      else if (outcome) { renderHandoff(); openAssessment(); }
       persist();
-    });
-    draft.task = applicationScene.value();
+    }, { done: progress.completed.includes(lesson.id), onQuestion() {
+      const title = $('learn-check-title');
+      title.tabIndex = -1; title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } });
+    draft.task = applicationScene.value(); questionOpen = false;
     $('learn-application-task').replaceChildren(applicationScene.element);
+  }
+  // Before both goals are met, the question's answer would not fit the example on the sliders.
+  function openAssessment() {
+    if (lesson.id === 'final-challenge') questionOpen ||= Boolean(draft.application) || checkLiquidityChallenge(draft.inputs, draft.task).passed;
+    $('learn-assessment').hidden = lesson.id === 'final-challenge' && !questionOpen;
   }
   function updateSetup() {
     const s = draft.inputs;
@@ -257,7 +269,7 @@ export function initLearning() {
     $('learn-hint-text').textContent = applicationCopy.hint;
     learningPitfall(pitfallElement,POOL_PITFALLS[lesson.id]);
     renderDeeper();
-    $('learn-results').hidden = false; $('learn-assessment').hidden = false;
+    $('learn-results').hidden = false; openAssessment();
     renderHandoff();
   }
   // "Look closer": one question to take into a lab, and a link that names the
@@ -346,6 +358,7 @@ export function initLearning() {
     $('learn-record').hidden = !draft.application || !['fee-break-even', 'range-boundaries'].includes(lesson.id);
     if (check.passed) {
       if (!progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
+      applicationScene?.finish();
       const index = LESSON_IDS.indexOf(lesson.id);
       $('learn-next').href = index < 6 ? '#lesson=' + LESSON_IDS[index + 1] : '#manage=range-width';
       $('learn-next').textContent = index < 6 ? 'Next: ' + LESSONS[index + 1].short + ' →' : 'Next: Choosing and managing a range →';

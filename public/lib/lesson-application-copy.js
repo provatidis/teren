@@ -99,21 +99,24 @@ export function lessonApplicationCopy(id, outcome, task) {
       feedback: 'Fees are a cut of the volume traded, and only volume inside your range pays your claim. Moving the price up and down inside it takes '
         + (still ? 'volume, and a price that stays still takes none' : 'far more volume than one move') + '. The tokens at the end are the same either way. They show what your claim holds, not what it earned.'};
   }
-  // The reader's own example can sit anywhere when they answer: solved, not yet
-  // matching, or at a price where holding has lost nothing. The feedback on the
-  // wrong answer describes the bars they are looking at.
-  const check = checkLiquidityChallenge(s, task), start = s.investment;
-  const hold = check.valid ? check.result.holdValue : NaN, lost = usd(start - hold);
-  const restored = !check.valid ? 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.'
-    : hold >= start - .01 ? 'In your example holding is ' + (hold > start + .01 ? 'above' : 'at') + ' your start, so there is no loss on screen to cover. Choose a lower price. A claim that matches holding there is still worth less than you started with.'
-      : check.matchesHolding ? 'In your example your claim and holding are both worth ' + usd(hold) + ', which is ' + lost + ' less than you started with. Fees closed the gap to holding. That loss remains.'
-        : 'In your example holding is worth ' + usd(hold) + ', which is ' + lost + ' less than you started with. A claim that matches it is worth the same, so the gap to holding closes and that loss remains.';
+  // The question is about the example the reader built, which can have moved on by the
+  // time they answer. Its amounts are named only while both goals are met.
+  const example = checkLiquidityChallenge(s, task), start = usd(s.investment);
+  const fees = example.passed ? usd(task.fees) : '', claim = example.passed ? usd(s.investment + task.fees) : '';
+  const later = 'that matched holding at a lower price then put your claim ahead.';
   return {...base,
     // The reader's example is on screen above the question: no case to set up.
     context: '',
-    question: 'When your claim matches holding below your start, what have its fees covered?',
-    choices: [['relative-gap', 'The gap to holding. A dollar loss remains on both sides.'], ['capital-restored', 'The whole loss since the start, because the claim now matches holding.']],
-    hint: 'When the two bars line up, where are they relative to the dashed starting line?',
-    feedbackByChoice: {'capital-restored': restored},
-    feedback: 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars.'};
+    question: 'ETH climbs back to its starting price. Your fees stay as they are. Where does your claim finish against holding?',
+    choices: [['ahead', 'Ahead, by the fees.'], ['level', 'Level with it.'], ['behind', 'Behind it. The gap to holding stays.']],
+    hint: 'Without any fees, how far behind holding is your claim when ETH is at its starting price?',
+    feedbackByChoice: {
+      level: example.passed
+        ? 'They are level now because ' + fees + ' in fees covers a ' + fees + ' gap. The gap closes when ETH is back at its start, and the fees stay. Your claim is worth ' + claim + ' and holding ' + start + '.'
+        : 'They are level only while the fees equal the gap. The gap closes when ETH is back at its start, and fees ' + later,
+      behind: 'The gap doesn’t stay. It comes from the price, and it closes when ETH is back at its start. '
+        + (example.passed ? 'Your fees are still there, so your claim is worth ' + claim + ' and holding ' + start + '.' : 'Fees ' + later),
+    },
+    feedback: 'The gap to holding comes from the price, so it closes when ETH is back at its start. '
+      + (example.passed ? 'The fees stay: your claim is worth ' + claim + ' and holding ' + start + '.' : 'Fees ' + later)};
 }

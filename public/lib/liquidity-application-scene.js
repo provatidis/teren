@@ -7,9 +7,9 @@ import { usd } from './format.js';
 import { challengeGoals, challengeFeedback } from './challenge-guidance.js';
 
 // Lesson 7's challenge: the reader picks a price and a fee income on the figure
-// from lessons 4 and 5. Two goals tick as they are met, and the solved state
-// appears at once, before any answers are checked.
-export function createLiquidityApplication(input, saved, onChange) {
+// from lessons 4 and 5. Two goals tick as they are met. Meeting both is not the end:
+// until the challenge is done, the message says so and leads to its question.
+export function createLiquidityApplication(input, saved, onChange, { done = false, onQuestion } = {}) {
   let current = challengeSetup(input, saved) || { price: input.initialPrice, fees: 0 };
   const element = node('section', undefined, 'lesson-scene learning-application-scene');
   element.setAttribute('aria-labelledby', 'liquidity-task-heading');
@@ -35,10 +35,14 @@ export function createLiquidityApplication(input, saved, onChange) {
   feedback.setAttribute('aria-labelledby', title.id);
   feedback.setAttribute('aria-describedby', feedback.id + '-copy');
   const feedbackCopy = node('span'); feedbackCopy.id = feedback.id + '-copy'; feedback.append(feedbackCopy);
-  // Shown as soon as the goal is met, before any answers are checked.
-  const solved = node('p', '', 'learn-answer-feedback learning-task-solved'); solved.id = 'liquidity-task-solved';
-  solved.dataset.state = 'match'; solved.hidden = true; solved.setAttribute('role', 'status');
-  const solvedTitle = node('strong', 'Solved.'), solvedCopy = node('span'); solved.append(solvedTitle, ' ', solvedCopy);
+  // Shown as soon as both goals are met, before any answer is checked.
+  const solved = node('div', undefined, 'learn-answer-feedback learning-task-solved'); solved.id = 'liquidity-task-solved';
+  solved.dataset.state = 'match'; solved.hidden = true;
+  const solvedMessage = node('p'), solvedCopy = node('span'); solvedMessage.setAttribute('role', 'status');
+  solvedMessage.append(node('strong', 'Both goals met.'), ' ', solvedCopy);
+  const toQuestion = node('button', 'Go to the question ↓', 'learn-text-button'); toQuestion.type = 'button'; toQuestion.id = 'liquidity-task-question';
+  toQuestion.addEventListener('click', () => onQuestion());
+  solved.append(solvedMessage, toQuestion);
   // The fee can always be set exactly without the slider: this button sits
   // under the fee slider it moves.
   const actions = node('div', undefined, 'scene-shortcuts learning-task-hints');
@@ -49,6 +53,11 @@ export function createLiquidityApplication(input, saved, onChange) {
   // Amounts below half a cent would print as $0.00 beside a claim that the values differ.
   const small = value => Math.abs(value) < .005;
   const amount = value => small(value) ? 'less than $0.01' : usd(Math.abs(value));
+  let outcome = '';
+  function showSolved() {
+    solvedCopy.textContent = outcome && !done ? outcome + ' One question finishes the challenge.' : outcome;
+    solved.hidden = !outcome; toQuestion.hidden = done;
+  }
   function draw(notify = false) {
     const state = comparisonSceneState(input, current.price, current.fees), r = state.result;
     figure.draw(r);
@@ -58,12 +67,11 @@ export function createLiquidityApplication(input, saved, onChange) {
     const passed = checkLiquidityChallenge(input, current).passed, goals = challengeGoals(input, current);
     showMatches(goals.matches.met, goals.matches.amount);
     showBelow(goals.below.met, goals.below.amount);
-    solved.hidden = !passed;
-    solvedCopy.textContent = passed ? 'Your claim and holding are both worth ' + usd(r.holdValue) + ', which is ' + usd(-start)
-      + ' less than you started with. Fees closed the gap to holding. They did not undo the price fall.' : '';
+    outcome = passed ? 'Your claim and holding are both worth ' + usd(r.holdValue) + ', which is ' + usd(-start) + ' less than you started with.' : '';
+    showSolved();
     feedback.hidden = true;
     if (notify) onChange({ ...current }, passed);
-    return finding.textContent + (passed ? ' Solved.' : '');
+    return finding.textContent + (passed ? ' Both goals met.' : '');
   }
   let ready = false;
   // Break-even fees stay below 8.6% of the starting value across the price range.
@@ -92,6 +100,8 @@ export function createLiquidityApplication(input, saved, onChange) {
   return {
     element, figure: figure.figure,
     value: () => ({ ...current }),
+    // The question is answered: the message no longer points to it.
+    finish() { done = true; showSolved(); },
     showFeedback() {
       // It names the condition that failed and the control that changes it.
       const { state, copy } = challengeFeedback(input, current);

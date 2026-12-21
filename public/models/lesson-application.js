@@ -4,12 +4,12 @@ import { checkLiquidityChallenge } from './liquidity-challenge.js';
 // Missing revisions describe the original questions. Keep completed lessons,
 // but do not reuse an answer when the question it answered has changed.
 // Since 1.68.0 one question follows each figure. Lessons 1 to 6 ask a new or
-// reworded one in every variation. The challenge keeps its question, so a
-// saved answer and the reader's own example stay.
+// reworded one in every variation. The challenge's has asked what happens when
+// the price returns since 1.72.38. The example a reader built there stays.
 export function essentialQuestionRevisions(id, variant) {
   return {
     prediction: id === 'fee-break-even' ? 6 : ['pool-share', 'final-challenge'].includes(id) ? 3 : id === 'range-boundaries' && variant === 0 ? 1 : 2,
-    application: id === 'final-challenge' ? 2 : id === 'range-boundaries' ? 7 : ['loss-vs-profit', 'fee-break-even'].includes(id) ? 6 : 5,
+    application: id === 'final-challenge' ? 3 : id === 'range-boundaries' ? 7 : ['loss-vs-profit', 'fee-break-even'].includes(id) ? 6 : 5,
   };
 }
 
@@ -38,7 +38,7 @@ export function lessonApplication(id, outcome) {
       gap: gap >= .005 ? gap : runLesson(id, lessonSetup(id, variant), variant).result.breakEvenFees};
   }
   if (id === 'range-boundaries') return {kind: 'path-fees', state: outcome.result.state, expected: 'path'};
-  if (id === 'final-challenge') return {kind: 'construct-example', expected: 'relative-gap'};
+  if (id === 'final-challenge') return {kind: 'construct-example', expected: 'ahead'};
   throw new Error('Choose a supported application exercise.');
 }
 export function checkLessonUnderstanding(id, input, variant, answer, task) {

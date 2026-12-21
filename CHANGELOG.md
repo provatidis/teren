@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.38 · 2026-12-22
+
+The final challenge of the liquidity essentials, from the same review.
+
+- **Meeting both goals no longer reads as the end.** The message said “Solved.”, while the question that finishes the lesson sat 1,603 pixels further down on a phone. A reader who stopped there had 0 of 7 lessons done. It now says “Both goals met.”, ends “One question finishes the challenge.” and links to that question. Once the challenge is done, that sentence and the link are gone.
+- **The last question asks something the page has not said.** It asked what the fees had covered, and the message and the panel above it had both just answered that. It now asks where your claim finishes against holding when ETH climbs back to its starting price and your fees stay. The replies use your own example’s amounts while both goals are met.
+- **The question opens once both goals are met.** Asking for a first step used to open it earlier, when the example on the sliders could have no fees.
+- A finished challenge stays finished. An unfinished answer to the old question is cleared, and the example you built stays.
+
 ## 1.72.37 · 2026-12-22
 
 The smaller bugs from the same review.

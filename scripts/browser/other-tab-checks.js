@@ -61,10 +61,10 @@ export async function checkOtherTabOpening({ evaluate, navigate, click, fill, ba
     await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
     await navigate(base + 'learn.html#lesson=final-challenge'); await settle();
     await fill('liquidity-task-price', '1040'); await click('liquidity-task-match'); await settle();
-    await evaluate("document.querySelector('input[name=\"learn-application\"][value=\"relative-gap\"]').click()");
+    await evaluate("document.querySelector('input[name=\"learn-application\"][value=\"ahead\"]').click()");
     await click('learn-check'); await settle();
     const built = await evaluate(shown), draft = await stored(key, 'final-challenge'), saved = await evaluate(`localStorage.getItem(${JSON.stringify(key)})`);
-    assert.deepEqual(JSON.parse(built).slice(0, 4), ['1040', '194.45', 'relative-gap', false], 'The example is built, checked and shareable.');
+    assert.deepEqual(JSON.parse(built).slice(0, 4), ['1040', '194.45', 'ahead', false], 'The example is built, checked and shareable.');
     assert.match(JSON.parse(built)[4], /liquidity\.html#scenario=/);
     assert.equal(JSON.parse(draft).taskChecked, true);
     // A tab opened before that, on another lesson. It has never seen the example.

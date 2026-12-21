@@ -20,7 +20,7 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
     'range-boundaries': [null, 'path'], 'fee-tiers': [null, 'less'],
     'range-management': [null, 'far-ahead'], 'fees-over-time': [null, 'same'],
     'claim-tokens': [null, 'above'], 'period-vs-holding': [null, 'catches'],
-    'final-challenge': [null, 'relative-gap'],
+    'final-challenge': [null, 'ahead'],
   };
   const done = id => ({ 'range-boundaries': 'Lesson 6 done.', 'final-challenge': 'Challenge done.', 'fee-tiers': 'Lesson 2 done.', 'range-management': 'Lesson 3 done.',
     'fees-over-time': 'Lesson 1 done.', 'claim-tokens': 'Lesson 2 done.', 'period-vs-holding': 'Lesson 3 done.' })[id];
@@ -92,6 +92,12 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
           return box.left >= 0 && box.right <= innerWidth && !!document.getElementById(el.getAttribute('aria-labelledby'))?.textContent;
         })`);
         assert.equal(evidenceFits, true, route + ': question evidence fits and has an accessible heading');
+        if (id === 'final-challenge') {
+          // Its question opens once both goals are met, and stays when the reader starts again.
+          assert.equal(await evaluate("document.getElementById('learn-assessment').checkVisibility()"), false, route + ': the question waits for both goals');
+          await click('liquidity-task-example'); await click('liquidity-task-reset');
+          assert.equal(await evaluate("document.getElementById('learn-assessment').checkVisibility()"), true, route);
+        }
         if (nonvisual[id]) {
           for (const [group, value] of [['reason', nonvisual[id][0]], ['application', nonvisual[id][1]]]) {
             if (value) await evaluate(`document.querySelector('input[name="${prefix}-${group}"][value="${value}"]').click()`);
