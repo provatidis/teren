@@ -1,5 +1,7 @@
 // Hypothetical, sequential borrowing and reinvestment. USDC = $1.
 // All rounds happen at the starting price before the selected interest period.
+import { allowedNumbers } from './limits.js';
+
 export const LOOP_MODEL = 'borrowing-loop-v1';
 export const LOOP_DEFAULTS = Object.freeze({
   collateral: 5, start: 2000, rounds: 1, borrowPercent: 50, swapCost: 0.3,
@@ -16,7 +18,7 @@ export function validateLoop(input) {
   const errors = {};
   for (const [key, [min, max]] of Object.entries(LOOP_LIMITS)) {
     if (typeof input?.[key] !== 'number' || !Number.isFinite(input[key]) || input[key] < min || input[key] > max) {
-      errors[key] = 'Enter a number from ' + min.toLocaleString('en-US') + ' to ' + max.toLocaleString('en-US') + '.';
+      errors[key] = allowedNumbers([min, max]);
     }
   }
   if (!errors.rounds && !Number.isInteger(input.rounds)) errors.rounds = 'Choose a whole number of rounds from 0 to 5.';

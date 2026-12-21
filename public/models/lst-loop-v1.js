@@ -1,3 +1,4 @@
+import { allowedNumbers } from './limits.js';
 import { lstBalance as balance, finishLST } from './lst-accounting.js';
 
 // Hypothetical wstETH collateral / WETH debt. Quantities and costs use WETH.
@@ -23,7 +24,7 @@ export function validateLST(input) {
   const errors = {};
   for (const [key, [min, max]] of Object.entries(LST_LIMITS)) {
     if (typeof input?.[key] !== 'number' || !Number.isFinite(input[key]) || input[key] < min || input[key] > max) {
-      errors[key] = `Enter a number from ${min} to ${max}.`;
+      errors[key] = allowedNumbers([min, max]);
     }
   }
   if (!errors.rounds && !Number.isInteger(input.rounds)) errors.rounds = 'Choose a whole number of rounds from 0 to 8.';

@@ -16,7 +16,7 @@ Try [a deposit earning 8.90%](https://teren.sh/yield.html#yield=pendle-split-v1&
 
 In the [early-sale comparison](https://teren.sh/yield.html#early-exit), choose a sale day and an implied APY. Keep the day fixed and try a higher rate. PT sells for less, and YT’s claim on the remaining interest sells for more. Look at the interest the YT seller already earned. Changing the price of the remaining claim leaves that interest intact. Compare both buyers with the value of the unsplit deposit on the sale day.
 
-Valid edits are kept in this browser and appear under **Continue experimenting** on Home. Use **Copy setup link** to share the selected comparison and its assumptions. Earlier links still open at maturity. **Reset example** restores the 90-day case. See [the model](models.md#split-the-yield) for the yield fee, benchmark and full-redemption assumption.
+Valid edits are kept in this browser and appear under **Continue experimenting** on Home. The early-sale day and rate are kept too while you look at holding to maturity. Use **Copy setup link** to share the selected comparison and its assumptions. Earlier links still open at maturity. **Reset example** restores the 90-day case. See [the model](models.md#split-the-yield) for the yield fee, benchmark and full-redemption assumption.
 
 ## A month of sDAI on Pendle
 

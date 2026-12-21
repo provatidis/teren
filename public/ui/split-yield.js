@@ -80,12 +80,13 @@ export function initSplitYield() {
     $('split-mode-maturity').setAttribute('aria-pressed', String(!selling));
     $('split-exit-controls').hidden = !selling;
   }
-  function fill(input, exit = null) {
+  // sale: the early-sale day and rate to start from while the maturity view is open.
+  function fill(input, exit = null, sale = null) {
     for (const [key, id] of Object.entries(fields)) $(id).value = input[key];
     slider.max = input.days;
     slider.value = input.switchDay;
     switchFraction = input.switchDay / input.days;
-    const setup = exit ?? defaultYieldExit(input.days);
+    const setup = exit ?? sale ?? defaultYieldExit(input.days);
     exitDay.max = input.days;
     exitDay.value = setup.exitDay;
     exitApy.value = setup.exitApy;
@@ -141,7 +142,7 @@ export function initSplitYield() {
       history.replaceState(null, '', shareable);
     }
     if (example) return;
-    const saved = saveSplitDraft(shareable);
+    const saved = saveSplitDraft(shareable, undefined, { exitDay: exitDay.valueAsNumber, exitApy: readNumber(exitApy) });
     saveExperimentLocation(SPLIT_MODEL, shareable);
     notice(saved ? '' : 'This browser could not save your changes. Copy the setup link to keep them.');
   }
@@ -150,15 +151,17 @@ export function initSplitYield() {
   function restore() {
     const draft = readSplitDraft();
     let inputs = draft.inputs || SPLIT_DEFAULTS;
-    let exit = draft.exit ?? null;
+    let exit = draft.exit ?? null, sale = draft.sale ?? null;
     let jumpToExit = location.hash === '#early-exit';
-    if (jumpToExit) exit ??= defaultYieldExit(inputs.days);
+    if (jumpToExit) exit ??= sale ?? defaultYieldExit(inputs.days);
     let message = draft.status === 'invalid' ? 'Your previous setup could not be read. Showing the original example.'
       : draft.status === 'unavailable' ? 'Local saving is unavailable. You can explore and copy a setup link.' : '';
     let shared = null;
     try {
       shared = readSplitSetup(location.hash);
       if (shared) {
+        // Home's link and a reload name the reader's own setup, so its early sale comes back with it.
+        if (example || !draft.inputs || splitHash(shared.inputs) !== splitHash(draft.inputs)) sale = null;
         inputs = shared.inputs;
         exit = shared.exit;
         jumpToExit = Boolean(exit);
@@ -168,7 +171,7 @@ export function initSplitYield() {
     } catch {
       message = 'This yield setup link could not be read. Showing ' + (draft.inputs ? 'your last saved setup.' : 'the original example.');
     }
-    fill(inputs, exit);
+    fill(inputs, exit, sale);
     copyRequest++;
     $('split-link-label').hidden = true;
     setText('split-action-status', '');

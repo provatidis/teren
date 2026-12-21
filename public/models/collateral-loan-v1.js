@@ -1,5 +1,6 @@
 // A teaching model, not Aave's indexed on-chain interest accounting.
 // Both rates use constant, simple APR over a 365-day year. USDC is fixed at $1.
+import { allowedNumbers } from './limits.js';
 import { finishLoan } from './loan-accounting.js';
 export const LOAN_MODEL = 'collateral-loan-v1';
 export const LOAN_DEFAULTS = Object.freeze({
@@ -18,7 +19,7 @@ export function validateLoan(input) {
   const errors = {};
   for (const [key, [min, max]] of Object.entries(LOAN_LIMITS)) {
     if (typeof input?.[key] !== 'number' || !Number.isFinite(input[key]) || input[key] < min || input[key] > max) {
-      errors[key] = 'Enter a number from ' + min.toLocaleString('en-US') + ' to ' + max.toLocaleString('en-US') + '.';
+      errors[key] = allowedNumbers([min, max]);
     }
   }
   if (typeof input?.collateralEnabled !== 'boolean') errors.collateralEnabled = 'Choose whether the supply backs this loan.';
