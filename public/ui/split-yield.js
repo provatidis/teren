@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { DEPOSIT, SPLIT_DEFAULTS, SPLIT_MODEL, splitDeposit, splitInputErrors } from '../models/split-yield-v1.js';
 import { readSplitDraft, readSplitSetup, saveSplitDraft, splitHash } from '../data/split-yield-state.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
@@ -94,9 +95,9 @@ export function initSplitYield() {
   }
   function render({ edited = false } = {}) {
     const input = {};
-    for (const [key, id] of Object.entries(fields)) input[key] = $(id).valueAsNumber;
+    for (const [key, id] of Object.entries(fields)) input[key] = readNumber($(id));
     input.switchDay = slider.valueAsNumber;
-    const exit = selling ? { exitDay: exitDay.valueAsNumber, exitApy: exitApy.valueAsNumber } : null;
+    const exit = selling ? { exitDay: exitDay.valueAsNumber, exitApy: readNumber(exitApy) } : null;
     const errors = splitInputErrors(input);
     const marketInvalid = Object.keys(errors).some(key => key !== 'budget');
     for (const [key, id] of Object.entries(fields)) {
@@ -188,11 +189,11 @@ export function initSplitYield() {
     } else if (jumpToExit) landOnLessonPlace($('comparison'), $('comparison-title'));
   }
   for (const id of Object.values(fields)) $(id).addEventListener('input', () => {
-    if (id === 'split-days' && $(id).validity.valid && Number.isInteger($(id).valueAsNumber)) {
-      slider.max = $(id).value;
-      slider.value = Math.round($(id).valueAsNumber * switchFraction);
-      exitDay.max = $(id).value;
-      exitDay.value = Math.round($(id).valueAsNumber * exitFraction);
+    const days = readNumber($('split-days'));
+    if (id === 'split-days' && !splitInputErrors({ ...SPLIT_DEFAULTS, days }).days) {
+      slider.max = exitDay.max = days;
+      slider.value = Math.round(days * switchFraction);
+      exitDay.value = Math.round(days * exitFraction);
     }
     render({ edited: true });
   });

@@ -1,3 +1,5 @@
+import { LIMITS } from '../models/cp50-v2.js';
+import { readNumber } from './number-field.js';
 import { formatTokenQuantity as fmt, usd } from './format.js';
 
 const numericKeys = {
@@ -25,8 +27,8 @@ export function initEconomics(prefix) {
     cash.hidden = useAPR; apr.hidden = !useAPR;
     $('fee-days').required = useAPR;
     // A hidden, inactive draft must not trap the user behind an invisible error.
-    const inactive = $(useAPR ? 'fees' : 'fee-apr');
-    if (!inactive.validity.valid) inactive.value = '0';
+    const inactive = $(useAPR ? 'fees' : 'fee-apr'), amount = inactive.value.trim() ? readNumber(inactive) : 0;
+    if (!(amount >= 0 && amount <= LIMITS[useAPR ? 'fees' : 'feeAPR'].max)) inactive.value = '0';
   }
   mode.addEventListener('change', sync);
   const element = $('economics');

@@ -72,10 +72,10 @@
           <details id="split-settings" class="yield-details">
             <summary>Edit entry price, term and rates</summary>
             <div class="yield-fields">
-              <label for="split-price">Price per YT (USDC)<input id="split-price" type="number" min="0.0001" max="0.9999" step="any" value="0.02" aria-describedby="split-price-error"><small id="split-price-error" hidden></small></label>
-              <label for="split-days">Days until maturity<input id="split-days" type="number" min="1" max="730" step="1" value="90" aria-describedby="split-days-error"><small id="split-days-error" hidden></small></label>
-              <label for="split-first">Starting APY (%)<input id="split-first" type="number" min="0" max="100" step="any" value="5" aria-describedby="split-first-error"><small id="split-first-error" hidden></small></label>
-              <label for="split-second">Later APY (%)<input id="split-second" type="number" min="0" max="100" step="any" value="15" aria-describedby="split-second-error"><small id="split-second-error" hidden></small></label>
+              <label for="split-price">Price per YT (USDC)<input id="split-price" type="text" inputmode="decimal" data-number autocomplete="off" value="0.02" aria-describedby="split-price-error"><small id="split-price-error" hidden></small></label>
+              <label for="split-days">Days until maturity<input id="split-days" type="text" inputmode="decimal" data-number autocomplete="off" value="90" aria-describedby="split-days-error"><small id="split-days-error" hidden></small></label>
+              <label for="split-first">Starting APY (%)<input id="split-first" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="split-first-error"><small id="split-first-error" hidden></small></label>
+              <label for="split-second">Later APY (%)<input id="split-second" type="text" inputmode="decimal" data-number autocomplete="off" value="15" aria-describedby="split-second-error"><small id="split-second-error" hidden></small></label>
             </div>
           </details>
         </section>
@@ -115,7 +115,7 @@
           <div><h2 id="comparison-title" tabindex="-1">Compare the same budget</h2>
             <p>Start with the same amount in PT, YT or the yield-bearing asset. When do you cash out?</p>
           </div>
-          <label for="split-budget">Budget per strategy (USDC)<input id="split-budget" type="number" min="1" max="10000000" step="any" value="1000" aria-describedby="split-budget-error"><small id="split-budget-error" hidden></small></label>
+          <label for="split-budget">Budget per strategy (USDC)<input id="split-budget" type="text" inputmode="decimal" data-number autocomplete="off" value="1000" aria-describedby="split-budget-error"><small id="split-budget-error" hidden></small></label>
         </div>
         <div class="yield-stages yield-modes" role="group" aria-label="When to compare strategies">
           <button type="button" id="split-mode-maturity" aria-pressed="true">Hold to maturity</button>
@@ -130,7 +130,7 @@
           <div>
             <label for="split-exit-apy">Market’s implied APY at exit (%)</label>
             <div class="exit-rate-row">
-              <input id="split-exit-apy" type="number" min="0" step="any" value="10" aria-describedby="exit-rate-help split-exit-apy-error">
+              <input id="split-exit-apy" type="text" inputmode="decimal" data-number autocomplete="off" value="10" aria-describedby="exit-rate-help split-exit-apy-error">
               <button type="button" class="yield-text-button" data-exit-rate="5">Try 5%</button>
               <button type="button" class="yield-text-button" data-exit-rate="15">Try 15%</button>
             </div>

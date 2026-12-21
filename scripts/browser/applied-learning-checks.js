@@ -58,7 +58,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     for (const gone of ['applied-reasons', 'applied-reason-evidence', 'applied-collection-evidence', 'applied-price-evidence', 'applied-application-evidence', 'applied-pitfall', 'applied-takeaway',
       'applied-explanation', 'applied-comparison', 'applied-milestones', 'applied-interval', 'applied-explore', 'applied-inspect', 'applied-cost-example', 'applied-restart'])
       assert.equal(await evaluate(`document.getElementById('${gone}')`), null, gone);
-    assert.equal(await evaluate("document.querySelectorAll('#learn-applied input[type=number], #learn-applied .applied-primer').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('#learn-applied input[data-number], #learn-applied .applied-primer').length"), 0);
     assert.equal(await evaluate("document.querySelectorAll('#applied-assessment-form fieldset').length"), 1);
     assert.doesNotMatch(await evaluate("document.getElementById('learn-applied').textContent"), /01 · PREDICT|02 · OBSERVE|03 · CHECK|exercise|checkpoint|principal|Record validated/i);
 

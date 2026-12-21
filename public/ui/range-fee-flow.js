@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { calculateFeeFlow, DEFAULT_FEE_FLOW, MAX_FEE_BATCHES, validateFeeFlow } from '../models/range-fee-flow-v2.js';
 import { compactUSD, fmt, formatTokenQuantity, signedUSD, usd } from '../lib/format.js';
 
@@ -18,7 +19,7 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
   const quoteRefs = [], outcomeRefs = [];
   function nextInputs() {
     return { ...Object.fromEntries(Object.entries(fields).map(([key, id]) =>
-      [key, $(id).value.trim() ? Number($(id).value) : NaN])),
+      [key, readNumber($(id))])),
       competitorWidth: $('fee-flow-full-range').checked ? null : Number($('fee-flow-other-width').value) };
   }
   function getState() {

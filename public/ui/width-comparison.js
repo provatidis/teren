@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { calculateWidthComparison, centeredBounds, DEFAULT_WIDTHS, WIDTH_LIMITS, WIDTH_MODEL, widthPriceDomain } from '../models/range-width.js';
 import { isWidthHash } from '../lib/width-links.js';
 import { widthFlowHash, widthFlowFromHash } from '../lib/width-flow-links.js';
@@ -27,7 +28,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
     for (const [key, id] of Object.entries(fields)) $(id).value = input[key];
   }
   function read() {
-    return Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, $(id).value.trim() ? Number($(id).value) : NaN]));
+    return Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, readNumber($(id))]));
   }
   function validateFields(input) {
     const invalidFields = [];

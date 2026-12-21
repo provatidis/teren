@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation } from '../models/single-liquidation-v1.js';
 import { loopLiquidation } from '../models/loop-risk.js';
 import { healthLabel } from '../lib/lending-presentation.js';
@@ -10,7 +11,7 @@ export function initLoopLiquidation(onChange) {
   let wasEligible = false;
 
   function read() {
-    return Object.fromEntries(keys.map(key => [key, $(key).value.trim() === '' ? NaN : Number($(key).value)]));
+    return Object.fromEntries(keys.map(key => [key, readNumber($(key))]));
   }
   function write(assumptions = LIQUIDATION_DEFAULTS) {
     for (const key of keys) $(key).value = assumptions[key];

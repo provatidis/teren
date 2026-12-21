@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { LST_MODEL, LST_DEFAULTS, LST_KEYS, validateLST, calculateLST, upgradeLST, targetExposureLimit } from '../models/lst-loop-v2.js';
 import { LST_VIEWS, lstHash, readLSTHash } from '../lib/lst-links.js';
 import { readLSTDraft, saveLSTDraft } from '../data/lst-state.js';
@@ -41,8 +42,7 @@ export function initLSTLoops({ arrival } = {}) {
     comparisonError = null;
     comparison = null;
     if (toggle.checked) {
-      const raw = $('lst-reference-target').value.trim();
-      try { comparison = validateLSTComparison(input, { targetExposure: raw === '' ? NaN : Number(raw) }); }
+      try { comparison = validateLSTComparison(input, { targetExposure: readNumber($('lst-reference-target')) }); }
       catch (error) { comparisonError = error.message; }
     }
     $('lst-reference-target').setAttribute('aria-invalid', String(!!comparisonError));
@@ -94,7 +94,7 @@ export function initLSTLoops({ arrival } = {}) {
   function read() {
     return Object.fromEntries(LST_KEYS.map(key => {
       const field = inputField(key);
-      return [key, field.type === 'checkbox' ? field.checked : ['oracleMode', 'buildMode', 'exitMode'].includes(key) ? field.value : field.value.trim() === '' ? NaN : Number(field.value)];
+      return [key, field.type === 'checkbox' ? field.checked : ['oracleMode', 'buildMode', 'exitMode'].includes(key) ? field.value : readNumber(field)];
     }));
   }
   function pairs(id, entries) {
@@ -312,8 +312,8 @@ export function initLSTLoops({ arrival } = {}) {
       const inactive = $('lst-buildMode').value === 'rounds'
         ? [['targetExposure', 1, 50], ['buildFlashFee', 0, 5]] : [['rounds', 0, 8], ['borrowPercent', 1, 95]];
       for (const [name, min, max] of inactive) {
-        const field = $('lst-' + name), value = Number(field.value);
-        if (!field.value.trim() || !Number.isFinite(value) || value < min || value > max || name === 'rounds' && !Number.isInteger(value)) field.value = LST_DEFAULTS[name];
+        const field = $('lst-' + name), value = readNumber(field);
+        if (!Number.isFinite(value) || value < min || value > max || name === 'rounds' && !Number.isInteger(value)) field.value = LST_DEFAULTS[name];
       }
     }
     render(true, key === 'buildMode');

@@ -61,7 +61,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"),beforeReading,'Reading cannot mark exercises complete or change their answers.');
     if(id==='fee-break-even') assert.match(await text('learn-worked-steps'),/428.93[\s\S]*328.93/);
     if(id==='range-boundaries') assert.match(await text('learn-worked-steps'),/5,116.06/);
-    assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form input[type=number]').length"),0);
+    assert.equal(await evaluate("document.querySelectorAll('#learn-assessment-form input[data-number]').length"),0);
     assert.deepEqual(await evaluate("[document.querySelectorAll('#learn-assessment-form fieldset').length, document.querySelectorAll('input[name=learn-reason]').length, document.getElementById('learn-hint-text').textContent.length > 20]"), [1, 0, true], id + ': one question, with its hint');
     await choose('learn-application', application);
     if (id === 'swap-impact') {

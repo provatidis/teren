@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+
+// What the reader types is what the lab uses, and what they set up is still there when
+// they come back. Fields are typed key by key: setting a value from a script skips the
+// browser's own reading of the text, which is where "3,000" used to become 3.
+const LOCAL_KEYS = ['teren-lending-draft-v1', 'teren-loop-draft-v1', 'teren-liquidity-draft-v1', 'teren-experiment-location-v1', 'degenerator-experiments-v1', 'defi-sandbox-v1'];
+
+export async function checkOwnSetups({ evaluate, click, fill, text, navigate: open, reload, base, call, nextEvent }) {
+  const navigate = url => open(url, { revisit: true });
+  await navigate(base);
+  const before = await evaluate(`${JSON.stringify(LOCAL_KEYS)}.map(key => [key, localStorage.getItem(key)])`);
+  const clear = async page => {
+    await navigate(base + page);
+    await evaluate(`${JSON.stringify(LOCAL_KEYS)}.forEach(key => localStorage.removeItem(key)); sessionStorage.clear()`);
+    await navigate(base + page);
+  };
+  const value = id => evaluate(`document.getElementById('${id}').value`);
+  const key = async (name, props = {}) => { for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key: name, ...(type === 'keyDown' ? props : {}) }); };
+  const openField = id => evaluate(`(() => { const field = document.getElementById('${id}'); for (let node = field; node; node = node.parentElement) if (node.tagName === 'DETAILS') node.open = true; field.focus(); field.select(); return document.activeElement === field; })()`);
+  // Type as a reader does, then leave the field.
+  const type = async (id, characters, { leave = true } = {}) => {
+    assert.equal(await openField(id), true, id + ' takes the focus');
+    await key('Backspace', { windowsVirtualKeyCode: 8 });
+    for (const character of characters) await key(character, { text: character });
+    if (leave) await key('Tab', { windowsVirtualKeyCode: 9 });
+  };
+  const follow = async selector => { const loaded = nextEvent('Page.loadEventFired'); await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`); await loaded; };
+  const homeLink = async () => { await navigate(base); return evaluate("document.getElementById('home-experiment').hidden ? null : document.getElementById('home-experiment').getAttribute('href')"); };
+
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  try {
+    // 1. Both ways of writing a number, in a field of every lab.
+    await clear('liquidity.html#experiment');
+    for (const [typed, shown, holding] of [['3,000', '3000', '$6,250.00'], ['3000.5', '3000.5', '$6,250.63'], ['3000,5', '3000.5', '$6,250.63'], ['1.234,5', '1234.5', '$4,043.13'], ['1,234.5', '1234.5', '$4,043.13']]) {
+      await type('scenario-future', typed);
+      assert.deepEqual([await value('scenario-future'), await text('scenario-hold-value')], [shown, holding], 'A price typed as ' + typed);
+    }
+    // While the reader is still typing, the text stays as typed and the result already uses it.
+    await type('scenario-future', '3,000', { leave: false });
+    assert.deepEqual([await value('scenario-future'), await text('scenario-hold-value')], ['3,000', '$6,250.00']);
+    await type('scenario-future', 'abc');
+    assert.deepEqual([await value('scenario-future'), await text('scenario-future-error')], ['abc', 'Enter a valid number.'], 'Text that is no number stays, with its message.');
+    await clear('liquidity.html#range-lab');
+    await type('cl-future', '2,150'); assert.deepEqual([await value('cl-future'), await text('cl-explorer-value')], ['2150', '$2,150.00']);
+    await clear('liquidity.html#compare-widths');
+    await type('width-price', '2,150'); assert.equal(await value('width-price'), '2150'); assert.equal(await value('width-a'), '20');
+    await clear('liquidity.html#swap-sandbox');
+    await type('swap-amount', '1,5'); assert.deepEqual([await value('swap-amount'), await text('average-price')], ['1.5', '$1,964.62 per ETH']);
+    await clear('lending.html#experiment');
+    await type('loan-borrow', '4,000'); assert.deepEqual([await value('loan-borrow'), await text('loan-setup-caption')], ['4000', '5 ETH supplied · 4,000 USDC borrowed']);
+    await type('loan-supplyAPR', '2,5'); assert.equal(await value('loan-supplyAPR'), '2.5');
+    await clear('lending.html#loops');
+    await type('loop-future', '1,800'); assert.equal(await value('loop-future'), '1800'); assert.match(await text('loop-outcome'), /\$1,800\.00\/ETH/);
+    await clear('lending.html#lst-loops');
+    await type('lst-swapCost', '0,2'); assert.equal(await value('lst-swapCost'), '0.2'); assert.match(await evaluate('location.hash'), /swapCost=0\.2(&|$)/);
+    await clear('yield.html');
+    await type('split-budget', '2,500'); assert.equal(await value('split-budget'), '2500'); assert.match(await evaluate("localStorage.getItem('teren-experiment-location-v1')"), /budget=2500\b/);
+    await type('split-first', '4,5'); assert.equal(await value('split-first'), '4.5');
+    // No lab goes back to a field the browser reads by its own region.
+    for (const page of ['liquidity.html', 'lending.html', 'yield.html', 'learn.html', 'yield-learn.html', 'yield-inspect.html']) {
+      await navigate(base + page);
+      assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[type=number]'), input => input.id)"), [], page);
+    }
+    console.log('PASS: amounts typed with a comma or a point are read as the pages print them in every lab, and the field shows what was understood');
+
+    // 2. Edits outlive the link the setup was opened by.
+    await clear('lending.html#experiment');
+    await fill('loan-borrow', '3000');
+    await navigate(base); await follow('#home-experiment');
+    assert.equal(await value('loan-borrow'), '3000');
+    await fill('loan-borrow', '4000');
+    await evaluate("document.getElementById('lending-nav-learn').click()"); await evaluate("new Promise(resolve => { addEventListener('hashchange', () => requestAnimationFrame(resolve), { once: true }); history.back(); })");
+    assert.equal(await value('loan-borrow'), '4000', 'Back from Learn keeps the edited loan.');
+    await reload(); assert.equal(await value('loan-borrow'), '4000', 'A reload keeps the edited loan.');
+    await click('loan-reset'); await reload(); assert.equal(await value('loan-borrow'), '5000', 'A reset holds after a reload.');
+    // Opening a link without editing leaves the address as it was sent.
+    const link = 'lending.html#loan=collateral-loan-v1&collateral=5&start=2000&borrow=3300&future=2000&days=0&supplyAPR=2&borrowAPR=5&maxLTV=75&threshold=80&budget=500&collateralEnabled=true';
+    await navigate(base + link);
+    assert.deepEqual([await value('loan-borrow'), await evaluate('location.hash')], ['3300', link.slice(link.indexOf('#'))]);
+    await clear('lending.html#loops');
+    await fill('loop-days', '21'); await navigate(base); await follow('#home-experiment');
+    assert.equal(await value('loop-days'), '21');
+    await fill('loop-days', '40'); await reload(); assert.equal(await value('loop-days'), '40', 'A reload keeps the edited loop.');
+    await click('loop-reset'); await reload(); assert.equal(await value('loop-days'), '0');
+    const full = 'liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=100';
+    await clear('liquidity.html#experiment'); await navigate(base + full);
+    assert.equal(await evaluate('location.hash'), full.slice(full.indexOf('#')));
+    await fill('scenario-future', '3100'); await reload(); assert.equal(await value('scenario-future'), '3100', 'A reload keeps the edited full-range setup.');
+    await navigate(base + 'liquidity.html#scenario=cl-range-v1&investment=5000&start=2000&future=2100&fees=0&lower=1800&upper=2200&fullfees=0');
+    await fill('cl-future', '1950'); await reload(); assert.equal(await value('cl-future'), '1950', 'A reload keeps the edited range.');
+    console.log('PASS: an edited setup opened from Home, a saved link or a shared link survives a reload, Back and a reset');
+
+    // 3. The liquidity labs keep the reader's setup, and only an edit replaces it.
+    await clear('liquidity.html#experiment');
+    await fill('scenario-investment', '12345'); await fill('scenario-future', '2600');
+    await navigate(base + 'liquidity.html');
+    assert.deepEqual([await value('scenario-investment'), await value('scenario-future')], ['12345', '2600'], 'A later visit opens with the last setup.');
+    const kept = await homeLink();
+    assert.match(kept, /investment=12345&start=2000&future=2600/);
+    await navigate(base + 'liquidity.html'); await evaluate("document.querySelector('#scenario-cost-details > summary').click()");
+    assert.equal(await homeLink(), kept, 'Looking around the lab leaves Home’s link alone.');
+    await navigate(base + full); await evaluate("document.querySelector('#scenario-cost-details > summary').click()");
+    await navigate(base + 'liquidity.html');
+    assert.equal(await value('scenario-investment'), '12345', 'Looking at someone’s link does not replace the reader’s setup.');
+    // Both labs are kept, and Home’s link brings back both.
+    await click('lab-range-tab'); await fill('cl-investment', '7777');
+    await click('lab-full-tab'); await fill('scenario-investment', '8888');
+    await navigate(base); await follow('#home-experiment');
+    assert.deepEqual([await value('scenario-investment'), await value('cl-investment')], ['8888', '7777']);
+    // A lesson’s example is the lesson’s: moving it leaves the reader’s setup and Home’s link.
+    const own = await homeLink();
+    await navigate(base + 'liquidity.html?from=lesson-5' + full.slice(full.indexOf('#')));
+    await fill('scenario-future', '3500');
+    assert.equal(await text('scenario-storage'), 'Lesson setup. Copy a link or save a named experiment to keep your changes.');
+    assert.equal(await homeLink(), own);
+    await navigate(base + 'liquidity.html'); assert.equal(await value('scenario-investment'), '8888');
+    assert.equal(await text('scenario-storage'), 'Working setup kept in this browser. Copy a link to keep or share it.');
+    await click('scenario-reset'); await click('lab-range-tab'); await click('cl-reset');
+    await navigate(base + 'liquidity.html'); assert.deepEqual([await value('scenario-investment'), await value('cl-investment')], ['5000', '5000'], 'A reset is kept too.');
+    console.log('PASS: both liquidity labs reopen with the reader’s last setup; opening sections, shared links and lesson examples leave it and Home’s link alone');
+
+    // 4. The balance on screen can be spent.
+    await clear('liquidity.html#swap-sandbox');
+    await click('swap-button'); await click('reverse');
+    assert.equal(await text('input-balance'), 'Balance: 21,974.32');
+    await type('swap-amount', '21974.32');
+    assert.deepEqual([await text('swap-error').then(message => /Not enough/.test(message)), await evaluate("document.getElementById('swap-button').disabled")], [false, false]);
+    await click('swap-button');
+    assert.match(await text('swap-done'), /^Swap complete: 21,974\.32 USDC → /);
+    assert.equal(await text('input-balance'), 'Balance: 0.00');
+    await clear('liquidity.html#swap-sandbox'); await fill('swap-amount', '10.0001');
+    assert.equal(await text('swap-error').then(message => /Not enough/.test(message)), true, 'An amount above the balance shown is still refused.');
+    await evaluate("localStorage.removeItem('defi-sandbox-v1')");
+    console.log('PASS: the sandbox accepts the balance it shows as the whole balance, and nothing above it');
+
+    // 5. The loan’s price scale holds still under the finger.
+    await clear('lending.html#experiment');
+    await fill('loan-future', '10000');
+    const grip = await evaluate("(async () => { const slider = document.getElementById('loan-slider'); slider.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); const box = slider.getBoundingClientRect(); const inset = parseFloat(getComputedStyle(slider).paddingRight) + parseFloat(getComputedStyle(slider).borderRightWidth) + 8; return { x: box.right - inset, y: box.top + box.height / 2, track: box.width - 2 * inset, max: slider.max }; })()");
+    await call('Input.dispatchMouseEvent', { type: 'mousePressed', x: grip.x, y: grip.y, button: 'left', clickCount: 1 });
+    const seen = [];
+    for (let step = 1; step <= 10; step++) {
+      await call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: grip.x - grip.track * .025 * step, y: grip.y, button: 'left', buttons: 1 });
+      seen.push(await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve([Number(document.getElementById('loan-slider').max), Number(document.getElementById('loan-future').value)]))))"));
+    }
+    await call('Input.dispatchMouseEvent', { type: 'mouseReleased', x: grip.x - grip.track * .25, y: grip.y, button: 'left' });
+    assert.deepEqual([...new Set(seen.map(([max]) => max))], [Number(grip.max)], 'The scale does not move during a drag.');
+    const last = seen.at(-1)[1];
+    assert.ok(Math.abs(last - 7625) < 120, 'A quarter of the track from $10,000 on a $500 to $10,000 scale is about $7,625, not $' + last + '.');
+    assert.equal(last, Math.round(last), 'A drag picks a whole-dollar price.');
+    console.log('PASS: the loan’s price slider keeps its scale while it is dragged');
+  } finally {
+    await evaluate(`${JSON.stringify(before)}.forEach(([key, item]) => item === null ? localStorage.removeItem(key) : localStorage.setItem(key, item)); sessionStorage.clear()`);
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  }
+}

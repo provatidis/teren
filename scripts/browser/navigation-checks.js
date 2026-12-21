@@ -37,10 +37,11 @@ export async function checkNavigation({evaluate,click,fill,navigate,base,nextEve
  assert.equal(await evaluate("sessionStorage.getItem('degenerator-learn-return-v1')"),null,'A restored handoff is consumed.');
  // Shared scenario inputs remain authoritative even with a pending Learn draft.
  const learnedAgain=nextEvent('Page.loadEventFired');await evaluate("document.querySelector('.site-nav a[href=\"learn.html\"]').click()");await learnedAgain;
- await navigate(base + 'liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=3333&fees=9');
+ await navigate(base + 'liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=3333&fees=9',{revisit:true});
  assert.equal(await evaluate("document.getElementById('scenario-future').value"),'3333');assert.equal(await evaluate("document.getElementById('scenario-fees').value"),'9');
- assert.ok(await evaluate("sessionStorage.getItem('degenerator-learn-return-v1')"));
- await navigate(base + 'liquidity.html#experiment');assert.equal(await evaluate("document.getElementById('cl-future').value"),'2400');
+ // The other lab comes back beside the shared scenario, and the handoff is used up.
+ assert.equal(await evaluate("document.getElementById('cl-future').value"),'2400');assert.equal(await evaluate("sessionStorage.getItem('degenerator-learn-return-v1')"),null);
+ await navigate(base + 'liquidity.html#experiment',{revisit:true});assert.equal(await evaluate("document.getElementById('cl-future').value"),'2400');
  // Native history changes the workspace without dropping the primary navigation.
  await click('nav-inspect');await click('nav-experiment');await settle(evaluate);
  assert.equal(await evaluate('location.hash'),'#experiment');assert.equal(await evaluate("document.getElementById('cl-future').value"),'2400');

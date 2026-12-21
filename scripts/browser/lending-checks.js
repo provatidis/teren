@@ -115,7 +115,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   for (const [index, [id, prediction, wrong, application, outcome]] of cases.entries()) {
     await navigate(base + 'lending.html#lesson=' + id);
     assert.equal(await evaluate("document.getElementById('lending-experiment').hidden"), true);
-    assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[type=number]').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[data-number]').length"), 0);
     await choose('prediction', prediction); await click('lend-reveal');
     assert.match(await text('lend-prediction-feedback'), /^The result differs from your prediction\./);
     // The outcome is told once, in words, above the question. No hidden figures repeat it.

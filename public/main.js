@@ -18,9 +18,11 @@ import { initFullRangeLab } from './ui/full-range.js';
 import { initRangeLab } from './ui/range.js';
 import { initPoolSnapshots } from './ui/pools.js';
 import { initSavedExperiments } from './ui/saved-experiments.js';
+import { initNumberFields } from './lib/number-field.js';
 
 // Compose controllers explicitly. Data adapters and calculation models never initialize UI.
 const arrival = initLessonArrival();
+initNumberFields();
 const pageAccess = initPageAccess();
 initMotion();
 const workspaces = initWorkspaces();

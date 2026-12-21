@@ -1,5 +1,15 @@
 # Release history
 
+## 1.72.36 · 2026-12-21
+
+Five bugs in the labs, from a review of the live 1.72.35. Each misread or lost something the reader had typed.
+
+- **“3,000” is three thousand everywhere.** The labs used the browser’s own number fields, which read by the device’s region. On a computer set to Greece, a future ETH price typed as 3,000 was $3 and a 4,000 USDC loan was 4 USDC, with no message, while the page beside it printed amounts with commas. All 84 fields now read a comma or a point, 3,000 or 0,5, and show the number they understood when you leave them. Phones offer a number pad for them, except for the staking yield, which can be negative.
+- **Edits outlive the link a setup was opened by.** After “Continue experimenting”, a saved experiment or a shared link, a reload or Back put the old setup over the edited one, under a line that said the setup was kept. In the single loan and the borrowing loop the old setup was saved over the edit too. The address now follows each edit, as it already did in the wstETH, width and yield labs.
+- **The full-range and range labs keep your last setup in this browser**, as 1.72.28 said they did. They opened with the defaults on a later visit, and opening a section such as “LP costs” then replaced Home’s link with those defaults. Only a change is kept now: looking around, a shared link and a lesson’s example leave your setup and Home’s link alone. “Continue experimenting” brings back both labs, where it used to reset the one it did not name. Each lab says so in the words the loan lab uses.
+- **The swap sandbox accepts the balance it shows.** After one swap it showed 21,974.32 USDC, held a fraction of a cent less, and refused that amount as “Not enough virtual funds.” An amount that reads the same as the balance now spends all of it.
+- **The loan’s price slider keeps its scale while you drag it.** With $10,000 typed as the later price, the scale shrank under the finger, and a drag over a quarter of the slider ended at $3,728. The same drag now ends at $7,897. Dragging picks whole-dollar prices at this scale, as in the range lab.
+
 ## 1.72.35 · 2026-12-21
 
 - The **wstETH loops** lab heading and browser title now match the lab tab. The optional **wstETH discounts** chapter uses the same name as its entry in the lesson list.

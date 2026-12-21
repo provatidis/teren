@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
 import { isLendingLessonExample, lendingPrompt } from '../lib/lending-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
@@ -11,6 +12,7 @@ import { loopHash, readLoopHash } from '../lib/loop-links.js';
 import { healthLabel, loanStatus, boundaryDistance } from '../lib/lending-presentation.js';
 import { loopTokens, loopMoney, loopComparison, loopUnwindLabels, loopRoundLabel } from '../lib/loop-presentation.js';
 import { fmt, compactUSD, formatTokenQuantity } from '../lib/format.js';
+import { followSetup } from '../lib/setup-address.js';
 
 const money = loopMoney;
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
@@ -34,8 +36,8 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   function write(input) { for (const key of keys) $('loop-' + key).value = input[key]; }
   function read() {
     return Object.fromEntries(keys.map(key => {
-      const value = $('loop-' + key).value;
-      return [key, key === 'interestMode' ? value : value.trim() === '' ? NaN : Number(value)];
+      const field = $('loop-' + key);
+      return [key, key === 'interestMode' ? field.value : readNumber(field)];
     }));
   }
   function facts(entries, className = 'loop-step-facts') {
@@ -181,7 +183,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       return item;
     }));
   }
-  function render(save = false) {
+  function render(save = false, { opened = false } = {}) {
     revision++;
     $('loop-save-status').textContent = '';
     $('loop-share-url').hidden = true;
@@ -280,10 +282,9 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     refreshFlows();
     if (!save || invalidReference || !event.valid) return;
     const hash = loopHash(input, comparisonRounds, comparisonBorrowPercent, event.assumptions);
-    if (isLendingLessonExample()) {
-      history.replaceState(history.state, '', hash);
-      return;
-    }
+    const lessonExample = isLendingLessonExample();
+    if (!opened && (lessonExample || readLoopHash(location.hash).status !== 'none')) followSetup(hash);
+    if (lessonExample) return;
     const resumable = saveExperimentLocation(LOOP_MODEL, hash);
     $('loop-storage').textContent = saveLoopDraft(input, undefined, comparisonRounds, comparisonBorrowPercent, event.assumptions)
       ? 'Working loop kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
@@ -308,7 +309,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       liquidation.write(shared.liquidation);
       comparisonRounds = shared.comparisonRounds; comparisonBorrowPercent = shared.comparisonBorrowPercent ?? null;
       $('loop-reference-borrow').value = comparisonBorrowPercent ?? shared.input.borrowPercent;
-      write(shared.input); render(!isLendingLessonExample());
+      write(shared.input); render(!isLendingLessonExample(), { opened: true });
     }
   }
   $('loop-reference-borrow').value = comparisonBorrowPercent ?? stored.input.borrowPercent;
@@ -331,20 +332,20 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   }
   for (const key of keys) $('loop-' + key).addEventListener(key === 'interestMode' ? 'change' : 'input', () => render(true));
   for (const [id, delta] of [['loop-round-down', -1], ['loop-round-up', 1]]) $(id).addEventListener('click', () => {
-    const count = Number($('loop-rounds').value);
+    const count = readNumber($('loop-rounds'));
     if (!Number.isInteger(count) || count + delta < 0 || count + delta > 5) return;
     $('loop-rounds').value = count + delta;
     render(true);
     if ($(id).disabled) $('loop-rounds').focus({ preventScroll: true });
   });
   for (const button of document.querySelectorAll('[data-loop-rounds]')) button.addEventListener('click', () => { $('loop-rounds').value = button.dataset.loopRounds; render(true); });
-  for (const button of document.querySelectorAll('[data-loop-price]')) button.addEventListener('click', () => { $('loop-future').value = Number($('loop-start').value) * Number(button.dataset.loopPrice); render(true); });
+  for (const button of document.querySelectorAll('[data-loop-price]')) button.addEventListener('click', () => { $('loop-future').value = readNumber($('loop-start')) * Number(button.dataset.loopPrice); render(true); });
   $('loop-fix-input').addEventListener('click', () => { if (firstInvalid) focus('loop-' + firstInvalid); });
   const showResult = () => focus(firstInvalid ? 'loop-' + firstInvalid : !$('loop-reference-error').hidden ? 'loop-reference-borrow' : comparisonRounds === null ? 'loop-outcome' : 'loop-round-comparison');
   $('loop-show-result').addEventListener('click', showResult);
   $('loop-compare-show').addEventListener('click', showResult);
   $('loop-compare-toggle').addEventListener('click', () => {
-    comparisonRounds = comparisonRounds === null ? (Number($('loop-rounds').value) === 1 ? 3 : 1) : null;
+    comparisonRounds = comparisonRounds === null ? (readNumber($('loop-rounds')) === 1 ? 3 : 1) : null;
     comparisonBorrowPercent = null;
     render(true);
   });
@@ -353,12 +354,12 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     render(true);
   });
   $('loop-reference-shared').addEventListener('change', () => {
-    comparisonBorrowPercent = $('loop-reference-shared').checked ? null : Number($('loop-borrowPercent').value);
+    comparisonBorrowPercent = $('loop-reference-shared').checked ? null : readNumber($('loop-borrowPercent'));
     $('loop-reference-borrow').value = comparisonBorrowPercent ?? $('loop-borrowPercent').value;
     render(true);
   });
   $('loop-reference-borrow').addEventListener('input', () => {
-    comparisonBorrowPercent = $('loop-reference-borrow').value.trim() === '' ? NaN : Number($('loop-reference-borrow').value);
+    comparisonBorrowPercent = readNumber($('loop-reference-borrow'));
     render(true);
   });
   $('loop-reset').addEventListener('click', () => { leaveLesson(); comparisonRounds = null; comparisonBorrowPercent = null; liquidation.write(); write(LOOP_DEFAULTS); render(true); $('loop-share-status').textContent = 'Default loop restored.'; });

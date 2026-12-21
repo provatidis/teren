@@ -86,18 +86,18 @@
                 <p class="body-copy">ETH represents supplied WETH. Set the starting balances before changing prices or advancing time.</p>
                 <div class="scenario-field">
                   <label for="loan-collateral">Supplied amount <span>ETH</span></label>
-                  <input id="loan-collateral" type="number" min="1e-06" max="1000000" step="any" value="5" aria-describedby="loan-collateral-error">
+                  <input id="loan-collateral" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="loan-collateral-error">
                   <p id="loan-collateral-error" class="field-error" hidden></p>
                 </div>
                 <div class="scenario-field">
                   <label for="loan-start">Starting ETH price <span>USD</span></label>
-                  <input id="loan-start" type="number" min="0.01" max="10000000" step="any" value="2000" aria-describedby="loan-start-error">
+                  <input id="loan-start" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loan-start-error">
                   <p id="loan-start-error" class="field-error" hidden></p>
                 </div>
                 <label class="loan-checkbox"><input id="loan-collateralEnabled" type="checkbox" checked> Use this supply as collateral</label>
                 <div class="scenario-field">
                   <label for="loan-borrow">Borrowed amount <span>USDC</span></label>
-                  <input id="loan-borrow" type="number" min="0" max="1000000000" step="any" value="5000" aria-describedby="loan-borrow-error">
+                  <input id="loan-borrow" type="text" inputmode="decimal" data-number autocomplete="off" value="5000" aria-describedby="loan-borrow-error">
                   <p id="loan-borrow-error" class="field-error" hidden></p>
                 </div>
                 <p id="loan-start-limit" class="fine-print"></p>
@@ -106,22 +106,22 @@
                   <p class="fine-print">Teaching assumptions, not current market quotes. APR is the quoted annual rate. Choose how interest grows beside the time controls; both rates stay fixed over a 365-day year.</p>
                   <div class="scenario-field">
                     <label for="loan-supplyAPR">Supply APR <span>% · assumed</span></label>
-                    <input id="loan-supplyAPR" type="number" min="0" max="50" step="any" value="2" aria-describedby="loan-supplyAPR-error">
+                    <input id="loan-supplyAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="2" aria-describedby="loan-supplyAPR-error">
                     <p id="loan-supplyAPR-error" class="field-error" hidden></p>
                   </div>
                   <div class="scenario-field">
                     <label for="loan-borrowAPR">Borrow APR <span>% · assumed</span></label>
-                    <input id="loan-borrowAPR" type="number" min="0" max="100" step="any" value="5" aria-describedby="loan-borrowAPR-error">
+                    <input id="loan-borrowAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="loan-borrowAPR-error">
                     <p id="loan-borrowAPR-error" class="field-error" hidden></p>
                   </div>
                   <div class="scenario-field">
                     <label for="loan-maxLTV">Maximum starting LTV <span>%</span></label>
-                    <input id="loan-maxLTV" type="number" min="1" max="95" step="any" value="75" aria-describedby="loan-maxLTV-error">
+                    <input id="loan-maxLTV" type="text" inputmode="decimal" data-number autocomplete="off" value="75" aria-describedby="loan-maxLTV-error">
                     <p id="loan-maxLTV-error" class="field-error" hidden></p>
                   </div>
                   <div class="scenario-field">
                     <label for="loan-threshold">Liquidation threshold <span>%</span></label>
-                    <input id="loan-threshold" type="number" min="1" max="99" step="any" value="80" aria-describedby="loan-threshold-error">
+                    <input id="loan-threshold" type="text" inputmode="decimal" data-number autocomplete="off" value="80" aria-describedby="loan-threshold-error">
                     <p id="loan-threshold-error" class="field-error" hidden></p>
                   </div>
                   <p class="fine-print">Maximum LTV (loan-to-value) limits a new loan as a share of collateral value. The liquidation threshold governs an existing loan.</p>
@@ -138,7 +138,7 @@
               <div class="loan-condition-fields">
                 <div class="scenario-field">
                   <label for="loan-future">Later ETH valuation price <span>USD</span></label>
-                  <input id="loan-future" type="number" min="0.01" max="10000000" step="any" value="2000" aria-describedby="loan-future-error">
+                  <input id="loan-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loan-future-error">
                   <p id="loan-future-error" class="field-error" hidden></p>
                   <label class="sr-only" for="loan-slider">Explore the ETH valuation price</label>
                   <input id="loan-slider" type="range" min="500" max="3500" step="any" value="2000">
@@ -151,7 +151,7 @@
                 </div>
                 <div class="scenario-field">
                   <label for="loan-days">Time elapsed <span>days</span></label>
-                  <input id="loan-days" type="number" min="0" max="1825" step="any" value="0" aria-describedby="loan-days-error">
+                  <input id="loan-days" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="loan-days-error">
                   <p id="loan-days-error" class="field-error" hidden></p>
                 </div>
               </div>
@@ -255,8 +255,8 @@
                 <p class="body-copy">A liquidator repays part of your debt and receives collateral worth that repayment plus a bonus. The bonus comes from your collateral.</p>
                 <p class="fine-print">This is one event at your chosen ETH price, after the selected time. The percentages below are teaching assumptions, not Aave’s current liquidation rules.</p>
                 <div class="loan-liquidation-inputs">
-                  <div class="scenario-field"><label for="liquidation-repayPercent">Debt to repay <span>% of debt</span></label><input id="liquidation-repayPercent" type="number" min="1" max="100" step="any" value="50" aria-describedby="liquidation-repayPercent-error"><p id="liquidation-repayPercent-error" class="field-error" hidden></p></div>
-                  <div class="scenario-field"><label for="liquidation-bonusPercent">Extra collateral taken <span>% bonus</span></label><input id="liquidation-bonusPercent" type="number" min="0" max="30" step="any" value="5" aria-describedby="liquidation-bonusPercent-error liquidation-bonus-help"><p id="liquidation-bonusPercent-error" class="field-error" hidden></p><p id="liquidation-bonus-help" class="fine-print">The bonus is a percentage of the debt repaid. It is taken from your collateral.</p></div>
+                  <div class="scenario-field"><label for="liquidation-repayPercent">Debt to repay <span>% of debt</span></label><input id="liquidation-repayPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="liquidation-repayPercent-error"><p id="liquidation-repayPercent-error" class="field-error" hidden></p></div>
+                  <div class="scenario-field"><label for="liquidation-bonusPercent">Extra collateral taken <span>% bonus</span></label><input id="liquidation-bonusPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="liquidation-bonusPercent-error liquidation-bonus-help"><p id="liquidation-bonusPercent-error" class="field-error" hidden></p><p id="liquidation-bonus-help" class="fine-print">The bonus is a percentage of the debt repaid. It is taken from your collateral.</p></div>
                 </div>
                 <p id="loan-liquidation-status" class="loan-attention" role="status"></p>
                 <div id="loan-liquidation-result" hidden>
@@ -279,7 +279,7 @@
               <p class="body-copy">Compare responses before any liquidation, using the same additional money from outside this setup.</p>
               <div class="scenario-field">
                 <label for="loan-budget">Additional budget for either response <span>USD</span></label>
-                <input id="loan-budget" type="number" min="0" max="1000000000" step="any" value="500" aria-describedby="loan-budget-error">
+                <input id="loan-budget" type="text" inputmode="decimal" data-number autocomplete="off" value="500" aria-describedby="loan-budget-error">
                 <p id="loan-budget-error" class="field-error" hidden></p>
               </div>
               <div id="loan-response-results" class="loan-response-grid">
@@ -356,7 +356,7 @@
                 </label>
                 <div class="loop-round-control">
                   <button id="loop-round-down" class="loop-round-button" type="button" aria-label="Remove a borrowing round">−</button>
-                  <input id="loop-rounds" type="number" min="0" max="5" step="1" value="1" aria-describedby="loop-rounds-error">
+                  <input id="loop-rounds" type="text" inputmode="decimal" data-number autocomplete="off" value="1" aria-describedby="loop-rounds-error">
                   <button id="loop-round-up" class="loop-round-button" type="button" aria-label="Add a borrowing round">+</button>
                 </div>
                 <p id="loop-rounds-error" class="field-error" hidden>
@@ -365,7 +365,7 @@
               <div class="scenario-field">
                 <label for="loop-borrowPercent">Borrow each round <span>% of value just supplied</span>
                 </label>
-                <input id="loop-borrowPercent" type="number" min="1" max="95" step="any" value="50" aria-describedby="loop-borrowPercent-help loop-borrowPercent-error">
+                <input id="loop-borrowPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="loop-borrowPercent-help loop-borrowPercent-error">
                 <p id="loop-borrowPercent-help" class="fine-print">First round: a fraction of your original ETH value. Later rounds: a fraction of the preceding purchase’s value, not all collateral.</p>
                 <p id="loop-borrowPercent-error" class="field-error" hidden>
                 </p>
@@ -384,7 +384,7 @@
                   </select>
                 </div>
                 <label class="loan-checkbox"><input id="loop-reference-shared" type="checkbox" checked> Same borrowing fraction</label>
-                <div id="loop-reference-borrow-field" class="scenario-field" hidden><label for="loop-reference-borrow">Reference borrowing fraction <span>% per round</span></label><input id="loop-reference-borrow" type="number" min="1" max="95" step="any" value="50" aria-describedby="loop-reference-error"><p id="loop-reference-error" class="field-error" role="status" hidden></p></div>
+                <div id="loop-reference-borrow-field" class="scenario-field" hidden><label for="loop-reference-borrow">Reference borrowing fraction <span>% per round</span></label><input id="loop-reference-borrow" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="loop-reference-error"><p id="loop-reference-error" class="field-error" role="status" hidden></p></div>
                 <p id="loop-compare-help" class="fine-print">Vary rounds or the fraction borrowed per round. Original ETH, prices, time, rates, collateral rules and swap costs stay shared.</p>
                 <button id="loop-compare-show" class="text-button" type="button">See the comparison ↓</button>
               </div>
@@ -401,21 +401,21 @@
                 <div class="scenario-field">
                   <label for="loop-collateral">Your original ETH <span>ETH</span>
                   </label>
-                  <input id="loop-collateral" type="number" min="0.001" max="1000000" step="any" value="5" aria-describedby="loop-collateral-error">
+                  <input id="loop-collateral" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="loop-collateral-error">
                   <p id="loop-collateral-error" class="field-error" hidden>
                   </p>
                 </div>
                 <div class="scenario-field">
                   <label for="loop-start">Starting ETH price <span>USD</span>
                   </label>
-                  <input id="loop-start" type="number" min="0.01" max="10000000" step="any" value="2000" aria-describedby="loop-start-error">
+                  <input id="loop-start" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loop-start-error">
                   <p id="loop-start-error" class="field-error" hidden>
                   </p>
                 </div>
                 <div class="scenario-field">
                   <label for="loop-swapCost">Loss on each swap <span>% of value sold</span>
                   </label>
-                  <input id="loop-swapCost" type="number" min="0" max="5" step="any" value="0.3" aria-describedby="loop-swapCost-help loop-swapCost-error">
+                  <input id="loop-swapCost" type="text" inputmode="decimal" data-number autocomplete="off" value="0.3" aria-describedby="loop-swapCost-help loop-swapCost-error">
                   <p id="loop-swapCost-help" class="fine-print">An assumed combined fee and price-impact loss, applied when buying or selling. Gas is excluded.</p>
                   <p id="loop-swapCost-error" class="field-error" hidden>
                   </p>
@@ -423,14 +423,14 @@
                 <div class="scenario-field">
                   <label for="loop-maxLTV">Maximum new-loan LTV <span>%</span>
                   </label>
-                  <input id="loop-maxLTV" type="number" min="1" max="95" step="any" value="75" aria-describedby="loop-maxLTV-error">
+                  <input id="loop-maxLTV" type="text" inputmode="decimal" data-number autocomplete="off" value="75" aria-describedby="loop-maxLTV-error">
                   <p id="loop-maxLTV-error" class="field-error" hidden>
                   </p>
                 </div>
                 <div class="scenario-field">
                   <label for="loop-threshold">Liquidation threshold <span>%</span>
                   </label>
-                  <input id="loop-threshold" type="number" min="1" max="99" step="any" value="80" aria-describedby="loop-threshold-error">
+                  <input id="loop-threshold" type="text" inputmode="decimal" data-number autocomplete="off" value="80" aria-describedby="loop-threshold-error">
                   <p id="loop-threshold-error" class="field-error" hidden>
                   </p>
                 </div>
@@ -443,7 +443,7 @@
               <div class="scenario-field">
                 <label for="loop-future">Later ETH price <span>USD</span>
                 </label>
-                <input id="loop-future" type="number" min="0.01" max="10000000" step="any" value="2000" aria-describedby="loop-future-error">
+                <input id="loop-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loop-future-error">
                 <p id="loop-future-error" class="field-error" hidden>
                 </p>
               </div>
@@ -455,7 +455,7 @@
               <div class="scenario-field">
                 <label for="loop-days">Time elapsed <span>days</span>
                 </label>
-                <input id="loop-days" type="number" min="0" max="1825" step="any" value="0" aria-describedby="loop-days-error">
+                <input id="loop-days" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="loop-days-error">
                 <p id="loop-days-error" class="field-error" hidden>
                 </p>
               </div>
@@ -464,14 +464,14 @@
                 <div class="scenario-field">
                   <label for="loop-supplyAPR">Supply interest rate <span>% APR</span>
                   </label>
-                  <input id="loop-supplyAPR" type="number" min="0" max="50" step="any" value="2" aria-describedby="loop-supplyAPR-error">
+                  <input id="loop-supplyAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="2" aria-describedby="loop-supplyAPR-error">
                   <p id="loop-supplyAPR-error" class="field-error" hidden>
                   </p>
                 </div>
                 <div class="scenario-field">
                   <label for="loop-borrowAPR">Borrow interest rate <span>% APR</span>
                   </label>
-                  <input id="loop-borrowAPR" type="number" min="0" max="100" step="any" value="5" aria-describedby="loop-borrowAPR-error">
+                  <input id="loop-borrowAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="loop-borrowAPR-error">
                   <p id="loop-borrowAPR-error" class="field-error" hidden>
                   </p>
                 </div>
@@ -614,12 +614,12 @@
                 <div class="loan-liquidation-inputs">
                   <div class="scenario-field">
                     <label for="loop-liquidation-repayPercent">Debt to repay <span>% of debt</span></label>
-                    <input id="loop-liquidation-repayPercent" type="number" min="1" max="100" step="any" value="50" aria-describedby="loop-liquidation-repayPercent-error">
+                    <input id="loop-liquidation-repayPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="loop-liquidation-repayPercent-error">
                     <p id="loop-liquidation-repayPercent-error" class="field-error" hidden></p>
                   </div>
                   <div class="scenario-field">
                     <label for="loop-liquidation-bonusPercent">Extra collateral taken <span>% bonus</span></label>
-                    <input id="loop-liquidation-bonusPercent" type="number" min="0" max="30" step="any" value="5" aria-describedby="loop-liquidation-bonusPercent-error loop-liquidation-bonus-help">
+                    <input id="loop-liquidation-bonusPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="loop-liquidation-bonusPercent-error loop-liquidation-bonus-help">
                     <p id="loop-liquidation-bonusPercent-error" class="field-error" hidden></p>
                     <p id="loop-liquidation-bonus-help" class="fine-print">A percentage of the debt actually repaid, taken from your collateral.</p>
                   </div>
@@ -728,7 +728,7 @@
               <div id="lst-target-settings">
                 <div class="scenario-field">
                   <label for="lst-targetExposure">Target wstETH exposure <span>× original tokens</span></label>
-                  <input id="lst-targetExposure" type="number" min="1" max="50" step="any" value="3" aria-describedby="lst-targetExposure-error lst-target-help lst-target-limit">
+                  <input id="lst-targetExposure" type="text" inputmode="decimal" data-number autocomplete="off" value="3" aria-describedby="lst-targetExposure-error lst-target-help lst-target-limit">
                   <p id="lst-targetExposure-error" class="field-error" hidden></p>
                 </div>
                 <div class="lst-target-presets" role="group" aria-label="Target exposure presets"><button type="button" data-lst-target="1">1×</button><button type="button" data-lst-target="2">2×</button><button type="button" data-lst-target="3">3×</button><button type="button" data-lst-target="5">5×</button></div>
@@ -743,7 +743,7 @@
 </div>
               <div class="scenario-field">
   <label for="lst-borrowPercent">Borrow against each new supply <span>%</span></label>
-  <input id="lst-borrowPercent" type="number" min="1" max="95" step="any" value="75" aria-describedby="lst-borrowPercent-error">
+  <input id="lst-borrowPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="75" aria-describedby="lst-borrowPercent-error">
   <p id="lst-borrowPercent-error" class="field-error" hidden></p>
 </div>
               </div>
@@ -753,33 +753,33 @@
                 <p id="lst-target-execution-note" class="fine-print">Assumes a flash-assisted build: buy and supply the extra wstETH, borrow against the completed collateral, then settle the temporary loan. Liquidity and execution are assumed; build gas is excluded.</p>
                 <div class="lst-fields"><div class="scenario-field">
   <label for="lst-collateral">Your starting wstETH <span>wstETH</span></label>
-  <input id="lst-collateral" type="number" min="0.001" max="1000000" step="any" value="5" aria-describedby="lst-collateral-error">
+  <input id="lst-collateral" type="text" inputmode="decimal" data-number autocomplete="off" value="5" aria-describedby="lst-collateral-error">
   <p id="lst-collateral-error" class="field-error" hidden></p>
 </div>
 <div class="scenario-field">
   <label for="lst-rate">Starting conversion rate <span>stETH per wstETH</span></label>
-  <input id="lst-rate" type="number" min="0.01" max="100" step="any" value="1.2" aria-describedby="lst-rate-error">
+  <input id="lst-rate" type="text" inputmode="decimal" data-number autocomplete="off" value="1.2" aria-describedby="lst-rate-error">
   <p id="lst-rate-error" class="field-error" hidden></p>
 </div>
 <div class="scenario-field">
   <label for="lst-swapCost">Loss on each build swap <span>%</span></label>
-  <input id="lst-swapCost" type="number" min="0" max="5" step="any" value="0.1" aria-describedby="lst-swapCost-error">
+  <input id="lst-swapCost" type="text" inputmode="decimal" data-number autocomplete="off" value="0.1" aria-describedby="lst-swapCost-error">
   <p id="lst-swapCost-error" class="field-error" hidden></p>
 </div>
 <div id="lst-build-flash-setting" class="scenario-field">
   <label for="lst-buildFlashFee">Build flash loan fee <span>%</span></label>
-  <input id="lst-buildFlashFee" type="number" min="0" max="5" step="any" value="0.05" aria-describedby="lst-buildFlashFee-error lst-build-flash-help">
+  <input id="lst-buildFlashFee" type="text" inputmode="decimal" data-number autocomplete="off" value="0.05" aria-describedby="lst-buildFlashFee-error lst-build-flash-help">
   <p id="lst-buildFlashFee-error" class="field-error" hidden></p>
   <p id="lst-build-flash-help" class="fine-print">Financed by the final WETH loan. An assumption, not a live fee quote.</p>
 </div>
 <div class="scenario-field">
   <label for="lst-maxLTV">Maximum starting LTV <span>%</span></label>
-  <input id="lst-maxLTV" type="number" min="1" max="98" step="any" value="90" aria-describedby="lst-maxLTV-error">
+  <input id="lst-maxLTV" type="text" inputmode="decimal" data-number autocomplete="off" value="90" aria-describedby="lst-maxLTV-error">
   <p id="lst-maxLTV-error" class="field-error" hidden></p>
 </div>
 <div class="scenario-field">
   <label for="lst-threshold">Liquidation threshold <span>%</span></label>
-  <input id="lst-threshold" type="number" min="1" max="99" step="any" value="94" aria-describedby="lst-threshold-error">
+  <input id="lst-threshold" type="text" inputmode="decimal" data-number autocomplete="off" value="94" aria-describedby="lst-threshold-error">
   <p id="lst-threshold-error" class="field-error" hidden></p>
 </div></div>
                 <p class="fine-print">wstETH is wrapped staked ETH; WETH is wrapped ETH. Staking changes how much stETH each wstETH represents.</p>
@@ -799,21 +799,21 @@
             <div class="lst-controls">
               <section id="lst-comparison-setup" class="lst-comparison-setup" aria-label="Exposure targets" hidden>
                 <div class="lst-comparison-current"><strong id="lst-comparison-primary">Your setup · 3×</strong><button id="lst-comparison-edit" class="text-button" type="button">Edit in Build →</button></div>
-                <div class="scenario-field"><label for="lst-reference-target">Reference target <span>× original wstETH</span></label><input id="lst-reference-target" type="number" min="1" max="50" step="any" value="2" aria-describedby="lst-reference-target-error lst-comparison-input-note"><p id="lst-reference-target-error" class="field-error" hidden></p></div>
+                <div class="scenario-field"><label for="lst-reference-target">Reference target <span>× original wstETH</span></label><input id="lst-reference-target" type="text" inputmode="decimal" data-number autocomplete="off" value="2" aria-describedby="lst-reference-target-error lst-comparison-input-note"><p id="lst-reference-target-error" class="field-error" hidden></p></div>
                 <p id="lst-comparison-input-note" class="fine-print">Both use the same starting tokens, rates, time, prices and exit assumptions. Only the target changes.</p>
               </section>
               <div class="lst-slider-field">
-  <div class="lst-exact-heading"><label for="lst-days">Time held</label><div class="lst-exact-value"><input id="lst-days-input" type="number" min="0" max="1825" step="any" value="365" aria-label="Time held in days" aria-describedby="lst-days-error"><span aria-hidden="true">days</span></div></div>
+  <div class="lst-exact-heading"><label for="lst-days">Time held</label><div class="lst-exact-value"><input id="lst-days-input" type="text" inputmode="decimal" data-number autocomplete="off" value="365" aria-label="Time held in days" aria-describedby="lst-days-error"><span aria-hidden="true">days</span></div></div>
   <input id="lst-days" type="range" min="0" max="1825" step="any" value="365" aria-describedby="lst-days-error">
   <p id="lst-days-error" class="field-error" hidden></p>
 </div>
               <div class="lst-fields"><div class="scenario-field">
   <label for="lst-stakingAPY">Staking yield <span>% APY</span></label>
-  <input id="lst-stakingAPY" type="number" min="-50" max="50" step="any" value="3" aria-describedby="lst-stakingAPY-error">
+  <input id="lst-stakingAPY" type="text" inputmode="text" data-number autocomplete="off" value="3" aria-describedby="lst-stakingAPY-error">
   <p id="lst-stakingAPY-error" class="field-error" hidden></p>
 </div><div class="scenario-field">
   <label for="lst-borrowAPR">Borrow rate <span>% APR</span></label>
-  <input id="lst-borrowAPR" type="number" min="0" max="100" step="any" value="2" aria-describedby="lst-borrowAPR-error">
+  <input id="lst-borrowAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="2" aria-describedby="lst-borrowAPR-error">
   <p id="lst-borrowAPR-error" class="field-error" hidden></p>
 </div></div>
               <div id="lst-carry-threshold" class="lst-carry-threshold">
@@ -828,7 +828,7 @@
               </div>
               <p id="lst-rate-summary" class="fine-print"></p>
               <div class="lst-slider-field">
-  <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="number" min="0" max="50" step="any" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
+  <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
   <input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error">
   <p id="lst-discount-error" class="field-error" hidden></p>
 </div>
@@ -839,17 +839,17 @@
                 <label class="loan-checkbox"><input id="lst-rateChange" type="checkbox" aria-describedby="lst-rateChange-error"> Change the borrow rate once</label><p id="lst-rateChange-error" class="field-error" hidden></p>
                 <div id="lst-rate-change-fields" class="lst-fields" hidden><div class="scenario-field">
   <label for="lst-changeDay">Change the rate on day <span>days</span></label>
-  <input id="lst-changeDay" type="number" min="0" max="1825" step="any" value="90" aria-describedby="lst-changeDay-error">
+  <input id="lst-changeDay" type="text" inputmode="decimal" data-number autocomplete="off" value="90" aria-describedby="lst-changeDay-error">
   <p id="lst-changeDay-error" class="field-error" hidden></p>
 </div><div class="scenario-field">
   <label for="lst-laterAPR">Borrow rate after the change <span>% APR</span></label>
-  <input id="lst-laterAPR" type="number" min="0" max="100" step="any" value="8" aria-describedby="lst-laterAPR-error">
+  <input id="lst-laterAPR" type="text" inputmode="decimal" data-number autocomplete="off" value="8" aria-describedby="lst-laterAPR-error">
   <p id="lst-laterAPR-error" class="field-error" hidden></p>
 </div></div>
                 <p class="fine-print">Borrow rates can rise as more of a pool’s available funds are borrowed. Set the change directly here; these inputs do not reproduce a protocol’s utilization curve.</p>
                 <div class="scenario-field">
   <label for="lst-lendingAPY">Additional collateral lending yield <span>% APY</span></label>
-  <input id="lst-lendingAPY" type="number" min="0" max="50" step="any" value="0" aria-describedby="lst-lendingAPY-error">
+  <input id="lst-lendingAPY" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="lst-lendingAPY-error">
   <p id="lst-lendingAPY-error" class="field-error" hidden></p>
 </div>
                 <p class="fine-print">Leave additional lending yield at zero if the collateral earns none. Staking growth is already counted in the conversion rate.</p>
@@ -865,7 +865,7 @@
                 </div>
                 <div class="scenario-field">
   <label for="lst-ethUSD">ETH price in dollars <span>USD</span></label>
-  <input id="lst-ethUSD" type="number" min="0.01" max="10000000" step="any" value="2000" aria-describedby="lst-ethUSD-error">
+  <input id="lst-ethUSD" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="lst-ethUSD-error">
   <p id="lst-ethUSD-error" class="field-error" hidden></p>
 </div>
                 <p class="fine-print">A shared ETH dollar-price move changes the dollar values of collateral and WETH debt together. It does not change this model’s health factor.</p>
@@ -887,11 +887,11 @@
           <details id="lst-chart-details"><summary>See health factor across market discounts</summary><figure class="lst-health-chart"><svg id="lst-health-chart" viewBox="0 0 620 230" role="img" aria-label="Health factor under market and conversion-rate oracle assumptions"><path id="lst-chart-boundary" class="lst-boundary"/><path id="lst-chart-market" class="lst-market-line"/><path id="lst-chart-rate" class="lst-rate-line"/><circle id="lst-chart-dot" r="5" class="lst-chart-dot"/><text x="12" y="26" id="lst-chart-top" class="chart-label"/><text x="14" y="198" class="chart-label">0</text><text x="65" y="224" class="chart-label">0% discount</text><text x="590" y="224" text-anchor="end" class="chart-label">50% discount</text></svg><figcaption id="lst-chart-caption" class="fine-print"></figcaption><p class="fine-print">Solid: market oracle · dashed: conversion-rate oracle · dotted: health factor 1. All other conditions stay fixed; this is a sensitivity chart, not a price history.</p></figure></details>
           <details id="lst-liquidation" hidden><summary id="lst-liquidation-summary">What could one liquidation take?</summary><p class="body-copy">A liquidator repays some WETH debt and takes wstETH worth that repayment plus a bonus at the assumed oracle price.</p><div class="lst-fields"><div class="scenario-field">
   <label for="lst-repayPercent">Debt repaid in this event <span>%</span></label>
-  <input id="lst-repayPercent" type="number" min="1" max="100" step="any" value="50" aria-describedby="lst-repayPercent-error">
+  <input id="lst-repayPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="lst-repayPercent-error">
   <p id="lst-repayPercent-error" class="field-error" hidden></p>
 </div><div class="scenario-field">
   <label for="lst-bonus">Liquidation bonus <span>%</span></label>
-  <input id="lst-bonus" type="number" min="0" max="30" step="any" value="3" aria-describedby="lst-bonus-error">
+  <input id="lst-bonus" type="text" inputmode="decimal" data-number autocomplete="off" value="3" aria-describedby="lst-bonus-error">
   <p id="lst-bonus-error" class="field-error" hidden></p>
 </div></div><dl id="lst-liquidation-results" class="lst-facts"></dl><p class="fine-print">One hypothetical event at this endpoint. Remaining debt stays owed; this does not reproduce a protocol’s complete liquidation rules or an earlier event along the path.</p></details>
               </details>
@@ -912,17 +912,17 @@
             <label class="loan-checkbox"><input id="lst-exitAvailable" type="checkbox" checked aria-describedby="lst-exitAvailable-error"> Assume the flash loan, withdrawal and swap can execute</label><p id="lst-exitAvailable-error" class="field-error" hidden></p>
             <div class="lst-fields"><div class="scenario-field">
   <label for="lst-exitCost">Loss on the exit swap <span>%</span></label>
-  <input id="lst-exitCost" type="number" min="0" max="20" step="any" value="0.3" aria-describedby="lst-exitCost-error">
+  <input id="lst-exitCost" type="text" inputmode="decimal" data-number autocomplete="off" value="0.3" aria-describedby="lst-exitCost-error">
   <p id="lst-exitCost-error" class="field-error" hidden></p>
 </div>
 <div class="scenario-field">
   <label for="lst-flashFee">Flash loan fee <span>%</span></label>
-  <input id="lst-flashFee" type="number" min="0" max="5" step="any" value="0.05" aria-describedby="lst-flashFee-error">
+  <input id="lst-flashFee" type="text" inputmode="decimal" data-number autocomplete="off" value="0.05" aria-describedby="lst-flashFee-error">
   <p id="lst-flashFee-error" class="field-error" hidden></p>
 </div>
 <div class="scenario-field">
   <label for="lst-gas">Flat exit cost <span>WETH</span></label>
-  <input id="lst-gas" type="number" min="0" max="100" step="any" value="0.003" aria-describedby="lst-gas-error">
+  <input id="lst-gas" type="text" inputmode="decimal" data-number autocomplete="off" value="0.003" aria-describedby="lst-gas-error">
   <p id="lst-gas-error" class="field-error" hidden></p>
 </div></div>
             <p class="fine-print">All actions are one assumed atomic transaction at the selected market price. Gas must be available up front; the flat exit cost is deducted from the final proceeds here. The conversion rate is not an instant redemption quote.</p>

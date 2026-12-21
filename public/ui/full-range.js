@@ -1,11 +1,12 @@
+import { readNumber } from '../lib/number-field.js';
 import { initEconomics, economicsFields, optionalEconomics } from '../lib/lp-economics.js';
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
-import { saveExperimentLocation } from '../data/experiment-location.js';
+import { keepSetup } from '../lib/keep-setup.js';
 import { createFeeContext } from '../lib/fee-context.js';
 import { labFeedback } from '../lib/lab-feedback.js';
 import { MODEL, DEFAULT_SCENARIO, LIMITS, validateScenario, calculateScenario, comparisonScenarios, upgradeScenario, experimentScenario } from '../models/cp50-v2.js';
 import { scenarioHash } from '../lib/scenario-links.js';
-import { readSharedScenario } from '../lib/link-router.js';
+import { readSharedScenario, linkedLab } from '../lib/link-router.js';
 import { scenarioCSV } from '../lib/scenario-csv.js';
 import { fmt, usd, signedUSD, percent, compactUSD } from '../lib/format.js';
 import { moneyMetric } from '../lib/money-metric.js';
@@ -34,7 +35,7 @@ export function initFullRangeLab({ navigation, arrival }) {
   let cardGeneration = 0;
 
   function readInputs() {
-    return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : key === 'fees' ? exactFees.read() : $(id).value.trim() ? Number($(id).value) : NaN])) };
+    return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : key === 'fees' ? exactFees.read() : readNumber($(id))])) };
   }
 
   function fillInputs(input) {
@@ -212,7 +213,7 @@ export function initFullRangeLab({ navigation, arrival }) {
   for (const id of Object.values(fields)) $(id).addEventListener('input', () => render());
   economics.mode.addEventListener('change', () => render());
   $('scenario-price-slider').addEventListener('input', () => {
-    const start = Number($('scenario-start').value);
+    const start = readNumber($('scenario-start'));
     if (!(start > 0)) return;
     $('scenario-future').value = priceAt(Number($('scenario-price-slider').value), start, LIMITS.futurePrice);
     render();
@@ -232,7 +233,7 @@ export function initFullRangeLab({ navigation, arrival }) {
   });
   $('scenario-form').addEventListener('submit', (event) => { event.preventDefault(); render(); });
   for (const button of document.querySelectorAll('[data-price-multiple]')) button.addEventListener('click', () => {
-    const price = Number($('scenario-start').value) * Number(button.dataset.priceMultiple);
+    const price = readNumber($('scenario-start')) * Number(button.dataset.priceMultiple);
     if (!Number.isFinite(price)) return;
     $('scenario-future').value = price;
     render();
@@ -302,6 +303,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     leaveLesson();
     fillInputs(scenario);
     render();
+    keeping.own();
     selectLab('full', { scroll: true });
   }
 
@@ -331,27 +333,30 @@ export function initFullRangeLab({ navigation, arrival }) {
     if (arrival.lesson === 7) $('scenario-cost-details').open = true;
     if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
   }
-  window.addEventListener('hashchange', () => { leaveLesson(); loadShared(); });
+  const keeping = keepSetup({ model: MODEL, hash: () => current ? scenarioHash(current) : '', draft: getExperimentDraft,
+    status: $('scenario-storage'), example: Boolean(opened) && arrival?.lab === 'full' });
+  const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'full') keeping.opened(); };
+  window.addEventListener('hashchange', () => { leaveLesson(); restoreLocation(); });
 
   function getExperimentDraft() {
     if (!current) return null;
     return validateExperimentDraft({ model: MODEL, inputs: current,
       origin: startingSource && current.initialPrice === startingSource.price ? startingSource.origin : null });
   }
-  function restoreExperimentDraft(entry) {
+  function openDraft(entry) {
     const draft = validateExperimentDraft(entry);
     if (!isFullModel(draft.model)) throw new Error('Choose a full-range experiment for this lab.');
     startingSource = draft.origin ? { price: draft.inputs.initialPrice, origin: draft.origin, label: experimentOriginLabel(draft.origin, MODEL) } : null;
     leaveLesson();
     fillInputs(draft.inputs); render();
   }
+  function restoreExperimentDraft(entry, options) { openDraft(entry); keeping.opened(options); }
   function setExperiment(entry) {
-    restoreExperimentDraft(entry);
+    openDraft(entry);
+    keeping.own();
     selectLab('full', { updateURL: false, scroll: true, immediate: true });
     $('scenario-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
-  for (const event of ['input', 'change', 'click']) $('lp-lab').addEventListener(event, () => {
-    if (current) saveExperimentLocation(MODEL, scenarioHash(current));
-  });
-  return { setStartingPrice, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation: loadShared };
+  for (const event of ['input', 'change', 'click']) $('lp-lab').addEventListener(event, () => keeping.changed());
+  return { setStartingPrice, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation };
 }

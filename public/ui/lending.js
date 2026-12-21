@@ -1,3 +1,4 @@
+import { readNumber } from '../lib/number-field.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { LOAN_MODEL, LOAN_DEFAULTS, LOAN_LIMITS, calculateLoan, validateLoan, upgradeLoan } from '../models/collateral-loan-v2.js';
@@ -7,6 +8,8 @@ import { isLendingLessonExample, loanHash, readLoanHash, lendingPrompt } from '.
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { healthLabel, loanStatus, boundaryDistance, loanMoney as usd } from '../lib/lending-presentation.js';
 import { signedUSD, formatTokenQuantity } from '../lib/format.js';
+import { followSetup } from '../lib/setup-address.js';
+import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
 
 export function initLending({ arrival } = {}) {
@@ -16,11 +19,13 @@ export function initLending({ arrival } = {}) {
   let firstInvalid;
   let revision = 0;
   let wasEligible = false;
+  // The price slider's scale. A drag keeps the one it started on, so a price stays under the finger.
+  let priceScale = null;
   const numericKeys = Object.keys(LOAN_LIMITS);
   const keys = [...numericKeys, 'interestMode'];
   const interestScene = createLoanInterestScene($('loan-accrual-figure'));
   const liquidationKeys = Object.keys(LIQUIDATION_LIMITS);
-  const readLiquidation = () => Object.fromEntries(liquidationKeys.map(key => [key, $('liquidation-' + key).value === '' ? NaN : Number($('liquidation-' + key).value)]));
+  const readLiquidation = () => Object.fromEntries(liquidationKeys.map(key => [key, readNumber($('liquidation-' + key))]));
   function writeLiquidation(input) {
     for (const key of liquidationKeys) $('liquidation-' + key).value = input[key];
   }
@@ -90,7 +95,7 @@ export function initLending({ arrival } = {}) {
       : 'Remaining health factor: ' + healthLabel(event.remainingHealth) + (event.remainingHealth < 1 ? '. Still below 1; another liquidation could be possible.' : '. Future price or interest changes can make it eligible again.');
   }
   function readInputs() {
-    const input = Object.fromEntries(numericKeys.map(key => [key, $('loan-' + key).value === '' ? NaN : Number($('loan-' + key).value)]));
+    const input = Object.fromEntries(numericKeys.map(key => [key, readNumber($('loan-' + key))]));
     input.collateralEnabled = $('loan-collateralEnabled').checked;
     input.interestMode = $('loan-interestMode').value;
     return input;
@@ -100,7 +105,7 @@ export function initLending({ arrival } = {}) {
     for (const key of keys) $('loan-' + key).value = input[key];
     $('loan-collateralEnabled').checked = input.collateralEnabled;
   }
-  function render(save = false) {
+  function render(save = false, { opened = false, keepScale = false } = {}) {
     revision++;
     $('loan-save-status').textContent = '';
     const input = readInputs();
@@ -187,8 +192,9 @@ export function initLending({ arrival } = {}) {
     $('loan-balance-context').classList.toggle('loan-attention', end.status === 'eligible');
     $('loan-supply-interest').textContent = formatTokenQuantity(result.supplyInterestTokens, 6) + ' ETH (' + usd(result.supplyInterestTokens * input.future) + ' at this price)';
     $('loan-borrow-interest').textContent = formatTokenQuantity(result.borrowInterest, 2) + ' USDC';
-    $('loan-slider').min = Math.min(input.start * 0.25, input.future);
-    $('loan-slider').max = Math.max(input.start * 1.75, input.future);
+    if (!keepScale) priceScale = { low: Math.min(input.start * 0.25, input.future), high: Math.max(input.start * 1.75, input.future) };
+    $('loan-slider').min = priceScale.low;
+    $('loan-slider').max = priceScale.high;
     $('loan-slider').value = input.future;
     $('loan-slider').setAttribute('aria-valuetext', usd(input.future) + ' per ETH');
     $('loan-time-slider').value = input.days;
@@ -206,10 +212,8 @@ export function initLending({ arrival } = {}) {
     renderExplanations({ ...input, budget: result.input.budget }, result, save && !lessonExample);
     if (!save) return;
     const hash = current && loanHash(current.input, readLiquidation());
-    if (lessonExample) {
-      if (hash) history.replaceState(history.state, '', hash);
-      return;
-    }
+    if (hash && !opened && (lessonExample || readLoanHash(location.hash).status !== 'none')) followSetup(hash);
+    if (lessonExample) return;
     const resumable = hash && saveExperimentLocation(LOAN_MODEL, hash);
     if (!invalid) $('loan-storage').textContent = saveLoanDraft(input)
       ? 'Working setup kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
@@ -221,7 +225,7 @@ export function initLending({ arrival } = {}) {
     if (shared.status === 'ready') {
       writeInputs(shared.input);
       writeLiquidation(shared.liquidation || LIQUIDATION_DEFAULTS);
-      render(!isLendingLessonExample());
+      render(!isLendingLessonExample(), { opened: true });
     }
   }
   function focusField(key) {
@@ -260,10 +264,10 @@ export function initLending({ arrival } = {}) {
   for (const key of keys) $('loan-' + key).addEventListener('input', () => render(true));
   for (const key of liquidationKeys) $('liquidation-' + key).addEventListener('input', () => render(true));
   $('loan-collateralEnabled').addEventListener('change', () => render(true));
-  $('loan-slider').addEventListener('input', () => { $('loan-future').value = $('loan-slider').value; render(true); });
+  $('loan-slider').addEventListener('input', () => { $('loan-future').value = pickedPrice(Number($('loan-slider').value), priceScale); render(true, { keepScale: true }); });
   $('loan-time-slider').addEventListener('input', () => { $('loan-days').value = $('loan-time-slider').value; render(true); });
   for (const button of document.querySelectorAll('[data-loan-price]')) button.addEventListener('click', () => {
-    $('loan-future').value = Number($('loan-start').value) * Number(button.dataset.loanPrice); render(true);
+    $('loan-future').value = readNumber($('loan-start')) * Number(button.dataset.loanPrice); render(true);
   });
   $('loan-edit-rates').addEventListener('click', () => focusField('supplyAPR'));
   $('loan-open-compounding').addEventListener('click', () => {

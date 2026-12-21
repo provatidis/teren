@@ -12,7 +12,9 @@ import { readLSTHash } from './lib/lst-links.js';
 import { lendingLessonFromHash } from './lib/lending-links.js';
 import { loopLessonFromHash, readLoopHash } from './lib/loop-links.js';
 import { focusInitialLesson } from './lib/learning-elements.js';
+import { initNumberFields } from './lib/number-field.js';
 
+initNumberFields();
 initPageAccess();
 initMotion();
 // A lesson's link says where to land and whose question to show. Read it once, before the labs draw.
