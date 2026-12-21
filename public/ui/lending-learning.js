@@ -21,7 +21,7 @@ import { createLoopStressScene } from '../lib/loop-stress-scene.js';
 import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-discount-scene.js';
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningSources, focusLearningFeedback, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningSources, focusLearningFeedback, showLessonTitle, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 export function initLendingLearning() {
   const $ = id => document.getElementById(id);
@@ -125,10 +125,7 @@ export function initLendingLearning() {
     if (save) { persist(); focusLearningFeedback('lend', true); }
     else navigation();
   }
-  function focusLesson() {
-    $('lend-title').focus({ preventScroll: true });
-    $('lend-title').scrollIntoView({ block: 'start', behavior: 'instant' });
-  }
+  function focusLesson() { showLessonTitle($('lend-title')); }
   function activate(id, scroll = false, name = 'essentials') {
     if (!courses[name]) return;
     if (chapter !== name) {

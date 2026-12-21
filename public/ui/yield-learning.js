@@ -2,7 +2,7 @@ import { YIELD_LESSONS } from '../learning/yield-lessons.js';
 import { freshYieldDraft, readYieldProgress, saveYieldProgress, YIELD_LEARNING_KEY } from '../data/yield-lesson-progress.js';
 import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { saveLearningLocation } from '../data/learning-location.js';
-import { learningChoices, learningSources, focusInitialLesson, focusLearningFeedback,
+import { learningChoices, learningSources, focusInitialLesson, showLessonTitle, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { renderLessonSetup } from '../lib/lesson-setup.js';
 import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
@@ -160,10 +160,7 @@ export function initYieldLearning() {
     el('route-note').hidden = !location.hash || Boolean(requested);
     activate(requested || YIELD_LESSONS[0]);
   }
-  function focusLesson() {
-    el('title').focus({ preventScroll: true });
-    el('title').scrollIntoView({ block: 'start', behavior: 'instant' });
-  }
+  function focusLesson() { showLessonTitle(el('title')); }
   function followLesson(event) {
     const link = event.target.closest('a');
     if (!link || event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
