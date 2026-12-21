@@ -23,6 +23,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     await followLink(linkId);
     assert.equal(await evaluate('document.body.dataset.lendingView'), 'learn');
     assert.equal(await evaluate('location.hash'), '#lst-lesson=discount');
+    assert.equal(await text('lending-page-title'), 'wstETH discounts');
     await reload();
     assert.equal(await evaluate("document.getElementById('lending-nav-experiment').hash"), '#lst-loops');
     const href = await evaluate("document.getElementById('lend-explore').href");
@@ -30,6 +31,8 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     assert.equal(readLSTHash(new URL(href).hash).view, 'hold');
     await followLink('lending-nav-experiment');
     assert.equal(await evaluate('document.body.dataset.lendingView'), 'lst');
+    assert.equal(await text('lending-page-title'), 'wstETH loops');
+    assert.equal(await evaluate('document.title'), 'wstETH loops · Teren');
     assert.equal(await visible('lst-' + draft.view), true);
     assert.equal(await evaluate("document.getElementById('lst-discount-input').value"), String(draft.input.discount));
   }

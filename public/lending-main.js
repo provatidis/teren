@@ -24,7 +24,7 @@ const learning = initLendingLearning();
 initProgressReset();
 let lastExperimentView = null;
 const discountLesson = '#lst-lesson=discount';
-const chapterTitles = { essentials: 'Lending essentials', loops: 'Borrowing loops', lst: 'Correlated-asset loops' };
+const chapterTitles = { essentials: 'Lending essentials', loops: 'Borrowing loops', lst: 'wstETH discounts' };
 const chapterDescriptions = {
   essentials: 'Supply, borrow, change conditions and compare responses.',
   loops: 'Build a loop, change conditions, then explore unwinding.',
@@ -65,8 +65,8 @@ function route(scroll = false) {
   document.getElementById('lending-tool-lst').setAttribute('aria-current', lst ? 'page' : 'false');
   document.getElementById('lending-nav-experiment').href = experimentView === 'lst' ? '#lst-loops' : experimentView === 'loops' ? '#loops' : '#experiment';
   document.getElementById('lending-nav-learn').href = lst ? discountLesson : loops ? '#loop-lesson=' + (lesson ? lesson.id : learning.resumeIn('loops')) : '#learn';
-  document.getElementById('lending-page-title').textContent = lesson
-    ? chapterTitles[lesson.chapter] : lst ? 'Correlated-asset loops' : loops ? 'Borrowing loops' : 'Lending lab';
+  const labTitle = lst ? 'wstETH loops' : loops ? 'Borrowing loops' : 'Lending lab';
+  document.getElementById('lending-page-title').textContent = lesson ? chapterTitles[lesson.chapter] : labTitle;
   document.getElementById('lending-page-subtitle').textContent = lesson
     ? chapterDescriptions[lesson.chapter]
     : lst ? 'Build a wstETH/WETH loop. Test its carry, collateral value and exit.' : loops ? 'Follow borrowed money into more ETH. Test price, interest and unwinding.' : 'Supply ETH, borrow USDC, then change price or time.';
@@ -85,7 +85,7 @@ function route(scroll = false) {
   document.getElementById('lending-route-note').hidden = !(/^#(?:(?:lst|loop)-)?lesson=/.test(location.hash) && !lesson);
   if (lesson) learning.activate(lesson.id, scroll, lesson.chapter);
   else {
-    document.title = (lst ? 'Correlated-asset loops' : loops ? 'Borrowing-loop lab' : 'Lending lab') + ' · Teren';
+    document.title = (loops ? 'Borrowing-loop lab' : labTitle) + ' · Teren';
     if (scroll && !savedLibrary) {
       document.getElementById('lending-page-title').focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
