@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.37 · 2026-12-22
+
+The smaller bugs from the same review.
+
+- **The yield lab keeps the early sale.** After choosing day 20 and 25% under “Sell early” and going back to “Hold to maturity”, a reload or Home’s link had returned them to day 45 and 10%. They now come back with your setup. A shared link that names no sale still starts from its own halfway day.
+- **Follow the fees keeps its batches.** Leaving it with an empty or invalid amount and coming back by its link showed the default widths and no batches, and one more edit then saved that over the stored copy. It now returns with the batches, the widths and the last amount that worked.
+- **Two messages say what they mean.** The loan’s supplied amount refused 0 with “Enter a number from 0 to 1,000,000.” It now reads “from 0.000001”. An empty price field said “Enter the starting eth price.” and now writes ETH in capitals. The wstETH lab’s limits print large numbers with commas, as the other lending labs do.
+- **One footer size.** The yield lab and the recorded sDAI month set theirs at 10 pixels on a phone and 11 on a wide screen, against 12 on every other page.
+
 ## 1.72.36 · 2026-12-21
 
 Five bugs in the labs, from a review of the live 1.72.35. Each misread or lost something the reader had typed.

@@ -130,7 +130,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     assert.equal(await visible('lst-hold'), true);
     await fill('lst-days-input', '1826');
     assert.equal(await visible('lst-invalid'), true);
-    assert.match(await text('lst-days-error'), /1825/);
+    assert.match(await text('lst-days-error'), /from 0 to 1,825\./);
     await fill('lst-days', '30');
     assert.equal(await evaluate("document.getElementById('lst-days-input').value"), '30');
     assert.equal(await visible('lst-invalid'), false, 'The slider can repair an invalid exact value.');

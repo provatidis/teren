@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 // What the reader types is what the lab uses, and what they set up is still there when
 // they come back. Fields are typed key by key: setting a value from a script skips the
 // browser's own reading of the text, which is where "3,000" used to become 3.
-const LOCAL_KEYS = ['teren-lending-draft-v1', 'teren-loop-draft-v1', 'teren-liquidity-draft-v1', 'teren-experiment-location-v1', 'degenerator-experiments-v1', 'defi-sandbox-v1'];
+const LOCAL_KEYS = ['teren-split-yield-v1', 'teren-split-yield-exit-v1', 'teren-width-comparison-v1', 'teren-lending-draft-v1', 'teren-loop-draft-v1', 'teren-liquidity-draft-v1', 'teren-experiment-location-v1', 'degenerator-experiments-v1', 'defi-sandbox-v1'];
 
 export async function checkOwnSetups({ evaluate, click, fill, text, navigate: open, reload, base, call, nextEvent }) {
   const navigate = url => open(url, { revisit: true });
@@ -149,6 +149,34 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     assert.ok(Math.abs(last - 7625) < 120, 'A quarter of the track from $10,000 on a $500 to $10,000 scale is about $7,625, not $' + last + '.');
     assert.equal(last, Math.round(last), 'A drag picks a whole-dollar price.');
     console.log('PASS: the loan’s price slider keeps its scale while it is dragged');
+    // 6. The yield lab keeps the early sale while the reader looks at maturity.
+    const sale = () => evaluate("['split-exit-day', 'split-exit-apy'].map(id => document.getElementById(id).value)");
+    await clear('yield.html');
+    await click('split-mode-exit'); await fill('split-exit-day', '20'); await fill('split-exit-apy', '25'); await click('split-mode-maturity');
+    await reload(); await click('split-mode-exit');
+    assert.deepEqual(await sale(), ['20', '25'], 'A reload keeps the early sale.');
+    await click('split-mode-maturity'); await fill('split-budget', '2500');
+    await navigate(base); await follow('#home-experiment');
+    assert.equal(await evaluate("document.getElementById('split-exit-controls').hidden"), true, 'Home’s link opens the view that was left.');
+    await click('split-mode-exit'); assert.deepEqual([...await sale(), await value('split-budget')], ['20', '25', '2500'], 'Home’s link keeps the early sale.');
+    // A shared setup that says nothing about a sale starts from its own halfway day.
+    await navigate(base + 'yield.html#yield=pendle-split-v1&ytPrice=0.03&days=60&firstApy=5&secondApy=15&switchDay=30&budget=1000');
+    await click('split-mode-exit'); assert.deepEqual(await sale(), ['30', '10']);
+    await clear('yield.html'); await click('split-mode-exit'); await fill('split-exit-apy', '25'); await click('split-reset'); await reload();
+    await click('split-mode-exit'); assert.deepEqual(await sale(), ['45', '10'], 'A reset forgets it.');
+    console.log('PASS: the yield lab keeps the early-sale day and rate through the maturity view, a reload and Home’s link');
+
+    // 7. An unfinished entry never costs the reader the batches they added.
+    await clear('liquidity.html#follow-fees');
+    await fill('width-a', '12'); await click('fee-flow-example');
+    assert.equal(await text('fee-flow-ledger-count'), '(2)');
+    await type('fee-flow-volume', '');
+    await evaluate("location.hash = '#range-lab'"); await evaluate("new Promise(resolve => setTimeout(resolve, 60))");
+    await evaluate("location.hash = '#follow-fees'"); await evaluate("new Promise(resolve => setTimeout(resolve, 60))");
+    assert.deepEqual([await text('fee-flow-ledger-count'), await value('width-a'), await value('fee-flow-volume')], ['(2)', '12', '1000000'], 'Coming back keeps the batches and widths, with the last amount that worked.');
+    assert.equal(await text('width-notice'), '');
+    await reload(); assert.deepEqual([await text('fee-flow-ledger-count'), await value('width-a')], ['(2)', '12']);
+    console.log('PASS: leaving Follow the fees with an unfinished entry keeps its batches and widths');
   } finally {
     await evaluate(`${JSON.stringify(before)}.forEach(([key, item]) => item === null ? localStorage.removeItem(key) : localStorage.setItem(key, item)); sessionStorage.clear()`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });

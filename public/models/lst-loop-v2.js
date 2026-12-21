@@ -1,3 +1,4 @@
+import { allowedNumbers } from './limits.js';
 import { LST_DEFAULTS as LEGACY_DEFAULTS, LST_KEYS as LEGACY_KEYS, validateLST as validateLegacy, calculateLST as calculateLegacy } from './lst-loop-v1.js';
 import { lstBalance, finishLST } from './lst-accounting.js';
 
@@ -27,7 +28,7 @@ export function validateLST(input) {
   if (!['rounds', 'target'].includes(input?.buildMode)) errors.buildMode = 'Choose how to build the position.';
   if (!['weth', 'wsteth'].includes(input?.exitMode)) errors.exitMode = 'Choose which asset to keep after repaying.';
   for (const [key, min, max] of [['targetExposure', 1, 50], ['buildFlashFee', 0, 5]]) {
-    if (!Number.isFinite(input?.[key]) || input[key] < min || input[key] > max) errors[key] = `Enter a number from ${min} to ${max}.`;
+    if (!Number.isFinite(input?.[key]) || input[key] < min || input[key] > max) errors[key] = allowedNumbers([min, max]);
   }
   if (input?.buildMode === 'target' && !['targetExposure', 'buildFlashFee', 'swapCost', 'maxLTV'].some(key => errors[key])) {
     const limit = targetExposureLimit(input);

@@ -173,3 +173,18 @@ test('links and drafts round-trip exact inputs and preserve old data on read fai
   assert.equal(readSplitDraft(blocked).status, 'unavailable');
   assert.equal(saveSplitDraft(hash, blocked), false);
 });
+
+test('the early sale is kept beside a setup that is held to maturity, and only while it fits', () => {
+  const stored = new Map(), storage = () => ({ getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) });
+  const inputs = { ...SPLIT_DEFAULTS, budget: 555 }, sale = { exitDay: 20, exitApy: 25 };
+  assert.equal(saveSplitDraft(splitHash(inputs), storage, sale), true);
+  assert.deepEqual(readSplitDraft(storage), { status: 'saved', inputs, exit: null, sale });
+  // An unfinished rate does not replace the last one that worked.
+  saveSplitDraft(splitHash(inputs), storage, { exitDay: 20, exitApy: NaN });
+  assert.deepEqual(readSplitDraft(storage).sale, sale);
+  // A setup that matures before that day has no use for it, and a damaged copy is ignored.
+  stored.set('teren-split-yield-v1', splitHash({ ...inputs, days: 10, switchDay: 5 }));
+  assert.equal(Object.hasOwn(readSplitDraft(storage), 'sale'), false);
+  saveSplitDraft(splitHash(inputs), storage); stored.set('teren-split-yield-exit-v1', '{');
+  assert.deepEqual(readSplitDraft(storage), { status: 'saved', inputs, exit: null });
+});

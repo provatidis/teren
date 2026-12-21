@@ -99,5 +99,13 @@ export async function checkPolish({ evaluate, navigate, call, base }) {
       }
     }
   }
-  console.log('PASS: keyboard comparison continuity and readable chart labels across all four mobile workspaces');
+  // One footer on every page, in one size.
+  for (const width of [390, 1440]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width === 390 });
+    for (const page of ['', 'about.html', 'methods.html', 'learn.html', 'liquidity.html', 'lending.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html']) {
+      await navigate(base + page);
+      assert.deepEqual(await evaluate("[...new Set(Array.from(document.querySelectorAll('.site-footer, .site-footer *'), element => getComputedStyle(element).fontSize))]"), ['12px'], (page || 'Home') + ' at ' + width);
+    }
+  }
+  console.log('PASS: keyboard comparison continuity and readable chart labels across all four mobile workspaces, and one footer size on every page');
 }

@@ -22,8 +22,11 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       [key, readNumber($(id))])),
       competitorWidth: $('fee-flow-full-range').checked ? null : Number($('fee-flow-other-width').value) };
   }
+  // An unfinished entry counts as the last one that worked, so the batches are never lost with it.
   function getState() {
-    return touched ? validateFeeFlow({ ...state, ...nextInputs() }) : null;
+    if (!touched) return null;
+    try { return validateFeeFlow({ ...state, ...nextInputs() }); }
+    catch { return validateFeeFlow(state); }
   }
   function restore(input) {
     touched = Boolean(input); state = validateFeeFlow(input || DEFAULT_FEE_FLOW);

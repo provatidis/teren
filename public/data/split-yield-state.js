@@ -2,6 +2,9 @@ import { SPLIT_MODEL, SPLIT_DEFAULTS, splitInputErrors } from '../models/split-y
 import { yieldExitErrors } from '../models/split-yield-exit-v1.js';
 
 const DRAFT_KEY = 'teren-split-yield-v1';
+// The day and rate of the early sale, kept apart from the setup: a setup says nothing about a
+// sale while the reader looks at maturity, and its link must not either.
+const SALE_KEY = 'teren-split-yield-exit-v1';
 const fields = Object.keys(SPLIT_DEFAULTS);
 
 function validate(input, exit) {
@@ -51,12 +54,25 @@ export function readSplitDraft(getStorage = () => globalThis.localStorage) {
   if (raw === null) return { status: 'empty' };
   try {
     const setup = readSplitSetup(raw);
-    if (setup) return { ...setup, status: 'saved' };
+    const sale = setup && !setup.exit && readSale(setup.inputs, getStorage);
+    if (setup) return { ...setup, status: 'saved', ...(sale ? { sale } : {}) };
   } catch { /* Keep the previous copy until the next valid edit. */ }
   return { status: 'invalid' };
 }
 
-export function saveSplitDraft(hash, getStorage = () => globalThis.localStorage) {
-  try { getStorage().setItem(DRAFT_KEY, hash); return true; }
-  catch { return false; }
+function readSale(inputs, getStorage) {
+  try {
+    const { exitDay, exitApy } = JSON.parse(getStorage().getItem(SALE_KEY));
+    validate(inputs, { exitDay, exitApy });
+    return { exitDay, exitApy };
+  } catch { return null; }
+}
+
+// sale: the early-sale fields as they stand, also while they are out of view.
+export function saveSplitDraft(hash, getStorage = () => globalThis.localStorage, sale = null) {
+  try {
+    getStorage().setItem(DRAFT_KEY, hash);
+    if (sale && !Object.keys(yieldExitErrors(readSplitSetup(hash).inputs, sale)).length) getStorage().setItem(SALE_KEY, JSON.stringify(sale));
+    return true;
+  } catch { return false; }
 }

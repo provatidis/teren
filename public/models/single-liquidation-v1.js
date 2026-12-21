@@ -1,5 +1,7 @@
 // One hypothetical event on already accrued balances. This does not replay a
 // price path or implement a protocol's close-factor, bonus or shortfall rules.
+import { allowedNumbers } from './limits.js';
+
 export const LIQUIDATION_MODEL = 'single-liquidation-v1';
 export const LIQUIDATION_DEFAULTS = Object.freeze({ repayPercent: 50, bonusPercent: 5 });
 export const LIQUIDATION_LIMITS = Object.freeze({ repayPercent: [1, 100], bonusPercent: [0, 30] });
@@ -8,7 +10,7 @@ export function validateLiquidation(input) {
   const errors = {};
   for (const [key, [min, max]] of Object.entries(LIQUIDATION_LIMITS)) {
     if (!Number.isFinite(input?.[key]) || input[key] < min || input[key] > max) {
-      errors[key] = 'Enter a number from ' + min + ' to ' + max + '.';
+      errors[key] = allowedNumbers([min, max]);
     }
   }
   return errors;

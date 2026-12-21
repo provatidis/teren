@@ -12,7 +12,7 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
       const field = $(id), { min, max, label, unit } = limits[key];
       const empty = !field.value.trim();
       messages[key] = !empty && Number.isNaN(readNumber(field)) ? 'Enter a valid number.'
-        : empty && !optional.includes(key) ? 'Enter the ' + label.toLowerCase() + '.'
+        : empty && !optional.includes(key) ? 'Enter the ' + label[0].toLowerCase() + label.slice(1) + '.'
         : !Number.isFinite(input[key]) || input[key] < min || input[key] > max
           ? label + ' must be between ' + (unit ? min + ' ' + unit : usd(min)) + ' and ' + (unit ? max + ' ' + unit : usd(max)) + '.' : '';
     }
