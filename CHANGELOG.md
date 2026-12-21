@@ -1,5 +1,9 @@
 # Release history
 
+## 1.72.35 · 2026-12-21
+
+- The **wstETH loops** lab heading and browser title now match the lab tab. The optional **wstETH discounts** chapter uses the same name as its entry in the lesson list.
+
 ## 1.72.34 · 2026-12-21
 
 One bug, from a walk of the live 1.72.33 at phone width.
