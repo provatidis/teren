@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
+import { matchChallengeHolding } from '../public/models/liquidity-challenge.js';
 import { lessonFinding, rangePrediction, priceMovePrediction, untradedMarketQuestion, benchmarkPrediction, feePrediction, tradePrediction, predictionNote } from '../public/lib/lesson-narration.js';
 import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
 import { parseProgress } from '../public/data/learning-progress.js';
@@ -274,8 +275,11 @@ test('lesson 7 is a challenge in the lesson’s names: its first step has one tr
   }
   // One set of names from lessons 3 to 5: your claim, holding, your start.
   const question = lessonApplicationCopy('final-challenge', { ...runLesson('final-challenge', lessonSetup('final-challenge')), variant: 0 });
-  // Two plausible answers are enough. Collecting fees is never introduced in these lessons.
-  assert.deepEqual(question.choices.map(([id]) => id), ['relative-gap', 'capital-restored']);
+  // Collecting fees is never introduced in these lessons.
+  assert.deepEqual(question.choices.map(([id]) => id), ['ahead', 'level', 'behind']);
+  // The page says why matching holding is no gain. What happens when the price returns is left to the reader.
+  const scene = await readFile(new URL('../public/lib/liquidity-application-scene.js', import.meta.url), 'utf8');
+  for (const said of [lesson.intro, lesson.explanation, lessonFinding('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge'))), scene]) assert.doesNotMatch(said, /climbs back|back at its start|comes from the price|Fees closed the gap/i);
   assert.doesNotMatch(JSON.stringify(question), /collect/i);
   const copy = JSON.stringify([lesson.intro, lesson.prediction, lesson.predictions, lesson.explanation, question])
     + await readFile(new URL('../public/lib/liquidity-application-scene.js', import.meta.url), 'utf8')
@@ -297,6 +301,7 @@ test('lesson 6 asks which path earned more at a price that has not moved, and le
   const lesson = LESSONS.find(item => item.id === 'range-boundaries');
   // The page never showed a takeaway line in these lessons, so none is written.
   for (const item of LESSONS) assert.equal(item.takeaway, undefined, item.id);
-  const challenge = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));
-  assert.equal(challenge.feedback, 'Matching holding closes the gap to holding. Holding itself can be below your start, so both can still lose dollars.');
+  const built = runLesson('final-challenge', lessonSetup('final-challenge'));
+  const challenge = lessonApplicationCopy('final-challenge', built, matchChallengeHolding(built.setup, built.setup.initialPrice * .75));
+  assert.match(challenge.feedback, /^The gap to holding comes from the price, so it closes when ETH is back at its start\./);
 });

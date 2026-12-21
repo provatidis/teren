@@ -30,7 +30,8 @@ export function parseProgress(value) {
         choiceSeed: validChoiceSeed(draft.choiceSeed) ? draft.choiceSeed : null,
         ran: draft.ran === true };
       if (id === 'final-challenge') {
-        const task = sameApplication ? challengeSetup(inputs, draft.task) : null;
+        // The challenge itself has been the same since revision 2: the example a reader built outlives a new question.
+        const task = (draft.applicationRevision ?? 1) >= 2 ? challengeSetup(inputs, draft.task) : null;
         clean.drafts[id].task = task;
         clean.drafts[id].taskChecked = Boolean(task && sameApplication && draft.taskChecked === true);
       }

@@ -16,7 +16,7 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   // Lesson 7 keeps one worked example as an optional extra under "Look closer".
   // Lessons 4 and 5 and the challenge itself use the shared figure: see
   // benchmark-lesson-checks.js, fee-lesson-checks.js and learning-application-checks.js.
-  const id = 'final-challenge', application = 'relative-gap';
+  const id = 'final-challenge', application = 'ahead';
   const reveal = () => click('learn-reveal');
   const openWorked = () => evaluate("document.querySelector('#learn-worked-comparison > summary').click()");
   const explored = () => evaluate("({price:document.getElementById('comparison-price').value,fees:document.getElementById('comparison-fees').value,profit:document.getElementById('comparison-profit').textContent,holding:document.getElementById('comparison-holding').textContent})");
@@ -64,28 +64,32 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   await reveal();
   assert.equal(await evaluate("document.getElementById('comparison-price').value"), '4000');
   assert.equal(await evaluate("document.getElementById('comparison-fees').value"), '100');
-  // One question follows the challenge, with two answers. Its case is the reader's own example, already on screen.
+  // The question waits for both goals: before that, "Ahead, by the fees" would not fit the example on the sliders.
+  assert.equal(await evaluate("document.getElementById('learn-assessment').checkVisibility()"), false, 'Asking for a first step does not open the question.');
+  await click('liquidity-task-example');
+  assert.equal(await evaluate("document.getElementById('learn-assessment').checkVisibility()"), true);
+  // One question follows the challenge, with three answers. Its case is the reader's own example, already on screen.
   assert.deepEqual(await evaluate("(context => [context.textContent, context.parentElement.checkVisibility()])(document.getElementById('learn-application-context'))"), ['', false]);
-  const asked = ['', 'When your claim matches holding below your start, what have its fees covered?'];
+  const asked = ['', 'ETH climbs back to its starting price. Your fees stay as they are. Where does your claim finish against holding?'];
   assert.deepEqual([await text('learn-application-context'), await text('learn-application-question')], asked);
-  assert.equal(await text('learn-hint-text'), 'When the two bars line up, where are they relative to the dashed starting line?');
+  assert.equal(await text('learn-hint-text'), 'Without any fees, how far behind holding is your claim when ETH is at its starting price?');
   assert.deepEqual(await evaluate("[document.querySelectorAll('#learn-assessment-form fieldset').length, Array.from(document.querySelectorAll('input[name=learn-application]'), input => input.value).sort().join(), document.getElementById('learn-check').textContent]"),
-    [1, 'capital-restored,relative-gap', 'Check this setup and answer →']);
+    [1, 'ahead,behind,level', 'Check this setup and answer →']);
+  assert.deepEqual((await evaluate("Array.from(document.querySelectorAll('#learn-applications label'), label => label.textContent.trim())")).sort(), ['Ahead, by the fees.', 'Behind it. The gap to holding stays.', 'Level with it.']);
   assert.equal(await evaluate("document.getElementById('learn-reason-context')"), null);
-  await choose('learn-application', 'capital-restored');
+  await choose('learn-application', 'behind');
   await click('liquidity-task-example');
   await click('learn-check');
   assert.deepEqual([await text('learn-feedback-title'), await text('learn-feedback-copy')], ['Review your answer.', 'Read the feedback beside the task or question, then try again.']);
-  assert.match(await text('learn-applications-feedback'), /In your example your claim and holding are both worth \$4,375\.00, which is \$625\.00 less than you started with\. Fees closed the gap to holding\. That loss remains\.$/);
-  // The feedback follows the bars. With holding above the start it must not say holding is below it.
+  assert.match(await text('learn-applications-feedback'), /The gap doesn’t stay\. It comes from the price, and it closes when ETH is back at its start\. Your fees are still there, so your claim is worth \$5,044\.87 and holding \$5,000\.00\.$/);
+  // Once the goals are no longer met the answer is not judged: the question's answer would not fit the example.
   await fill('liquidity-task-price', '3000'); await click('liquidity-task-match');
   assert.equal(await evaluate("document.getElementById('learn-applications-feedback')"), null, 'Moving the example withdraws the feedback about the earlier one.');
   await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /In your example holding is above your start, so there is no loss on screen to cover\. Choose a lower price\./);
-  assert.doesNotMatch(await text('learn-applications-feedback'), /below your start/);
+  assert.deepEqual([await evaluate("document.getElementById('learn-applications-feedback')"), await text('learn-feedback-title')], [null, 'Review your setup.']);
   await fill('liquidity-task-price', '1500');
   await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /In your example holding is worth \$4,375\.00, which is \$625\.00 less than you started with\. A claim that matches it is worth the same/);
+  assert.deepEqual([await evaluate("document.getElementById('learn-applications-feedback')"), await text('learn-feedback-title')], [null, 'Review your setup.']);
   await click('liquidity-task-example');
   await choose('learn-application', application); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Challenge done.');

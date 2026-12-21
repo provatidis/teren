@@ -27,7 +27,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     ['loss-vs-profit','less','gap','Lesson 4 done.'],
     ['fee-break-even','closer','earned','Lesson 5 done.'],
     ['range-boundaries','usdc','path','Lesson 6 done.'],
-    ['final-challenge','lower-price','relative-gap','Challenge done.'],
+    ['final-challenge','lower-price','ahead','Challenge done.'],
   ];
   for (const [id, prediction, application, done] of cases) {
     await navigate(base + 'learn.html#lesson=' + id);
@@ -130,7 +130,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false, 'Exploration and a revised prediction preserve the completed question card.');
   assert.equal(await evaluate("document.getElementById('learn-card-image').src"), cardSource);
   assert.equal(await evaluate("document.getElementById('learn-share').hidden"), false);
-  assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked').value"), 'relative-gap');
+  assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked').value"), 'ahead');
   assert.equal(await evaluate("JSON.stringify(JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).drafts['final-challenge'].task)"), taskBefore);
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).drafts['final-challenge'].taskChecked"), true);
   assert.equal(await evaluate("document.getElementById('learn-share-url').value"), link);

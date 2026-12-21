@@ -9,7 +9,9 @@
 .learning-task-goals li > span[aria-hidden] { display: inline-block; width: 1.1em; text-align: center; }
 .learning-task-goals li[data-met=true] { color: var(--accent); font-weight: 600; }
 .learning-application-scene .learning-task-solved { margin: 0 0 16px; }
-.learning-application-scene .learning-task-solved > strong { margin-right: 2px; }
+.learning-application-scene .learning-task-solved p { margin: 0; }
+.learning-application-scene .learning-task-solved strong { margin-right: 2px; color: var(--accent); }
+.learning-application-scene .learning-task-solved .learn-text-button { min-height: 44px; margin-top: 4px; font-size: 14px; }
 @media (max-width: 450px) { .learning-application-scene { padding: 14px 10px; } }
 .learn-setup { font-size: 16px; line-height: 1.6; color: var(--text); margin: 20px 0; padding: 18px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; }
 .learn-setup .learn-setup-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--accent); }

@@ -19,8 +19,8 @@ test('the challenge accepts many loss-making matched cases and requires both com
       assert.equal(state.passed, true);
       // Independent closed-form holding value; no model-derived expected answer.
       assert.ok(Math.abs(state.result.lpValue - input.investment * (1 + fraction) / 2) < 1e-8);
-      assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'relative-gap', setup).passed, true);
-      assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'capital-restored', setup).passed, false);
+      assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'ahead', setup).passed, true);
+      assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'level', setup).passed, false);
     }
     for (const fraction of [1, 1.5, 2]) {
       assert.equal(checkLiquidityChallenge(input, matchChallengeHolding(input, input.initialPrice * fraction)).passed, false);
@@ -28,7 +28,7 @@ test('the challenge accepts many loss-making matched cases and requires both com
     assert.equal(checkLiquidityChallenge(input, {price: input.initialPrice * .75, fees: 0}).passed, false);
     const near = matchChallengeHolding(input, input.initialPrice * (1 - 1e-10));
     assert.equal(checkLiquidityChallenge(input, near).passed, false, 'Rounded starting values are not a meaningful dollar-loss example.');
-    assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'relative-gap').passed, false);
+    assert.equal(checkLessonUnderstanding('final-challenge', input, variant, 'ahead').passed, false);
     assert.deepEqual(input, before);
   }
 });
@@ -57,7 +57,7 @@ test('question revisions preserve completion and clear only materially changed a
 
 test('checked task state survives reload independently from the worked question', () => {
   const id='final-challenge', inputs=lessonSetup(id), task=matchChallengeHolding(inputs,1500);
-  const value={version:1,completed:[id],lastLesson:id,drafts:{[id]:{variant:0,inputs,application:'relative-gap',applicationRevision:essentialQuestionRevisions(id,0).application,task,taskChecked:true,ran:true}}};
+  const value={version:1,completed:[id],lastLesson:id,drafts:{[id]:{variant:0,inputs,application:'ahead',applicationRevision:essentialQuestionRevisions(id,0).application,task,taskChecked:true,ran:true}}};
   const clean=parseProgress(value);
   assert.deepEqual(clean.drafts[id].task,task); assert.equal(clean.drafts[id].taskChecked,true);
   assert.equal(clean.drafts[id].inputs.futurePrice,4000); assert.equal(clean.drafts[id].inputs.fees,100);
@@ -77,43 +77,40 @@ test('corrective feedback names what each wrong answer overlooks', () => {
   assert.match(copy('fee-break-even').feedback, /^The price move sets the fees your claim needs: \$428\.93 in both pools\. Trading volume sets the fees it earns[\s\S]*yours to choose\. The price move cannot tell you what a pool will pay\.$/);
   assert.match(copy('range-boundaries').feedbackByChoice['same-end'], /a cut of the volume traded on the way, and the up-and-down path had more of it\.$/);
   assert.match(copy('range-boundaries').feedbackByChoice.direct, /^Getting there sooner pays nothing\./);
-  // With no example yet, the challenge's feedback makes no claim about one.
-  assert.equal(copy('final-challenge').feedbackByChoice['capital-restored'], 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.');
 });
 
-test('the challenge’s feedback on the wrong answer describes the reader’s own example as it stands', () => {
+test('the challenge’s question and replies are the agreed text, with the reader’s own amounts while both goals are met', () => {
+  const plain = lessonApplicationCopy('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge')));
+  assert.equal(plain.question, 'ETH climbs back to its starting price. Your fees stay as they are. Where does your claim finish against holding?');
+  assert.deepEqual(plain.choices, [['ahead', 'Ahead, by the fees.'], ['level', 'Level with it.'], ['behind', 'Behind it. The gap to holding stays.']]);
+  assert.equal(plain.hint, 'Without any fees, how far behind holding is your claim when ETH is at its starting price?');
+  assert.equal(plain.context, '');
+  const replies = copy => [copy.feedback, copy.feedbackByChoice.level, copy.feedbackByChoice.behind];
+  const none = ['', '', ''];
+  assert.deepEqual(replies(plain), none, 'With no example yet there is nothing to reply.');
   for (let variant = 0; variant < 3; variant++) {
     const outcome = runLesson('final-challenge', lessonSetup('final-challenge', variant), variant), s = outcome.setup;
-    const wrong = task => lessonApplicationCopy('final-challenge', outcome, task).feedbackByChoice['capital-restored'];
-    const at = task => calculateScenario({ ...s, futurePrice: task.price, fees: task.fees });
-    // Solved: both bars meet below the start, and the loss it names is the one on screen.
-    const solved = matchChallengeHolding(s, s.initialPrice * .75), held = at(solved).holdValue;
-    assert.equal(wrong(solved), 'In your example your claim and holding are both worth ' + usd(held) + ', which is ' + usd(s.investment - held)
-      + ' less than you started with. Fees closed the gap to holding. That loss remains.');
-    // Below the start and not matching yet, with no fees or with far too many.
-    for (const fees of [0, s.investment / 2]) {
-      const task = { price: s.initialPrice * .75, fees };
-      assert.equal(checkLiquidityChallenge(s, task).matchesHolding, false);
-      assert.equal(wrong(task), 'In your example holding is worth ' + usd(held) + ', which is ' + usd(s.investment - held)
-        + ' less than you started with. A claim that matches it is worth the same, so the gap to holding closes and that loss remains.');
+    const at = task => replies(lessonApplicationCopy('final-challenge', outcome, task));
+    const [fees, claim, start] = [['$44.87', '$5,044.87', '$5,000.00'], ['$26.92', '$3,026.92', '$3,000.00'], ['$53.85', '$6,053.85', '$6,000.00']][variant];
+    assert.deepEqual(at(matchChallengeHolding(s, s.initialPrice * .75)), [
+      'The gap to holding comes from the price, so it closes when ETH is back at its start. The fees stay: your claim is worth ' + claim + ' and holding ' + start + '.',
+      'They are level now because ' + fees + ' in fees covers a ' + fees + ' gap. The gap closes when ETH is back at its start, and the fees stay. Your claim is worth ' + claim + ' and holding ' + start + '.',
+      'The gap doesn’t stay. It comes from the price, and it closes when ETH is back at its start. Your fees are still there, so your claim is worth ' + claim + ' and holding ' + start + '.',
+    ]);
+    // Every amount is what the model gives, at every price that can meet both goals.
+    for (let percent = 50; percent < 100; percent++) {
+      const task = matchChallengeHolding(s, s.initialPrice * percent / 100), model = (price, paid) => calculateScenario({ ...s, futurePrice: price, fees: paid });
+      const back = model(s.initialPrice, task.fees), gap = model(task.price, 0).breakEvenFees;
+      assert.ok(back.lpValue > back.holdValue);
+      const [right, level] = at(task);
+      assert.ok(right.endsWith('your claim is worth ' + usd(back.lpValue) + ' and holding ' + usd(back.holdValue) + '.'), right);
+      assert.ok(level.startsWith('They are level now because ' + usd(task.fees) + ' in fees covers a ' + usd(gap) + ' gap.'), level);
     }
-    // At or above the start holding has lost nothing: it must never be told it has.
-    for (const [price, where] of [[s.initialPrice, 'at'], [s.initialPrice * 1.5, 'above'], [s.initialPrice * 2, 'above']]) {
-      for (const task of [{ price, fees: 0 }, matchChallengeHolding(s, price)]) {
-        assert.ok(at(task).holdValue >= s.investment - .01);
-        const text = wrong(task);
-        assert.equal(text, 'In your example holding is ' + where + ' your start, so there is no loss on screen to cover. Choose a lower price. A claim that matches holding there is still worth less than you started with.');
-        assert.doesNotMatch(text, /below your start/);
-      }
-    }
-    // A value the task cannot hold falls back to the general statement.
-    for (const task of [undefined, null, {}, { price: s.initialPrice * 3, fees: 0 }, { price: s.initialPrice, fees: -1 }]) {
-      assert.equal(wrong(task), 'Matching holding closes the gap to holding. When holding itself is below your start, that dollar loss remains.');
-    }
-    // The question, its answers and its hint do not depend on the example.
-    const plain = lessonApplicationCopy('final-challenge', outcome), moved = lessonApplicationCopy('final-challenge', outcome, solved);
-    assert.deepEqual([moved.question, moved.choices, moved.hint, moved.feedback, moved.context], [plain.question, plain.choices, plain.hint, plain.feedback, '']);
-    assert.equal(plain.hint, 'When the two bars line up, where are they relative to the dashed starting line?');
+    // Without fees "level" is true, so an answer gets a reply only while both goals are met.
+    const bare = calculateScenario({ ...s, futurePrice: s.initialPrice, fees: 0 });
+    assert.ok(Math.abs(bare.lpValue - bare.holdValue) < 1e-8);
+    // Moved on, not matching, above the start, or a value the task cannot hold: no reply.
+    for (const task of [undefined, null, {}, { price: s.initialPrice, fees: 0 }, { price: s.initialPrice * .75, fees: 0 }, matchChallengeHolding(s, s.initialPrice * 1.5), { price: s.initialPrice * 3, fees: 0 }]) assert.deepEqual(at(task), none);
   }
 });
 

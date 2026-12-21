@@ -29,8 +29,8 @@ const [baseline, returning] = await Promise.all(['uniswap-v3-position-period.jso
 test('every lesson asks one answerable question after its figure, independently of predictions', () => {
   for (const id of LESSON_IDS) for (let variant = 0; variant < VARIANTS; variant++) {
     const input = lessonSetup(id,variant), before = {...input}, result = runLesson(id,input,variant);
-    const copy = lessonApplicationCopy(id,result);
     const task = id === 'final-challenge' ? matchChallengeHolding(result.setup, result.setup.initialPrice * .75) : undefined;
+    const copy = lessonApplicationCopy(id,result,task);
     assert.equal(copy.choices.filter(([value])=>value===copy.expected).length,1);
     assert.equal(checkLessonUnderstanding(id,input,variant,copy.expected,task).passed,true);
     assert.equal(checkLessonUnderstanding(id,input,variant,'',task).passed,false);
@@ -44,7 +44,7 @@ test('every lesson asks one answerable question after its figure, independently 
     // challenge's case is the reader's own example, so it sets none up in words.
     assert.equal(Boolean(copy.context), id !== 'final-challenge');
     assert.ok(copy.question && copy.hint && (copy.feedbackByChoice[copy.expected] || copy.feedback), id);
-    assert.ok(copy.choices.length === 3 || id === 'final-challenge' && copy.choices.length === 2);
+    assert.equal(copy.choices.length, 3);
     assert.doesNotMatch(JSON.stringify(copy),/NaN|undefined|Infinity/);
   }
 });
@@ -119,14 +119,15 @@ test('each question is built from the selected setup and its wrong answers are f
     // The amount lesson 5's question names can be reached on its fee slider, which runs to a tenth of the start.
     const fee=runLesson('fee-break-even',lessonSetup('fee-break-even',variant),variant);
     assert.ok(fee.result.breakEvenFees<Math.max(fee.setup.investment/10,fee.setup.fees),'variation '+(variant+1));
-    assert.equal(lessonApplication('final-challenge',runLesson('final-challenge',lessonSetup('final-challenge',variant),variant)).expected,'relative-gap');
+    assert.equal(lessonApplication('final-challenge',runLesson('final-challenge',lessonSetup('final-challenge',variant),variant)).expected,'ahead');
   }
   assert.throws(()=>lessonApplication('unknown',{setup:{}}));
 });
 test('every wrong answer has its own feedback, and the deeper-pool question answers each choice with both quotes', () => {
   for (const item of LESSONS) for (let variant=0;variant<VARIANTS;variant++) {
     const result=runLesson(item.id,lessonSetup(item.id,variant),variant);
-    const copy=lessonApplicationCopy(item.id,result);
+    // The challenge replies about the example the reader built.
+    const copy=lessonApplicationCopy(item.id,result,item.id==='final-challenge'?matchChallengeHolding(result.setup,result.setup.initialPrice*.75):undefined);
     // The case is its own sentence above the question: no extra label.
     assert.equal('label' in copy,false); assert.equal('evidence' in copy,false);
     for (const [answer] of copy.choices) if(answer!==copy.expected) assert.ok(copy.feedbackByChoice[answer],item.id+' '+answer);
@@ -139,24 +140,24 @@ test('every wrong answer has its own feedback, and the deeper-pool question answ
     for (const key of ['reasoning','reasons','reasonFeedbackByChoice']) assert.equal(key in item,false,item.id+' '+key);
   }
 });
-test('answers to replaced questions are cleared without erasing completion, and the challenge keeps its unchanged question', () => {
+test('answers to replaced questions are cleared without erasing completion or the example built in the challenge', () => {
   const former = {'swap-impact':'quote-received','pool-share':'diluted-same-claim','token-balances':'original-mix','loss-vs-profit':'holding-basket','fee-break-even':'gap-reopens','range-boundaries':'narrow-out','final-challenge':'relative-gap'};
   const priorApplication = (id,variant) => id==='swap-impact'?3:id==='pool-share'?[2,3,2][variant]:id==='loss-vs-profit'?(variant!==1?4:3):id==='range-boundaries'?[2,3,2][variant]:id==='fee-break-even'?3:id==='final-challenge'?2:variant===1?2:1;
   const priorPrediction = (id,variant) => id==='fee-break-even'?4:['final-challenge','pool-share','loss-vs-profit'].includes(id)||(id==='range-boundaries'&&variant>0)?2:1;
   for (const id of LESSON_IDS) for (let variant=0;variant<VARIANTS;variant++) {
     const result=runLesson(id,lessonSetup(id,variant),variant), revisions=essentialQuestionRevisions(id,variant);
     assert.deepEqual(Object.keys(revisions).sort(),['application','prediction']);
-    const kept=id==='final-challenge';
-    assert.equal(revisions.application>priorApplication(id,variant),!kept,id+' '+variant);
-    assert.equal(revisions.application===priorApplication(id,variant),kept);
+    const task=id==='final-challenge'?{price:result.setup.initialPrice*.75,fees:40}:null;
+    assert.ok(revisions.application>priorApplication(id,variant),id+' '+variant);
     const old={version:1,completed:[id],lastLesson:id,drafts:{[id]:{
       variant,inputs:result.setup,reason:'former',reasonRevision:4,
       application:former[id],applicationRevision:priorApplication(id,variant),
-      prediction:result.prediction,predictionRevision:priorPrediction(id,variant),answer:'123',ran:true,choiceSeed:19,
+      prediction:result.prediction,predictionRevision:priorPrediction(id,variant),answer:'123',ran:true,choiceSeed:19,...(task?{task,taskChecked:true}:{}),
     }}};
     const migrated=parseProgress(old), draft=migrated.drafts[id];
     assert.deepEqual(migrated.completed,[id]);
-    assert.equal(draft.application,kept?former[id]:'');
+    assert.equal(draft.application,'');
+    if(task) assert.deepEqual(draft.task,task,'The example the reader built stays.');
     assert.equal(draft.applicationRevision,revisions.application);
     // The second question's answer is not carried anywhere.
     assert.equal('reason' in draft,false); assert.equal('reasonRevision' in draft,false);

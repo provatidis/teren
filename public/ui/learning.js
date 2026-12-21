@@ -12,6 +12,7 @@ import { lessonWalkthrough } from '../lib/lesson-walkthrough.js';
 import { LESSONS } from '../learning/liquidity-essentials.js';
 import { LESSON_IDS, VARIANTS, lessonSetup, runLesson } from '../models/lesson-experiments.js';
 import { checkLessonUnderstanding, essentialQuestionRevisions } from '../models/lesson-application.js';
+import { checkLiquidityChallenge } from '../models/liquidity-challenge.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -42,6 +43,8 @@ export function initLearning() {
   const progress = restored.progress;
   noteStored(progress, LEARNING_KEY);
   let available = restored.available;
+  // The challenge's question opens once both goals have been met, and then stays.
+  let questionOpen = false;
   let lesson, draft, outcome = null, applicationCopy = null, cardURL = null, generation = 0;
   const courseDetails = $('learn-course');
   courseDetails.open = !matchMedia('(max-width: 750px)').matches;
@@ -142,11 +145,20 @@ export function initLearning() {
       // questions appear under it. Nothing above the sliders moves, and focus stays put.
       if (solved && !draft.ran) { draft.ran = true; lessonScene.showQuestion(); renderResults(); }
       // The lab link carries the reader's own example, so it follows the sliders.
-      else if (outcome) renderHandoff();
+      else if (outcome) { renderHandoff(); openAssessment(); }
       persist();
-    });
-    draft.task = applicationScene.value();
+    }, { done: progress.completed.includes(lesson.id), onQuestion() {
+      const title = $('learn-check-title');
+      title.tabIndex = -1; title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: 'start', behavior: 'instant' });
+    } });
+    draft.task = applicationScene.value(); questionOpen = false;
     $('learn-application-task').replaceChildren(applicationScene.element);
+  }
+  // Before both goals are met, the question's answer would not fit the example on the sliders.
+  function openAssessment() {
+    if (lesson.id === 'final-challenge') questionOpen ||= Boolean(draft.application) || checkLiquidityChallenge(draft.inputs, draft.task).passed;
+    $('learn-assessment').hidden = lesson.id === 'final-challenge' && !questionOpen;
   }
   function updateSetup() {
     const s = draft.inputs;
@@ -257,7 +269,7 @@ export function initLearning() {
     $('learn-hint-text').textContent = applicationCopy.hint;
     learningPitfall(pitfallElement,POOL_PITFALLS[lesson.id]);
     renderDeeper();
-    $('learn-results').hidden = false; $('learn-assessment').hidden = false;
+    $('learn-results').hidden = false; openAssessment();
     renderHandoff();
   }
   // "Look closer": one question to take into a lab, and a link that names the
@@ -324,18 +336,22 @@ export function initLearning() {
   function showCheck(save = true) {
     const check = checkLessonUnderstanding(lesson.id, draft.inputs, draft.variant, draft.application, draft.task);
     if (applicationScene && save) draft.taskChecked = true;
+    // The challenge's answer holds for an example that meets both goals. With no fees another
+    // answer is true, so until both are met Check leads to the setup and judges no answer.
+    const judged = check.demonstration;
     // The answer's own feedback says whether it is right, and why. This box says
     // where the lesson stands: done, or, in the challenge, which part to review.
     $('learn-feedback').hidden = !check.passed && !applicationScene;
     $('learn-feedback').className = 'learn-feedback ' + (check.passed ? 'learn-pass' : 'learn-retry');
     const position = LESSON_IDS.indexOf(lesson.id);
-    $('learn-feedback-title').textContent = check.passed ? (position === 6 ? 'Challenge done.' : 'Lesson ' + (position + 1) + ' done.') : check.application ? 'Review your setup.' : 'Review your answer.';
+    $('learn-feedback-title').textContent = check.passed ? (position === 6 ? 'Challenge done.' : 'Lesson ' + (position + 1) + ' done.') : judged ? 'Review your answer.' : 'Review your setup.';
     // The challenge's feedback describes the reader's example as it stands now.
     if (applicationScene) applicationCopy = lessonApplicationCopy(lesson.id, outcome, draft.task);
     const applicationFeedback = draft.application ? (applicationCopy.feedbackByChoice?.[draft.application] || applicationCopy.feedback) : 'Choose an answer. ' + applicationCopy.hint;
-    renderUnderstandingFeedback('learn', [
+    if (judged) renderUnderstandingFeedback('learn', [
       { container: 'learn-applications', selected: draft.application, correct: check.application, explanation: applicationFeedback },
     ]);
+    else clearUnderstandingFeedback('learn');
     $('learn-feedback-copy').textContent = check.passed ? lesson.completion : 'Read the feedback beside the task or question, then try again.';
     const taskFeedback = applicationScene?.showFeedback();
     $('learn-continue').hidden = !check.passed;
@@ -346,6 +362,7 @@ export function initLearning() {
     $('learn-record').hidden = !draft.application || !['fee-break-even', 'range-boundaries'].includes(lesson.id);
     if (check.passed) {
       if (!progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
+      applicationScene?.finish();
       const index = LESSON_IDS.indexOf(lesson.id);
       $('learn-next').href = index < 6 ? '#lesson=' + LESSON_IDS[index + 1] : '#manage=range-width';
       $('learn-next').textContent = index < 6 ? 'Next: ' + LESSONS[index + 1].short + ' →' : 'Next: Choosing and managing a range →';
@@ -354,9 +371,9 @@ export function initLearning() {
     if (save) {
       persist();
       // Right or not, the reader stays with the answer and its explanation, and the
-      // done box follows below. In the challenge a right answer with an unfinished
-      // setup goes to the setup's feedback instead.
-      if (!check.demonstration && check.application) {
+      // done box follows below. In the challenge an unfinished setup goes to the
+      // setup's feedback instead, whatever the answer.
+      if (!judged) {
         taskFeedback.focus({ preventScroll: true }); taskFeedback.scrollIntoView({ block: 'center', behavior: 'instant' });
       } else focusLearningFeedback('learn', true);
     }

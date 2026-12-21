@@ -34,9 +34,17 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
   };
 
+  const undo = async () => {
+    await evaluate("(key => { const saved = JSON.parse(localStorage.getItem(key)); if (!saved) return; saved.completed = saved.completed.filter(id => id !== 'final-challenge'); delete saved.drafts['final-challenge']; localStorage.setItem(key, JSON.stringify(saved)); })('degenerator-learning-liquidity-v1')");
+    await navigate(base + 'learn.html#lesson=final-challenge');
+  };
+
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'learn.html#lesson=final-challenge');
-  // Reset this exercise through its UI without removing any earlier completion.
+  // The message differs once the challenge is done, so start with it undone. Every other lesson keeps
+  // its completion, and this walk finishes the challenge again.
+  await undo();
+  // Reset this exercise through its UI.
   await click('learn-variation');
   for (let i = 0; i < 3 && !(await text('learn-variation-label')).includes('1 of 3'); i++) await click('learn-variation');
   assert.equal(await evaluate("document.getElementById('liquidity-task-price').checkVisibility()"), true, 'Start with the construction task.');
@@ -70,6 +78,9 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   await evaluate("document.getElementById('liquidity-task-match').focus()");
   await click('liquidity-task-match');
   assert.equal(await hidden('liquidity-task-solved'), false);
+  // Meeting both goals is not the end: the message says what is left and leads there.
+  assert.equal(await text('liquidity-task-solved'), 'Both goals met. Your claim and holding are both worth $4,125.00, which is $875.00 less than you started with. One question finishes the challenge.Go to the question ↓');
+  assert.deepEqual((await progress()).completed.includes('final-challenge'), false);
   assert.deepEqual(await sliderTops(), beforeSolving, 'Solving the challenge moves neither slider.');
   assert.equal(await evaluate('document.activeElement.id'), 'liquidity-task-match', 'Solving keeps focus where the reader is working.');
   assert.equal(await hidden('learn-results'), false);
@@ -92,7 +103,11 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   await reload();
   assert.equal(await hidden('learn-results'), false, 'A solved challenge reopens with its outcome.');
   assert.equal(await hidden('liquidity-task-solved'), false);
+  await click('liquidity-task-question');
+  assert.equal(await evaluate('document.activeElement.id'), 'learn-check-title');
+  assert.ok(await evaluate("(box => box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom < innerHeight)(document.getElementById('learn-application-question').getBoundingClientRect())"), 'The link lands with the question in view.');
   await click('liquidity-task-reset');
+  assert.equal(await hidden('learn-assessment'), false, 'Moving on keeps the question open.');
   assert.equal(await hidden('learn-results'), false, 'Starting again keeps what has been opened.');
   const original = await draft();
   const completedBefore = (await progress()).completed;
@@ -107,13 +122,35 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await evaluate("document.getElementById('learn-share-url').value"), '');
   await noDuplicateIds();
 
-  await choose('application', 'relative-gap');
-  await click('learn-check');
-  assert.equal(await text('learn-feedback-title'), 'Review your setup.');
-  assert.equal(await evaluate('document.activeElement.id'), 'liquidity-task-feedback');
-  assert.equal(await hidden('learn-continue'), true);
-  assert.equal(await hidden('learn-share'), true);
-  assert.deepEqual((await progress()).completed, completedBefore, 'A correct answer alone does not complete the default task.');
+  // An answer is judged only while both goals are met. With no fees, "Level with it." is true: at the
+  // starting price both sides are worth $5,000.00. So no answer gets a verdict there, and Check leads
+  // to what the setup needs instead.
+  const unjudged = async (answer, needs, where) => {
+    if (answer) await choose('application', answer);
+    await click('learn-check');
+    assert.equal(await evaluate("document.getElementById('learn-applications-feedback')"), null, where + ': no verdict on ' + (answer || 'a missing answer'));
+    assert.equal(await text('learn-feedback-title'), 'Review your setup.', where);
+    assert.equal(await text('liquidity-task-feedback'), needs, where);
+    assert.equal(await evaluate('document.activeElement.id'), 'liquidity-task-feedback', where);
+    assert.ok(await evaluate("(box => box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom <= innerHeight)(document.getElementById('liquidity-task-feedback').getBoundingClientRect())"), where + ': what the setup needs is in view.');
+    assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked')?.value ?? ''"), answer, where + ': the answer stays selected.');
+    assert.deepEqual([await hidden('learn-continue'), await hidden('learn-share')], [true, true]);
+    assert.deepEqual((await progress()).completed, completedBefore, where + ': an answer without the setup completes nothing.');
+  };
+  await unjudged('', 'At this price holding is at your start. Choose a lower ETH price.', 'started again');
+  for (const answer of ['ahead', 'level', 'behind']) {
+    await click('liquidity-task-reset');
+    await unjudged(answer, 'At this price holding is at your start. Choose a lower ETH price.', 'started again');
+    await click('liquidity-task-example'); await fill('liquidity-task-fees', '0');
+    await unjudged(answer, 'Both are below your start. Raise the fees until your claim meets holding.', 'the example without its fees');
+    await fill('liquidity-task-price', '3000'); await fill('liquidity-task-fees', '100');
+    await unjudged(answer, 'At this price holding is $1,250.00 above your start. Choose a lower ETH price.', 'ETH above its start');
+    // Meeting the goals again brings the link back, and the answer is still selected under it.
+    await click('liquidity-task-example');
+    await click('liquidity-task-question');
+    assert.deepEqual([await evaluate('document.activeElement.id'), await evaluate("document.querySelector('input[name=learn-application]:checked').value")], ['learn-check-title', answer]);
+    assert.equal(await hidden('learn-feedback'), true, 'The note about the earlier setup is gone.');
+  }
 
   await click('liquidity-task-example');
   assert.equal(await taskPrice(), '1500');
@@ -121,17 +158,18 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.match(await handoff(), /future=1500/, 'The lab link follows the example on the sliders.');
   assert.equal(await hidden('learn-share'), true, 'An example that has not been checked is not shared.');
   assert.deepEqual((await draft()).inputs, original.inputs);
-  await choose('application', 'capital-restored');
+  await choose('application', 'level');
   await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Review your answer.');
-  assert.match(await text('learn-applications-feedback'), /both worth \$4,375\.00, which is \$625\.00 less than you started with/);
+  assert.match(await text('learn-applications-feedback'), /They are level now because \$44\.87 in fees covers a \$44\.87 gap\. The gap closes when ETH is back at its start, and the fees stay\. Your claim is worth \$5,044\.87 and holding \$5,000\.00\.$/);
+  assert.equal(await evaluate("document.getElementById('liquidity-task-question').checkVisibility()"), true, 'A wrong answer leaves the way to the question.');
   // With no case box above it, the question itself is scrolled into view with its feedback.
   assert.ok(await evaluate("(box => box.top >= 0 && box.top < innerHeight - 100)(document.querySelector('#learn-assessment-form fieldset').getBoundingClientRect())"), 'The question stays in view after a wrong answer.');
   assert.equal(await evaluate("document.getElementById('liquidity-task-feedback').dataset.state"), 'match');
   assert.equal(await hidden('learn-continue'), true, 'Showing an example does not replace explaining it.');
   assert.deepEqual((await progress()).completed, completedBefore);
 
-  await choose('application', 'relative-gap');
+  await choose('application', 'ahead');
   assert.equal((await draft()).taskChecked, false);
   await reload();
   assert.equal(await taskPrice(), '1500');
@@ -144,12 +182,18 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await text('liquidity-task-hold'), '$4,375.00');
   assert.equal(await text('liquidity-task-claim-tokens'), '1.4434 ETH + 2,165.06 USDC + fees', 'The claim’s value includes its fees, and the line under its bar says so.');
   assert.ok((await progress()).completed.includes('final-challenge'));
+  assert.match(await text('learn-applications-feedback'), /The gap to holding comes from the price, so it closes when ETH is back at its start\. The fees stay: your claim is worth \$5,044\.87 and holding \$5,000\.00\.$/);
+  const doneMessage = 'Both goals met. Your claim and holding are both worth $4,375.00, which is $625.00 less than you started with.';
+  const message = () => evaluate("document.querySelector('#liquidity-task-solved p').textContent");
+  assert.deepEqual([await message(), await evaluate("document.getElementById('liquidity-task-question').checkVisibility()")], [doneMessage, false], 'Once done, the message points nowhere.');
+  assert.equal(await hidden('liquidity-task-feedback'), false, 'The setup’s feedback stays beside it.');
   const completedAfter = (await progress()).completed;
   assert.equal((await draft()).taskChecked, true);
   await reload();
   assert.equal(await hidden('learn-feedback'), false);
   assert.equal(await text('learn-feedback-title'), 'Challenge done.');
   assert.equal(await hidden('learn-continue'), false);
+  assert.deepEqual([await message(), await evaluate("document.getElementById('liquidity-task-question').checkVisibility()")], [doneMessage, false]);
   assert.equal(await taskPrice(), '1500');
   assert.deepEqual((await draft()).inputs, original.inputs);
   await noDuplicateIds();
@@ -206,7 +250,7 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.ok(Math.abs((await draft()).task.fees - 44.8729810778068) < 1e-9, 'The slider settles on the exact amount, not a rounded one.');
   assert.deepEqual(await goals(), ['true', 'true']);
   assert.equal(await hidden('liquidity-task-solved'), false);
-  assert.match(await text('liquidity-task-solved'), /^Solved\. Your claim and holding are both worth \$4,375\.00, which is \$625\.00 less than you started with\. Fees closed the gap to holding\. They did not undo the price fall\.$/);
+  assert.match(await text('liquidity-task-solved'), /^Both goals met\. Your claim and holding are both worth \$4,375\.00, which is \$625\.00 less than you started with\./);
   assert.equal(await hidden('learn-feedback'), true, 'Solving the task does not check the answer.');
   await key('liquidity-task-fees', 'ArrowRight');
   assert.equal(await fee(), '$49.87', 'The next step moves on from the matching amount.');
@@ -235,7 +279,12 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
-    await navigate(base + 'learn.html#lesson=final-challenge');
+    await undo();
+    // The way to the question is a full touch target, and it lands with the question and an answer in view.
+    await click('liquidity-task-example');
+    assert.ok(await evaluate("(box => box.height >= 44 && box.right <= innerWidth)(document.getElementById('liquidity-task-question').getBoundingClientRect())"), 'The link fits at ' + width);
+    await click('liquidity-task-question');
+    assert.ok(await evaluate("[document.getElementById('learn-check-title'), document.getElementById('learn-application-question'), document.querySelector('#learn-applications label')].every(element => { const box = element.getBoundingClientRect(); return box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom <= innerHeight; })"), 'The question is in view at ' + width);
     await click('liquidity-task-reset');
     await reduceMotion({ call, evaluate });
     try {
@@ -259,12 +308,13 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
       await key('liquidity-task-price', 'ArrowLeft');
       assert.equal(await taskPrice(), '1000');
       await key('liquidity-task-match', 'Enter');
+      await choose('application', 'ahead');
       await click('learn-check');
       assert.equal(await text('learn-feedback-title'), 'Challenge done.');
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
       assert.equal(await evaluate("document.querySelector('.learning-application-scene').getAnimations({subtree:true}).length"), 0);
       assert.ok(await evaluate("document.getElementById('liquidity-task-price').getBoundingClientRect().height >= 44"));
-      assert.ok(await evaluate("Array.from(document.querySelectorAll('.learning-application-scene button')).every(button => button.getBoundingClientRect().height >= 44)"));
+      assert.ok(await evaluate("Array.from(document.querySelectorAll('.learning-application-scene button')).filter(button => button.checkVisibility()).every(button => button.getBoundingClientRect().height >= 44)"));
       await noDuplicateIds();
       await reload();
       assert.equal(await taskPrice(), '1000');
