@@ -2,8 +2,9 @@ import { readNumber } from '../lib/number-field.js';
 import { LST_MODEL, LST_DEFAULTS, LST_KEYS, validateLST, calculateLST, upgradeLST, targetExposureLimit } from '../models/lst-loop-v2.js';
 import { LST_VIEWS, lstHash, readLSTHash } from '../lib/lst-links.js';
 import { readLSTDraft, saveLSTDraft } from '../data/lst-state.js';
-import { saveExperimentLocation } from '../data/experiment-location.js';
-import { isLendingLessonExample, lendingPrompt } from '../lib/lending-links.js';
+import { readExperimentLocation, saveExperimentLocation } from '../data/experiment-location.js';
+import { followSetup } from '../lib/setup-address.js';
+import { isLendingLessonExample, linkedSetupNote, lendingPrompt } from '../lib/lending-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
@@ -113,11 +114,11 @@ export function initLSTLoops({ arrival } = {}) {
     const lessonExample = isLendingLessonExample();
     if (active()) {
       const hash = lstHash(input, view, comparison);
-      history.replaceState(history.state, '', location.pathname + location.search + hash);
+      followSetup(hash);
       if (!lessonExample) saveExperimentLocation(LST_MODEL, hash);
     }
     if (lessonExample) {
-      $('lst-storage').textContent = 'Lesson setup. Explore here, or copy a link to keep your changes.';
+      $('lst-storage').textContent = linkedSetupNote();
       return;
     }
     const saved = saveLSTDraft(input, view, undefined, comparison);
@@ -286,9 +287,21 @@ export function initLSTLoops({ arrival } = {}) {
     if (save && !comparisonError) persist(input);
   }
   function changeView(next) {
+    const previous = view;
     view = next;
     displayView();
-    if (current && !comparisonError) persist(current.input);
+    if (!current || comparisonError || !active()) return;
+    // Looking through an older link follows the stage in this tab only. A stage
+    // change can update Home and the draft only for the reader's current setup.
+    const { input } = current;
+    const hash = lstHash(input, view, comparison);
+    followSetup(hash);
+    if (isLendingLessonExample()) return;
+    const draft = readLSTDraft();
+    if (draft.status === 'ready' && lstHash(draft.input, view, draft.comparison) === hash) {
+      saveLSTDraft(input, view, undefined, comparison);
+      if (readExperimentLocation()?.route === 'lending.html' + lstHash(input, previous, comparison)) saveExperimentLocation(LST_MODEL, hash);
+    }
   }
   for (const name of LST_VIEWS) $('lst-view-' + name).addEventListener('click', () => changeView(name));
   for (const [id, target] of [['lst-to-hold', 'hold'], ['lst-to-exit', 'exit'], ['lst-check-exit', 'exit']]) $(id).addEventListener('click', () => {
@@ -380,7 +393,10 @@ export function initLSTLoops({ arrival } = {}) {
   function loadRoute() {
     const link = readLSTHash(location.hash);
     $('lst-route-note').hidden = link.status !== 'invalid';
-    if (link.status === 'ready') { write(link.input); writeComparison(link.comparison); view = link.view; render(true, true); }
+    if (link.status === 'ready') {
+      write(link.input); writeComparison(link.comparison); view = link.view; render(false, true);
+      $('lst-storage').textContent = linkedSetupNote();
+    }
     return link;
   }
   write(stored.input);

@@ -40,6 +40,8 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     assert.deepEqual([await value('scenario-future'), await text('scenario-hold-value')], ['3,000', '$6,250.00']);
     await type('scenario-future', 'abc');
     assert.deepEqual([await value('scenario-future'), await text('scenario-future-error')], ['abc', 'Enter a valid number.'], 'Text that is no number stays, with its message.');
+    await type('scenario-future', '3,000,50');
+    assert.deepEqual([await value('scenario-future'), await text('scenario-future-error')], ['3,000,50', 'Enter a valid number.']);
     await clear('liquidity.html#range-lab');
     await type('cl-future', '2,150'); assert.deepEqual([await value('cl-future'), await text('cl-explorer-value')], ['2150', '$2,150.00']);
     await clear('liquidity.html#compare-widths');
@@ -62,6 +64,35 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
       assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[type=number]'), input => input.id)"), [], page);
     }
     console.log('PASS: amounts typed with a comma or a point are read as the pages print them in every lab, and the field shows what was understood');
+
+    await clear('lending.html#experiment');
+    await type('loan-future', '1000');
+    await type('loan-collateral', '5.125');
+    assert.equal(await text('loan-health'), '0.82');
+    const savedLoan = () => evaluate("localStorage.getItem('teren-lending-draft-v1')");
+    const saved = await savedLoan();
+    assert.ok(saved);
+    await fill('loan-collateral', '5..125');
+    assert.equal(await evaluate("document.getElementById('loan-outcomes').hidden && document.getElementById('loan-share').disabled"), true);
+    assert.equal(await savedLoan(), saved, 'A pasted typo never replaces the working loan.');
+    await reload();
+    assert.deepEqual([await value('loan-collateral'), await text('loan-health')], ['5.125', '0.82']);
+    for (const lab of ['loan', 'loop']) {
+      await clear('lending.html#' + (lab === 'loan' ? 'experiment' : 'loops'));
+      const shortcut = `document.querySelector('[data-${lab}-price="0.75"]')`;
+      await fill(lab + '-future', '1750');
+      for (const start of ['', '5..125', '0', '0.01']) {
+        await fill(lab + '-start', start);
+        assert.equal(await evaluate(shortcut + '.disabled'), true, 'An unusable price shortcut is disabled.');
+        await evaluate(shortcut + '.click()');
+        assert.equal(await value(lab + '-future'), '1750');
+      }
+      await fill(lab + '-start', '2000');
+      assert.equal(await evaluate(shortcut + '.disabled'), false);
+      await evaluate(shortcut + '.click()');
+      assert.equal(await value(lab + '-future'), '1500');
+    }
+    console.log('PASS: malformed amounts cannot inflate a loan, and invalid price shortcuts preserve the later price');
 
     // 2. Edits outlive the link the setup was opened by.
     await clear('lending.html#experiment');
@@ -133,11 +164,14 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     await evaluate("localStorage.removeItem('defi-sandbox-v1')");
     console.log('PASS: the sandbox accepts the balance it shows as the whole balance, and nothing above it');
 
-    // 5. The loan’s price scale holds still under the finger.
+    // 5. Grab the slider directly after typing, without tabbing out first.
     await clear('lending.html#experiment');
-    await fill('loan-future', '10000');
+    await fill('loan-future', '2300');
+    await navigate(base); await follow('#home-experiment');
+    await type('loan-future', '10000', { leave: false });
     const grip = await evaluate("(async () => { const slider = document.getElementById('loan-slider'); slider.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); const box = slider.getBoundingClientRect(); const inset = parseFloat(getComputedStyle(slider).paddingRight) + parseFloat(getComputedStyle(slider).borderRightWidth) + 8; return { x: box.right - inset, y: box.top + box.height / 2, track: box.width - 2 * inset, max: slider.max }; })()");
     await call('Input.dispatchMouseEvent', { type: 'mousePressed', x: grip.x, y: grip.y, button: 'left', clickCount: 1 });
+    assert.equal(await evaluate('document.documentElement.dataset.scrubbing'), 'true', 'Leaving the text field does not end a new drag.');
     const seen = [];
     for (let step = 1; step <= 10; step++) {
       await call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: grip.x - grip.track * .025 * step, y: grip.y, button: 'left', buttons: 1 });
@@ -148,7 +182,10 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     const last = seen.at(-1)[1];
     assert.ok(Math.abs(last - 7625) < 120, 'A quarter of the track from $10,000 on a $500 to $10,000 scale is about $7,625, not $' + last + '.');
     assert.equal(last, Math.round(last), 'A drag picks a whole-dollar price.');
-    console.log('PASS: the loan’s price slider keeps its scale while it is dragged');
+    assert.equal(await evaluate("new URLSearchParams(location.hash.slice(1)).get('future')"), String(last));
+    await reload();
+    assert.equal(await value('loan-future'), String(last), 'Reload reopens the price at release.');
+    console.log('PASS: a loan drag after typing keeps its scale and reloads at the final price');
     // 6. The yield lab keeps the early sale while the reader looks at maturity.
     const sale = () => evaluate("['split-exit-day', 'split-exit-apy'].map(id => document.getElementById(id).value)");
     await clear('yield.html');

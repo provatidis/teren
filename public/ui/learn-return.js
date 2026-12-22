@@ -25,9 +25,12 @@ export function initLearnReturn({ fullRangeLab, rangeLab, navigation }) {
     const yieldLab = new URL('yield.html', location.href);
     const yieldInspect = new URL('yield-inspect.html', location.href);
     if (url.origin !== learn.origin || ![learn.pathname, lending.pathname, yieldLab.pathname, yieldInspect.pathname, home.pathname, home.pathname + 'index.html'].includes(url.pathname)) return;
-    const drafts = [...new Set(Object.values(labs))].map(lab => lab.getExperimentDraft()).filter(Boolean);
+    // Back restores the lesson from its history entry. Entering the lab afresh
+    // should open the reader's last personal setup, in the lab where they left it.
+    const selected = navigation.getSelectedLab() === 'range' ? 'cl-range-v2' : 'cp50-v2';
+    if (labs[selected].isLessonExample()) return;
+    const drafts = [...new Set(Object.values(labs))].filter(lab => !lab.isLessonExample()).map(lab => lab.getExperimentDraft()).filter(Boolean);
     if (drafts.length) {
-      const selected = navigation.getSelectedLab() === 'range' ? 'cl-range-v2' : 'cp50-v2';
       const activeModel = drafts.some(draft => draft.model === selected) ? selected : drafts[0].model;
       saveLearnReturn({ version: 1, activeModel, drafts });
     }

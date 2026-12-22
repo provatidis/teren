@@ -79,11 +79,14 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
       assert.equal((await card(kind)).exitStatus, 'unavailable');
       assert.equal((await card(kind)).fields['exit-value'], 'Exit not run');
     }
+    const personal = await draft();
     await navigate(pairLink(LST_DEFAULTS, 50));
     assert.equal((await card('primary')).state, 'ready');
     assert.equal((await card('reference')).state, 'unavailable');
     assert.match((await card('reference')).fields.unavailable, /maximum LTV/);
     assert.equal(await value('lst-reference-target'), '50', 'An infeasible reference is not silently reduced.');
+    assert.deepEqual(await draft(), personal, 'A linked comparison leaves the current draft untouched.');
+    await fill('lst-days-input', '11');
     assert.deepEqual((await draft()).comparison, { targetExposure: 50 });
     assert.equal(await evaluate("document.getElementById('lst-share').disabled"), false, 'A declared but infeasible reference can still be reproduced.');
 

@@ -1,4 +1,5 @@
 import { readNumber } from '../lib/number-field.js';
+import { followSetup } from '../lib/setup-address.js';
 import { DEPOSIT, SPLIT_DEFAULTS, SPLIT_MODEL, splitDeposit, splitInputErrors } from '../models/split-yield-v1.js';
 import { readSplitDraft, readSplitSetup, saveSplitDraft, splitHash } from '../data/split-yield-state.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
@@ -139,7 +140,7 @@ export function initSplitYield() {
     setText('split-action-status', '');
     if (!shareable) return;
     if (location.hash === '#early-exit' || new URLSearchParams(location.hash.slice(1)).has('yield')) {
-      history.replaceState(null, '', shareable);
+      followSetup(shareable);
     }
     if (example) return;
     const saved = saveSplitDraft(shareable, undefined, { exitDay: exitDay.valueAsNumber, exitApy: readNumber(exitApy) });

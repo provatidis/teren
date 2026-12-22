@@ -170,8 +170,8 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     for (const [index, [, hash]] of lesson.links.entries()) if (index !== labIndex) assert.equal(new URL(links[index][1]).hash, hash);
     const lab = labURL && new URLSearchParams(labURL.hash.slice(1));
     if (lab) { assert.deepEqual(['scenario', 'fees', 'fullfees'].map(key => lab.get(key)), ['cl-range-v1', '0', '0']); assert.equal(lab.get('start'), lab.get('future')); }
-    // Only the third lesson hands the lab a question, and its link says which lesson it came from.
-    if (labURL) assert.equal(labURL.search, id === 'period-vs-holding' ? '?from=period-vs-holding' : '');
+    // Both examples are separate from personal setups. Only the third lesson also asks a question.
+    if (labURL) assert.equal(labURL.search, '?from=' + id);
     assert.equal(await evaluate("(([a,b])=>b.getBoundingClientRect().top>=a.getBoundingClientRect().bottom)([...document.querySelectorAll('#applied-answer-evidence a')])"), true, 'Two separate lines, not one run of text.');
     if (id === 'claim-tokens') {
       // One ETH, all of it in a range above the price.

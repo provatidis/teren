@@ -3,19 +3,21 @@
 // the device's region alone: there "3,000" became 3 without a word. These fields hold
 // text, read it the way the pages print it, and show what was understood when left.
 //
-// One comma with three digits after it groups thousands (3,000); any other single comma
-// marks decimals (0,5). One point always marks decimals. With both, the last one does.
+// Check the whole grouping before removing any separator. A typo such as 5..125
+// must never turn into 5125. Commas can also group lakhs (1,00,000).
+const commaGroups = /^-?(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})+,\d{3})(?:\.\d*)?$/;
+const pointGroups = /^-?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d*)?$/;
+const spaceGroups = /^-?[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d*)?$/;
+const decimal = /^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i;
+
 export function parseNumber(text) {
-  let value = String(text).trim().replace(/^[−-]\s*/, '-').replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1');
-  const commas = value.split(',').length - 1, points = value.split('.').length - 1;
-  if (commas && points) {
-    const [group, mark] = value.lastIndexOf('.') > value.lastIndexOf(',') ? [',', '.'] : ['.', ','];
-    if (value.split(mark).length > 2) return NaN;
-    value = value.replaceAll(group, '').replace(mark, '.');
-  } else if (commas > 1 || /^-?[1-9]\d{0,2},\d{3}$/.test(value)) value = value.replaceAll(',', '');
-  else if (points > 1) value = value.replaceAll('.', '');
-  else value = value.replace(',', '.');
-  return /^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) ? Number(value) : NaN;
+  const value = String(text).trim().replace(/^[−-]\s*/, '-');
+  // Order matters: 3,000 is three thousand as printed, 3.000 is three.
+  if (commaGroups.test(value)) return Number(value.replaceAll(',', ''));
+  if (decimal.test(value)) return Number(value.replace(',', '.'));
+  if (pointGroups.test(value)) return Number(value.replaceAll('.', '').replace(',', '.'));
+  if (spaceGroups.test(value)) return Number(value.replaceAll(/\s/g, '').replace(',', '.'));
+  return NaN;
 }
 
 // The number in a field, or NaN while it is empty or holds something else.

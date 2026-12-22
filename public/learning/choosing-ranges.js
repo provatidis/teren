@@ -211,9 +211,9 @@ export function managementFigure(id) {
   };
 }
 
-const lab = scenario => 'liquidity.html' + rangeHash(scenario);
 // Figures that hold a question's answer. They show once an answer is checked.
 export function managementAnswerEvidence(id) {
+  const lab = scenario => 'liquidity.html' + arrivalQuery(id) + rangeHash(scenario);
   if (id === 'range-width') return {
     title: `Behind holding at ${rise}`,
     comparison: { caption: 'Before fees, against holding its own starting tokens', rows: [{ label: 'Narrow claim', value: width.gaps.narrow }, { label: 'Wider claim', value: width.gaps.wide }] },

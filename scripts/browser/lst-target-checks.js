@@ -39,12 +39,15 @@ export async function checkLSTTargets({ evaluate, click, fill, text, navigate, r
     assert.match(await text('lst-exit-scene'), /no loan to repay and no flash debt/);
     assert.match(await text('lst-exit-status'), /releases the collateral/);
 
+    const own = await draft();
     const old = { ...OLD_DEFAULTS, rounds: 2, oracleMode: 'market' };
     await navigate(base + 'lending.html' + lstHash(old, 'build'));
     assert.equal(await value('lst-buildMode'), 'rounds');
     assert.equal(await value('lst-rounds'), '2'); assert.equal(await value('lst-exitMode'), 'weth');
     assert.equal(await value('lst-oracleMode'), 'market');
-    assert.deepEqual((await draft()).input, upgradeLST(old));
+    assert.deepEqual(await draft(), own, 'Viewing an old link keeps the current draft.');
+    await fill('lst-rounds', '3');
+    assert.deepEqual((await draft()).input, { ...upgradeLST(old), rounds: 3 });
     console.log('PASS: exact LST targets, flash-build ledger, LTV validation, invalid-edit recovery and legacy scenario restoration');
 
     const example = { ...LST_DEFAULTS, collateral: 10, rate: 1, targetExposure: 2, days: 0,

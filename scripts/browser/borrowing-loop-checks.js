@@ -101,6 +101,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate("document.getElementById('loop-share-url').hidden"), true);
   await navigate(shared);
   assert.equal(await evaluate("document.getElementById('loop-rounds').value"), '3');
+  assert.equal(await evaluate("document.getElementById('loop-days').value"), '365', 'The link opens its own duration.');
   assert.equal(await evaluate("document.getElementById('loop-interestMode').value"), 'simple');
   await navigate(base + 'lending.html#loop=unsupported');
   assert.equal(await evaluate("document.getElementById('loop-route-note').hidden"), false);
@@ -109,7 +110,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate("document.getElementById('lending-loops').hidden"), true);
   assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), oldLoan);
   await click('lending-tool-loops');
-  assert.equal(await evaluate("document.getElementById('loop-days').value"), '365');
+  assert.equal(await evaluate("document.getElementById('loop-days').value"), '30', 'Changing labs keeps the last edit, even after viewing a 365-day link.');
 
   await click('loop-reset');
   await fill('loop-rounds', '3');
@@ -143,9 +144,11 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await evaluate("document.getElementById('loop-round-comparison').hidden"), true);
   await navigate(comparisonLink);
   assert.equal(await text('loop-reference-label'), 'Supply only');
+  await fill('loop-days', '121');
   await navigate(comparisonLink + '&compare=1');
   assert.equal(await evaluate("document.getElementById('loop-route-note').hidden"), false);
   assert.equal(await text('loop-reference-label'), 'Supply only');
+  assert.equal(await evaluate("document.getElementById('loop-days').value"), '121');
   await navigate(shared);
   assert.equal(await evaluate("document.getElementById('loop-round-comparison').hidden"), true);
 
@@ -325,7 +328,8 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   assert.equal(await text('lend-number'), 'LESSON 3 OF 3');
   await click('lending-nav-experiment');
   assert.equal(await evaluate('location.hash'), '#loops');
-  assert.equal(await evaluate("document.getElementById('loop-days').value"), '365');
+  assert.equal(await evaluate("document.getElementById('loop-days').value"), '121');
+  assert.equal(await text('loop-reference-label'), 'Supply only', 'The last edited comparison survives visiting an older single loop and Learn.');
   assert.equal(await evaluate("localStorage.getItem('teren-lending-learning-v1')"), oldLearning);
   assert.equal(await evaluate("localStorage.getItem('teren-lending-draft-v1')"), oldLoan);
   console.log('PASS: loop ledger, exposure, compounding, unwind blocking, strict links, independent drafts and three conceptual lessons');

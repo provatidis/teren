@@ -111,8 +111,12 @@ test('the two later lessons with a lab prompt are named in the marker, and each 
     assert.deepEqual(readArrival('?from=' + name), { lesson: name, lab, marked: true, search: '' });
     assert.deepEqual(readArrival('?a=1&from=' + name), { lesson: name, lab, marked: true, search: '?a=1' });
   }
-  // Only those two names. Other lessons, other spellings and repeated markers show nothing.
-  for (const value of ['fee-tiers ', 'Fee-tiers', 'range-width', 'range-management', 'claim-tokens', 'fees-over-time', 'lesson-fee-tiers']) {
+  // These examples are kept separate too, without adding a prompt.
+  for (const name of ['range-width', 'range-management', 'claim-tokens']) {
+    assert.deepEqual(readArrival(arrivalQuery(name)), { lesson: name, lab: 'range', marked: true, search: '' });
+    assert.equal(labPrompt(name, {}), null);
+  }
+  for (const value of ['fee-tiers ', 'Fee-tiers', 'fees-over-time', 'lesson-fee-tiers']) {
     assert.deepEqual(readArrival('?from=' + encodeURIComponent(value)), { lesson: null, lab: null, marked: true, search: '' }, value);
     assert.equal(arrivalQuery(value), '', value);
   }

@@ -189,7 +189,7 @@ function tokensLesson(period) {
     hint: 'As ETH rises through a range, which token does the claim give up?',
     accomplishment: 'You saw the price’s place in a range set what a real claim holds.',
     answer: { title: 'Look closer', links: [
-      { text: 'Try an ETH-only range in the lab ↗', href: 'liquidity.html' + rangeHash(order) },
+      { text: 'Try an ETH-only range in the lab ↗', href: 'liquidity.html' + arrivalQuery('claim-tokens') + rangeHash(order) },
       { text: 'Inspect the tokens at the first check ↗', href: r.inspect(1) },
     ] },
     deeper: ['The record starts at its first check. It does not show when the claim was opened, or why its range was placed here.'],

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { managementAnswerEvidence } from '../../public/learning/choosing-ranges.js';
 
 // The range-choice and recorded-case lessons hand the reader to the labs too.
 // A replay link opens at the check its lesson is about, with that check's
 // tokens in view. Two lessons carry a question: it shows beside the control it
 // names, and the page lands there.
-export async function checkLaterLessonHandoffs({ evaluate, click, text, navigate, base, call }) {
+export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, navigate, reload, base, call }) {
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const frames = () => evaluate('new Promise(resolve => { let left = 8; const step = () => --left ? requestAnimationFrame(step) : resolve(); requestAnimationFrame(step); })');
   const replayReady = () => evaluate("new Promise((resolve,reject)=>{const end=Date.now()+8000;const check=()=>{const panel=document.getElementById('historical-case');if(panel.getAttribute('aria-busy')==='false'&&!document.getElementById('period-result').hidden)resolve();else if(Date.now()>end)reject(new Error('The recorded case did not open'));else setTimeout(check,25)};check()})");
@@ -85,6 +86,51 @@ export async function checkLaterLessonHandoffs({ evaluate, click, text, navigate
     assert.equal(await evaluate('location.search'), '', plain);
     assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0, plain);
   }
+
+  // A reload reopens the example without its prompt. Further edits still belong
+  // to that example alone. An ordinary link in the same tab can still be edited.
+  const keys = ['teren-liquidity-draft-v1', 'teren-width-comparison-v1', 'teren-experiment-location-v1'];
+  const storage = () => evaluate(`${JSON.stringify(keys)}.map(key => [key, localStorage.getItem(key)])`);
+  const initial = await storage();
+  const visit = link => navigate(base + link, { revisit: true });
+  const value = id => evaluate(`document.getElementById('${id}').value`);
+  try {
+    await visit('liquidity.html#lp-lab');
+    await fill('scenario-investment', '12345'); await click('lab-range-tab'); await fill('cl-investment', '7777');
+    await visit('liquidity.html#follow-fees'); await fill('width-a', '12'); await click('fee-flow-example');
+    assert.equal(await text('fee-flow-ledger-count'), '(2)');
+    const own = await storage();
+    const full = 'liquidity.html?from=lesson-5#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=100';
+    const narrow = managementAnswerEvidence('range-width').explore[0].href;
+    for (const [link, field] of [[fees, 'fee-flow-competition'], [full, 'scenario-future'], [narrow, 'cl-future']]) {
+      await visit(link);
+      assert.equal(await evaluate('location.search'), '');
+      await fill(field, '2460');
+      await reload();
+      assert.equal(await value(field), '2460', link);
+      assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0);
+      if (link === fees) {
+        await evaluate("new Promise(resolve => { addEventListener('hashchange', resolve, {once:true}); location.hash = '#compare-widths'; })");
+        await fill('width-a', '17');
+        await reload();
+        assert.equal(await value('width-a'), '17');
+      }
+      await fill(field, '2461');
+      assert.deepEqual(await storage(), own, link);
+    }
+
+    await evaluate("new Promise(resolve => { addEventListener('hashchange', resolve, {once:true}); location.hash = location.hash.replace('future=2461', 'future=2600'); })");
+    await fill('cl-future', '2601');
+    const changed = await storage();
+    assert.match(changed[2][1], /future=2601/);
+    await evaluate("new Promise(resolve => { addEventListener('hashchange', resolve, {once:true}); history.back(); })");
+    assert.equal(await value('cl-future'), '2461');
+    await fill('cl-future', '2500');
+    assert.deepEqual(await storage(), changed, 'Back to a lesson leaves the newer personal setup alone.');
+  } finally {
+    await evaluate(`${JSON.stringify(initial)}.forEach(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value))`);
+  }
+  console.log('PASS: full-range, range and fee lesson edits stay separate from personal setups through reload and Back');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   console.log('PASS: recorded lessons open the replay at their check with its tokens in view; two later lessons hand a question to the range lab and to Follow the fees');
 }

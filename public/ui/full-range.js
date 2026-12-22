@@ -334,7 +334,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
   }
   const keeping = keepSetup({ model: MODEL, hash: () => current ? scenarioHash(current) : '', draft: getExperimentDraft,
-    status: $('scenario-storage'), example: Boolean(opened) && arrival?.lab === 'full' });
+    status: $('scenario-storage') });
   const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'full') keeping.opened(); };
   window.addEventListener('hashchange', () => { leaveLesson(); restoreLocation(); });
 
@@ -358,5 +358,5 @@ export function initFullRangeLab({ navigation, arrival }) {
     $('scenario-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
   for (const event of ['input', 'change', 'click']) $('lp-lab').addEventListener(event, () => keeping.changed());
-  return { setStartingPrice, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation };
+  return { setStartingPrice, getExperimentDraft, isLessonExample: keeping.isLessonExample, restoreExperimentDraft, setExperiment, restoreLocation };
 }

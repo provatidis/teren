@@ -101,6 +101,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   assert.equal(await evaluate("document.getElementById('loan-days').value"), '30');
   await navigate(base + 'lending.html#loan=unsupported');
   assert.equal(await evaluate("document.getElementById('loan-route-note').hidden"), false);
+  assert.equal(await evaluate("document.getElementById('loan-days').value"), '31', 'An unsupported link falls back to the last edit.');
   assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
   console.log('PASS: lending balances, exact boundaries, interest, response budgets, validation, share links and draft restoration');
 
@@ -145,7 +146,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   assert.equal(await evaluate("document.getElementById('lend-continue').hidden"), false);
   await click('lending-nav-experiment'); await settle(evaluate);
   assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
-  assert.equal(await evaluate("document.getElementById('loan-days').value"), '30');
+  assert.equal(await evaluate("document.getElementById('loan-days').value"), '31', 'Returning from Learn keeps the edited loan even after viewing the 30-day link.');
   assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"), oldLiquidity);
   await click('lending-nav-learn'); await settle(evaluate);
   assert.equal(await text('lend-number'), 'LESSON 4 OF 4', 'Learn resumes the lesson that was open.');

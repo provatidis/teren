@@ -166,7 +166,7 @@ test('lesson 2 says what position #1375047 holds just under the upper end of its
   assert.deepEqual(fees.answer.links.map(link => [link.text, link.href]), [['See all the fees waiting at the last check ↗', 'liquidity.html#example=position-fees'], ['See when the fees were earned ↗', 'liquidity.html#historical-case']]);
   const [lab, inspect] = tokens.answer.links.map(link => link.href);
   // The lesson reads the first check, so its Inspect link opens there.
-  assert.ok(lab.startsWith('liquidity.html#scenario=')); assert.equal(inspect, 'liquidity.html#historical-case=range-return&check=1');
+  assert.ok(lab.startsWith('liquidity.html?from=claim-tokens#scenario=')); assert.equal(inspect, 'liquidity.html#historical-case=range-return&check=1');
   const order = rangeFromHash(lab.slice(lab.indexOf('#')));
   assert.deepEqual([order.investment, order.initialPrice, order.lowerPrice, order.upperPrice], [first.price, first.price, 2700, 3000]);
   const at = price => calculateRange({ ...order, futurePrice: price }).pooled;
