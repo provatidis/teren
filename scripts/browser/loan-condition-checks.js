@@ -27,6 +27,15 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   assert.equal(await text('condition-backing'), '$8,000.00');
   assert.equal(await text('condition-debt'), '$5,000.00');
   assert.equal(await text('condition-health'), '1.60');
+  // One day is a day. The line under the slider names the question's own year, and leaving it moves nothing below.
+  await fill('condition-time', '365');
+  const under = () => evaluate("[document.getElementById('condition-time-scope').textContent, Math.round(document.getElementById('condition-copy').getBoundingClientRect().top + scrollY)]");
+  const [said, below] = await under();
+  assert.equal(said, 'Showing the question: one year at the same ETH price.');
+  await fill('condition-time', '1');
+  assert.equal(await evaluate("document.getElementById('condition-time').getAttribute('aria-valuetext')"), '1 day; ETH price held at $2,000.00');
+  assert.match(await evaluate("document.querySelector('.condition-scene .scene-price-control').textContent"), /1 day(?!s)/);
+  assert.deepEqual(await under(), ['', below]);
   await fill('condition-time', '180');
   await click('condition-mode-time');
   assert.equal(await evaluate("document.getElementById('condition-time').value"), '180', 'Re-selecting the active mode preserves exploration.');
@@ -37,6 +46,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   await click('condition-mode-price');
   assert.equal(await mode(), 'price');
   assert.equal(await text('condition-debt'), '$5,500.00', 'Switching to price never accrues interest twice.');
+  assert.equal(await text('condition-price-scope'), 'Time is fixed at one year.');
   assert.equal(await evaluate("document.getElementById('condition-price').value"), '2000');
   await evaluate("Array.from(document.querySelectorAll('.condition-scene .scene-shortcut')).find(button=>button.textContent.startsWith('Boundary')).click()");
   assert.equal(await evaluate("document.getElementById('condition-price').value"), '1375');

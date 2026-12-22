@@ -8,7 +8,7 @@ import { isLendingLessonExample, linkedSetupNote, lendingPrompt } from '../lib/l
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
-import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
+import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
@@ -177,7 +177,7 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-save').disabled = !!firstInvalid || !!comparisonError;
     $('lst-share').disabled = !!firstInvalid || !!comparisonError;
     $('lst-rate-change-fields').hidden = !input.rateChange && !errors.changeDay && !errors.laterAPR;
-    $('lst-rounds-value').textContent = Number.isFinite(input.rounds) ? fmt(input.rounds, 0) + ' rounds' : 'Check value';
+    $('lst-rounds-value').textContent = Number.isFinite(input.rounds) ? counted(fmt(input.rounds, 0), 'round') : 'Check value';
     for (const [key, { unit }] of Object.entries(exactControls)) {
       const slider = $('lst-' + key);
       if (!errors[key]) slider.value = input[key];

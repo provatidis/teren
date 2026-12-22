@@ -48,6 +48,7 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await text('stress-status'), 'Eligible for liquidation.');
   assert.match(await evaluate("document.querySelector('.stress-figure').textContent"), /before any liquidation/);
   await fill('stress-price', String(boundary + .01));
+  assert.equal(await text('stress-price-scope'), 'No interest accrues in this example.');
   assert.equal(await text('stress-health'), '> 1.00');
   await key('stress-price', 'Home');
   assert.equal(await text('stress-loop-value'), '$625.00');
@@ -57,6 +58,7 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await text('stress-holding-change'), 'Gain: $5,000.00');
   assert.equal(await evaluate("Array.from(document.querySelectorAll('.stress-fill')).every(el=>el.style.left==='50%')"), true);
   await click('stress-mode-time'); await key('stress-time', 'End');
+  assert.equal(await text('stress-time-scope'), 'ETH stays at $2,000 as interest builds.');
   assert.match(await text('stress-assumptions'), /0% supply APR; 10% borrow APR, continuously compounded/);
   assert.equal(await text('stress-holding-value'), '$10,000.00');
   assert.equal(await text('stress-loop-value'), '$9,079.75');

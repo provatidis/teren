@@ -157,10 +157,9 @@ test('the second question: only at the market-price lender can a discount push t
   assert.deepEqual([market.result.end.marketPrice, market.result.end.collateralValue], [1.125, 4.5]);
   assert.equal(market.result.end.collateralValue, discount.result.end.collateralValue);
   const feedback = lesson.applicationFeedbackByChoice;
-  assert.equal(feedback.boundary, 'The second lender’s count follows buyers down, so a discount lowers its health factor. This 10% discount is already enough: ' +
-    'the health factor falls from 1.10 to 0.99, and below 1 the loan can be liquidated. Buyers still offer the same 4.5 WETH for the four wstETH.');
+  // The replies are quoted whole in reader-wording.test.js. Their numbers are this case's.
   assert.match(feedback.offer, /^Buyers offer 1\.125 WETH per wstETH whichever lender holds it: 4\.5 WETH for the four\./);
-  for (const copy of [feedback.offer, feedback.nothing]) assert.match(copy, /This 10% discount takes it from 1\.10 to 0\.99, and below 1 the loan can be liquidated\.$/);
+  for (const copy of Object.values(feedback)) assert.match(copy, /from 1\.10 to 0\.99\. Below 1, the loan can be liquidated\./);
   // The lab stops its exit preview below the boundary, so the text says what buyers offer, not what a sale brings.
   assert.equal(market.result.exit.status, 'boundary');
   for (const copy of [lesson.applicationContext, ...Object.values(feedback)]) assert.doesNotMatch(copy, /sale would|would sell|closing/i, copy);

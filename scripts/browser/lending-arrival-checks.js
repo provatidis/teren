@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 // Every lesson link into the three lending labs: where it lands, the question it brings, and what stays in the address.
-const NOTE = 'Opens the lesson’s starting balances and conditions in a separate tab. All rates and collateral rules are teaching assumptions.';
+const NOTE = 'Opens the lesson’s starting balances and conditions in a separate tab.';
 const LESSONS = [
   { route: 'lesson=supply', first: { place: '#loan-accrual', heading: 'What time adds' },
     answer: { text: 'See the halved price in the lab ↗', title: 'See it in the lab', note: 'Opens the 5.1 ETH with collateral on, nothing borrowed and ETH at $1,000.', show: 'price', ask: 'supply',
@@ -23,7 +23,7 @@ const LESSONS = [
   { route: 'loop-lesson=stress', first: { place: '#loop-outcome', heading: 'Your loop compared with holding' } },
   { route: 'loop-lesson=unwind', first: { place: '#loop-unwind-visual-summary', heading: 'Follow your unwind visually' },
     answer: { text: 'Step through the unwind at $1,500 in the lab ↗', title: 'See it in the lab', show: 'unwind', ask: 'unwind',
-      prompt: 'loop-lesson-prompt', label: 'From Explore unwinding:', copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.',
+      prompt: 'loop-lesson-prompt', label: 'From Getting out of a loop:', copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.',
       before: '#loop-unwind-visual', control: 'loop-unwind-visual-summary', reset: 'loop-reset' } },
   { route: 'lst-lesson=discount', first: { place: '.lst-slider-field:has(#lst-discount)', heading: 'Market discount vs conversion value', text: 'Open this setup in the lab ↗',
       note: 'Opens “Market discount” in Hold & stress with the balances, prices and lender rule shown above.' },

@@ -1,5 +1,5 @@
 import { loopMoney, loopTokens } from './loop-presentation.js';
-import { formatTokenQuantity } from './format.js';
+import { counted, formatTokenQuantity } from './format.js';
 
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
 const starting = () => ({ wallet: 'Starting balance', supplied: 'Starting balance', debt: 'Starting balance' });
@@ -82,7 +82,7 @@ function unwinding(result, allowIncomplete) {
     stages.push({ action: step.action, pass, label, title, copy, changes, position: step.position, costs: step.costs });
   }
   return {
-    intro: 'Start after ' + result.input.rounds + ' rounds. ETH stays at ' + loopMoney(result.input.future) + '; each sale costs ' + result.input.swapCost + '%.',
+    intro: 'Start after ' + counted(String(result.input.rounds), 'round') + '. ETH stays at ' + loopMoney(result.input.future) + '; each sale costs ' + result.input.swapCost + '%.',
     note: (result.unwind.status === 'limited' ? 'This partial preview stops with unpaid debt. ' : '') + 'Starting balances already include the costs of building the loop. This fixed-price preview leaves out gas, market changes and withdrawal liquidity limits.',
     stages,
   };

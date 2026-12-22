@@ -49,7 +49,7 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
     // An unfinished bookmark resumes in place, whatever else is done.
     await save({ 'degenerator-learning-liquidity-v1': record(['swap-impact']), 'teren-learning-location-v1': 'lending.html#loop-lesson=unwind' });
     await navigate(base);
-    assert.deepEqual((await home()).next, ['Continue learning', 'Explore unwinding', 'lending.html#loop-lesson=unwind']);
+    assert.deepEqual((await home()).next, ['Continue learning', 'Getting out of a loop', 'lending.html#loop-lesson=unwind']);
 
     // A finished topic offers a review; its bookmark leads to the next unfinished lesson elsewhere.
     await save({ 'teren-yield-learning-v1': record(['split', 'buyers', 'timing', 'exit']), 'teren-lending-learning-v1': record(['supply']),

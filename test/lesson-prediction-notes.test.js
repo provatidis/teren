@@ -7,11 +7,11 @@ import { predictionFeedback } from '../public/lib/learning-choices.js';
 import { scenarioHash, scenarioFromHash } from '../public/lib/scenario-links.js';
 import { fmt, usd } from '../public/lib/format.js';
 
-test('a note stands in place of “You expected” only for a prediction that differs', () => {
+test('a note follows only a prediction that differs', () => {
   const choices = [['more', 'More ETH'], ['less', 'Less ETH']];
   assert.equal(predictionFeedback(choices, 'more', 'less', 'Less ETH.', '“More ETH” would be true if ETH had fallen.'),
     'The result differs from your prediction. Less ETH. “More ETH” would be true if ETH had fallen.');
-  assert.equal(predictionFeedback(choices, 'more', 'less', 'Less ETH.'), 'The result differs from your prediction. Less ETH. You expected: More ETH.');
+  assert.equal(predictionFeedback(choices, 'more', 'less', 'Less ETH.'), 'The result differs from your prediction. Less ETH.');
   assert.equal(predictionFeedback(choices, 'less', 'less', 'Less ETH.', 'unused'), 'Your prediction matches. Less ETH.');
   assert.equal(predictionFeedback(choices, '', 'less', 'Less ETH.', 'unused'), 'Less ETH.');
 });
@@ -40,8 +40,8 @@ test('each note’s condition is one where that answer is the right one', () => 
     // Lesson 1 names the amount at the starting pool price, which needs a fixed price and no fee.
     const swap = runLesson('swap-impact', lessonSetup('swap-impact', variant), variant), worth = fmt(swap.setup.amount * swap.setup.initialPrice, 0) + ' USDC';
     assert.equal(predictionNote('swap-impact', swap, 'same'), '“Exactly ' + worth + '” would be true at one fixed price with no fee.');
-    // "More" is a claim about the average price received, with the fee in it. It does not invent another pool.
-    assert.equal(predictionNote('swap-impact', swap, 'more'), '“More than ' + worth + '” would be true at an average above ' + usd(swap.setup.initialPrice) + ' per ETH, fee included.');
+    // Selling lowers the pool's price. Only a price that rose as you sold could pay more. The panel below says why it falls.
+    assert.equal(predictionNote('swap-impact', swap, 'more'), '“More than ' + worth + '” would be true if the price rose as you sold.');
     assert.ok(swap.out / swap.setup.amount < swap.setup.initialPrice);
     assert.deepEqual(tradePrediction(swap.setup).choices.map(([, label]) => label), ['Less than ' + worth, 'Exactly ' + worth, 'More than ' + worth]);
     // Lesson 2 quotes the share against the pool as it stood.

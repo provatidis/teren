@@ -201,7 +201,7 @@ export function predictionNote(id, outcome, selected) {
   if (id === 'swap-impact') {
     const worth = fmt(s.amount * s.initialPrice, 0) + ' USDC';
     return selected === 'same' ? '“Exactly ' + worth + '” would be true at one fixed price with no fee.'
-      : selected === 'more' ? '“More than ' + worth + '” would be true at an average above ' + usd(s.initialPrice) + ' per ETH, fee included.' : '';
+      : selected === 'more' ? '“More than ' + worth + '” would be true if the price rose as you sold.' : '';
   }
   if (id === 'pool-share') return selected === 'same' ? '“Exactly ' + depositShare(s) + '” would be true if the pool stayed the size it was.'
     : selected === 'more' ? '“More than ' + depositShare(s) + '” would be true only if the pool got smaller as you joined.' : '';

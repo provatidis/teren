@@ -9,7 +9,7 @@ import { lstExperimentFacts, lstExperimentContext } from './lst-presentation.js'
 import { loanHash } from './lending-links.js';
 import { loopHash } from './loop-links.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
-import { fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
+import { counted, fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
 import { STATE_COPY } from './range-presentation.js';
 
 const names = { 'cp50-v2': 'Full range · V2-style', 'cl-range-v2': 'Price range · V3-style', 'cp50-v1': 'Full range · V2-style', 'cl-range-v1': 'Price range · V3-style', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'wstETH loop', 'lst-loop-v2': 'wstETH loop' };
@@ -37,10 +37,10 @@ export function defaultExperimentName(draft) {
   const { result } = experimentView(draft);
   if (experimentFamily(draft.model) === 'correlated') return 'wstETH/WETH · ' + (draft.inputs.buildMode === 'target'
     ? formatTokenQuantity(draft.inputs.targetExposure, 3) + '×' + (draft.comparison ? ' vs ' + formatTokenQuantity(draft.comparison.targetExposure, 3) + '×' : ' starting tokens')
-    : draft.inputs.rounds + ' rounds') + ' · ' + formatTokenQuantity(draft.inputs.discount, 6) + '% discount';
+    : counted(String(draft.inputs.rounds), 'round')) + ' · ' + formatTokenQuantity(draft.inputs.discount, 6) + '% discount';
   if (experimentFamily(draft.model) === 'lending') {
     return draft.model === 'borrowing-loop-v1'
-      ? draft.inputs.rounds + ' rounds · borrow ' + fmt(draft.inputs.borrowPercent) + '% · ETH → ' + usd(draft.inputs.future)
+      ? counted(String(draft.inputs.rounds), 'round') + ' · borrow ' + fmt(draft.inputs.borrowPercent) + '% · ETH → ' + usd(draft.inputs.future)
       : 'Loan · ' + fmt(draft.inputs.collateral, 4) + ' ETH · ' + usd(draft.inputs.borrow) + ' borrowed';
   }
   if (draft.origin?.kind === 'position') {
@@ -86,10 +86,10 @@ export function experimentSummary(entry) {
   const { result, family } = experimentView(entry);
   if (family === 'correlated') return fmt(entry.inputs.collateral, 4) + ' wstETH · ' + (entry.inputs.buildMode === 'target'
     ? formatTokenQuantity(entry.inputs.targetExposure, 3) + '×' + (entry.comparison ? ' setup / ' + formatTokenQuantity(entry.comparison.targetExposure, 3) + '× reference' : ' target')
-    : entry.inputs.rounds + ' rounds') + ' · ' + formatTokenQuantity(entry.inputs.days, 6) + ' days · ' + formatTokenQuantity(entry.inputs.discount, 6) + '% market discount';
+    : counted(String(entry.inputs.rounds), 'round')) + ' · ' + counted(formatTokenQuantity(entry.inputs.days, 6), 'day') + ' · ' + formatTokenQuantity(entry.inputs.discount, 6) + '% market discount';
   if (family === 'lending') {
     const p = entry.inputs;
-    return formatTokenQuantity(p.collateral, 4) + ' ETH · ETH ' + usd(p.start) + ' → ' + usd(p.future) + ' · ' + formatTokenQuantity(p.days, 2) + ' days';
+    return formatTokenQuantity(p.collateral, 4) + ' ETH · ETH ' + usd(p.start) + ' → ' + usd(p.future) + ' · ' + counted(formatTokenQuantity(p.days, 2), 'day');
   }
   return usd(result.investment) + ' · ETH ' + usd(result.initialPrice) + ' → ' + usd(result.futurePrice);
 }
@@ -108,13 +108,13 @@ export function experimentFacts(entry, detailed = false) {
     return [...rows, ['Loan status', loanStatus(r.end)],
       ['Liquidation boundary', r.end.boundaryPrice === null ? 'No debt' : usd(r.end.boundaryPrice) + '/ETH'],
       ['Original ETH', fmt(p.collateral, 6) + ' ETH'], ['Starting ETH price', usd(p.start)],
-      ['Later ETH price', usd(p.future)], ['Time', formatTokenQuantity(p.days, 2) + ' days'],
+      ['Later ETH price', usd(p.future)], ['Time', counted(formatTokenQuantity(p.days, 2), 'day')],
       ['Supply / borrow APR', fmt(p.supplyAPR) + '% / ' + fmt(p.borrowAPR) + '%'],
       ['Interest', p.interestMode === 'compound' ? 'Continuous compounding' : 'Simple interest'],
       ['Maximum LTV / liquidation threshold', fmt(p.maxLTV) + '% / ' + fmt(p.threshold) + '%'],
       ...(loop ? [['Round count / borrowing fraction', p.rounds + ' / ' + fmt(p.borrowPercent) + '%'],
         ['Swap loss per swap', fmt(p.swapCost) + '%'],
-        ['Saved reference', entry.comparison ? entry.comparison.rounds + ' rounds · ' + (entry.comparison.borrowPercent === null ? 'same borrowing fraction' : fmt(entry.comparison.borrowPercent) + '%') : 'None'],
+        ['Saved reference', entry.comparison ? counted(String(entry.comparison.rounds), 'round') + ' · ' + (entry.comparison.borrowPercent === null ? 'same borrowing fraction' : fmt(entry.comparison.borrowPercent) + '%') : 'None'],
         ['Unwind preview', r.unwind.status], ['Debt after preview', usd(r.unwind.remaining.debt)],
         ['Liquidation illustration', (entry.liquidation?.repayPercent ?? 50) + '% repayment · ' + (entry.liquidation?.bonusPercent ?? 5) + '% bonus']]
         : [['Borrowed cash in wallet', usd(r.borrowedCash)], ['Supply used as collateral', p.collateralEnabled ? 'Yes' : 'No'],

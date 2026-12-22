@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { VARIANTS, lessonSetup, runLesson } from '../public/models/lesson-experiments.js';
+import { LESSONS } from '../public/learning/liquidity-essentials.js';
+import { LENDING_LESSONS } from '../public/learning/lending-essentials.js';
+import { MANAGEMENT_LESSONS } from '../public/learning/choosing-ranges.js';
+import { LST_DISCOUNT_LESSON } from '../public/learning/lst-discount-lesson.js';
+import { lessonApplicationCopy } from '../public/lib/lesson-application-copy.js';
+import { lessonWalkthrough } from '../public/lib/lesson-walkthrough.js';
+import { predictionFeedback } from '../public/lib/learning-choices.js';
+import { managementCase } from '../public/models/range-decisions.js';
+import { calculateRange, matchHoldingFees, DEFAULT_RANGE, LIMITS } from '../public/models/cl-range-v2.js';
+import { calculateLoop, LOOP_DEFAULTS } from '../public/models/borrowing-loop-v1.js';
+import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
+import { feeTarget, recordedFeeContext, recordedOutcome } from '../public/lib/fee-context-state.js';
+import { validateRecordedCase, recordedPeriod } from '../public/data/position-history.js';
+import { validateMatchedComparison } from '../public/data/matched-comparison.js';
+import { collectionDayView } from '../public/lib/matched-comparison.js';
+import { REPLAY_CASES } from '../public/data/replay-cases.js';
+import { counted, usd } from '../public/lib/format.js';
+
+const source = path => readFile(new URL('../public/' + path, import.meta.url), 'utf8');
+
+test('a rise that made more than the claim gained is not said to have done “most” of the gain', () => {
+  let rises = 0;
+  for (let variant = 0; variant < VARIANTS; variant++) {
+    const outcome = { ...runLesson('loss-vs-profit', lessonSetup('loss-vs-profit', variant), variant), variant };
+    const { application, feedbackByChoice } = lessonApplicationCopy('loss-vs-profit', outcome), r = application.result, start = application.setup.investment;
+    if (r.lpBeforeFees <= start) { assert.match(feedbackByChoice.price, /^ETH’s fall did most of it/); continue; }
+    rises++;
+    assert.ok(r.holdValue - start > r.lpBeforeFees - start);
+    assert.equal(feedbackByChoice.price, 'ETH’s rise alone would have made you ' + usd(r.holdValue - start)
+      + '. Traders bought ETH from the pool as the price rose, leaving your claim ' + usd(r.breakEvenFees) + ' short of holding.');
+  }
+  assert.ok(rises > 0);
+});
+
+test('the wider claim’s note names a price where only the wider range is active', () => {
+  const { narrow, wide } = managementCase('range-width').start;
+  const note = MANAGEMENT_LESSONS.find(item => item.id === 'range-width').prediction.notes.wide;
+  assert.equal(note, '“The wider claim earns more” would be true for a swap at $2,200. That price is outside the narrow range and inside the wider one.');
+  const price = Number(/\$([\d,]+)/.exec(note)[1].replace(',', ''));
+  const at = claim => calculateRange({ ...DEFAULT_RANGE, lowerPrice: claim.lowerPrice, upperPrice: claim.upperPrice, futurePrice: price }).state;
+  assert.deepEqual([at(narrow), at(wide)], ['above', 'inside']);
+});
+
+test('fees set to match holding cover the target, whatever rounding the APR leaves', () => {
+  let leftovers = 0;
+  for (const feeDays of [1, 7, 30, 90]) for (let futurePrice = 1000; futurePrice <= 3500; futurePrice += 50) {
+    const input = { ...DEFAULT_RANGE, feeMode: 'apr', feeDays, futurePrice };
+    // The lab turns the button off above its APR limit.
+    if (calculateRange(input).breakEvenAPR > LIMITS.feeAPR.max) continue;
+    const result = calculateRange(matchHoldingFees(input));
+    if (result.breakEvenFees > result.feeIncome) leftovers++;
+    assert.ok(Math.abs(result.difference) < .005);
+    assert.equal(feeTarget(result).remaining, 0, feeDays + ' days at ' + futurePrice);
+  }
+  assert.ok(leftovers > 0, 'Some of these leave a rounding residue.');
+  const base = { investment: 5000, breakEvenFees: 100 };
+  // The labs call a gap under half a cent a match, so this says the same.
+  assert.equal(feeTarget({ ...base, fees: 99.9951 }).remaining, 0);
+  assert.equal(usd(feeTarget({ ...base, fees: 99.9949 }).remaining), '$0.01');
+});
+
+test('each recorded position says how it ended against holding its own tokens', async () => {
+  const outcomes = [];
+  for (const record of REPLAY_CASES) {
+    const context = recordedFeeContext(recordedPeriod(validateRecordedCase(JSON.parse(await source('examples/' + record.file)))));
+    outcomes.push(recordedOutcome(context));
+  }
+  assert.deepEqual(outcomes, ['After fees, $2.27 ahead of holding, before costs.', 'After fees, $0.17 ahead of holding, before costs.',
+    'No fees, and level with holding. It held only ETH all week.']);
+  assert.equal(recordedOutcome({ fees: 3, gap: -10.65 }), 'After fees, $10.65 behind holding, before costs.');
+  assert.equal(recordedOutcome({ fees: 3, gap: .001 }), 'After fees, level with holding, before costs.');
+});
+
+test('the week the fee panel links to supports what the panel says about it', async () => {
+  const { records } = validateMatchedComparison(JSON.parse(await source('examples/uniswap-v3-matched-week.json')));
+  const ends = records.map(({ record }) => collectionDayView(record, 7));
+  for (const end of ends) {
+    assert.ok(end.gapUSD - end.feesUSD < -.005, 'Without its fees each position is behind holding.');
+    assert.ok(end.lpChangeUSD < -.005, 'Each lost value in dollars.');
+  }
+  assert.deepEqual(ends.map(end => end.gapUSD > 0), [false, true]);
+  assert.ok((await source('lib/fee-context.js')).includes("'Over the same week, fees covered the gap for one position and fell short for the other. Both lost value in dollars.'"));
+});
+
+test('one is singular in days and rounds', () => {
+  assert.deepEqual([counted('0', 'day'), counted('1', 'day'), counted('2', 'round'), counted('0.5', 'day')], ['0 days', '1 day', '2 rounds', '0.5 days']);
+  const intro = rounds => loopFlowStages(calculateLoop({ ...LOOP_DEFAULTS, rounds }), 'unwind', { allowIncomplete: true }).intro;
+  assert.match(intro(1), /^Start after 1 round\. /);
+  assert.match(intro(3), /^Start after 3 rounds\. /);
+});
+
+test('a prediction that differs says what happened, and never quotes the choice back', () => {
+  const lesson = LST_DISCOUNT_LESSON;
+  for (const choice of ['both', 'health-only']) {
+    assert.equal(predictionFeedback(lesson.predictions, choice, 'sale-only', lesson.finding), 'The result differs from your prediction. ' + lesson.finding);
+  }
+});
+
+test('the second lender’s replies say “price”, and name the level where a loan can be liquidated', () => {
+  const { applicationFeedback, applicationFeedbackByChoice: reply } = LST_DISCOUNT_LESSON;
+  const shared = 'The second lender uses the market price. The discount takes your health factor from 1.10 to 0.99. Below 1, the loan can be liquidated.';
+  assert.equal(applicationFeedback, shared);
+  assert.equal(reply.boundary, shared + ' Buyers still offer the same 4.5 WETH for the four wstETH.');
+  assert.equal(reply.offer, 'Buyers offer 1.125 WETH per wstETH whichever lender holds it: 4.5 WETH for the four. What differs is the lender’s price. ' + shared);
+  assert.equal(reply.nothing, 'The wstETH and the debt are the same. The lender’s price is not. ' + shared);
+});
+
+test('the challenge has no worked example of another case', async () => {
+  assert.deepEqual(lessonWalkthrough('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge'))), []);
+  const page = await source('learn.html');
+  assert.doesNotMatch(page, /See a worked example|explain the question/);
+  assert.match(page, /These steps work through the first question\. Displayed numbers are rounded\./);
+});
+
+test('a lesson is called by its list name on its own page', async () => {
+  assert.match(await source('ui/learning.js'), /\$\('learn-concept'\)\.textContent = lesson\.short;/);
+  for (const lesson of LESSONS) assert.equal(lesson.concept, undefined, lesson.id);
+});
+
+test('lending copy leaves out how the site is wired and says each assumption once', async () => {
+  const scenes = (await Promise.all(['lib/lending-flow-stages.js', 'lib/loan-condition-scene.js', 'lib/loan-response-scene.js', 'lib/loop-stress-scene.js', 'ui/lending-learning.js', 'learning/lending-essentials.js'].map(source))).join('\n');
+  assert.doesNotMatch(scenes, /question and lab link|Exploring (another|elapsed)|teaching assumption/);
+  const setups = await source('lib/lesson-setup.js');
+  assert.equal(setups.match(/teaching assumption/g).length, 2, 'Lessons 1 and 3 say it where the rate first appears.');
+  const interest = LENDING_LESSONS.find(item => item.id === 'conditions');
+  assert.equal(interest.accomplishment, 'You saw how debt can grow while the health factor improves.');
+  for (const reply of Object.values(interest.applicationFeedbackByChoice)) assert.doesNotMatch(reply, /(?<!the |The )health factor/, reply);
+});

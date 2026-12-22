@@ -1,7 +1,7 @@
 import { sceneNode as node, createSceneExplorer } from './lesson-scene.js';
 import { loanConditionFrame } from './loan-condition-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
-import { fmt, usd } from './format.js';
+import { counted, fmt, usd } from './format.js';
 
 function comparisonFigure(input) {
   const element = node('figure', undefined, 'condition-figure');
@@ -72,12 +72,11 @@ export function createLoanConditionScene(input, prediction) {
   const time = createSceneExplorer({
     id: 'condition-time', min: 0, max: input.days, step: 1, start: 0, target: input.days,
     labelText: 'Time · ETH at ' + usd(input.start),
-    format: days => days === input.days ? 'One year' : fmt(days, 0) + ' days',
-    valueText: days => fmt(days, 0) + ' days; ETH price held at ' + usd(input.start),
+    format: days => days === input.days ? 'One year' : counted(fmt(days, 0), 'day'),
+    valueText: days => counted(fmt(days, 0), 'day') + '; ETH price held at ' + usd(input.start),
     shortcuts: [{ label: 'Start', value: 0 }, { label: 'One year · question', value: input.days }],
     scopeText: days => days === input.days
-      ? 'Showing the question: one year at the same ETH price.'
-      : 'Exploring elapsed time. The question and lab link use one full year.',
+      ? 'Showing the question: one year at the same ETH price.' : '',
     onChange: value => show('time', value),
   });
   const price = createSceneExplorer({
@@ -85,7 +84,7 @@ export function createLoanConditionScene(input, prediction) {
     start: input.start, target: input.start, format: usd,
     labelText: 'ETH · after one year', valueText: value => usd(value) + ' per ETH after one year',
     shortcuts: [{ label: 'Unchanged', value: input.start }, { label: 'Boundary · ' + usd(initial.questionBoundary), value: initial.questionBoundary }],
-    scopeText: () => 'Time is fixed at one year. The question and lab link keep ETH at ' + usd(input.start) + '.',
+    scopeText: () => 'Time is fixed at one year.',
     onChange: value => show('price', value),
   });
   let selectedMode;
@@ -98,7 +97,7 @@ export function createLoanConditionScene(input, prediction) {
     else price.show(input.start);
   }
   element.append(prediction, '\n', figure.element, '\n', modes, '\n', time.element, '\n', price.element,
-  '\n', copy, '\n', node('p', 'Wallet cash stays at ' + fmt(input.borrow, 0) + ' USDC; interest adds to debt. USDC = $1. Rates and the ' + fmt(input.threshold, 0) + '% liquidation threshold are fixed teaching assumptions. Each price is a separate comparison, not a history of this loan.', 'fine-print'));
+  '\n', copy, '\n', node('p', 'Wallet cash stays at ' + fmt(input.borrow, 0) + ' USDC; interest adds to debt. USDC = $1. Rates and the ' + fmt(input.threshold, 0) + '% liquidation threshold stay fixed. Each price is a separate comparison, not a history of this loan.', 'fine-print'));
   select('time');
   return { element, showQuestion() { select('time'); time.show(input.days); } };
 }

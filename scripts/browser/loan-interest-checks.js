@@ -130,6 +130,9 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
       assert.equal(await value('loan-days'), '1825');
       assert.match(await text('loan-time-value'), /1,825 days/);
+      await fill('loan-days', '1');
+      assert.equal(await text('loan-time-value'), '1 day');
+      assert.match(await evaluate("document.getElementById('loan-time-slider').getAttribute('aria-valuetext')"), /^1 day; /);
       assert.equal(await value('loan-future'), '2000');
       await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });

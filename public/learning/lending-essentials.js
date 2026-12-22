@@ -45,7 +45,7 @@ export const LENDING_LESSONS = [
     deeper: [
       'The supplied ETH shown here is a claim on the lending pool, separate from spendable ETH in the wallet. Aave v3 uses receipt tokens to track that claim and its accrued interest. An asset must be eligible and enabled to contribute to borrowing capacity.',
       'Collateral starts off here to make the two choices visible. Aave v3 normally enables an eligible asset as collateral on first supply, subject to the account and market rules. Check the setting shown by the protocol you use.',
-      'The 2% rate here is a teaching assumption. This model uses simple interest over 365 days. Actual supply rates vary, and live accounting uses reserve indexes.',
+      'This model uses simple interest over 365 days. Actual supply rates vary, and live accounting uses reserve indexes.',
       'This example has no debt. With an existing loan, disabling collateral or withdrawing a supply may be blocked if the remaining collateral is insufficient.',
     ], sources: [supplySource, collateralSource, receiptSource, { title: 'Aave v3.6: automatic collateral behavior', url: 'https://github.com/aave-dao/aave-v3-origin/blob/main/docs/3.6/Aave-v3.6-features.md#automatic-collateral-behavior' }],
   },
@@ -110,7 +110,7 @@ export const LENDING_LESSONS = [
       // Not "if the backing had grown faster": the question after the figure asks about that case.
       higher: '“It rises” would be true if the debt had shrunk. It grew by 500 USDC.',
     },
-    accomplishment: 'You followed interest on both sides of a loan, including a case where debt grows but health factor improves.',
+    accomplishment: 'You saw how debt can grow while the health factor improves.',
     pitfall: 'This example uses simple interest. On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.',
     applicationLabel: 'Interest on both sides',
     applicationContext: 'Start again with the original loan and fixed prices. Over a year, supplied ETH grows by 3% and USDC debt grows by 2%. The liquidation threshold stays the same.',
@@ -118,9 +118,9 @@ export const LENDING_LESSONS = [
     applications: [['debt-exists', 'It falls.'], ['prices-fixed', 'It stays the same.'], ['backing-faster', 'It rises.']], listedApplications: true,
     applicationFeedback: 'With prices and the threshold fixed, collateral value grows by 3% while debt grows by 2%. Health factor rises. This compares percentage growth; it does not by itself tell you the dollar profit.',
     applicationFeedbackByChoice: {
-      'backing-faster': 'Both balances grow, but collateral value grows faster in percentage terms. It therefore covers the debt better, so health factor rises.',
-      'debt-exists': 'Debt grows, but it is only one side of the comparison. Here the collateral value grows faster in percentage terms, so health factor rises.',
-      'prices-fixed': 'Fixed prices do not freeze the token balances. Interest adds ETH and debt at different rates; the faster-growing backing raises health factor here.',
+      'backing-faster': 'Both balances grow, but collateral value grows faster in percentage terms. It therefore covers the debt better, so the health factor rises.',
+      'debt-exists': 'Debt grows, but it is only one side of the comparison. Here the collateral value grows faster in percentage terms, so the health factor rises.',
+      'prices-fixed': 'Fixed prices do not freeze the token balances. Interest adds ETH and debt at different rates; the faster-growing backing raises the health factor here.',
     },
     hint: 'Compare the value backing the loan with the amount owed.',
     // The question's case at its start, so the reader moves the year and sees both sides grow.

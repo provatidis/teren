@@ -126,19 +126,17 @@ test('worked examples distinguish dollar profit, total fee targets and additiona
   assert.ok(loss.includes('+$2,071.07') && loss.includes('$428.93') && loss.includes('−5.72%'));
   const fees = JSON.stringify(lessonWalkthrough('fee-break-even', runLesson('fee-break-even', lessonSetup('fee-break-even'))));
   assert.ok(fees.includes('$428.93') && fees.includes('$328.93'));
-  const final = JSON.stringify(lessonWalkthrough('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge'))));
-  assert.ok(final.includes('−$328.93'));
 });
 test('worked examples refresh edited fees and a falling-price variation without mutating inputs', () => {
-  const inputs = { ...lessonSetup('final-challenge'), fees:500 }, before = {...inputs};
-  const steps = lessonWalkthrough('final-challenge', runLesson('final-challenge',inputs));
+  const inputs = { ...lessonSetup('fee-break-even'), fees:500 }, before = {...inputs};
+  const steps = lessonWalkthrough('fee-break-even', runLesson('fee-break-even',inputs));
   assert.ok(steps[1][1].includes('$500.00'));
-  assert.ok(steps[3][1].includes('$0.00 additional'));
+  assert.ok(steps[2][1].includes('$0.00 additional'));
   assert.deepEqual(inputs,before);
-  const alternate = lessonWalkthrough('final-challenge',runLesson('final-challenge',lessonSetup('final-challenge',1),1));
+  const alternate = lessonWalkthrough('fee-break-even',runLesson('fee-break-even',lessonSetup('fee-break-even',1),1));
   assert.ok(alternate[0][1].includes('$2,250.00'));
   assert.ok(alternate[1][1].includes('$2,121.32'));
-  assert.ok(alternate[3][1].includes('$78.68 additional'));
+  assert.ok(alternate[2][1].includes('$78.68 additional'));
 });
 test('optional reading keeps the lesson pages’ words: your claim, not the LP or the position', () => {
   for (const id of LESSON_IDS) {
@@ -164,7 +162,8 @@ test('each subject has complete optional reading and supported primary-source li
     }
     for(let variant=0;variant<VARIANTS;variant++) {
       const steps=lessonWalkthrough(id,runLesson(id,lessonSetup(id,variant),variant));
-      assert.equal(steps.length,4);
+      // The challenge is the reader's own example, so it has no second one.
+      assert.equal(steps.length,id==='final-challenge'?0:4);
       assert.doesNotMatch(JSON.stringify(steps),/NaN|Infinity|undefined/);
       // The worked example sits in the same panel as the reading and keeps the same words.
       assert.doesNotMatch(steps.flat().join(' '), /\bLPs?\b|\bpositions?\b|\bexercises?\b/, id);

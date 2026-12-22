@@ -16,6 +16,8 @@
 .condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .condition-modes button { font-size: 14px; min-height: 48px; }
 .condition-scene .scene-price-heading { min-height: 1.7em; }
+/* The line under the slider is empty away from the question. Its row stays, so nothing below moves. */
+.condition-scene .scene-question-scope { min-height: 1.7em; }
 .condition-scene .scene-price-control { margin: 12px 0 0; }
 .condition-scene .scene-prediction { margin: 12px 0; }
 @media (max-width: 750px) {

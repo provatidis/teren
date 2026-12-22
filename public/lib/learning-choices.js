@@ -19,12 +19,11 @@ export function orderedLearningChoices(values, seed, group) {
 
 // Predictions invite comparison; only the explanation/application checks score progress.
 // A lesson may pass a note for a prediction that differs: what that answer
-// would need to be true. It then stands in place of "You expected".
+// would need to be true. A finding that already gives the reason needs none.
 export function predictionFeedback(choices, selected, actual, finding, note) {
   const sentence = text => /[.!?]$/.test(text) ? text : text + '.';
-  const expected = choices.find(([id]) => id === selected)?.[1];
   const result = finding || 'In this setup: ' + sentence(choices.find(([id]) => id === actual)[1]);
-  if (!expected) return result;
+  if (!choices.some(([id]) => id === selected)) return result;
   if (selected === actual) return 'Your prediction matches. ' + result;
-  return 'The result differs from your prediction. ' + result + ' ' + (note || 'You expected: ' + sentence(expected));
+  return 'The result differs from your prediction. ' + result + (note ? ' ' + note : '');
 }

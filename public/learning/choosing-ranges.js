@@ -23,6 +23,8 @@ const width = managementCase('range-width');
 const narrow = width.start.narrow, wide = width.start.wide;
 const split = usd(width.feeRatio), times = fmt(width.feeRatio, 2);
 const gapNarrow = usd(width.gaps.narrow), gapWide = usd(width.gaps.wide);
+// Between the two upper ends. Beyond both, neither claim earns.
+const WIDER_ONLY = 2200;
 const start = dollars(narrow.initialPrice), budget = dollars(narrow.investment), rise = dollars(width.moved.price);
 
 // Lesson 2: two pools, one day, then the next day.
@@ -59,7 +61,7 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       correct: width.prediction,
       notes: {
         same: '“Both earn the same” would be true in a pool without ranges, where every dollar is spread over every price.',
-        wide: `“The wider claim earns more” would be true for a swap above ${dollars(narrow.upperPrice)} or below ${dollars(narrow.lowerPrice)}. There only the wider claim is inside its range.`,
+        wide: `“The wider claim earns more” would be true for a swap at ${dollars(WIDER_ONLY)}. That price is outside the narrow range and inside the wider one.`,
       },
     },
     finding: `The narrow claim earns more: ${split} for every $1 the wider claim earns. A pool splits each swap’s fee by how much each claim has working at the price of the swap, not by how many dollars went in. The narrow claim spreads its ${budget} over fewer prices, so more of it works at each one.`,
@@ -124,12 +126,12 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       'Swaps outside your range pay other claims.',
       'Swap fees, protocol fees, network costs and outside rewards are different items. A claim’s fee income is the part it actually earned, after any protocol share.',
       'In Uniswap v3, earned fee tokens stay separate from the claim until they are collected or reinvested. Collecting earned fees does not change your share. An automatic manager may add its own behavior and costs.',
-      `The ${apr} is one day’s fees multiplied by 365, with no compounding. It leaves out what the tokens gained or lost, and costs.`,
+      'Here, fee APR is one day’s fees as a percentage of your starting capital, multiplied by 365. It ignores compounding, changes in token prices and costs.',
     ],
     sources: [fees, { title: 'Teren: explore arbitrage and changing fee competition', url: 'liquidity.html#fee-mechanics' }, { title: 'Revert: performance comparisons and omitted gas', url: 'https://docs.revert.finance/revert/open-positions' }],
   },
   {
-    id: 'range-management', short: 'Exits, returns and costs', title: 'What happens after a range exit?',
+    id: 'range-management', short: 'When ETH leaves your range', title: 'What happens after a range exit?',
     intro: `Your range is ${bounds(own)}, and ETH has fallen out of it. See what your claim does out there, and what moving it would change.`,
     sceneTitle: 'Your range and the ETH price',
     setup: {
@@ -155,7 +157,7 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       choices: [['far-ahead', `The one left alone is ahead by more than ${cost}.`], ['cost-only', `The one left alone is ahead by the ${cost} only.`], ['moved-ahead', 'The moved one is ahead.']],
       correct: exit.application,
       feedback: {
-        'far-ahead': `By far more: ${leftValue} against ${movedValue}. The claim left alone keeps all ${held} until ${tradesAgain}, then trades again, and by ${back} it holds its starting tokens. The moved claim sold ${fmt(rebalance.sold, 2)} ETH at ${fallTo} to pay the ${cost} and fund its new range, sold the rest by ${lastSold}, and held only USDC from there. Moving a range is not the same holding with a fee taken off. It is a new claim opened at today’s price, and how it turns out depends on where ETH goes next. Near ${fallTo}, only the moved claim earns fees. At ${dollars(rebalance.lower.price)} it would have ended about ${lowerAhead} ahead.`,
+        'far-ahead': `By far more: ${leftValue} against ${movedValue}. The claim left alone keeps all ${held} until ${tradesAgain}, then trades again, and by ${back} it holds its starting tokens. The moved claim sold ${fmt(rebalance.sold, 2)} ETH at ${fallTo} to pay the ${cost} and fund its new range, sold the rest by ${lastSold}, and held only USDC from there. Moving cost ${cost}. It also changed how much ETH you held during the recovery. How that turns out depends on where ETH goes next. Near ${fallTo}, only the moved claim can earn fees. At ${dollars(rebalance.lower.price)} it would have ended about ${lowerAhead} ahead.`,
         'cost-only': `The ${cost} is the small part. Moving also changed what the claim holds on the way up. Its new range sold all its ETH by ${lastSold} and held USDC from there to ${back}, while the claim left alone kept all its ETH until ${tradesAgain}. They end at ${movedValue} and ${leftValue}.`,
         'moved-ahead': `Around ${fallTo} the moved claim trades again, and this comparison leaves fees out for both. Its new range ends at ${lastSold}, so by then it has sold all its ETH and holds ${holding(rebalance.moved.pooled)} while ETH climbs on to ${back}. The claim left alone is back at ${leftValue}.`,
       },

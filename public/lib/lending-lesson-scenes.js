@@ -55,11 +55,11 @@ export function createLendingScene(result, lesson, prediction) {
   const element = node('div', undefined, 'lesson-scene loan-scene'); element.dataset.lesson = lesson;
   const figure = balances();
   const copy = node('p', '', 'scene-consequence'); copy.id = 'loan-scene-copy';
-  const scope = node('p', flow.scope, 'scene-question-scope'); scope.id = 'loan-scene-scope';
+  const scope = flow.scope ? [node('p', flow.scope, 'scene-question-scope'), '\n'] : [];
   const player = createActionPlayer({ id: 'loan-scene', stages: flow.stages, onShow(stage, animate) {
     figure.show(stage, animate); copy.textContent = stage.copy;
   } });
   element.append(prediction, '\n', figure.element, '\n',
-    player.element, '\n', copy, '\n', scope, '\n', node('p', flow.note, 'fine-print'));
+    player.element, '\n', copy, '\n', ...scope, node('p', flow.note, 'fine-print'));
   return { element, showQuestion() { player.show(flow.questionIndex, false, false); } };
 }

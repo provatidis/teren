@@ -9,7 +9,7 @@ const LESSONS = [
   { id: 'fee-tiers', number: 2, title: 'Does a higher fee pay you more?', otherPrediction: 'pool-b', prediction: 'pool-a', wrong: 'same', right: 'less',
     outcome: /In pool A: \$12, against \$6 in pool B\. Twelve times the trading at a sixth of the fee/, note: /“In pool B” would be true if pool B saw more than a sixth of pool A’s trading\. On this day it saw a twelfth\.$/,
     wrongFeedback: /your share falls from 0\.1% to 0\.05% and the same swaps pay you \$6\.$/, rightFeedback: /Less: \$6\. The pool collects the same \$12,000, now split over twice the liquidity/,
-    done: 'You traced what a claim earns to the trading, the fee and its share, and saw two of them change.', next: 'Next: Exits, returns and costs →' },
+    done: 'You traced what a claim earns to the trading, the fee and its share, and saw two of them change.', next: 'Next: When ETH leaves your range →' },
   { id: 'range-management', number: 3, title: 'What happens after a range exit?', otherPrediction: 'stays', prediction: 'with-eth', wrong: 'cost-only', right: 'far-ahead',
     outcome: /It falls as fast as ETH: from \$4,113\.47 to \$3,599\.29, the same 12\.5%\. Below your range the claim is 2\.5709 ETH and nothing else\./, note: /“It stays where it was” would be true above your range, where the claim holds only USDC\.$/,
     wrongFeedback: /They end at \$3,667\.48 and \$5,000\.00\.$/, rightFeedback: /By far more: \$5,000\.00 against \$3,667\.48\..*At \$1,200 it would have ended about \$74 ahead\.$/,

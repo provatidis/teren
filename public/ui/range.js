@@ -226,7 +226,7 @@ export function initRangeLab({ navigation, arrival }) {
       $('cl-full-hold').textContent = usd(result.fullRange.holdValue);
       const targetTooHigh = result.feeMode === 'apr' ? result.breakEvenAPR > LIMITS.feeAPR.max : result.breakEvenFees > LIMITS.fees.max;
       $('cl-match-fees').disabled = targetTooHigh;
-      $('cl-match-fees').textContent = targetTooHigh ? 'Above the supported fee input limit' : 'Use break-even fees';
+      $('cl-match-fees').textContent = targetTooHigh ? 'Above the supported fee input limit' : 'Match holding';
       $('cl-origin').textContent = sourceApplies(result) ? source.label : '';
       $('cl-origin').hidden = !$('cl-origin').textContent;
       renderPresets(result); renderExplorer(result, updateDomain); renderChart(result); renderComparisons(result);
