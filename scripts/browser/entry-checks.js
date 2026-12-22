@@ -12,13 +12,13 @@ export async function checkEntry({ navigate, evaluate, text, fill, click, nextEv
   assert.equal(await text('home-title'), 'Look closely.');
   assert.equal(await evaluate("document.getElementById('home-continue').hidden"), true);
   assert.equal(await evaluate("performance.getEntriesByType('resource').filter(r=>new URL(r.name).pathname.endsWith('.css')).length"), 1, 'Home loads one bundled stylesheet.');
-  assert.equal(await evaluate("performance.getEntriesByType('resource').some(r=>['/models/','/examples/'].some(part=>new URL(r.name).pathname.includes(part)))"), false, 'Home loads no financial models or historical records.');
+  assert.equal(await evaluate("performance.getEntriesByType('resource').some(r=>['/examples/','/data/rpc','/data/snapshot'].some(part=>new URL(r.name).pathname.includes(part)))"), false, 'Home loads no historical records or live-data code.');
   for (const [width, height] of [[1366, 768], [390, 844], [320, 740]]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
     await navigate(base); await settle(evaluate);
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
-    if (width >= 750) assert.ok(await evaluate("[...document.querySelectorAll('.home-topic-actions .button')].every(a=>a.getBoundingClientRect().bottom<innerHeight)"), 'Both lab and lesson entry buttons are visible on the first laptop screen.');
-    if (width < 750) assert.ok(await evaluate("[...document.querySelectorAll('.home-topic-jumps a')].every(a=>{const r=a.getBoundingClientRect();return r.height>=44&&r.bottom<innerHeight})"), 'Both topics are discoverable on the first phone screen.');
+    if (width >= 750) assert.ok(await evaluate("[...document.querySelectorAll('.home-lab-link, .home-learn-link')].every(a=>a.getBoundingClientRect().bottom<innerHeight)"), 'Every lab and its lessons are visible on the first laptop screen.');
+    if (width < 750) assert.ok(await evaluate("[...document.querySelectorAll('.home-choose > *, .home-tools-link')].every(a=>{const r=a.getBoundingClientRect();return r.height>=44&&r.bottom<innerHeight})"), 'All three topics and the way to the labs are on the first phone screen.');
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'liquidity.html#experiment');

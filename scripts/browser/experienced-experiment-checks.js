@@ -123,8 +123,8 @@ export async function checkExperiencedExperiments({ evaluate, click, fill, text,
       await navigate(base);
       await evaluate("localStorage.setItem('teren-learning-location-v1','lending.html#lesson=borrow');dispatchEvent(new Event('storage'))");
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-      const destinations = await evaluate(`Array.from(document.querySelectorAll('.home-topic-actions'),
-        group => Array.from(group.querySelectorAll('a'), link => link.getAttribute('href')))`);
+      const destinations = await evaluate(`Array.from(document.querySelectorAll('.home-topic'),
+        topic => ['.home-lab-link', '.home-learn-link'].map(link => topic.querySelector(link).getAttribute('href')))`);
       assert.deepEqual(destinations.map(([lab]) => lab), ['liquidity.html#experiment', 'lending.html#experiment', 'yield.html'], 'Each Home topic opens its lab.');
       // The first lesson on a first visit, or the next unfinished one; home-progress-checks pins both.
       assert.deepEqual(destinations.map(([, lesson]) => lesson.split('#')[0]), ['learn.html', 'lending.html', 'yield-learn.html'], 'Each Home topic opens one of its own lessons.');

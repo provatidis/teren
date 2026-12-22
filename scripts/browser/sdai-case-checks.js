@@ -15,7 +15,7 @@ export async function checkSdaiCase({ evaluate, fill, navigate, reload, base, ca
     await navigate(base);
     const saved = await evaluate('JSON.stringify([localStorage,sessionStorage])');
     const opened = nextEvent('Page.loadEventFired');
-    await evaluate("document.querySelector('.home-detail-link[href=\"yield-inspect.html\"]').click()");
+    await evaluate("document.querySelector('.home-tool[href=\"yield-inspect.html\"]').click()");
     await opened;
     assert.deepEqual(await current(), ['entry']);
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.product-nav a'), link => link.textContent)"), ['Learn', 'Experiment', 'Inspect']);

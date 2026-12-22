@@ -62,6 +62,12 @@ if (!openSharedLink()) {
     }
   }
   showContinue();
+  // The shortcuts and links never wait for the live example, or fail with it: the first one
+  // is already on the page, and its slider stays off.
+  import('./ui/home-example.js').then(({ initHomeExample }) => initHomeExample()).catch(error => {
+    document.getElementById('home-example').classList.add('is-still');
+    console.error('The home example could not start.', error);
+  });
   window.addEventListener('pageshow', showContinue);
   window.addEventListener('storage', showContinue);
 }

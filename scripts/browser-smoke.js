@@ -1,5 +1,6 @@
 import { checkLPEconomics } from './browser/lp-economics-checks.js';
 import { checkHomeProgress } from './browser/home-progress-checks.js';
+import { checkHomeExamples } from './browser/home-example-checks.js';
 import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
@@ -295,6 +296,11 @@ try {
     await checkMotion({ evaluate, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught errors in Home progress or motion');
     if (process.env.BROWSER_CHECKS === 'home-progress') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'home-examples') {
+    await checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, base });
+    assert.deepEqual(errors, [], 'No uncaught errors in Home’s live examples');
+    if (process.env.BROWSER_CHECKS === 'home-examples') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'startup') {
     await checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup });

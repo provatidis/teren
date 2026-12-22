@@ -1,5 +1,18 @@
 # Release history
 
+## 1.72.44 · 2026-12-23
+
+Home shows what Teren does before asking anyone to choose.
+
+- **Three questions, one live example.** “I’m up. Did I beat holding?”, “My ETH covers the debt. Am I safe?” and “I earned interest. Did I profit?” each open a small example with one slider. The headline says what looks good and what does not, and the line under it says what happened, in step with the slider.
+- **The button under each slider** goes to the one point where the surprise ends: the starting price, the liquidation line, the rate that pays the buyer back. Pressed again, it returns.
+- **Open in the lab** carries your number into the lab, which shows the same result. Trying an example saves nothing and leaves your own setups and shortcuts alone.
+- **Labs and lessons** lists every lab, its lessons and its records, one row each, with the protocols each covers. A Uniswap v3 price range and a real Uniswap v3 position now have their own rows. On a phone the page is about 30% shorter.
+- **“No wallet connection” is in the first lines** instead of the last.
+- Your shortcuts and lesson progress stay, above the questions and beside each topic.
+- **Removed:** the three small diagrams, the question and description on each topic card, and the phone shortcuts to the cards.
+- Without JavaScript, or if the example cannot start, the first example stays readable, each question links to its lesson and every other link works.
+
 ## 1.72.43 · 2026-12-22
 
 The Methods page is organized by the experiments and records people use.
