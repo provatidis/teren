@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { motionSettled, reduceMotion } from './motion-settled.js';
+import { LESSONS } from '../../public/learning/liquidity-essentials.js';
 
 const shown = id => `document.querySelector(${JSON.stringify(id)})?.checkVisibility() ?? false`;
 const box = selector => `(r => [r.top, r.bottom])(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`;
@@ -145,6 +146,16 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
       })()`);
       assert.ok(words > 150 && labels > 5 && screens > 1, id + ': the lesson is measured with its outcome open');
       sizes.push(id + ' ' + words + ' words, ' + labels + ' labels, ' + screens + ' screens');
+    }
+    // The label is the lesson's list name. A long one wraps inside itself: a second row would push the figure down.
+    for (const width of [390, 360]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+      for (const { id, short } of LESSONS) {
+        await navigate(base + 'learn.html#lesson=' + id);
+        const head = await evaluate("(row => ({ label: document.getElementById('learn-concept').textContent, height: row.getBoundingClientRect().height, middles: Array.from(row.children, part => (box => (box.top + box.bottom) / 2)(part.getBoundingClientRect())), fits: document.documentElement.scrollWidth <= innerWidth }))(document.querySelector('.learn-lesson-heading'))");
+        assert.equal(head.label, short);
+        assert.ok(head.fits && head.height < 70 && Math.max(...head.middles) - Math.min(...head.middles) < 2, short + ' keeps the lesson heading on one row at ' + width + 'px: ' + JSON.stringify(head));
+      }
     }
     console.log('REPORT: lesson size at 390px with the outcome open (guideline: 350 words, 10 labels, 3 screens): ' + sizes.join('; '));
 
