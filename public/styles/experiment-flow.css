@@ -58,3 +58,9 @@
  .mobile-cell-label{display:block;color:var(--muted);font-size:12px;text-align:left}
  .comparison-card .table-scroll-hint,.cl-comparisons .table-scroll-hint{display:none}
 }
+/* On the narrowest phones every line of the summary can wrap. It stays short enough to leave the field below in view. */
+@media(max-width:359px){
+ #experiment-workspace .lab-quick-result{padding-inline:10px;margin-inline:-10px}
+ #experiment-workspace .quick-result-heading strong{line-height:1.25}
+ #experiment-workspace .lab-quick-result p{line-height:1.4}
+}

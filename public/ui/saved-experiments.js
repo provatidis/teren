@@ -69,7 +69,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
     $('experiment-dialog-title').textContent = mode === 'edit' ? 'Edit name and notes' : 'Save experiment';
     $('experiment-save-confirm').textContent = mode === 'edit' ? 'Save changes' : 'Save experiment';
     $('experiment-dialog-context').textContent = view.modelName + ' · ' + experimentSummary(draft)
-      + (view.family === 'liquidity' ? ' · ' + usd(view.result.feeIncome ?? view.result.fees) + ' assumed LP cash fees' : ' · hypothetical, before liquidation')
+      + (view.family === 'liquidity' ? ' · ' + usd(view.result.feeIncome ?? view.result.fees) + ' assumed cash fees' : ' · hypothetical, before liquidation')
       + (mode === 'edit' ? '. The saved assumptions stay the same.' : '. This saves a new copy of the current assumptions.');
     $('experiment-name').value = mode === 'edit' ? draft.name : mode === 'duplicate' ? (draft.name.slice(0, 68) + ' · variation') : defaultExperimentName(draft);
     $('experiment-notes').value = mode === 'new' ? '' : draft.notes;
@@ -139,7 +139,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
       const header = element('div', 'experiment-entry-header'); header.append(element('p', 'experiment-model', modelName));
       const label = element('label', 'experiment-compare-toggle');
       const checkbox = element('input'); checkbox.type = 'checkbox'; checkbox.dataset.compareId = entry.id; checkbox.checked = selected.has(entry.id);
-      checkbox.setAttribute('aria-label', 'Compare ' + entry.name + ' · ' + modelName + (family === 'liquidity' ? ' · LP cash fees ' + usd(result.feeIncome ?? result.fees) : ''));
+      checkbox.setAttribute('aria-label', 'Compare ' + entry.name + ' · ' + modelName + (family === 'liquidity' ? ' · assumed cash fees ' + usd(result.feeIncome ?? result.fees) : ''));
       checkbox.addEventListener('change', () => {
         const other = library.experiments.find(item => selected.has(item.id));
         if (checkbox.checked && other && experimentFamily(other.model) !== family) {

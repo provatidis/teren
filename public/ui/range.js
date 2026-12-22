@@ -141,8 +141,8 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-x-low').textContent = compactUSD(low);
     $('cl-x-mid').textContent = compactUSD((low + high) / 2);
     $('cl-x-high').textContent = compactUSD(high);
-    $('cl-chart-title').textContent = 'At ' + usd(result.futurePrice) + ', holding the range’s starting tokens is ' + usd(result.holdValue) + ' and range LP is ' + usd(result.lpValue) + (includeReference ? '. The V2-style 50/50 LP is ' + usd(result.fullRange.lpValue) : '') + '.';
-    $('cl-chart-note').textContent = 'Shaded band = your chosen range. Assumed cash fees stay fixed: range ' + usd(result.feeIncome) + (includeReference ? '; V2-style reference ' + usd(result.fullRangeFees) : '') + '. ' + (includeReference ? 'Both LP strategies subtract ' : 'The range subtracts ') + usd(result.costs) + ' assumed costs.';
+    $('cl-chart-title').textContent = 'At ' + usd(result.futurePrice) + ', holding the range’s starting tokens is ' + usd(result.holdValue) + ' and your position is ' + usd(result.lpValue) + (includeReference ? '. The V2-style 50/50 position is ' + usd(result.fullRange.lpValue) : '') + '.';
+    $('cl-chart-note').textContent = 'Shaded band = your chosen range. Assumed cash fees stay fixed: range ' + usd(result.feeIncome) + (includeReference ? '; V2-style reference ' + usd(result.fullRangeFees) : '') + '. ' + (includeReference ? 'Both positions subtract ' : 'Your position subtracts ') + usd(result.costs) + ' assumed costs.';
   }
   function renderComparisons(result) {
     $('cl-comparisons').replaceChildren();
@@ -160,8 +160,8 @@ export function initRangeLab({ navigation, arrival }) {
       });
       th.append(button); tr.append(th);
       for (const [label, text, style] of [
-        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Hold starting mix', usd(row.holdValue), ''], ['50/50 LP', usd(row.fullRange.lpValue), ''],
-        ['Your range LP', usd(row.lpValue), ''], ['Range LP minus holding', signedUSD(row.difference), row.difference >= 0 ? 'gain' : 'loss'],
+        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Holding your starting mix', usd(row.holdValue), ''], ['V2-style 50/50 position', usd(row.fullRange.lpValue), ''],
+        ['Your position', usd(row.lpValue), ''], ['Difference vs holding', signedUSD(row.difference), row.difference >= 0 ? 'gain' : 'loss'],
       ]) {
         const td = document.createElement('td'); td.setAttribute('role', 'cell'); td.className = style;
         const name = document.createElement('span'); name.className = 'mobile-cell-label'; name.setAttribute('aria-hidden', 'true'); name.textContent = label;
@@ -208,8 +208,8 @@ export function initRangeLab({ navigation, arrival }) {
       $('cl-fees-note').textContent = 'Includes ' + usd(result.feeIncome) + ' assumed fees · ' + usd(result.costs) + ' costs';
       const magnitude = Math.abs(result.difference);
       $('cl-verdict').textContent = magnitude < 0.005
-        ? 'Your range and holding its starting tokens differ by less than half a cent under these assumptions.'
-        : 'Your range finishes ' + usd(magnitude) + ' (' + fmt(Math.abs(result.differencePercent)) + '%) ' + (result.difference > 0 ? 'ahead of' : 'behind') + ' holding its starting tokens.';
+        ? 'Your position and holding its starting tokens differ by less than half a cent under these assumptions.'
+        : 'Your position finishes ' + usd(magnitude) + ' (' + fmt(Math.abs(result.differencePercent)) + '%) ' + (result.difference > 0 ? 'ahead of' : 'behind') + ' holding its starting tokens.';
       $('cl-verdict').className = 'scenario-verdict ' + (result.difference >= 0 ? 'gain' : 'loss');
       $('cl-initial-assets').textContent = assetAmounts(result.initial);
       $('cl-initial-note').textContent = result.initialState === 'inside'

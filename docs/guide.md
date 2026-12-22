@@ -26,7 +26,7 @@ Open [Yield trading → Inspect](https://teren.sh/yield-inspect.html) to see wha
 
 In either endpoint lab, choose **A total cash amount** or **An average fee APR**. APR applies to your starting capital over the duration you enter. Use an average for the whole period, including time outside a range; changing the width does not automatically increase it. Cash mode can leave duration blank.
 
-Open **LP costs** to include opening, total fee-collection and closing expenses. Enter only the additional costs relative to holding, paid separately from the starting tokens. **Where the result comes from** follows the tokens’ final value, adds assumed fees, subtracts costs and compares the net result with holding your original basket. The fee target includes costs; a duration also shows the required average APR. A target is not a forecast of attainable earnings.
+Open **Costs** to include opening, total fee-collection and closing expenses. Enter only the additional costs relative to holding, paid separately from the starting tokens. **Where the result comes from** starts from your claim before fees, adds assumed fees, subtracts costs and compares the net result with holding your original basket. The fee target includes costs; a duration also shows the required average APR. A target is not a forecast of attainable earnings.
 
 The optional V2-style reference in the range lab keeps its own cash fees and uses the same cost budget. Copying, saving or exporting includes these assumptions. Older links and saved experiments retain their cash amounts and open with zero added costs; lessons and recorded cases keep their original accounting.
 
@@ -137,7 +137,7 @@ The build and unwind lessons open with **Follow the money**. See the starting ba
 
 **Try an example** opens the unchanged-price, zero-fee baseline directly at its inputs. **Start learning** opens the first lesson; advanced users can use **Examples** to open any stage. The example and saved libraries sit after the working labs so they do not delay editing. **Try a quick change** is an optional, unnumbered set of shortcuts; the ordered library remains the progression.
 
-On mobile, a compact comparison of **LP vs holding** stays visible above the fields while you edit. It includes the current assumed cash fees and uses the same result as the full analysis. **Full results** opens the detailed outcome without changing inputs. Incomplete or invalid fields show a nearby message and clear the compact outcome. While a field is highlighted, the same button reads **Check inputs ↑** and returns to that field. Optional empty fee inputs mean zero. Save, share and export controls follow the result.
+On mobile, a compact comparison of your **position** with **holding** stays visible above the fields while you edit. It includes the current assumed cash fees and uses the same result as the full analysis. **Full results** opens the detailed outcome without changing inputs. Incomplete or invalid fields show a nearby message and clear the compact outcome. While a field is highlighted, the same button reads **Check inputs ↑** and returns to that field. Optional empty fee inputs mean zero. Save, share and export controls follow the result.
 
 Price-comparison tables keep their columns on desktop. On mobile, each price becomes a labelled card showing all values, including the gap to holding, without horizontal scrolling. Selecting a price still updates the lab and retains keyboard focus.
 
@@ -183,7 +183,7 @@ Move the checkpoint slider to compare **Principal + period fees** with **Hold st
 
 Use **Start**, **Outside sample**, **Between samples**, **Return sample** and **End** to jump through the exit-and-return case. These identify recorded checkpoints, not exact crossing times. **Since the previous checkpoint** separates interval fees and active time from the cumulative totals. At the Between samples checkpoint, both endpoints are outside, yet counters show 45 minutes and 24 seconds of activity and new fee tokens between them. The chart focuses on recorded prices and identifies any fixed bound outside its view.
 
-**One week** follows position #1375090 from 12–19 October 2026, with eight daily checkpoints over 604,800 seconds. It begins with about $140.75, entirely in WETH, and records zero newly earned fees and zero active seconds. LP and holding end equal at about $133.80: matching holding does not establish a dollar profit. **Start** and **Day 1–7** jump directly to each checkpoint. **Compare all seven days** shows each interval’s fee tokens and active time. **How this position was chosen** links to the dates and candidate order declared before inspecting the selected outcome, including both initial exclusions. The week was retained despite its lack of income.
+**One week** follows position #1375090 from 12–19 October 2026, with eight daily checkpoints over 604,800 seconds. It begins with about $140.75, entirely in WETH, and records zero newly earned fees and zero active seconds. The position and holding end equal at about $133.80: matching holding does not establish a dollar profit. **Start** and **Day 1–7** jump directly to each checkpoint. **Compare all seven days** shows each interval’s fee tokens and active time. **How this position was chosen** links to the dates and candidate order declared before inspecting the selected outcome, including both initial exclusions. The week was retained despite its lack of income.
 
 Every case shows dollar change from its starting principal separately from its difference against holding. Under the slider, one line gives the position’s principal at the selected checkpoint in rounded token amounts; its fees are counted separately. Expand **Tokens and verification** for the full UTC window, token balances, the selected block/hash and exact fee/time integers. **How to read this replay** explains sampling, fee tokens versus dollar valuation and the holding benchmark. **Export recorded case** downloads the checkpoint snapshots, counters and verification evidence as JSON. The week export retains all seven segments and their complete event-query coverage. **Explore this checkpoint in Experiment** starts a new hypothetical range experiment from the selected checkpoint's principal, price and bounds, with zero assumed future fees. Already collectable tokens stay outside both strategies in that new comparison.
 
@@ -195,7 +195,7 @@ Choose **Save experiment** in a liquidity, single-loan, ETH/USDC-loop or LST-loo
 
 Select two or three compatible records to compare. Outcomes are recalculated from saved inputs, with expandable assumptions and notes:
 
-- **Liquidity with liquidity:** show LP value, the exact starting-token holding value and their difference. The context identifies shared baskets/prices or differing budgets, prices and token mixes. Equal budgets do not guarantee the same starting tokens. Fee inputs remain assumed USD cash and USDC is valued at $1.
+- **Liquidity with liquidity:** show the position’s value, the exact starting-token holding value and their difference. The context identifies shared baskets/prices or differing budgets, prices and token mixes. Equal budgets do not guarantee the same starting tokens. Fee inputs remain assumed USD cash and USDC is valued at $1.
 - **ETH/USDC loans and loops:** show assets minus debt before liquidation, debt and health factor. Loan cash stays in the wallet; loop borrowing buys ETH. The context identifies differing capital, market conditions or interest rules. The loop lab separately offers a comparison under shared conditions.
 - **wstETH loops with other wstETH loops:** keep WETH-denominated values and the original-wstETH holding benchmark, with differing conditions identified. These records cannot be mixed with ETH/USDC comparisons.
 
@@ -265,7 +265,7 @@ Progress is saved under `passiko-applied-liquidity-v1`, apart from the essential
 
 **ETH price doubles** and **ETH price halves** keep the current investment/starting price, set ETH to 2× or 0.5×, and clear assumed fees. **Fees needed to match holding** sets assumed fee income to the break-even amount for the current future price; it does not estimate yield.
 
-**Create result card** previews a downloadable PNG with the setup, fee basis, entered costs, model version, holding/LP outcomes, before-fee IL, fee target and model limits. Current lab cards include the fee and cost assumptions; the final challenge’s card and link carry the example the reader built, at the price and fees they set. Input changes invalidate the preview so a card cannot silently describe an older scenario.
+**Create result card** previews a downloadable PNG with the setup, fee basis, entered costs, model version, holding and position outcomes, impermanent loss before fees, fee target and model limits. Current lab cards include the fee and cost assumptions; the final challenge’s card and link carry the example the reader built, at the price and fees they set. Input changes invalidate the preview so a card cannot silently describe an older scenario.
 
 ## Experiments
 
@@ -299,7 +299,7 @@ A separate disclosure loads three recorded v3 positions as starting capital → 
 
 ## Compare two recorded ranges
 
-Open **Compare two ranges over the same week** from a liquidity lab’s **Could fees cover this?** panel or the historical cases. The shared slider and Start/Day buttons move both positions to the same block. The chart shows new fee value as a share of each position’s starting capital; the cards separate fee income, LP minus holding, and dollar change. Seven bars show each day’s recorded active time.
+Open **Compare two ranges over the same week** from a liquidity lab’s **Could fees cover this?** panel or the historical cases. The shared slider and Start/Day buttons move both positions to the same block. The chart shows new fee value as a share of each position’s starting capital; the cards separate fee income, the difference vs holding, and dollar change. Seven bars show each day’s recorded active time.
 
 Each range keeps its own starting principal basket. **Tokens, collections and evidence** shows current principal, actual withdrawals, earlier excluded claims and remaining collectable tokens. Withdrawals can include old claims, so they are not automatically new income. **Explore this range in Experiment** starts a principal-only hypothetical scenario with zero future fees. **Export both positions and their evidence** retains both complete records.
 

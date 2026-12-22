@@ -33,14 +33,14 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.ok(await evaluate("Boolean(document.querySelector('.scenario-assets').compareDocumentPosition(document.querySelector('.scenario-figure')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
   assert.ok(await evaluate("Boolean(document.querySelector('.scenario-metrics').compareDocumentPosition(document.getElementById('scenario-explorer')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
   assert.equal(await evaluate("document.querySelector('#lp-lab .allocation-bar, #scenario-explorer svg')"), null, 'No allocation bar: a full-range position stays 50/50 by value.');
-  assert.equal(await text('scenario-quick-values'), 'LP $7,071.07 · Holding $7,500.00 · Invested $5,000.00');
+  assert.equal(await text('scenario-quick-values'), 'Position $7,071.07 · Holding $7,500.00 · Invested $5,000.00');
 
   // Lesson 3: prompt, slider and both token amounts on one phone screen.
   const third = await lessonLink('token-balances');
   assert.match(third, /\/liquidity\.html\?from=lesson-3#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0$/);
   await arrive(third);
   assert.equal(await evaluate('location.search'), '', 'The marker leaves the address once read.');
-  assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 3: Move ETH away from its starting price, then bring it back. What happens to the ETH and USDC you can withdraw?');
+  assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 3: Move ETH away from its starting price, then bring it back. What happens to your claim?');
   assert.equal(await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.id"), 'scenario-explorer');
   assert.equal(await evaluate('document.activeElement.id'), 'scenario-lesson-prompt');
   assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 1, 'The prompt appears once.');
@@ -76,15 +76,15 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.equal(await evaluate("document.getElementById('scenario-price-slider').value"), '-100');
   await fill('scenario-future', '20000');
   assert.deepEqual([await evaluate("document.getElementById('scenario-price-slider').value"), await evaluate("document.getElementById('scenario-future').value"), (await tokens())[0]], ['200', '20000', '$20,000.00']);
-  assert.match(await evaluate("document.getElementById('scenario-price-slider').getAttribute('aria-valuetext')"), /^\$20,000\.00, \+900\.00% from the starting price\. LP holds 0\.395285 ETH and 7,905\.69 USDC\.$/);
+  assert.match(await evaluate("document.getElementById('scenario-price-slider').getAttribute('aria-valuetext')"), /^\$20,000\.00, \+900\.00% from the starting price\. Your claim holds 0\.395285 ETH and 7,905\.69 USDC\.$/);
   // The address the reader now has does not bring the prompt back.
   await navigate(await evaluate('location.href')); await frames();
   assert.equal(await prompt('scenario-lesson-prompt'), null);
 
   // Lesson 4, both directions: the prompt sits beside the fees, under the summary that shows both comparisons.
   for (const [variation, expected, fees, summary] of [
-    [0, '✦From lesson 4: Add fees. Can you gain on your initial investment and still trail holding?', '200', ['−$228.93 vs holding', 'LP $7,271.07 · Holding $7,500.00 · Invested $5,000.00']],
-    [1, '✦From lesson 4: Keep ETH at $750.00. Can fees put you ahead of holding while you’re still down on your initial investment?', '200', ['+$71.32 vs holding', 'LP $2,321.32 · Holding $2,250.00 · Invested $3,000.00']],
+    [0, '✦From lesson 4: Add fees. Can you gain on your initial investment and still trail holding?', '200', ['−$228.93 vs holding', 'Position $7,271.07 · Holding $7,500.00 · Invested $5,000.00']],
+    [1, '✦From lesson 4: Keep ETH at $750.00. Can fees put you ahead of holding while you’re still down on your initial investment?', '200', ['+$71.32 vs holding', 'Position $2,321.32 · Holding $2,250.00 · Invested $3,000.00']],
   ]) {
     const link = await lessonLink('loss-vs-profit', variation);
     assert.match(link, /\?from=lesson-4#scenario=cp50-v1&/);
@@ -153,7 +153,7 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   const sixth = await lessonLink('range-boundaries');
   await arrive(sixth);
   assert.equal(await evaluate('location.search'), '');
-  assert.equal(await prompt('cl-lesson-prompt'), '✦From lesson 6: Move the price past each edge. Where does your range run out of a token?');
+  assert.equal(await prompt('cl-lesson-prompt'), '✦From lesson 6: Move the price past each edge. Where does your claim run out of a token?');
   assert.equal(await prompt('scenario-lesson-prompt'), null);
   assert.deepEqual(await offScreen(['cl-lesson-prompt', 'cl-explorer', 'cl-explorer-holds']), []);
   assert.equal(await text('cl-explorer-holds'), 'Above range · 0 ETH · 5,116.06 USDC');
@@ -172,6 +172,22 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     await navigate(base + wrong); await frames();
     assert.equal(await evaluate('location.search'), '', wrong);
     assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0, wrong);
+  }
+
+  // Both labs call the reader's own side "claim" and "position", as the lessons do, with everything open.
+  // The longer names wrap inside their box on the narrowest phones; none is cut off or pushes the page wide.
+  for (const width of [320, 360, 390]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+    for (const [hash, id, result] of [['#lp-lab', 'lp-lab', 'scenario'], ['#range-lab', 'range-lab', 'cl']]) {
+      await navigate(base + 'liquidity.html' + hash); await frames();
+      await evaluate(`document.querySelectorAll('#${id} details:not(.model-details)').forEach(item => { item.open = true; })`); await frames();
+      const shown = await evaluate(`(() => { const notes = [...document.querySelectorAll('#${id} .model-details')]; notes.forEach(item => { item.hidden = true; }); const words = document.getElementById('${id}').innerText; notes.forEach(item => { item.hidden = false; }); return words; })()`);
+      assert.deepEqual(shown.match(/\b(LPs?|IL)\b/g), null, id + ' at ' + width);
+      assert.match(shown, /Your claim before fees/); assert.match(shown, /Your position after fees & costs/);
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('#${id} .label, #${id} .lp-flow dt, #${id} .chart-legend span, #${id} .cl-chart-legend span, #${id} .mobile-cell-label')].filter(item => item.checkVisibility() && (item.scrollWidth > item.clientWidth + 1 && getComputedStyle(item).display !== 'inline' || item.getBoundingClientRect().right > innerWidth)).map(item => item.textContent)`), [], id + ' at ' + width);
+      assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, id + ' at ' + width);
+      assert.match(await text(result + '-verdict'), /^Your position finishes /);
+    }
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   console.log('PASS: lessons 3 to 7 land beside their control; the full-range lab slides the price beside the token amounts and matches holding in place');

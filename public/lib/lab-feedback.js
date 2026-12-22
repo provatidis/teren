@@ -44,7 +44,7 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
     // With invested: both comparisons at once, against holding (the gap above) and against what went in.
     // The narrowest phones leave it out: there the extra line would crowd the inputs under this sticky box.
     const amount = Object.assign(document.createElement('span'), { className: 'quick-invested', textContent: ' · Invested ' + usd(value.investment) });
-    $(prefix + '-quick-values').replaceChildren('LP ' + usd(value.lpValue) + ' · Holding ' + usd(value.holdValue), ...(invested ? [amount] : []));
+    $(prefix + '-quick-values').replaceChildren('Position ' + usd(value.lpValue) + ' · Holding ' + usd(value.holdValue), ...(invested ? [amount] : []));
     $(prefix + '-quick-note').textContent = (state ? state + ' · ' : '') + usd(value.feeIncome ?? value.fees) + ' assumed fees' + (value.costs !== undefined ? ' · ' + usd(value.costs) + ' costs' : '');
     $(prefix + '-show-results').textContent = 'Full results ↓';
     $(prefix + '-show-results').disabled = false;

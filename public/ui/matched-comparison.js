@@ -55,7 +55,7 @@ export function initMatchedComparison({ rangeLab }) {
       }
       card.takeaway.textContent = !day ? 'Both comparisons begin with this position’s principal tokens.'
         : (view.feesUSD > 0 ? 'Fees added value. ' : 'No positive net fee income. ')
-          + (view.gapUSD < -.005 ? 'The LP still trails holding. ' : view.gapUSD > .005 ? 'The LP is ahead of holding. ' : 'The LP approximately matches holding. ')
+          + (view.gapUSD < -.005 ? 'The position still trails holding. ' : view.gapUSD > .005 ? 'The position is ahead of holding. ' : 'The position approximately matches holding. ')
           + (view.lpChangeUSD < -.005 ? 'Its dollar value fell.' : view.lpChangeUSD > .005 ? 'Its dollar value rose.' : 'Its dollar value is approximately unchanged.');
       card.active.textContent = day ? periodDuration(view.secondsInRange) + ' in range out of ' + periodDuration(view.durationSeconds)
         : 'In range at the starting checkpoint';
@@ -131,7 +131,7 @@ export function initMatchedComparison({ rangeLab }) {
       const mix = node('p', 'Starting mix: ' + tokens(start.holding.amount0, start.holding.amount1), 'fine-print');
       const details = node('details', undefined, 'model-details period-details'); details.append(node('summary', 'Tokens, collections and evidence'));
       const ledger = node('dl');
-      for (const [label, key] of [['Current principal', 'principal'], ['LP principal + new fees', 'lp'], ['Holding starting principal', 'holding'], ['New fee tokens, net of collection rounding', 'feeTokens'], ['Withdrawn during this window · may include older claims', 'withdrawn'], ['Collectable at start · excluded', 'startClaims'], ['Still collectable at selected block', 'remaining'], ['Manager debit minus actual pool payment', 'dust']]) {
+      for (const [label, key] of [['Current principal', 'principal'], ['Principal + new fees', 'lp'], ['Holding starting principal', 'holding'], ['New fee tokens, net of collection rounding', 'feeTokens'], ['Withdrawn during this window · may include older claims', 'withdrawn'], ['Collectable at start · excluded', 'startClaims'], ['Still collectable at selected block', 'remaining'], ['Manager debit minus actual pool payment', 'dust']]) {
         refs[key] = node('dd'); ledger.append(node('dt', label), refs[key]);
       }
       refs.block = node('a'); refs.block.target = '_blank'; refs.block.rel = 'noopener noreferrer';

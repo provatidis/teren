@@ -35,7 +35,7 @@ export function initEconomics(prefix) {
   const heading = node('h3', 'Where the result comes from');
   const basis = node('p', '', 'fine-print'); basis.id = prefix + '-fee-basis';
   const list = node('dl', undefined, 'lp-flow');
-  const rows = ['LP tokens at the future price', '+ Assumed fees', '− LP costs', 'LP after fees & costs', 'Hold the starting tokens'].map((label, index) => {
+  const rows = ['Your claim before fees', '+ Assumed fees', '− Costs', 'Your position after fees & costs', 'Holding'].map((label, index) => {
     const row = node('div', undefined, 'lp-flow-row lp-flow-' + index);
     const term = node('dt', label), amount = node('dd');
     const bar = svgNode('svg'); bar.setAttribute('viewBox', '0 0 400 18');

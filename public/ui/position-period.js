@@ -78,11 +78,11 @@ export function initPositionPeriod({ rangeLab }) {
             ? 'The counter records ' + periodDuration(interval.secondsOutOfRange) + ' outside the range in this interval. Fee growth records the tokens earned. The sampled prices do not locate every crossing or show when each fee was earned.'
             : 'The counter records the entire interval in range. Fee income depends on swaps and liquidity; active time alone does not determine earnings.';
     $('period-outcome').textContent = !index
-      ? 'LP principal and holding are equal at the start.'
+      ? 'Principal and holding are equal at the start.'
       : view.earned0 === 0n && view.earned1 === 0n && view.principal.amount0 === view.holding.amount0 && view.principal.amount1 === view.holding.amount1
         ? 'The position holds the same token amounts as at the start. No new fees were earned, so it matches holding.'
-      : 'Before period fees, LP principal is ' + comparison(view.principalGapUSD) + '. Recorded fee tokens add ' + feeUSD(view.feesUSD) + ' at this checkpoint’s price. Including them, the LP is ' + comparison(view.gapUSD) + '.';
-    $('period-capital-change').textContent = 'Change from the starting value of ' + usd(view.startingUSD) + ': LP including new fees ' + signedUSD(view.lpChangeUSD) + '; holding ' + signedUSD(view.holdingChangeUSD) + '. Before gas and incentives.';
+      : 'Before period fees, the principal is ' + comparison(view.principalGapUSD) + '. Recorded fee tokens add ' + feeUSD(view.feesUSD) + ' at this checkpoint’s price. Including them, the position is ' + comparison(view.gapUSD) + '.';
+    $('period-capital-change').textContent = 'Change from the starting value of ' + usd(view.startingUSD) + ': position including new fees ' + signedUSD(view.lpChangeUSD) + '; holding ' + signedUSD(view.holdingChangeUSD) + '. Before gas and incentives.';
 
     const { views, bottom, top, lowerVisible, upperVisible } = periodChartRange(period);
     const boundsNote = !lowerVisible && !upperVisible ? ' Both bounds lie outside the chart’s price window.' : !lowerVisible || !upperVisible ? ' The chart focuses on recorded prices; the ' + (!lowerVisible ? 'lower' : 'upper') + ' bound is outside this view.' : '';
