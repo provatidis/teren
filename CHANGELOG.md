@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.43 · 2026-12-22
+
+The Methods page is organized by the experiments and records people use.
+
+- **One section for each.** Liquidity, lending and yield trading come first, then the records. Each experiment says what it works out, what it assumes and what it leaves out. Each record says what was read, how it was checked and what it can’t show. The contents at the top name every section as the site does, including Follow the fees, which had no link before.
+- **Three kinds of result** opens the page: an experiment answers “what if?”, a snapshot shows one moment, a historical case covers a past period.
+- **The lab names match.** Your claim, your position and holding mean what they mean in the labs.
+- **Added:** the collateral limit on a liquidation’s repayment, equal dollar amounts of each token in a trading batch, a market discount that leaves the health factor unchanged, and the fact that the week’s prices were known before the two compared positions were chosen.
+- **Removed:** a line saying that some lessons’ fees and costs are “labelled teaching facts”. No lesson has that label. Finer detail stays in the linked model and capture documents.
+- Earlier links to the page still land on their section. “Teren methods” in Compare widths opens the section on widths.
+- The picture shown when a link to Teren is shared says “Position” instead of “Range LP”.
+
 ## 1.72.42 · 2026-12-22
 
 The liquidity labs now use the words the lessons teach.

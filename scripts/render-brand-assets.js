@@ -47,7 +47,7 @@ const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630
     <path d="${line('holdValue')}" fill="none" stroke="#082b49" stroke-width="3" stroke-dasharray="7 6"/>
     <path d="${line('lpValue')}" fill="none" stroke="#276e5d" stroke-width="4"/>
     <g font-size="13" fill="#496173"><text x="784" y="453">$1,000</text><text x="951" y="453" text-anchor="middle">ETH price</text><text x="1118" y="453" text-anchor="end">$3,000</text></g>
-    <path d="M784 480h22" stroke="#276e5d" stroke-width="4"/><text x="816" y="485" font-size="15">Range LP</text>
+    <path d="M784 480h22" stroke="#276e5d" stroke-width="4"/><text x="816" y="485" font-size="15">Position</text>
     <path d="M961 480h22" stroke="#082b49" stroke-width="3" stroke-dasharray="6 4"/><text x="993" y="485" font-size="15">Holding</text>
     <text x="68" y="563" font-size="17" fill="#496173">Read-only · No wallet connection</text>
     <text x="1148" y="563" text-anchor="end" font-size="22">teren.sh</text>

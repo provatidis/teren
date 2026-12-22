@@ -7,9 +7,23 @@
 .information-content p{margin:0 0 16px}
 .information-content ul{padding-left:22px}
 .information-content li{padding-left:4px;margin-bottom:14px}
-.information-content a,.information-jumps a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
-.information-jumps{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 32px}
-.information-jumps a{display:inline-flex;align-items:center;min-height:44px}
+.information-content a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .information-action{display:inline-flex;align-items:center;min-height:44px}
 .information-note{display:block;font-size:13px;line-height:1.7}
-@media(max-width:750px){.information-content p,.information-content li{font-size:15px}.information-content section{scroll-margin-top:40px}.information-jumps{gap:4px 18px}}
+/* Methods: a grouped contents box, then one heading for each experiment and record. */
+.methods-page .information-content h3{font-size:18px;line-height:1.45;margin:30px 0 10px;scroll-margin-top:14px}
+.methods-page .information-content h2+h3{margin-top:0}
+.methods-page .information-content strong{color:var(--text);font-weight:600}
+.methods-page .information-content section+section{border-top:1px solid var(--border);padding-top:32px}
+.methods-contents{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 24px;margin:0 0 40px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.methods-contents div{display:flex;flex-direction:column}
+.methods-contents strong{display:flex;align-items:center;min-height:36px;color:var(--text);font-size:15px;font-weight:600}
+.methods-contents a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:750px){
+ .methods-page .information-content h3{scroll-margin-top:40px}
+ .methods-contents{grid-template-columns:1fr;gap:2px;padding:8px 16px}
+ .methods-contents div{flex-direction:row;flex-wrap:wrap;gap:0 18px;padding:4px 0;border-bottom:1px solid var(--border)}
+ .methods-contents div:last-child{border-bottom:0}
+ .methods-contents strong{flex-basis:100%}
+}
+@media(max-width:750px){.information-content p,.information-content li{font-size:15px}.information-content section{scroll-margin-top:40px}}

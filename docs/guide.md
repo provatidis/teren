@@ -279,7 +279,7 @@ Progress is saved under `passiko-applied-liquidity-v1`, apart from the essential
 
 ## Methods and feedback
 
-The footer provides [Methods](https://teren.sh/methods.html), [About](https://teren.sh/about.html) and the project source. A ↗ marks a link that opens a separate tab; → marks a same-tab destination. Methods explains hypothetical inputs, snapshot validation and historical accounting checked at capture. **Email feedback** opens a message to hello@teren.sh without a GitHub account. **Report an issue** opens a prefilled GitHub issue for visitors who prefer it.
+The footer provides [Methods](https://teren.sh/methods.html), [About](https://teren.sh/about.html) and the project source. Methods has one section for each experiment, saying what it works out, assumes and leaves out, and one for each kind of record, saying what was read, how it was checked and what it can’t show. The contents at the top link to each. A ↗ marks a link that opens a separate tab; → marks a same-tab destination. **Email feedback** opens a message to hello@teren.sh without a GitHub account. **Report an issue** opens a prefilled GitHub issue for visitors who prefer it.
 
 On mobile, use **Explore experiment tools** or **Explore inspect tools** to reveal the secondary destinations. Primary Experiment, Learn and Inspect navigation stays visible. Practical lesson situations change the supplied facts and may change the correct follow-up; hints remain available and no calculation is required.
 
