@@ -1,4 +1,4 @@
-import { feeTarget, recordedFeeContext, recordedOutcome, FEE_WINDOWS, LEVEL } from './fee-context-state.js';
+import { feeTarget, feeTargetCopy, recordedFeeContext, recordedOutcome, FEE_WINDOWS } from './fee-context-state.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { REPLAY_CASES } from '../data/replay-cases.js';
 import { periodDuration } from './period-presentation.js';
@@ -30,8 +30,9 @@ export function createFeeContext(prefix) {
   const window = node('div', undefined, 'fee-context-window'); window.append(label, ' ', select);
   const daily = node('p', '', 'fee-context-daily'); daily.id = prefix + '-fee-daily'; daily.setAttribute('aria-live', 'polite');
   const assumption = node('p'); assumption.id = prefix + '-fee-assumption';
-  body.append(target, window, daily, assumption,
-    node('p', 'More time lowers the daily hurdle. Actual fees still depend on swaps and competing liquidity.', 'fee-context-takeaway'));
+  const takeaway = node('p', undefined, 'fee-context-takeaway'), moreTime = node('span', 'More time lowers the daily hurdle. ');
+  takeaway.append(moreTime, 'Actual fees still depend on swaps and competing liquidity.');
+  body.append(target, window, daily, assumption, takeaway);
   if (prefix === 'cl') {
     const experiment = node('p');
     const link = node('a', 'Explore how competing liquidity changes your fee share →');
@@ -102,21 +103,13 @@ export function createFeeContext(prefix) {
   let current;
   function update(result) {
     current = result;
-    const costAware = result.costs !== undefined;
-    window.hidden = costAware;
+    window.hidden = result.costs !== undefined;
     const r = feeTarget(current, Number(select.value));
-    const needed = fmt(r.percent, r.percent > 0 && r.percent < .01 ? 4 : 2) + '%';
-    headline.textContent = needed + ' of starting capital needed';
-    ownGap.textContent = 'Each recorded position had its own gap to cover. The ' + needed + ' above belongs to this example.';
-    target.textContent = r.total === 0
-      ? 'At these endpoint prices, the model needs no fees to match holding' + (costAware ? ' after your assumed costs.' : ' before costs.')
-      : usd(r.total) + ' in total cash fees would match holding at your chosen final price' + (costAware ? ', including ' + usd(result.costs) + ' assumed costs.' : ', before gas and other costs.');
-    daily.textContent = r.days === 0 ? 'Add a duration in the assumptions to see a daily fee target and average APR.' : r.total === 0 ? 'No fee hurdle under these assumptions.'
-      : 'Over ' + r.days + (r.days === 1 ? ' day' : ' days') + ', that requires an average of ' + usd(r.daily) + ' per day. Required, not predicted.';
-    assumption.textContent = 'Assumed fees: ' + usd(r.assumed) + '. '
-      + (r.remaining > 0 ? 'Gap still to cover: ' + usd(r.remaining) + '.'
-        : r.total < LEVEL ? 'No fee hurdle at this endpoint.'
-          : 'Covers the model’s fee target; earning it is still untested.');
+    const copy = feeTargetCopy(r, result.costs);
+    headline.textContent = copy.headline; ownGap.textContent = copy.own;
+    target.textContent = copy.target; assumption.textContent = copy.assumption;
+    daily.textContent = copy.daily; daily.hidden = !copy.daily;
+    moreTime.hidden = !copy.moreTime;
   }
   select.addEventListener('change', () => update(current));
   return { element, update };

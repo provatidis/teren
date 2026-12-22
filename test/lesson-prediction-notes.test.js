@@ -16,7 +16,7 @@ test('a note follows only a prediction that differs', () => {
   assert.equal(predictionFeedback(choices, '', 'less', 'Less ETH.', 'unused'), 'Less ETH.');
 });
 
-test('every prediction that differs has a one-sentence note, and a right or skipped one has none', () => {
+test('every prediction that differs has a short note, and a right or skipped one has none', () => {
   for (const lesson of LESSONS) for (let variant = 0; variant < VARIANTS; variant++) {
     const outcome = runLesson(lesson.id, lessonSetup(lesson.id, variant), variant);
     assert.equal(predictionNote(lesson.id, outcome, outcome.prediction), '');
@@ -28,9 +28,11 @@ test('every prediction that differs has a one-sentence note, and a right or skip
       // It names a condition. It does not say what the reader assumed.
       assert.doesNotMatch(note, /That assumes|You assumed|you thought|You expected/i, note);
       assert.doesNotMatch(note, /NaN|undefined/);
-      if (lesson.id !== 'final-challenge') assert.match(note, /^“[^”]+” would be true /, note);
+      // One note names a cause instead: no trade with this pool pays more than its starting price, so it says what selling does.
+      const cause = lesson.id === 'swap-impact' && choice === 'more';
+      if (lesson.id !== 'final-challenge' && !cause) assert.match(note, /^“[^”]+” would be true /, note);
       // The verdict beside it says what holds here, so the note stays short.
-      assert.ok(note.split(/\s+/).length <= 16, note);
+      assert.ok(note.split(/\s+/).length <= (cause ? 21 : 16), note);
     }
   }
 });
@@ -40,9 +42,10 @@ test('each note’s condition is one where that answer is the right one', () => 
     // Lesson 1 names the amount at the starting pool price, which needs a fixed price and no fee.
     const swap = runLesson('swap-impact', lessonSetup('swap-impact', variant), variant), worth = fmt(swap.setup.amount * swap.setup.initialPrice, 0) + ' USDC';
     assert.equal(predictionNote('swap-impact', swap, 'same'), '“Exactly ' + worth + '” would be true at one fixed price with no fee.');
-    // Selling lowers the pool's price. Only a price that rose as you sold could pay more. The panel below says why it falls.
-    assert.equal(predictionNote('swap-impact', swap, 'more'), '“More than ' + worth + '” would be true if the price rose as you sold.');
+    // Each ETH sold lowers the pool's price, and the fee takes 0.3% besides. So no sale pays more, and the note says what selling does.
+    assert.equal(predictionNote('swap-impact', swap, 'more'), 'Selling ETH leaves the pool with more ETH and less USDC. It pays less for each additional ETH you sell.');
     assert.ok(swap.out / swap.setup.amount < swap.setup.initialPrice);
+    for (const amount of [1, swap.setup.amount, swap.setup.reserveEth / 2]) assert.ok(runLesson('swap-impact', { ...swap.setup, amount }, variant).out < amount * swap.setup.initialPrice, String(amount));
     assert.deepEqual(tradePrediction(swap.setup).choices.map(([, label]) => label), ['Less than ' + worth, 'Exactly ' + worth, 'More than ' + worth]);
     // Lesson 2 quotes the share against the pool as it stood.
     const share = runLesson('pool-share', lessonSetup('pool-share', variant), variant), naive = share.setup.depositEth / share.setup.reserveEth * 100;

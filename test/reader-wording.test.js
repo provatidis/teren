@@ -13,7 +13,7 @@ import { managementCase } from '../public/models/range-decisions.js';
 import { calculateRange, matchHoldingFees, DEFAULT_RANGE, LIMITS } from '../public/models/cl-range-v2.js';
 import { calculateLoop, LOOP_DEFAULTS } from '../public/models/borrowing-loop-v1.js';
 import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
-import { feeTarget, recordedFeeContext, recordedOutcome } from '../public/lib/fee-context-state.js';
+import { feeTarget, feeTargetCopy, recordedFeeContext, recordedOutcome } from '../public/lib/fee-context-state.js';
 import { validateRecordedCase, recordedPeriod } from '../public/data/position-history.js';
 import { validateMatchedComparison } from '../public/data/matched-comparison.js';
 import { collectionDayView } from '../public/lib/matched-comparison.js';
@@ -61,6 +61,31 @@ test('fees set to match holding cover the target, whatever rounding the APR leav
   // The labs call a gap under half a cent a match, so this says the same.
   assert.equal(feeTarget({ ...base, fees: 99.9951 }).remaining, 0);
   assert.equal(usd(feeTarget({ ...base, fees: 99.9949 }).remaining), '$0.01');
+});
+
+test('a gap under half a cent is called small, never zero, and only an unmoved price has no hurdle', () => {
+  const at = (futurePrice, fees = 0) => { const r = calculateRange({ ...DEFAULT_RANGE, futurePrice, fees }); return feeTargetCopy(feeTarget(r), r.costs); };
+  const small = at(2001);
+  assert.deepEqual(small, { headline: 'Less than $0.01 needed', target: 'Less than $0.01 in fees would match holding. The two are already within half a cent.', daily: '',
+    assumption: 'Assumed fees: $0.00.', moreTime: false, own: 'Each recorded position had its own gap to cover. The one above belongs to this example.' });
+  // With fees the two are not within half a cent: this claim is $50 ahead.
+  const paid = at(2001, 50);
+  assert.equal(paid.target, 'Less than $0.01 in fees would match holding.');
+  assert.equal(paid.assumption, 'Assumed fees: $50.00. Covers the model’s fee target; earning it is still untested.');
+  assert.deepEqual([paid.headline, paid.daily, paid.moreTime], [small.headline, '', false]);
+  // An unmoved price has no gap at all, and time cannot lower a hurdle that is not there.
+  const none = at(2000);
+  assert.deepEqual([none.headline, none.daily, none.assumption, none.moreTime], ['0.00% of starting capital needed', 'No fee hurdle under these assumptions.', 'Assumed fees: $0.00. No fee hurdle at this endpoint.', false]);
+  assert.match(none.target, /^At these endpoint prices, the model needs no fees to match holding/);
+  // From half a cent up, the panel reads as before.
+  const usual = at(2100, 10);
+  assert.match(usual.headline, /^0\.62% of starting capital needed$/);
+  assert.equal(usual.moreTime, true);
+  assert.match(usual.daily, /^Over 30 days, that requires an average of \$1\.04 per day\. Required, not predicted\.$/);
+  assert.equal(usual.assumption, 'Assumed fees: $10.00. Gap still to cover: $21.16.');
+  assert.match(usual.own, /The 0\.62% above belongs to this example\.$/);
+  // No price prints a target of $0.00 beside a real gap.
+  for (let price = 1900; price <= 2100; price += .5) assert.ok(!at(price).target.startsWith('$0.00'), String(price));
 });
 
 test('each recorded position says how it ended against holding its own tokens', async () => {

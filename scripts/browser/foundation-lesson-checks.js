@@ -140,8 +140,8 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
     await choose('learn-prediction', 'more'); await click('learn-reveal');
     assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked')"), null, 'Changing the actual question still starts a fresh answer.');
     assert.match(await text('learn-prediction-feedback'), new RegExp(amount + ' ETH swap: Less\\. The pool pays ' + quote.replace('.', '\\.') + ' USDC, not ' + worth + ': an average price of '));
-    // A prediction that differs is answered with what it would need to be true.
-    assert.match(await text('learn-prediction-feedback'), new RegExp('“More than ' + worth + ' USDC” would be true if the price rose as you sold\\.$'));
+    // "More" is answered with what selling does to the pool.
+    assert.match(await text('learn-prediction-feedback'), /Selling ETH leaves the pool with more ETH and less USDC\. It pays less for each additional ETH you sell\.$/);
     assert.doesNotMatch(await text('learn-prediction-feedback'), /You expected/);
     assert.match(await text('learn-application-context'), new RegExp('You sell ' + amount + ' ETH into each'));
     await choose('learn-application', 'equal'); await click('learn-check');

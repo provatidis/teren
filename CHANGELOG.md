@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.41 · 2026-12-22
+
+Two corrections to 1.72.40, from an outside read of the live site.
+
+- **Swaps & price impact** answered “More than 20,000 USDC” with “would be true if the price rose as you sold.” A small rise would not have covered the 0.3% fee, and the reply left out why the pool pays less. It now says what selling does to the pool’s balances.
+- **A very small fee target is called small.** In both liquidity labs a gap under half a cent, such as ETH at $2,001 after a start at $2,000, read as “$0.00 in total cash fees” with “No fee hurdle”. The panel now says that less than $0.01 would match holding, and leaves out the daily amount. “No fee hurdle” is kept for a gap of exactly zero. In both cases it no longer says that more time lowers a daily hurdle.
+
 ## 1.72.40 · 2026-12-22
 
 A review of the wording on every page, with an outside read. Four passages were wrong. The rest were unclear, repeated or stale.

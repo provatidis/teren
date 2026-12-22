@@ -1,5 +1,5 @@
 import { periodPointView } from './period-presentation.js';
-import { usd } from './format.js';
+import { fmt, usd } from './format.js';
 
 export const FEE_WINDOWS = [1, 7, 30, 90];
 // The labs call a gap under half a cent a match. An average APR turned back into dollars can leave less than that.
@@ -16,6 +16,26 @@ export function feeTarget(input, days = 30) {
   }
   return { total: breakEvenFees, percent: breakEvenFees / investment * 100,
     assumed: fees, remaining: breakEvenFees - fees < LEVEL ? 0 : breakEvenFees - fees, daily: days ? breakEvenFees / days : null, days };
+}
+
+// What the panel says about a target. costs: the lab's assumed costs, or undefined where a lesson has none.
+// A gap under half a cent is small, not zero: it is never printed as $0.00, and no daily amount is worked out from it.
+export function feeTargetCopy(r, costs) {
+  const costAware = costs !== undefined, none = r.total === 0, small = !none && r.total < LEVEL;
+  const needed = fmt(r.percent, r.percent > 0 && r.percent < .01 ? 4 : 2) + '%';
+  return {
+    headline: small ? 'Less than $0.01 needed' : needed + ' of starting capital needed',
+    target: none ? 'At these endpoint prices, the model needs no fees to match holding' + (costAware ? ' after your assumed costs.' : ' before costs.')
+      : small ? 'Less than $0.01 in fees would match holding.' + (r.assumed === 0 ? ' The two are already within half a cent.' : '')
+      : usd(r.total) + ' in total cash fees would match holding at your chosen final price' + (costAware ? ', including ' + usd(costs) + ' assumed costs.' : ', before gas and other costs.'),
+    daily: small ? '' : r.days === 0 ? 'Add a duration in the assumptions to see a daily fee target and average APR.' : none ? 'No fee hurdle under these assumptions.'
+      : 'Over ' + r.days + (r.days === 1 ? ' day' : ' days') + ', that requires an average of ' + usd(r.daily) + ' per day. Required, not predicted.',
+    assumption: 'Assumed fees: ' + usd(r.assumed) + '.' + (r.remaining > 0 ? ' Gap still to cover: ' + usd(r.remaining) + '.'
+      : none ? ' No fee hurdle at this endpoint.'
+      : small && r.assumed === 0 ? '' : ' Covers the model’s fee target; earning it is still untested.'),
+    moreTime: !none && !small,
+    own: 'Each recorded position had its own gap to cover. The ' + (small ? 'one' : needed) + ' above belongs to this example.',
+  };
 }
 
 // Values refer to the recorded position only. Do not rescale to a model deposit.
