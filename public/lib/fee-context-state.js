@@ -20,6 +20,7 @@ export function feeTarget(input, days = 30) {
 
 // What the panel says about a target. costs: the lab's assumed costs, or undefined where a lesson has none.
 // A gap under half a cent is small, not zero: it is never printed as $0.00, and no daily amount is worked out from it.
+// With no gap at all, only the target line says so.
 export function feeTargetCopy(r, costs) {
   const costAware = costs !== undefined, none = r.total === 0, small = !none && r.total < LEVEL;
   const needed = fmt(r.percent, r.percent > 0 && r.percent < .01 ? 4 : 2) + '%';
@@ -28,11 +29,10 @@ export function feeTargetCopy(r, costs) {
     target: none ? 'At these endpoint prices, the model needs no fees to match holding' + (costAware ? ' after your assumed costs.' : ' before costs.')
       : small ? 'Less than $0.01 in fees would match holding.' + (r.assumed === 0 ? ' The two are already within half a cent.' : '')
       : usd(r.total) + ' in total cash fees would match holding at your chosen final price' + (costAware ? ', including ' + usd(costs) + ' assumed costs.' : ', before gas and other costs.'),
-    daily: small ? '' : r.days === 0 ? 'Add a duration in the assumptions to see a daily fee target and average APR.' : none ? 'No fee hurdle under these assumptions.'
-      : 'Over ' + r.days + (r.days === 1 ? ' day' : ' days') + ', that requires an average of ' + usd(r.daily) + ' per day. Required, not predicted.',
+    daily: small ? '' : r.days === 0 ? 'Add a duration in the assumptions to see a daily fee target and average APR.' : none ? ''
+      : 'Over ' + r.days + (r.days === 1 ? ' day' : ' days') + ', that requires an average of ' + usd(r.daily) + ' per day.',
     assumption: 'Assumed fees: ' + usd(r.assumed) + '.' + (r.remaining > 0 ? ' Gap still to cover: ' + usd(r.remaining) + '.'
-      : none ? ' No fee hurdle at this endpoint.'
-      : small && r.assumed === 0 ? '' : ' Covers the model’s fee target; earning it is still untested.'),
+      : none || small && r.assumed === 0 ? '' : ' They cover the gap.'),
     moreTime: !none && !small,
     own: 'Each recorded position had its own gap to cover. The ' + (small ? 'one' : needed) + ' above belongs to this example.',
   };

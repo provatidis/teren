@@ -1,11 +1,11 @@
 import { formatTokenQuantity as tokenQuantity } from './format.js';
 
 export const STATE_COPY = Object.freeze({
-  below: { title: 'Below range', assets: 'All ETH', note: 'Your position is all ETH. It stops trading while the price stays below your range.' },
-  'lower-edge': { title: 'At the lower edge', assets: 'All ETH', note: 'Your position is all ETH at this boundary. A move upward into the range starts exchanging ETH for USDC.' },
-  inside: { title: 'In range', assets: 'ETH + USDC', note: 'Your position holds both tokens. Trading inside the range can earn fees; this lab does not estimate them.' },
-  'upper-edge': { title: 'At the upper edge', assets: 'All USDC', note: 'Your position is all USDC at this boundary. A move back inside the range starts exchanging USDC for ETH.' },
-  above: { title: 'Above range', assets: 'All USDC', note: 'Your position is all USDC. It stops trading while the price stays above your range.' },
+  below: { title: 'Below range', assets: 'All ETH', note: 'Your claim is all ETH. It stops trading while the price stays below your range.' },
+  'lower-edge': { title: 'At the lower edge', assets: 'All ETH', note: 'Your claim is all ETH at this boundary. A move upward into the range starts exchanging ETH for USDC.' },
+  inside: { title: 'In range', assets: 'ETH + USDC', note: 'Your claim holds both tokens. Trading inside the range can earn fees; this lab does not estimate them.' },
+  'upper-edge': { title: 'At the upper edge', assets: 'All USDC', note: 'Your claim is all USDC at this boundary. A move back inside the range starts exchanging USDC for ETH.' },
+  above: { title: 'Above range', assets: 'All USDC', note: 'Your claim is all USDC. It stops trading while the price stays above your range.' },
 });
 export function rangePriceLabels(lower, upper) {
   let digits = 2;

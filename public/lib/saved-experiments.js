@@ -77,9 +77,9 @@ export function comparisonContext(entries) {
     && view.result.initialPrice === first.result.initialPrice
     && close(view.initial.eth, first.initial.eth) && close(view.initial.usdc, first.initial.usdc));
   const sameFuture = views.every(view => view.result.futurePrice === first.result.futurePrice);
-  if (!sameStart) return 'These experiments start with different budgets, prices or token mixes. Each LP outcome is compared with holding its own starting tokens; this is not a ranking of equivalent investments.';
+  if (!sameStart) return 'These experiments start with different budgets, prices or token mixes. Each position is compared with holding its own starting tokens; this is not a ranking of equivalent investments.';
   if (!sameFuture) return 'These experiments start with the same token basket but assume different future prices. Read them as different price scenarios, rather than a ranking at one market price.';
-  return 'These experiments share the same starting token basket and future ETH price (' + usd(first.result.futurePrice) + '). Differences in LP outcomes follow from the saved models, ranges, durations, assumed fees and costs. These assumptions have not been synchronized.';
+  return 'These experiments share the same starting token basket and future ETH price (' + usd(first.result.futurePrice) + '). Differences between the positions follow from the saved models, ranges, durations, assumed fees and costs. These assumptions have not been synchronized.';
 }
 
 export function experimentSummary(entry) {
@@ -121,20 +121,20 @@ export function experimentFacts(entry, detailed = false) {
           ['Response budget', usd(p.budget)], ['Liquidation illustration', (entry.liquidation?.repayPercent ?? 50) + '% repayment · ' + (entry.liquidation?.bonusPercent ?? 5) + '% bonus']]),
     ];
   }
-  const rows = [[r.costs === undefined ? 'LP + assumed cash fees' : 'LP after fees and costs', usd(r.lpValue)], ['Hold starting tokens', usd(r.holdValue)], ['LP minus holding', signedUSD(r.difference)]];
+  const rows = [[r.costs === undefined ? 'Position + assumed cash fees' : 'Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)]];
   if (!detailed) return rows;
   return [...rows, ['Starting investment', usd(r.investment)], ['Starting ETH price', usd(r.initialPrice)],
     ['Future ETH price', usd(r.futurePrice)], ['Starting tokens', startingAssets(initial)],
     ...(isRangeModel(entry.model) ? [['Price range', usd(r.lowerPrice) + ' – ' + usd(r.upperPrice)]] : []),
-    ['Assumed LP cash fees', usd(r.feeIncome ?? r.fees)],
+    ['Assumed cash fees', usd(r.feeIncome ?? r.fees)],
     ...(r.costs !== undefined ? [
       ['Fee assumption', r.feeMode === 'apr' ? fmt(r.feeAPR, 4) + '% average APR' : 'Total cash amount'],
       ['Duration', r.feeDays ? fmt(r.feeDays, 2) + ' days' : 'Not set'],
       ['Opening / collecting / closing', [r.openingCost, r.collectionCost, r.closingCost].map(usd).join(' / ')],
-      ['LP costs total', usd(r.costs)], ['LP before costs', usd(r.lpGrossValue)],
+      ['Total costs', usd(r.costs)], ['Position before costs', usd(r.lpGrossValue)],
       ['Required average fee APR', r.breakEvenAPR === null ? 'No duration set' : fmt(r.breakEvenAPR, 4) + '%'],
-    ] : []), ['LP before fees', usd(r.lpBeforeFees)],
-    ['IL before fees vs. holding', percent(r.impermanentLoss)], ['Total fees needed to match holding', usd(r.breakEvenFees)],
-    ...(isRangeModel(entry.model) ? [['Endpoint range status', STATE_COPY[r.state].title], ['Separate 50/50 LP reference', usd(r.fullRange.lpValue)], ['Assumed 50/50 reference fees', usd(r.fullRangeFees)]] : []),
+    ] : []), ['Claim before fees', usd(r.lpBeforeFees)],
+    ['Impermanent loss before fees', percent(r.impermanentLoss)], ['Total fees needed to match holding', usd(r.breakEvenFees)],
+    ...(isRangeModel(entry.model) ? [['Endpoint range status', STATE_COPY[r.state].title], ['Separate V2-style 50/50 position', usd(r.fullRange.lpValue)], ['Assumed 50/50 reference fees', usd(r.fullRangeFees)]] : []),
   ];
 }

@@ -46,21 +46,21 @@ export function sandboxPrompt(lesson, wallet) {
 }
 
 // Lessons 3 to 7 open a scenario in the full-range or the range lab. Each prompt
-// sits beside the control it names and uses the lab's labels: "initial
-// investment" and "the ETH and USDC you can withdraw", not "your start" and
-// "your claim". scenario: the inputs the link opened.
+// sits beside the control it names and uses the lab's labels. "Your claim" is
+// the same in both places; the lesson's "your start" is the lab's "initial
+// investment". scenario: the inputs the link opened.
 export function labPrompt(lesson, scenario) {
   // The recorded claim's range, opened at the first check's price. The lesson's Go deeper names this fall.
-  if (lesson === 'period-vs-holding') return { label: from(lesson), copy: 'Lower the future ETH price by 10%, to about $' + fmt(scenario.initialPrice * .9, 0) + '. How far behind holding does your range finish?' };
+  if (lesson === 'period-vs-holding') return { label: from(lesson), copy: 'Lower the future ETH price by 10%, to about $' + fmt(scenario.initialPrice * .9, 0) + '. How far behind holding does your position finish?' };
   const copy = {
-    3: () => 'Move ETH away from its starting price, then bring it back. What happens to the ETH and USDC you can withdraw?',
+    3: () => 'Move ETH away from its starting price, then bring it back. What happens to your claim?',
     // After a fall no fee amount gives a gain that trails holding, so the task is the mirror image.
     4: () => scenario.futurePrice < scenario.initialPrice
       ? 'Keep ETH at ' + usd(scenario.futurePrice) + '. Can fees put you ahead of holding while you’re still down on your initial investment?'
       : scenario.futurePrice > scenario.initialPrice ? 'Add fees. Can you gain on your initial investment and still trail holding?'
         : 'Change the future price, then add fees. Compare the result with your initial investment and with holding.',
     5: () => 'Match holding, then move the price. Does the match hold?',
-    6: () => 'Move the price past each edge. Where does your range run out of a token?',
+    6: () => 'Move the price past each edge. Where does your claim run out of a token?',
     // Asked of any example the link opens, whether or not it matched holding in the lesson.
     7: () => 'Add a cost. How does your example compare with holding now?',
   }[lesson];

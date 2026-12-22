@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.42 · 2026-12-22
+
+The liquidity labs now use the words the lessons teach.
+
+- **One name for each thing.** Lessons say “your claim” and “holding”. The labs said “LP”, “Liquidity”, “LP tokens at the future price”, “Keep the original tokens” and “Hold the starting tokens”. Both labs now say **your claim** for the ETH and USDC you could withdraw, **your position** for that claim plus fees and minus costs, and **holding**. **Your range** means the two prices only. “IL” is written out as impermanent loss.
+- **The price-range lab no longer says “LP tokens”.** A concentrated position is not held as LP tokens.
+- **The questions carried over from lessons 3 and 6** ask about your claim, and the one from Compare with holding asks about your position, as the lab’s answer does.
+- **Fewer repeated warnings.** The fee input, the fee target, the price slider and “Could fees cover this?” each said in their own way that fees are assumed. Each now says one thing. An unmoved price says once that no fees are needed, where it said so three times. The limits on what a range, a recorded case or a comparison can show are unchanged.
+- **Result cards, saved experiments, recorded cases and Compare widths** use the same names. Follow the fees now says who the other LPs are.
+- CSV columns, setup links and saved data are unchanged.
+- Below 360px the labs’ summary box is a little wider with tighter lines, so the longer name leaves the field under it in view.
+
 ## 1.72.41 · 2026-12-22
 
 Two corrections to 1.72.40, from an outside read of the live site.

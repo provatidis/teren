@@ -63,7 +63,7 @@ test('fees set to match holding cover the target, whatever rounding the APR leav
   assert.equal(usd(feeTarget({ ...base, fees: 99.9949 }).remaining), '$0.01');
 });
 
-test('a gap under half a cent is called small, never zero, and only an unmoved price has no hurdle', () => {
+test('a gap under half a cent is called small, never zero, and an unmoved price says once that no fees are needed', () => {
   const at = (futurePrice, fees = 0) => { const r = calculateRange({ ...DEFAULT_RANGE, futurePrice, fees }); return feeTargetCopy(feeTarget(r), r.costs); };
   const small = at(2001);
   assert.deepEqual(small, { headline: 'Less than $0.01 needed', target: 'Less than $0.01 in fees would match holding. The two are already within half a cent.', daily: '',
@@ -71,17 +71,17 @@ test('a gap under half a cent is called small, never zero, and only an unmoved p
   // With fees the two are not within half a cent: this claim is $50 ahead.
   const paid = at(2001, 50);
   assert.equal(paid.target, 'Less than $0.01 in fees would match holding.');
-  assert.equal(paid.assumption, 'Assumed fees: $50.00. Covers the model’s fee target; earning it is still untested.');
+  assert.equal(paid.assumption, 'Assumed fees: $50.00. They cover the gap.');
   assert.deepEqual([paid.headline, paid.daily, paid.moreTime], [small.headline, '', false]);
   // An unmoved price has no gap at all, and time cannot lower a hurdle that is not there.
   const none = at(2000);
-  assert.deepEqual([none.headline, none.daily, none.assumption, none.moreTime], ['0.00% of starting capital needed', 'No fee hurdle under these assumptions.', 'Assumed fees: $0.00. No fee hurdle at this endpoint.', false]);
+  assert.deepEqual([none.headline, none.daily, none.assumption, none.moreTime], ['0.00% of starting capital needed', '', 'Assumed fees: $0.00.', false]);
   assert.match(none.target, /^At these endpoint prices, the model needs no fees to match holding/);
   // From half a cent up, the panel reads as before.
   const usual = at(2100, 10);
   assert.match(usual.headline, /^0\.62% of starting capital needed$/);
   assert.equal(usual.moreTime, true);
-  assert.match(usual.daily, /^Over 30 days, that requires an average of \$1\.04 per day\. Required, not predicted\.$/);
+  assert.match(usual.daily, /^Over 30 days, that requires an average of \$1\.04 per day\.$/);
   assert.equal(usual.assumption, 'Assumed fees: $10.00. Gap still to cover: $21.16.');
   assert.match(usual.own, /The 0\.62% above belongs to this example\.$/);
   // No price prints a target of $0.00 beside a real gap.
@@ -154,4 +154,37 @@ test('lending copy leaves out how the site is wired and says each assumption onc
   const interest = LENDING_LESSONS.find(item => item.id === 'conditions');
   assert.equal(interest.accomplishment, 'You saw how debt can grow while the health factor improves.');
   for (const reply of Object.values(interest.applicationFeedbackByChoice)) assert.doesNotMatch(reply, /(?<!the |The )health factor/, reply);
+});
+
+// Your claim is the tokens, your position is the result, your range is two prices, and LP is somebody else or a token.
+test('no result is called LP or IL where a reader meets it', async () => {
+  const modules = ['ui/full-range.js', 'ui/range.js', 'ui/saved-experiments.js', 'ui/position-period.js', 'ui/matched-comparison.js', 'lib/lp-economics.js', 'lib/lab-feedback.js',
+    'lib/fee-context.js', 'lib/fee-context-state.js', 'lib/range-presentation.js', 'lib/result-card.js', 'lib/range-card.js', 'lib/saved-experiments.js'];
+  for (const path of modules) {
+    const copy = (await source(path)).replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(copy, /\b(LPs?|IL)\b/, path);
+  }
+  const page = await source('liquidity.html');
+  const section = (id, end) => page.slice(page.indexOf('<section id="' + id + '"'), page.indexOf(end, page.indexOf('<section id="' + id + '"')));
+  for (const [id, end] of [['lp-lab', '<summary>How this model works'], ['range-lab', '<summary>How this range model works']]) {
+    const lab = section(id, end);
+    assert.ok(lab.length > 5000, id);
+    assert.doesNotMatch(lab, /\b(LPs?|IL)\b/, id);
+  }
+});
+
+test('the labs keep the names lesson 4 gives the two sides, and say what a position adds', async () => {
+  const page = await source('liquidity.html'), figure = await source('lib/benchmark-figure.js');
+  assert.match(figure, /'Holding', ' in your wallet'\], \['claim', 'Your claim', ' in the pool'/);
+  assert.match(page, /<h3>Holding in your wallet<\/h3>/);
+  assert.match(page, /<h3>Your claim in the pool<\/h3>/);
+  assert.ok(page.includes('Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.'));
+  // Lesson 5 counts fees inside the claim. The labs keep them apart, so both say so beside the fee inputs.
+  assert.equal(page.match(/The lab counts them as cash, apart from your claim\./g).length, 2);
+  assert.ok((await source('lib/lp-economics.js')).includes("['Your claim before fees', '+ Assumed fees', '− Costs', 'Your position after fees & costs', 'Holding']"));
+});
+
+test('Follow the fees says who the other LPs are', async () => {
+  const help = /<p id="fee-flow-competition-help"[^>]*>([^<]*)</.exec(await source('liquidity.html'))[1];
+  assert.equal(help, 'Other LPs (liquidity providers) share this pool with you. Their capital is valued at the shared starting ETH price. Each range is a separate alternative against those same LPs.');
 });

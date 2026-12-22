@@ -48,13 +48,13 @@ export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, na
   const range = 'liquidity.html?from=period-vs-holding#scenario=cl-range-v1&investment=5022.4394854013835&start=2664.0781447317654&future=2664.0781447317654&fees=0&lower=1399.738129812894&upper=2675.811693522979&fullfees=0';
   await open(range);
   assert.equal(await evaluate('location.search'), '');
-  assert.equal(await prompt('cl-lesson-prompt'), '✦From Compare with holding: Lower the future ETH price by 10%, to about $2,398. How far behind holding does your range finish?');
+  assert.equal(await prompt('cl-lesson-prompt'), '✦From Compare with holding: Lower the future ETH price by 10%, to about $2,398. How far behind holding does your position finish?');
   assert.equal(await evaluate("document.getElementById('cl-lesson-prompt').nextElementSibling.className"), 'cl-explorer-heading');
   assert.equal(await onScreen('cl-lesson-prompt'), true);
   assert.equal(await evaluate("document.activeElement.id"), 'cl-lesson-prompt');
   // The lab's answer is the figure in the lesson's Go deeper, about $48.
   await evaluate("(input => { input.value = '2398'; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); })(document.getElementById('cl-future'))");
-  assert.match(await evaluate("document.getElementById('range-lab').innerText"), /Your range finishes \$47\.57 \(0\.95%\) behind holding its starting tokens\./);
+  assert.match(await evaluate("document.getElementById('range-lab').innerText"), /Your position finishes \$47\.57 \(0\.95%\) behind holding its starting tokens\./);
   assert.match(await prompt('cl-lesson-prompt'), /^✦From Compare with holding:/, 'Moving the price is the task, so the note stays.');
   await click('cl-reset');
   assert.equal(await prompt('cl-lesson-prompt'), null);

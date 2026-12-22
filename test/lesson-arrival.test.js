@@ -71,8 +71,8 @@ test('every lesson has exactly one lab prompt, and it asks for what the lessonâ€
     const prompt = lab === 'sandbox' ? sandboxPrompt(lesson, { eth: 10, usdc: 20000, lp: 0 }) : labPrompt(lesson, scenario);
     assert.equal(prompt.label, 'From lesson ' + lesson + ':');
     assert.ok(prompt.copy.length > 20 && prompt.copy.length < 140, prompt.copy);
-    assert.doesNotMatch(JSON.stringify(prompt), /NaN|undefined|your claim|your start\b/);
-    // The lab's words, not the lesson's.
+    assert.doesNotMatch(JSON.stringify(prompt), /NaN|undefined|your start\b/);
+    // Each lab has its own prompts. The amount put in is the lab's "initial investment"; the claim is "your claim" in both places.
     if (lab !== 'sandbox') assert.equal(sandboxPrompt(lesson, { eth: 1, usdc: 1, lp: 0 }), null);
   }
 });
@@ -99,9 +99,9 @@ test('lesson 4â€™s lab prompt follows the direction of the price move it opens',
   assert.deepEqual(seen, ['rose', 'fell', 'rose']);
   assert.equal(labPrompt(4, { initialPrice: 2000, futurePrice: 2000 }).copy, 'Change the future price, then add fees. Compare the result with your initial investment and with holding.');
   // The other prompts do not depend on the scenario.
-  assert.equal(labPrompt(3, {}).copy, 'Move ETH away from its starting price, then bring it back. What happens to the ETH and USDC you can withdraw?');
+  assert.equal(labPrompt(3, {}).copy, 'Move ETH away from its starting price, then bring it back. What happens to your claim?');
   assert.equal(labPrompt(5, {}).copy, 'Match holding, then move the price. Does the match hold?');
-  assert.equal(labPrompt(6, {}).copy, 'Move the price past each edge. Where does your range run out of a token?');
+  assert.equal(labPrompt(6, {}).copy, 'Move the price past each edge. Where does your claim run out of a token?');
   assert.equal(labPrompt(7, {}).copy, 'Add a cost. How does your example compare with holding now?');
 });
 
@@ -124,7 +124,7 @@ test('the two later lessons with a lab prompt are named in the marker, and each 
   const range = labPrompt('period-vs-holding', { initialPrice: 2000 }), fees = feesPrompt('fee-tiers');
   assert.equal(range.label, 'From ' + APPLIED_LESSONS.find(item => item.id === 'period-vs-holding').short + ':');
   assert.equal(fees.label, 'From ' + MANAGEMENT_LESSONS.find(item => item.id === 'fee-tiers').short + ':');
-  assert.equal(range.copy, 'Lower the future ETH price by 10%, to about $1,800. How far behind holding does your range finish?');
-  // The labs keep their own labels: "your range" and "LPs", not the lessons' "claim".
+  assert.equal(range.copy, 'Lower the future ETH price by 10%, to about $1,800. How far behind holding does your position finish?');
+  // Both ask about a result after fees or a share of them, so they say "your position" and "LPs", as those labs do.
   assert.doesNotMatch(JSON.stringify([range, fees]), /claim/);
 });

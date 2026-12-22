@@ -165,7 +165,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
         button.dataset.price = shortcuts[button.dataset.widthPrice];
         button.setAttribute('aria-pressed', String(current.futurePrice === shortcuts[button.dataset.widthPrice]));
       }
-      $('width-holding').textContent = 'Holding the shared starting tokens: ' + usd(current.holdValue) + '. Both LP results below exclude fees.';
+      $('width-holding').textContent = 'Holding the shared starting tokens: ' + usd(current.holdValue) + '. Both results below exclude fees.';
       const [a, b] = current.ranges;
       const gap = Math.abs(a.breakEvenFees - b.breakEvenFees);
       $('width-takeaway').textContent = current.widthA === current.widthB

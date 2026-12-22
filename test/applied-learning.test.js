@@ -247,7 +247,7 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   const tryFall = new URL(holding.answer.links[1].href, 'https://teren.sh/');
   assert.deepEqual([tryFall.pathname, readArrival(tryFall.search)], ['/liquidity.html', { lesson: 'period-vs-holding', lab: 'range', marked: true, search: '' }]);
   const scenario = rangeFromHash(tryFall.hash);
-  assert.deepEqual(labPrompt('period-vs-holding', scenario), { label: 'From Compare with holding:', copy: 'Lower the future ETH price by 10%, to about $2,398. How far behind holding does your range finish?' });
+  assert.deepEqual(labPrompt('period-vs-holding', scenario), { label: 'From Compare with holding:', copy: 'Lower the future ETH price by 10%, to about $2,398. How far behind holding does your position finish?' });
   // The lab's answer to that prompt is the figure in the lesson's Go deeper.
   const fall = calculateRange({ ...scenario, futurePrice: 2398 });
   assert.ok(Math.abs(fall.holdValue - fall.lpBeforeFees - 48) < .5);

@@ -24,9 +24,9 @@ export async function rangeCardBlob(input, siteURL) {
   const ranges = rangePriceLabels(result.lowerPrice, result.upperPrice);
   text('Your range: ' + ranges.lower + ' – ' + ranges.upper, 60, 224, 22, '#c0cbd3');
   const totals = [
-    ['HOLD STARTING MIX', result.holdValue, '#a9c7f5'],
-    [costAware ? '50/50 LP AFTER COSTS' : 'V2-STYLE 50/50 LP', result.fullRange.lpValue, '#b5a8eb'],
-    [costAware ? 'RANGE LP AFTER COSTS' : 'YOUR RANGE LP', result.lpValue, '#b3d7c8'],
+    ['HOLDING THE STARTING MIX', result.holdValue, '#a9c7f5'],
+    [costAware ? 'V2-STYLE 50/50 AFTER COSTS' : 'V2-STYLE 50/50 POSITION', result.fullRange.lpValue, '#b5a8eb'],
+    [costAware ? 'RANGE POSITION AFTER COSTS' : 'RANGE POSITION', result.lpValue, '#b3d7c8'],
   ];
   totals.forEach(([label, value, color], i) => {
     const x = 60 + i * 368;
@@ -39,14 +39,14 @@ export async function rangeCardBlob(input, siteURL) {
   text('Range: $' + result.lowerPrice + ' → $' + result.upperPrice, 60, 530, 23);
   text('Assumed fees: range ' + usd(result.feeIncome ?? result.fees) + ' / full-range ' + usd(result.fullRangeFees), 60, 570, 23);
   text('Starting range tokens: ' + assetAmounts(result.initial), 60, 610, 23);
-  text('Range IL before fees: ' + percent(result.impermanentLoss), 60, 650, 23);
+  text('Impermanent loss before fees: ' + percent(result.impermanentLoss), 60, 650, 23);
   text('Range fees needed to match holding: ' + usd(result.breakEvenFees), 60, 690, 23);
   if (costAware) {
-    text(costText(result) + ' (same for both LPs)', 60, 730, 21);
+    text(costText(result) + ' (same for both positions)', 60, 730, 21);
     text(feeBasisText(result), 60, 770, 21);
   }
   const shift = costAware ? 80 : 0;
-  text('Holding keeps the range’s starting mix. The full-range LP starts 50/50.', 60, 751 + shift, 18, '#c0cbd3');
+  text('Holding keeps the range’s starting mix. The V2-style position starts 50/50.', 60, 751 + shift, 18, '#c0cbd3');
   text('Teren calculation ' + MODEL + (costAware ? ' · USDC = $1 · Costs additional to holding · No tick rounding or compounding' : ' · USDC = $1 · No tick rounding, gas or compounding'), 60, 783 + shift, 17, '#c0cbd3');
   text('Hypothetical endpoints and assumed fees · Not a forecast', 60, 815 + shift, 17, '#c0cbd3');
   text(siteURL, 60, canvas.height - 34, 17, '#b3d7c8');

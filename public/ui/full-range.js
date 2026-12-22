@@ -71,7 +71,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     }
     $('scenario-x-low').textContent = compactUSD(lo * initialPrice);
     $('scenario-x-high').textContent = compactUSD(hi * initialPrice);
-    $('scenario-chart-title').textContent = `Holding and liquidity values as ETH price changes. At ${usd(result.futurePrice)}, holding is ${usd(result.holdValue)}, LP after fees and costs is ${usd(result.lpValue)}.`;
+    $('scenario-chart-title').textContent = `Holding and position values as ETH price changes. At ${usd(result.futurePrice)}, holding is ${usd(result.holdValue)}, your position after fees & costs is ${usd(result.lpValue)}.`;
     $('scenario-chart-note').textContent = `${usd(feeIncome)} assumed fees and ${usd(costs)} costs stay fixed across this chart. Each price is a separate endpoint, not a simulated path.`;
   }
 
@@ -95,9 +95,9 @@ export function initFullRangeLab({ navigation, arrival }) {
       priceCell.append(button);
       row.append(priceCell);
       for (const [label, value, className] of [
-        ['Holding', usd(comparison.holdValue), ''], ['LP after fees and costs', usd(comparison.lpValue), ''],
-        ['LP minus holding', signedUSD(comparison.difference), comparison.difference >= 0 ? 'gain' : 'loss'],
-        ['IL before fees', percent(comparison.impermanentLoss), 'muted'],
+        ['Holding', usd(comparison.holdValue), ''], ['Your position after fees & costs', usd(comparison.lpValue), ''],
+        ['Difference vs holding', signedUSD(comparison.difference), comparison.difference >= 0 ? 'gain' : 'loss'],
+        ['Impermanent loss before fees', percent(comparison.impermanentLoss), 'muted'],
       ]) {
         const cell = document.createElement('td');
         cell.setAttribute('role', 'cell');
@@ -128,7 +128,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     $('scenario-explorer-gap').className = tied || result.difference >= 0 ? 'gain' : 'loss';
     $('scenario-explorer-start').disabled = result.futurePrice === result.initialPrice;
     $('scenario-price-slider').setAttribute('aria-valuetext', usd(result.futurePrice) + ', ' + (change === 0 ? 'the starting price' : percent(change) + ' from the starting price')
-      + '. LP holds ' + fmt(result.pooled.eth, 6) + ' ETH and ' + fmt(result.pooled.usdc) + ' USDC.');
+      + '. Your claim holds ' + fmt(result.pooled.eth, 6) + ' ETH and ' + fmt(result.pooled.usdc) + ' USDC.');
   }
 
   function renderPricePresets(input, valid = true) {
@@ -174,8 +174,8 @@ export function initFullRangeLab({ navigation, arrival }) {
       $('scenario-lp-return').textContent = `${percent(result.lpReturn)} vs. initial investment`;
       const magnitude = Math.abs(result.difference);
       $('scenario-verdict').textContent = magnitude < 0.005
-        ? 'Liquidity and holding differ by less than half a cent under these assumptions.'
-        : `Liquidity finishes ${usd(magnitude)} (${fmt(Math.abs(result.differencePercent))}%) ${result.difference > 0 ? 'ahead of' : 'behind'} holding under these assumptions.`;
+        ? 'Your position and holding differ by less than half a cent under these assumptions.'
+        : `Your position finishes ${usd(magnitude)} (${fmt(Math.abs(result.differencePercent))}%) ${result.difference > 0 ? 'ahead of' : 'behind'} holding under these assumptions.`;
       $('scenario-verdict').className = `scenario-verdict ${result.difference >= 0 ? 'gain' : 'loss'}`;
       $('scenario-il').textContent = percent(result.impermanentLoss);
       moneyMetric($('scenario-break-even'), result.breakEvenFees);
@@ -187,7 +187,7 @@ export function initFullRangeLab({ navigation, arrival }) {
       $('scenario-lp-eth').textContent = `${fmt(result.pooled.eth, 6)} ETH`;
       $('scenario-lp-usdc').textContent = `${fmt(result.pooled.usdc)} USDC`;
       $('scenario-lp-before-fees').textContent = usd(result.lpBeforeFees);
-      $('scenario-cash-fees').textContent = `${usd(result.feeIncome)} assumed USD cash`;
+      $('scenario-cash-fees').textContent = `+ ${usd(result.feeIncome)} assumed fees, as separate cash`;
       renderPricePresets(result);
       renderExplorer(result);
       renderChart(result);
@@ -289,7 +289,7 @@ export function initFullRangeLab({ navigation, arrival }) {
       fillInputs(experimentScenario(readInputs(), button.dataset.experiment));
       render();
       $('experiment-status').textContent = button.dataset.experiment === 'break-even'
-        ? 'Fee income now equals the amount needed to match holding. This is a target assumption, not a yield estimate.'
+        ? 'Assumed fees now equal the amount needed to match holding.'
         : 'Price experiment loaded with your current investment and starting price. Assumed fee income is $0.';
     } catch (error) { $('experiment-status').textContent = error.message; }
   });

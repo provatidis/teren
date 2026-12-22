@@ -21,7 +21,7 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
   await wait("!document.querySelector('#scenario-fee-context .fee-context-records button').hidden");
   assert.match(await text('scenario-fee-context'), /hypothetical comparison still works/);
   await fill('scenario-fees', '500');
-  assert.match(await text('scenario-fee-assumption'), /Covers the model’s fee target/);
+  assert.match(await text('scenario-fee-assumption'), /They cover the gap\.$/);
   await evaluate("window.failFeeRecord=false;document.querySelector('#scenario-fee-context .fee-context-records button').click()");
   await wait("document.querySelectorAll('#scenario-fee-context .fee-context-record').length===3");
   const body = await text('scenario-fee-context');
@@ -71,7 +71,7 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
     assert.equal(await text('cl-match-fees'), 'Match holding');
     await click('cl-match-fees');
     assert.match(await text('cl-verdict'), /differ by less than half a cent/, price);
-    assert.match(await text('cl-fee-assumption'), /Covers the model’s fee target/, price);
+    assert.match(await text('cl-fee-assumption'), /They cover the gap\.$/, price);
   }
   // A gap under half a cent is small, not zero, in both labs. Lines about a daily hurdle go with it.
   const shows = prefix => evaluate(`[document.querySelector('#${prefix}-fee-context .fee-context-headline').textContent, document.getElementById('${prefix}-fee-daily').checkVisibility(), /More time lowers/.test(document.querySelector('#${prefix}-fee-context .fee-context-takeaway').innerText), /Actual fees still depend/.test(document.querySelector('#${prefix}-fee-context .fee-context-takeaway').innerText)]`);
@@ -81,10 +81,10 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
   assert.equal(await text('cl-fee-target'), 'Less than $0.01 in fees would match holding. The two are already within half a cent.');
   await fill('cl-fees', '50');
   assert.equal(await text('cl-fee-target'), 'Less than $0.01 in fees would match holding.');
-  assert.match(await text('cl-fee-assumption'), /^Assumed fees: \$50\.00\. Covers the model’s fee target/);
+  assert.match(await text('cl-fee-assumption'), /^Assumed fees: \$50\.00\. They cover the gap\.$/);
   await fill('cl-fees', '0'); await fill('cl-future', '2000');
-  assert.deepEqual(await shows('cl'), ['0.00% of starting capital needed', true, false, true]);
-  assert.equal(await text('cl-fee-daily'), 'No fee hurdle under these assumptions.');
+  assert.deepEqual(await shows('cl'), ['0.00% of starting capital needed', false, false, true]);
+  assert.equal(await text('cl-fee-assumption'), 'Assumed fees: $0.00.', 'The line above already says no fees are needed.');
   await fill('cl-future', '2100');
   assert.deepEqual((await shows('cl')).slice(1), [true, true, true]);
   await click('cl-reset');
