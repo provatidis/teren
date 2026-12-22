@@ -1,4 +1,5 @@
 import { EXAMPLE_STAGES, PLAYGROUND_EXAMPLES } from '../learning/example-path.js';
+import { isReplayHash } from '../data/replay-cases.js';
 
 export function initExamples({ positionSnapshots, snapshotNavigation, restoreScenario }) {
   const library = document.getElementById('example-library');
@@ -32,7 +33,8 @@ export function initExamples({ positionSnapshots, snapshotNavigation, restoreSce
       const step = document.createElement('span'); step.className = 'eyebrow'; step.textContent = 'EXAMPLE ' + String(index + 1).padStart(2, '0') + ' · ' + example.focus;
       const title = document.createElement('strong'); title.textContent = example.title;
       const detail = document.createElement('span'); detail.className = 'example-description'; detail.textContent = example.detail;
-      const action = document.createElement('span'); action.className = 'example-action'; action.textContent = example.recorded ? 'Open recorded snapshot →' : 'Open this setup →';
+      const action = document.createElement('span'); action.className = 'example-action'; action.textContent = example.recorded ? 'Open recorded snapshot →'
+        : isReplayHash(example.href) ? 'Inspect this recorded case →' : 'Open this setup →';
       link.append(step, title, detail, action);
       // Reopening an unchanged URL must restore its setup after local input edits.
       link.addEventListener('click', event => {

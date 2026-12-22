@@ -5,7 +5,6 @@
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-scrubbing]) :is(
     .scene-token-fill, .foundation-owned, .scene-token-start, .foundation-comparison-track > span,
-    .comparison-principal, .comparison-fees,
     .scene-range-marker,
     .condition-fill, .condition-reference, .response-fill, .response-reference, .stress-fill,
     .loan-accrual-original, .loan-accrual-interest,

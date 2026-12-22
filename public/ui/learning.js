@@ -3,7 +3,6 @@ import { createPredictionPrompt, markPredictionRevealed, foldPrediction, sceneNo
 import { createTokenBalanceScene } from '../lib/liquidity-lesson-scenes.js';
 import { createRangeBoundaryScene } from '../lib/range-lesson-scene.js';
 import { createFoundationScene } from '../lib/foundation-lesson-scenes.js';
-import { createComparisonScene } from '../lib/comparison-lesson-scene.js';
 import { createBenchmarkScene, createFeeScene } from '../lib/benchmark-lesson-scene.js';
 import { createLiquidityApplication } from '../lib/liquidity-application-scene.js';
 import { stageForLesson } from '../learning/example-path.js';
@@ -160,15 +159,27 @@ export function initLearning() {
     if (lesson.id === 'final-challenge') questionOpen ||= Boolean(draft.application) || checkLiquidityChallenge(draft.inputs, draft.task).passed;
     $('learn-assessment').hidden = lesson.id === 'final-challenge' && !questionOpen;
   }
+  // The challenge is the figure above. This is its first step and the panel its answer opens.
+  function challengeScene(prediction) {
+    const frame = sceneNode('div', undefined, 'lesson-scene challenge-scene');
+    const panel = sceneNode('section', undefined, 'foundation-outcome'); panel.id = 'challenge-outcome';
+    panel.setAttribute('aria-labelledby', 'challenge-outcome-title');
+    const heading = sceneNode('h4', 'Two results, not one'); heading.id = 'challenge-outcome-title';
+    const why = sceneNode('p', lesson.explanation, 'foundation-why'); why.id = 'challenge-why';
+    panel.append(heading, '\n', why); panel.hidden = true;
+    // The challenge is already in hand, so its question reads as a first step.
+    prediction.querySelector('.scene-prediction-invite').textContent = 'Need a first step?';
+    frame.append(prediction, '\n', panel);
+    // The answer opens where the question is, below the sliders: the challenge
+    // figure above it stays where the reader left it.
+    return { element: frame, figure: frame, verdictBefore: prediction, showQuestion() { panel.hidden = false; } };
+  }
   function updateSetup() {
     const s = draft.inputs;
     const hasTask = lesson.id === 'final-challenge';
     // The challenge comes before its question; other lessons have no task.
     if (hasTask) $('learn-application-task').after($('learn-scene')); else $('learn-application-task').before($('learn-scene'));
     $('learn-application-task').hidden = !hasTask;
-    $('learn-worked-comparison').hidden = !hasTask;
-    $('learn-worked-comparison').open = false;
-    $('learn-worked-scene').replaceChildren();
     if (hasTask) prepareChallenge(s);
     else { applicationScene = null; $('learn-application-task').replaceChildren(); }
     $('learn-prediction-question').textContent = predictionCopy().question;
@@ -177,29 +188,10 @@ export function initLearning() {
     lessonScene = foundationLesson() ? createFoundationScene(lesson.id, s, draft.variant, prediction, { explanation: lesson.explanation })
       : lesson.id === 'loss-vs-profit' ? createBenchmarkScene(s, prediction, { explanation: lesson.explanation })
       : lesson.id === 'fee-break-even' ? createFeeScene(s, prediction, { explanation: lesson.explanation })
-      : hasTask ? createComparisonScene(s)
+      : hasTask ? challengeScene(prediction)
       : lesson.id === 'range-boundaries' ? createRangeBoundaryScene(s, prediction, { explanation: lesson.explanation })
       : createTokenBalanceScene(s, prediction, { explanation: lesson.explanation });
-    if (hasTask) {
-      // The worked example stays an optional comparison under "Look closer". The
-      // lesson's own scene is the challenge above, its question and one panel.
-      const worked = lessonScene;
-      $('learn-worked-scene').replaceChildren(worked.element);
-      const frame = sceneNode('div', undefined, 'lesson-scene challenge-scene');
-      const panel = sceneNode('section', undefined, 'foundation-outcome'); panel.id = 'challenge-outcome';
-      panel.setAttribute('aria-labelledby', 'challenge-outcome-title');
-      const heading = sceneNode('h4', 'Two results, not one'); heading.id = 'challenge-outcome-title';
-      const why = sceneNode('p', lesson.explanation, 'foundation-why'); why.id = 'challenge-why';
-      panel.append(heading, '\n', why); panel.hidden = true;
-      // The challenge is already in hand, so its question reads as a first step.
-      prediction.querySelector('.scene-prediction-invite').textContent = 'Need a first step?';
-      frame.append(prediction, '\n', panel);
-      $('learn-scene').replaceChildren(frame);
-      // The answer opens where the question is, below the sliders: the challenge
-      // figure above it stays where the reader left it.
-      lessonScene = { element: frame, figure: frame, verdictBefore: prediction,
-        showQuestion() { panel.hidden = false; worked.showQuestion(); } };
-    } else $('learn-scene').replaceChildren(lessonScene.element);
+    $('learn-scene').replaceChildren(lessonScene.element);
     // The verdict sits right under the figure and its control, the pitfall joins
     // the panel it warns about, and one note holds the assumptions.
     if (lessonScene.verdictBefore) lessonScene.verdictBefore.before(predictionFeedbackElement);
@@ -234,7 +226,9 @@ export function initLearning() {
     $('learn-deeper-body').replaceChildren(...reading.paragraphs.map(text => {
       const paragraph = document.createElement('p'); paragraph.textContent = text; return paragraph;
     }));
-    $('learn-worked-steps').replaceChildren(...lessonWalkthrough(lesson.id, outcome).map(([title, text]) => {
+    const steps = lessonWalkthrough(lesson.id, outcome);
+    $('learn-worked').hidden = !steps.length;
+    $('learn-worked-steps').replaceChildren(...steps.map(([title, text]) => {
       const step = document.createElement('li');
       const heading = document.createElement('strong'); heading.textContent = title;
       const paragraph = document.createElement('p'); paragraph.textContent = text;
@@ -310,7 +304,7 @@ export function initLearning() {
 
     $('learn-lesson-title').textContent = lesson.title; document.title = lesson.short + ' · Liquidity lessons · Teren';
     $('learn-lesson-number').textContent = 'LESSON ' + (index + 1) + ' OF 7';
-    $('learn-concept').textContent = lesson.concept;
+    $('learn-concept').textContent = lesson.short;
     $('learn-intro').textContent = lesson.intro; $('learn-prediction-question').textContent = lesson.prediction;
     $('learn-hint').open = false;
     $('learn-deeper').open = false; $('learn-math').open = false;

@@ -68,7 +68,7 @@ test('the next step resumes an unfinished lesson and moves on from a finished on
   let lessons = at({});
   assert.equal(nextLearningStep(lessons, 'unknown.html#lesson=none'), null);
   assert.deepEqual(nextLearningStep(lessons, 'lending.html#loop-lesson=unwind'),
-    { topic: 'lending', route: 'lending.html#loop-lesson=unwind', title: 'Explore unwinding', done: false, resumed: true });
+    { topic: 'lending', route: 'lending.html#loop-lesson=unwind', title: 'Getting out of a loop', done: false, resumed: true });
 
   lessons = at({ [LEARNING_KEY]: record(['swap-impact']) });
   let step = nextLearningStep(lessons, 'learn.html#lesson=swap-impact');

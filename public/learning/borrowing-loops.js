@@ -69,7 +69,7 @@ export const LOOP_LESSONS = [
     sources: [borrowing, health],
   },
   {
-    id: 'unwind', lab: 'unwind', short: 'Explore unwinding', title: 'Collateral is not all available to sell at once',
+    id: 'unwind', lab: 'unwind', short: 'Getting out of a loop', title: 'Collateral is not all available to sell at once',
     intro: 'Your ETH is in the pool and your wallet is empty. The loan has to be repaid in USDC.',
     question: 'Selling about 4.4 ETH would raise enough USDC to repay the whole debt. The loan lets less than that leave: this walkthrough withdraws 3.70 ETH first. After you sell it, what lets you withdraw more?',
     finding: 'Repaying. The sale brings 7,378 USDC, and paying it in cuts the debt to 1,357 USDC. Less debt needs less ETH behind it, so a second withdrawal can follow and clear the rest.',

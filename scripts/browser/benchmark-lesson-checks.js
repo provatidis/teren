@@ -83,7 +83,7 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
   assert.equal(await text('learn-application-context'), asked, 'Exploring a price must not rewrite the question.');
   await choose('learn-application', 'price'); await click('learn-check');
   assert.equal(await evaluate("document.getElementById('learn-feedback').hidden"), true, 'A wrong answer is answered under the answer, with no second box.');
-  assert.match(await text('learn-applications-feedback'), /ETH’s rise did most of it, and the pool changed the rest\. Traders bought ETH from it on the way up, so your claim holds less ETH and is \$428\.93 short of holding\.$/);
+  assert.match(await text('learn-applications-feedback'), /ETH’s rise alone would have made you \$2,500\.00\. Traders bought ETH from the pool as the price rose, leaving your claim \$428\.93 short of holding\.$/);
   await choose('learn-application', 'pool'); await click('learn-check');
   assert.match(await text('learn-applications-feedback'), /The gain came from ETH’s rise, not from the pool\. Holding the same tokens would be up \$2,500\.00, which is \$428\.93 more\.$/);
   await choose('learn-application', 'gap'); await click('learn-check');

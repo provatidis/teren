@@ -1,4 +1,4 @@
-import { feeTarget, recordedFeeContext, FEE_WINDOWS } from './fee-context-state.js';
+import { feeTarget, recordedFeeContext, recordedOutcome, FEE_WINDOWS, LEVEL } from './fee-context-state.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { REPLAY_CASES } from '../data/replay-cases.js';
 import { periodDuration } from './period-presentation.js';
@@ -48,9 +48,10 @@ export function createFeeContext(prefix) {
     node('p', 'These are new fee tokens earned during each period. Earlier owed tokens are excluded; fees have not been compounded or reduced by gas costs.'),
     node('p', 'Accounting was checked at capture. The browser checks the files; it does not re-read the chain. Open Inspect for the providers, checkpoints and verification evidence.'));
   method.hidden = true;
+  const ownGap = node('p');
   records.append(node('p', 'Ethereum · Uniswap v3 · WETH/USDC 0.3%', 'fee-context-provenance'),
     node('p', 'Separate observations with different ranges, dates and durations. These are not typical returns or forecasts for this setup.'),
-    node('p', 'Fee tokens valued at the final recorded price · USDC = $1.', 'fee-context-provenance'), status, content, retry, method);
+    node('p', 'Fee tokens valued at the final recorded price · USDC = $1.', 'fee-context-provenance'), ownGap, status, content, retry, method);
   let loading = false, loaded = false;
   async function showRecords() {
     if (loading || loaded) return;
@@ -75,6 +76,7 @@ export function createFeeContext(prefix) {
           node('p', date(r.start) + ' → ' + date(r.end) + ' UTC.'),
           node('p', 'Accounting checked at capture · ' + r.capturedAt.slice(0, 10) + '.'));
         card.append(node('strong', record.title, 'fee-context-record-title'), flow,
+          node('p', recordedOutcome(r), 'fee-record-outcome'),
           node('p', 'ETH range: ' + usd(r.range.lowerPrice) + '–' + usd(r.range.upperPrice) + '.'), evidence);
         const link = node('a', 'Inspect this recorded case →'); link.href = 'liquidity.html' + record.hash;
         card.append(link); return card;
@@ -93,7 +95,7 @@ export function createFeeContext(prefix) {
   const next = node('p', 'For a useful comparison, match the pool, range and period. Time in range alone does not establish fee income.');
   const matched = node('a', 'Compare two ranges over the same week →');
   matched.href = 'liquidity.html#fee-comparison';
-  const matchedNote = node('p', 'See recorded fees, time in range and the outcome versus holding for two positions. Each keeps its own starting token mix.');
+  const matchedNote = node('p', 'Over the same week, fees covered the gap for one position and fell short for the other. Both lost value in dollars.');
   const source = node('a', 'How Uniswap allocates fees →');
   source.href = 'https://developers.uniswap.org/docs/liquidity/overview';
   body.append(matched, matchedNote, records, next, source); element.append(summary, body);
@@ -103,16 +105,17 @@ export function createFeeContext(prefix) {
     const costAware = result.costs !== undefined;
     window.hidden = costAware;
     const r = feeTarget(current, Number(select.value));
-    headline.textContent = fmt(r.percent, r.percent > 0 && r.percent < .01 ? 4 : 2) + '% of starting capital needed';
+    const needed = fmt(r.percent, r.percent > 0 && r.percent < .01 ? 4 : 2) + '%';
+    headline.textContent = needed + ' of starting capital needed';
+    ownGap.textContent = 'Each recorded position had its own gap to cover. The ' + needed + ' above belongs to this example.';
     target.textContent = r.total === 0
       ? 'At these endpoint prices, the model needs no fees to match holding' + (costAware ? ' after your assumed costs.' : ' before costs.')
       : usd(r.total) + ' in total cash fees would match holding at your chosen final price' + (costAware ? ', including ' + usd(result.costs) + ' assumed costs.' : ', before gas and other costs.');
     daily.textContent = r.days === 0 ? 'Add a duration in the assumptions to see a daily fee target and average APR.' : r.total === 0 ? 'No fee hurdle under these assumptions.'
       : 'Over ' + r.days + (r.days === 1 ? ' day' : ' days') + ', that requires an average of ' + usd(r.daily) + ' per day. Required, not predicted.';
-    const gap = r.remaining < .01 ? 'Less than $0.01' : usd(r.remaining);
     assumption.textContent = 'Assumed fees: ' + usd(r.assumed) + '. '
-      + (r.remaining > 0 ? 'Gap still to cover: ' + gap + '.'
-        : r.total === 0 ? 'No fee hurdle at this endpoint.'
+      + (r.remaining > 0 ? 'Gap still to cover: ' + usd(r.remaining) + '.'
+        : r.total < LEVEL ? 'No fee hurdle at this endpoint.'
           : 'Covers the model’s fee target; earning it is still untested.');
   }
   select.addEventListener('change', () => update(current));

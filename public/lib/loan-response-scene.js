@@ -77,8 +77,7 @@ export function createLoanResponseScene(input, prediction) {
       { label: 'Repay all · ' + usd(start.reference.debt), value: start.reference.debt },
     ],
     scopeText: value => value === input.budget
-      ? 'Showing the question budget. Both choices start from the same loan.'
-      : 'Exploring another budget. The question and lab link still use ' + usd(input.budget) + '.',
+      ? 'Showing the question budget. Both choices start from the same loan.' : '',
     onChange(value) {
       const frame = loanResponseFrame(input, value);
       figure.show(frame);

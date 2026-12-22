@@ -34,6 +34,11 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
   assert.equal(flows[0][2].detail, '0.0049% of starting capital');
   assert.equal(flows[1][1].detail, '41.7% in range');
   assert.match(body, /not typical returns/);
+  // Each record says how it ended, and the hurdle above is said to be this example's own.
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#scenario-fee-context .fee-record-outcome'), line => line.textContent)"),
+    ['After fees, $2.27 ahead of holding, before costs.', 'After fees, $0.17 ahead of holding, before costs.', 'No fees, and level with holding. It held only ETH all week.']);
+  assert.match(body, /Each recorded position had its own gap to cover\. The 8\.58% above belongs to this example\./);
+  assert.match(body, /Over the same week, fees covered the gap for one position and fell short for the other\. Both lost value in dollars\./);
   assert.equal(await evaluate("document.querySelector('#scenario-fee-context .fee-context-method p').checkVisibility()"), false);
   await evaluate("document.querySelector('#scenario-fee-context .fee-context-record .fee-context-method > summary').click()");
   assert.equal(await evaluate("document.querySelector('#scenario-fee-context .fee-context-method p').checkVisibility()"), true);
@@ -54,18 +59,31 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
   assert.match(await text('cl-fee-daily'), /Over 1 day,/);
   await records('cl');
   await wait("document.querySelectorAll('#cl-fee-context .fee-context-record').length===3");
+  // The hurdle quoted with the records follows the setup.
+  await fill('cl-future', '2400');
+  const needed = /^[\d.]+%/.exec(await evaluate("document.querySelector('#cl-fee-context .fee-context-headline').textContent"))[0];
+  assert.ok((await text('cl-fee-context')).includes('The ' + needed + ' above belongs to this example.'), needed);
+  // Match holding in either fee mode: the panel and the verdict say the same.
+  await click('cl-reset');
+  await evaluate("(select => { select.value = 'apr'; select.dispatchEvent(new Event('change', { bubbles: true })); })(document.getElementById('cl-fee-mode'))");
+  for (const price of ['2100', '1800', '1500', '2400']) {
+    await fill('cl-future', price);
+    assert.equal(await text('cl-match-fees'), 'Match holding');
+    await click('cl-match-fees');
+    assert.match(await text('cl-verdict'), /differ by less than half a cent/, price);
+    assert.match(await text('cl-fee-assumption'), /Covers the model’s fee target/, price);
+  }
+  await click('cl-reset');
   assert.equal(await evaluate("Array.from(document.querySelectorAll('[id]')).map(x=>x.id).length===new Set(Array.from(document.querySelectorAll('[id]')).map(x=>x.id)).size"), true);
-  for (const id of ['fee-break-even', 'final-challenge']) {
-    await navigate(base + 'learn.html#lesson=' + id);
+  {
+    await navigate(base + 'learn.html#lesson=fee-break-even');
     await click('learn-reveal');
-    if (id === 'final-challenge') await evaluate("document.querySelector('#learn-worked-comparison > summary').click()");
     const before = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
     // Lesson 5's fee context sits in its panel; the verdict is what must not change.
-    const scopeId = id === 'final-challenge' ? 'comparison-scope' : 'learn-prediction-feedback';
-    const scope = await text(scopeId);
+    const verdict = await text('learn-prediction-feedback');
     await open('comparison'); await window('comparison', 1); await records('comparison');
     await wait("document.querySelectorAll('#comparison-fee-context .fee-context-record').length===3");
-    assert.equal(await text(scopeId), scope);
+    assert.equal(await text('learn-prediction-feedback'), verdict);
     assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"), before);
     assert.equal(await evaluate("new URL(document.querySelector('#comparison-fee-context .fee-context-record a').href).pathname"), new URL(base + 'liquidity.html').pathname);
     assert.match(await evaluate("document.querySelector('#comparison-fee-context .fee-context-record a').hash"), /^#historical-case$/);

@@ -53,7 +53,7 @@ export function lessonApplicationCopy(id, outcome, task) {
       feedbackByChoice: {
         pool: up ? 'The gain came from ETH’s rise, not from the pool. Holding the same tokens would be up ' + holding + ', which is ' + gap + ' more.'
           : 'Most of that loss came from ETH’s fall, not from the pool. Holding the same tokens would be down ' + holding + '. Being in the pool added ' + gap + ' to it.',
-        price: up ? 'ETH’s rise did most of it, and the pool changed the rest. Traders bought ETH from it on the way up, so your claim holds less ETH and is ' + gap + ' short of holding.'
+        price: up ? 'ETH’s rise alone would have made you ' + holding + '. Traders bought ETH from the pool as the price rose, leaving your claim ' + gap + ' short of holding.'
           : 'ETH’s fall did most of it, and the pool changed the rest. Traders sold ETH to it on the way down, so your claim holds more ETH and is ' + gap + ' short of holding.',
       },
       feedback: (up ? 'ETH’s rise did the lifting: holding the same tokens would be up ' + holding + '. Being in the pool sold some of that ETH on the way up'
@@ -70,7 +70,7 @@ export function lessonApplicationCopy(id, outcome, task) {
       choices: [['earned', 'The fees it earns. The gap stays ' + gap + '.'], ['rate', 'Nothing. The same 0.3% fee pays the same.'], ['gap', 'The gap. More trading leaves it further behind.']],
       hint: 'One number comes from the price move. The other comes from trades.',
       feedbackByChoice: {
-        rate: 'The 0.3% is taken from every dollar traded. Ten times the volume pays ten times the fees, and your share of them grows with it.',
+        rate: 'The 0.3% is taken from every dollar traded, so ten times the volume pays ten times the fees. Your share stays the same, so you earn ten times as much.',
         gap: 'The gap comes from where ETH’s price ended, and that is the same in both pools. Trading adds fees. It does not widen the gap.',
       },
       feedback: 'The price move sets the fees your claim needs: ' + gap + ' in both pools. Trading volume sets the fees it earns: ten times the volume pays your share ten times as much. That is why the fees in this figure are yours to choose. The price move cannot tell you what a pool will pay.'};

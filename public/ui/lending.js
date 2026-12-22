@@ -7,7 +7,7 @@ import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation, singleLi
 import { isLendingLessonExample, linkedSetupNote, loanHash, readLoanHash, lendingPrompt } from '../lib/lending-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { healthLabel, loanStatus, boundaryDistance, loanMoney as usd } from '../lib/lending-presentation.js';
-import { signedUSD, formatTokenQuantity } from '../lib/format.js';
+import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
@@ -199,8 +199,8 @@ export function initLending({ arrival } = {}) {
     $('loan-slider').value = input.future;
     $('loan-slider').setAttribute('aria-valuetext', usd(input.future) + ' per ETH');
     $('loan-time-slider').value = input.days;
-    $('loan-time-value').textContent = formatTokenQuantity(input.days, 4) + ' days';
-    $('loan-time-slider').setAttribute('aria-valuetext', formatTokenQuantity(input.days, 4) + ' days; ETH price stays at ' + usd(input.future));
+    $('loan-time-value').textContent = counted(formatTokenQuantity(input.days, 4), 'day');
+    $('loan-time-slider').setAttribute('aria-valuetext', counted(formatTokenQuantity(input.days, 4), 'day') + '; ETH price stays at ' + usd(input.future));
     for (const name of ['unchanged', 'repay', 'add']) {
       const response = responses[name];
       $('loan-response-' + name).textContent = healthLabel(response.healthFactor);

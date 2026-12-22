@@ -8,7 +8,6 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   const hidden = id => evaluate(`document.getElementById('${id}').hidden`);
   const taskPrice = () => evaluate("document.getElementById('liquidity-task-price').value");
   const handoff = () => evaluate("document.getElementById('learn-explore').href");
-  const observed = () => evaluate("document.getElementById('learn-worked-scene').textContent");
   const isolated = () => evaluate(`[
     localStorage.getItem('defi-sandbox-v1'),
     localStorage.getItem('degenerator-pool-snapshot-v1'),
@@ -48,7 +47,6 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   await click('learn-variation');
   for (let i = 0; i < 3 && !(await text('learn-variation-label')).includes('1 of 3'); i++) await click('learn-variation');
   assert.equal(await evaluate("document.getElementById('liquidity-task-price').checkVisibility()"), true, 'Start with the construction task.');
-  assert.equal(await evaluate("document.getElementById('comparison-profit').checkVisibility()"), false, 'The worked verdict does not answer the opening prediction.');
   // The challenge comes first, on the figure from lessons 4 and 5. Its question,
   // the panel and the one question after it wait below it.
   const visible = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).checkVisibility()`);
@@ -93,8 +91,6 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await evaluate("document.getElementById('challenge-outcome').contains(document.querySelector('#learn-scene .learn-pitfall'))"), true, 'The pitfall sits in the panel it warns about.');
   assert.equal(await order('#liquidity-task-fees', '#learn-prediction-feedback'), true);
   assert.equal(await order('#learn-prediction-feedback', '#challenge-outcome'), true);
-  assert.equal(await evaluate("document.getElementById('learn-worked-comparison').open"), false, 'The worked example stays an optional extra.');
-  assert.equal(await evaluate("document.querySelector('#learn-worked-comparison > summary').textContent"), 'See a worked example');
   // The lab link opens the reader's own example, with the price and fees on the sliders.
   assert.equal(await text('learn-explore'), 'Open your example in the full-range lab ↗');
   assert.match(await handoff(), /future=1300/);
@@ -112,7 +108,6 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   const original = await draft();
   const completedBefore = (await progress()).completed;
   const working = await isolated();
-  const originalObservation = await observed();
   assert.equal(await taskPrice(), '2000');
   assert.equal(await hidden('learn-application-task'), false);
   assert.deepEqual(await evaluate("(context => [context.textContent, context.parentElement.checkVisibility()])(document.getElementById('learn-application-context'))"), ['', false], 'The example on screen is the case: no line sets one up.');
@@ -154,7 +149,6 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
 
   await click('liquidity-task-example');
   assert.equal(await taskPrice(), '1500');
-  assert.equal(await observed(), originalObservation);
   assert.match(await handoff(), /future=1500/, 'The lab link follows the example on the sliders.');
   assert.equal(await hidden('learn-share'), true, 'An example that has not been checked is not shared.');
   assert.deepEqual((await draft()).inputs, original.inputs);
@@ -218,18 +212,10 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await text('liquidity-task-claim'), '$3,750.00');
   assert.equal(await text('liquidity-task-hold'), '$3,750.00');
   assert.match(await handoff(), /future=1000/);
-  const ownHandoff = await handoff();
   const ownShare = await evaluate("document.getElementById('learn-share-url').value");
   assert.equal(await hidden('learn-share'), false);
   assert.match(ownShare, /future=1000&fees=214\.466/, 'The share link carries the price and fees the reader set.');
   assert.deepEqual((await draft()).inputs, original.inputs);
-  const taskBeforeExploration = await draft();
-  const taskResult = await text('liquidity-task-finding');
-  await fill('comparison-price', '3000');
-  assert.equal(await text('liquidity-task-finding'), taskResult);
-  assert.deepEqual(await draft(), taskBeforeExploration, 'Observe exploration does not edit the assessed task.');
-  assert.equal(await handoff(), ownHandoff, 'Exploring the worked example does not move the link to the reader’s own example.');
-  assert.equal(await evaluate("document.getElementById('learn-share-url').value"), ownShare, 'Exploring the worked example does not move the share link either.');
   assert.deepEqual(await isolated(), working);
   // The two goals and the solved state follow the sliders at once, before any check.
   const goals = () => evaluate("Array.from(document.querySelectorAll('#liquidity-task-goals li'), item => item.dataset.met)");
@@ -275,7 +261,7 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
   assert.equal(await text('liquidity-task-feedback'), 'Both are below your start. Raise the fees until your claim meets holding.');
   await fill('liquidity-task-price', '3000'); await click('learn-check');
   assert.equal(await text('liquidity-task-feedback'), 'At this price holding is $1,250.00 above your start. Choose a lower ETH price.');
-  console.log('PASS: independent constructed challenge, default-task failure, explained example, explicit checks, live goals and solved state, preserved completion and isolated Observe/handoff');
+  console.log('PASS: independent constructed challenge, default-task failure, explained example, explicit checks, live goals and solved state, preserved completion and its own handoff');
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });

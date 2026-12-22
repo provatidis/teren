@@ -43,6 +43,9 @@ export async function checkExamples({ evaluate, click, fill, text, navigate, bas
   await navigate(base + 'liquidity.html#example=position-fees');
   await wait("document.getElementById('position-fees').open && document.getElementById('position-fee-walkthrough').open && document.getElementById('position-lab').getAttribute('aria-busy')==='false'");
   assert.equal(await evaluate("document.querySelectorAll('#example-cards a').length"), 6);
+  // One block is a snapshot, a period is a recorded case, and neither is a setup.
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#example-cards .example-action'), action => action.textContent)"),
+    [...Array(3).fill('Open recorded snapshot →'), ...Array(3).fill('Inspect this recorded case →')]);
   assert.equal(await evaluate("document.querySelector('[data-example-id=position-fees]').hash"), '#example=position-fees');
   assert.match(await text('position-fee-context'), /1382030.*26168941/);
   assert.equal(await text('position-collectable-value'), '$5.67');

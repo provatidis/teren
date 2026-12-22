@@ -282,9 +282,7 @@ test('lesson 7 is a challenge in the lesson’s names: its first step has one tr
   for (const said of [lesson.intro, lesson.explanation, lessonFinding('final-challenge', runLesson('final-challenge', lessonSetup('final-challenge'))), scene]) assert.doesNotMatch(said, /climbs back|back at its start|comes from the price|Fees closed the gap/i);
   assert.doesNotMatch(JSON.stringify(question), /collect/i);
   const copy = JSON.stringify([lesson.intro, lesson.prediction, lesson.predictions, lesson.explanation, question])
-    + await readFile(new URL('../public/lib/liquidity-application-scene.js', import.meta.url), 'utf8')
-    + await readFile(new URL('../public/lib/comparison-lesson-scene.js', import.meta.url), 'utf8')
-    + await readFile(new URL('../public/lib/comparison-bars.js', import.meta.url), 'utf8');
+    + await readFile(new URL('../public/lib/liquidity-application-scene.js', import.meta.url), 'utf8');
   assert.doesNotMatch(copy, /starting capital|starting budget|LP \+ fees|LP \+ assumed|pool position|principal shortfall|hypothetical/i);
   assert.match(copy, /Your claim/);
 });

@@ -1,6 +1,6 @@
 import { calculateScenario } from './cp50-v1.js';
 
-// A separate hypothetical task. It never changes the worked question or its lab link.
+// The reader's own example. It never changes the lesson's setup.
 export function challengeSetup(input, value) {
   const price = value?.price, fees = value?.fees;
   if (!Number.isFinite(price) || price < input.initialPrice / 2 || price > input.initialPrice * 2

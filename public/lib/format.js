@@ -21,3 +21,6 @@ export function formatTokenQuantity(value, digits, minimumDigits = 0) {
   if (value > 0 && value < threshold) return '<' + threshold.toLocaleString('en-US', { maximumFractionDigits: digits });
   return value.toLocaleString('en-US', { minimumFractionDigits: minimumDigits, maximumFractionDigits: digits });
 }
+
+// A printed count with its unit: 1 day, 3 days. It reads the text, so 0.99999 printed as 1 is one day too.
+export const counted = (shown, unit) => shown + ' ' + unit + (shown === '1' ? '' : 's');

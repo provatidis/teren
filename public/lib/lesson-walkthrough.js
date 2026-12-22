@@ -44,11 +44,7 @@ export function lessonWalkthrough(id, outcome) {
     ['Distinguish total from additional', 'The remaining hurdle is max(0, ' + usd(r.breakEvenFees) + ' − ' + usd(s.fees) + ') = ' + usd(Math.max(0, r.breakEvenFees - s.fees)) + ' additional fee income needed.'],
     ['Name the missing evidence', 'Nothing in these endpoint inputs measures the volume, active-liquidity share or time path needed to support an earnings estimate.'],
   ];
-  if (id === 'final-challenge') return [
-    ['Use the same starting tokens', usd(s.investment) + ' buys ' + fmt(r.held.eth, 6) + ' ETH + ' + fmt(r.held.usdc, 2) + ' USDC. Holding those amounts at the selected price is worth ' + usd(r.holdValue) + '.'],
-    ['Add fees to your claim', 'Your claim before fees (' + usd(r.lpBeforeFees) + ') + assumed cash fees (' + usd(s.fees) + ') = ' + usd(r.lpValue) + ' in total.'],
-    ['Compare the final values', 'Your claim including fees − holding the starting tokens = ' + signedUSD(r.difference) + '. ' + (Math.abs(r.difference) < 0.005 ? 'The two values match to within half a cent.' : r.difference > 0 ? 'Your claim finishes ahead under these assumptions.' : 'Holding finishes ahead under these assumptions.')],
-    ['Calculate the additional hurdle', 'max(0, ' + usd(r.holdValue) + ' − ' + usd(r.lpValue) + ') = ' + usd(Math.max(0, -r.difference)) + ' additional assumed fees. This is a target before costs, not a forecast.'],
-  ];
+  // The challenge is the reader's own example. A second one would answer another question.
+  if (id === 'final-challenge') return [];
   throw new Error('Choose a supported lesson walkthrough.');
 }

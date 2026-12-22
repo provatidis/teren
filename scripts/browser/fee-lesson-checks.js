@@ -86,7 +86,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   assert.deepEqual(await evaluate("(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))"),
     [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
   await choose('learn-application', 'rate'); await click('learn-check');
-  assert.match(await text('learn-applications-feedback'), /The 0\.3% is taken from every dollar traded\. Ten times the volume pays ten times the fees/);
+  assert.match(await text('learn-applications-feedback'), /The 0\.3% is taken from every dollar traded, so ten times the volume pays ten times the fees\. Your share stays the same, so you earn ten times as much\.$/);
   await choose('learn-application', 'earned'); await click('learn-check');
   assert.equal(await text('learn-feedback-title'), 'Lesson 5 done.');
   assert.match(await text('learn-applications-feedback'), /^That’s right\.[\s\S]*The price move sets the fees your claim needs: \$428\.93 in both pools\.[\s\S]*The price move cannot tell you what a pool will pay\.$/);

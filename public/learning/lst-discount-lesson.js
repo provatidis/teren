@@ -38,8 +38,8 @@ const percent = value => fmt(value, 0) + '%';
 const before = start.result.end, after = discount.result.end, second = market.result.end;
 const keptBefore = start.result.exit.cash, keptAfter = discount.result.exit.cash;
 const event = liquidations.withBonus.result.liquidation, plain = liquidations.zeroBonus.result.liquidation;
-const follows = ' follows buyers down, so a discount lowers its health factor. This ' + percent(discount.input.discount) + ' discount ';
-const crossed = 'from ' + fmt(before.healthFactor) + ' to ' + fmt(second.healthFactor) + ', and below 1 the loan can be liquidated.';
+const secondLender = 'The second lender uses the market price. The discount takes your health factor from ' + fmt(before.healthFactor) + ' to ' + fmt(second.healthFactor)
+  + '. Below 1, the loan can be liquidated.';
 
 export function lstDiscountCase(id = 'discount') {
   if (id !== 'discount') throw new RangeError('Choose the wstETH discount lesson.');
@@ -94,13 +94,13 @@ export const LST_DISCOUNT_LESSON = {
     ['offer', 'Lower what buyers offer for your wstETH.'],
     ['nothing', 'Nothing. The wstETH and the debt are the same.'],
   ],
-  applicationFeedback: 'The second lender’s count' + follows + 'is already enough: the health factor falls ' + crossed,
+  applicationFeedback: secondLender,
   applicationFeedbackByChoice: {
-    boundary: 'The second lender’s count' + follows + 'is already enough: the health factor falls ' + crossed + ' Buyers still offer the same ' +
+    boundary: secondLender + ' Buyers still offer the same ' +
       weth(second.collateralValue) + ' for the four wstETH.',
     offer: 'Buyers offer ' + weth(second.marketPrice) + ' per wstETH whichever lender holds it: ' + weth(second.collateralValue) +
-      ' for the four. What differs is the lender’s count. The second lender’s' + follows + 'takes it ' + crossed,
-    nothing: 'The wstETH and the debt are the same. The lender’s count is not. The second lender’s' + follows + 'takes it ' + crossed,
+      ' for the four. What differs is the lender’s price. ' + secondLender,
+    nothing: 'The wstETH and the debt are the same. The lender’s price is not. ' + secondLender,
   },
   hint: 'The health factor uses the lender’s price. What happens to the second lender’s price when buyers offer less?',
   accomplishment: 'You followed one discount through two prices. Which one a lender reads decides whether a discount can get your loan liquidated.',

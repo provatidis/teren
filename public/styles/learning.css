@@ -132,6 +132,8 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 #learn-concept{margin-left:auto}
 #learn-topics{display:none}
 @media(max-width:750px){#learn-topics{display:block}.learn-lesson-heading{flex-wrap:wrap}}
+/* A long lesson name takes a second line inside its label. A second row would push the figure off a phone's first screen. */
+@media(min-width:360px) and (max-width:750px){#learn-essential .learn-lesson-heading{flex-wrap:nowrap}#learn-essential .learn-lesson-heading>:not(#learn-concept){flex:none}#learn-concept{line-height:1.35}}
 
 /* Optional deeper reading never participates in assessment or progress. */
 .learn-deeper{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}

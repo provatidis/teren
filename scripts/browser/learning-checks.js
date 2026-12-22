@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import assert from 'node:assert/strict';
+import { LESSONS } from '../../public/learning/liquidity-essentials.js';
 
 export async function checkLearning({ evaluate, click, fill, text, navigate, reload, base, downloadFile }) {
   const sandbox = await evaluate("localStorage.getItem('defi-sandbox-v1')");
@@ -42,7 +43,11 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     assert.equal(await evaluate("document.getElementById('learn-math').open"),false);
     const beforeReading = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
     await evaluate("document.querySelector('#learn-deeper > summary').click()");
-    assert.equal(await evaluate("document.querySelectorAll('#learn-worked-steps li').length"),4);
+    // The challenge is the reader's own example, so it has no worked one.
+    assert.deepEqual(await evaluate("[document.querySelectorAll('#learn-worked-steps li').length, document.getElementById('learn-worked').checkVisibility()]"),id==='final-challenge'?[0,false]:[4,true]);
+    // The label above the heading is the name the reader tapped in the list.
+    assert.equal(await text('learn-concept'), LESSONS.find(item=>item.id===id).short);
+    assert.ok((await evaluate("document.querySelector('#learn-lesson-list [aria-current=step]').textContent")).includes(await text('learn-concept')));
     assert.equal(await evaluate("Array.from(document.querySelectorAll('.learn-metric, .learn-step-copy, #learn-worked-steps li, #learn-sources li')).every(el => { const text = el.textContent; return Array.from(el.children).slice(1).every(child => { const previous = child.previousElementSibling; const boundary = previous.textContent + child.textContent; return !text.includes(boundary); }); })"), true, 'Labels, values and explanation paragraphs must remain separate in copied and accessible text.');
     assert.equal(await evaluate("document.querySelectorAll('#learn-sources a').length"),2);
     assert.equal(await evaluate("Array.from(document.querySelectorAll('#learn-sources a')).every(a=>a.href.startsWith('https:')&&a.target==='_blank'&&a.rel.includes('noopener'))"),true);
@@ -121,27 +126,21 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("document.getElementById('learn-card-image').src"),cardSource);
   assert.equal(await evaluate("document.getElementById('learn-share').hidden"),false);
   assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"),beforeReadingCard,'Reading preserves the final task, checked answers and completion.');
-  await evaluate("Array.from(document.querySelectorAll('.comparison-modes button')).find(button=>button.textContent==='Fees').click()");
-  await fill('comparison-fees', '500');
   await choose('learn-prediction', 'higher-price');
   assert.equal(await evaluate("document.getElementById('learn-prediction-feedback').dataset.state"), 'different');
   assert.equal(await evaluate("document.getElementById('learn-results').hidden"), false);
   assert.equal(await evaluate("document.getElementById('learn-feedback').hidden"), false);
-  assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false, 'Exploration and a revised prediction preserve the completed question card.');
+  assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false, 'A revised prediction preserves the completed question card.');
   assert.equal(await evaluate("document.getElementById('learn-card-image').src"), cardSource);
   assert.equal(await evaluate("document.getElementById('learn-share').hidden"), false);
   assert.equal(await evaluate("document.querySelector('input[name=learn-application]:checked').value"), 'ahead');
   assert.equal(await evaluate("JSON.stringify(JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).drafts['final-challenge'].task)"), taskBefore);
   assert.equal(await evaluate("JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).drafts['final-challenge'].taskChecked"), true);
   assert.equal(await evaluate("document.getElementById('learn-share-url').value"), link);
-  assert.equal(await evaluate("document.getElementById('comparison-fees').value"), '500', 'A revised prediction keeps the explored fees.');
   assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false);
-  assert.match(await text('learn-worked-steps'),/100.00/);
-  assert.match(await text('learn-worked-steps'),/328.93/);
   await choose('learn-prediction', 'lower-price');
   assert.equal(await evaluate("document.getElementById('learn-prediction-feedback').dataset.state"), 'match');
   await evaluate("document.querySelector('.scene-prediction-show').click()");
-  assert.equal(await evaluate("document.getElementById('comparison-fees').value"), '100', 'Only the explicit outcome action restores the question setup.');
   assert.equal(await evaluate("document.getElementById('learn-card-preview').hidden"), false);
 
   await click('learn-variation');

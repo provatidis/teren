@@ -200,7 +200,7 @@ export function initLendingLearning() {
       // The lesson's own setup, whatever the reader has moved in the figure. It lands on the part of the lab that shows it.
       $('lend-explore').href = lessonLabPath(lesson.lab) + course.hash(example.input);
       $('lend-explore').textContent = 'Open the lesson setup in the lab ↗';
-      $('lend-explore-note').textContent = 'Opens the lesson’s starting balances and conditions in a separate tab. All rates and collateral rules are teaching assumptions.';
+      $('lend-explore-note').textContent = 'Opens the lesson’s starting balances and conditions in a separate tab.';
     }
     const next = course.lessons[index + 1];
     $('lend-next').href = next ? course.route + next.id : chapter === 'essentials' ? '#loop-lesson=build' : course.experiment;

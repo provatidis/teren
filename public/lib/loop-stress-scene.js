@@ -1,7 +1,7 @@
 import { sceneNode as node, createSceneExplorer } from './lesson-scene.js';
 import { loopStressFrame, LOOP_STRESS_TIME } from './loop-stress-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
-import { fmt, usd } from './format.js';
+import { counted, fmt, usd } from './format.js';
 
 const changeText = value => value === 0 ? 'No change' : (value < 0 ? 'Loss: ' : 'Gain: ') + usd(Math.abs(value));
 
@@ -94,15 +94,15 @@ export function createLoopStressScene(input, prediction) {
       { label: 'Boundary', value: initial.result.end.boundaryPrice },
     ],
     scopeText: value => value === input.future ? 'Showing the question: ETH at ' + usd(input.future) + ', with no interest.'
-      : 'Exploring another price. The question and lab link keep ETH at ' + usd(input.future) + ', with no interest.',
+      : 'No interest accrues in this example.',
     onChange: value => show('price', value),
   });
   const time = createSceneExplorer({
     id: 'stress-time', min: 0, max: LOOP_STRESS_TIME.days, step: 1, start: 0, target: 0,
-    labelText: 'Time · fixed price', format: days => days === 365 ? 'One year' : fmt(days, 0) + ' days',
-    valueText: days => fmt(days, 0) + ' days at the original ETH price',
+    labelText: 'Time · fixed price', format: days => days === 365 ? 'One year' : counted(fmt(days, 0), 'day'),
+    valueText: days => counted(fmt(days, 0), 'day') + ' at the original ETH price',
     shortcuts: [{ label: 'Start', value: 0 }, { label: 'One year', value: LOOP_STRESS_TIME.days }],
-    scopeText: () => 'A separate interest example. The question and lab link keep the original price-fall setup.',
+    scopeText: () => 'ETH stays at $' + fmt(input.start, 0) + ' as interest builds.',
     onChange: value => show('time', value),
   });
   let selected;

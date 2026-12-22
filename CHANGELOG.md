@@ -1,5 +1,30 @@
 # Release history
 
+## 1.72.40 · 2026-12-22
+
+A review of the wording on every page, with an outside read. Four passages were wrong. The rest were unclear, repeated or stale.
+
+**Wrong**
+
+- **Loss versus profit** said ETH’s rise “did most of” a gain it had made more than all of. It now says what the rise alone would have made, and what being in the pool took from it.
+- **The final challenge** explained its question with another case: ETH at $4,000, where holding wins, beside a question whose answer is that your claim finishes ahead. That worked example and its figure are gone. **Show an example** and your own example remain.
+- **Narrow and wide ranges** said the wider claim earns more at any price outside the narrow range. Beyond the wider range neither earns. It now names $2,200, which only the wider range covers.
+- **The range lab** could say “Matches holding” and “Gap still to cover” together after its fees were matched as an average APR. The difference was a rounding residue. Both labs now use the half cent their summaries use.
+
+**Clearer**
+
+- **Recorded positions say how they ended.** Under “What did recorded positions earn?” each now shows its result against holding: $2.27 ahead, $0.17 ahead, and level. Small fees can be enough and larger ones can fall short, because each position had its own gap to cover. The panel says so beside the hurdle of the example on screen, and says what the two positions of the recorded week show.
+- **A lesson has one name.** The seven essentials carry their list name above the heading, where “Providing liquidity” used to open a page labelled “Ownership”. “Exits, returns and costs” is now “When ETH leaves your range”, and “Explore unwinding” is “Getting out of a loop”.
+- New wording in the replies of lessons 1 and 5, Fee tiers and APR, When ETH leaves your range, and the wstETH lesson, and in the heading of the wstETH exit. Worked examples say they work through the first question.
+- The lending and loop lessons no longer explain which setup “the question and lab link” use, and say that rates are teaching assumptions where the rate first appears.
+
+**Small**
+
+- “1 days” and “1 rounds” are gone from the lessons, the labs and saved setups. Three replies about the health factor gained their “the”.
+- The three recorded periods in the example library say “Inspect this recorded case”, like the links elsewhere. The three snapshots keep their own label.
+- The range lab’s button says **Match holding**, as in the full-range lab.
+- The Morpho source for collateral that earns no lending yield had moved. It links to the page that says so.
+
 ## 1.72.39 · 2026-12-22
 
 - **Mistyped amounts stay invalid.** The labs used to strip repeated separators, turning `5..125` ETH into 5,125 ETH and `3,000,50` into 300,050. They now check the grouping before calculating or saving. The single loan and borrowing loop also disable price shortcuts when the starting price is invalid or the result would be outside the allowed range.

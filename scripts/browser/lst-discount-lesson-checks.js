@@ -117,7 +117,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
       // A wrong answer is explained beside it. The lesson is not done, and the optional event stays closed away.
       await choose('application', 'offer');
       await click('lend-check');
-      assert.match(await text('lend-application-choices-feedback'), /^Not quite — here’s why\.\s*Buyers offer 1\.125 WETH per wstETH whichever lender holds it: 4\.5 WETH for the four\..*from 1\.10 to 0\.99, and below 1 the loan can be liquidated\.$/);
+      assert.match(await text('lend-application-choices-feedback'), /^Not quite — here’s why\.\s*Buyers offer 1\.125 WETH per wstETH whichever lender holds it: 4\.5 WETH for the four\..*from 1\.10 to 0\.99\. Below 1, the loan can be liquidated\.$/);
       assert.equal(await visible('lend-feedback'), false);
       assert.equal(await visible('lst-lesson-followup'), false);
       assert.equal(await visible('lend-continue'), false);
@@ -126,7 +126,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
       await choose('application', 'boundary');
       assert.equal(await visible('lend-answer-evidence'), false, 'A changed answer clears the panel until it is checked');
       await click('lend-check');
-      assert.match(await text('lend-application-choices-feedback'), /^That’s right\.\s*The second lender’s count follows buyers down, so a discount lowers its health factor\. This 10% discount is already enough: the health factor falls from 1\.10 to 0\.99, and below 1 the loan can be liquidated\. Buyers still offer the same 4\.5 WETH for the four wstETH\.$/);
+      assert.match(await text('lend-application-choices-feedback'), /^That’s right\.\s*The second lender uses the market price\. The discount takes your health factor from 1\.10 to 0\.99\. Below 1, the loan can be liquidated\. Buyers still offer the same 4\.5 WETH for the four wstETH\.$/);
       assert.equal(await text('lend-feedback-title'), 'Lesson 1 done.');
       assert.equal(await text('lend-feedback-copy'), 'You followed one discount through two prices. Which one a lender reads decides whether a discount can get your loan liquidated.');
       assert.equal(await evaluate('document.activeElement.id'), 'lend-application-choices-feedback', 'The reader stays with the answer and its explanation');

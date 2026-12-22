@@ -14,7 +14,7 @@ const LESSON_NUMBERS = { 'swap-impact': 1, 'pool-share': 2, 'token-balances': 3,
 // whatever they predicted.
 export function lessonHandoff(id, outcome, task) {
   const s = outcome.setup, r = outcome.result;
-  // The challenge opens the reader's own example. Its result card keeps the worked one.
+  // The challenge opens the reader's own example.
   const own = id === 'final-challenge' && task ? { ...s, futurePrice: task.price, fees: task.fees } : s;
   const hash = id === 'range-boundaries'
     ? rangeHash({ ...r, initialPrice: tidy(r.initialPrice), futurePrice: tidy(r.futurePrice), lowerPrice: tidy(r.lowerPrice), upperPrice: tidy(r.upperPrice) })
