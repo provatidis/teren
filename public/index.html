@@ -37,61 +37,71 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="topbar home-topbar">
     <a class="brand" href="./" aria-label="Teren home"><img class="brand-logo" src="assets/teren-logo.svg" width="145" height="40" alt=""></a>
-    <nav class="home-nav" aria-label="About Teren"><a href="about.html">About</a><a href="methods.html">Methods</a></nav>
+    <nav class="home-nav" aria-label="On this site"><a class="home-tools-link" href="#home-tools">Labs<span class="home-nav-more"> and lessons</span> ↓</a><a href="methods.html">Methods</a><a href="about.html">About</a></nav>
   </header>
   <main id="main-content" tabindex="-1">
     <section class="home-intro" aria-labelledby="home-title">
+      <div class="home-intro-text">
       <p class="eyebrow">EXPLORE HOW DEFI WORKS</p>
       <h1 id="home-title">Look closely.</h1>
-      <p class="home-description">Bring a setup to test, or a mechanism to understand.<br>Explore liquidity, lending and yield trading.</p>
-      <nav class="home-topic-jumps" aria-label="Jump to a topic"><a href="#home-liquidity-title">Liquidity ↓</a><a href="#home-lending-title">Lending ↓</a><a href="#home-yield-title">Yield trading ↓</a></nav>
+      <p class="home-description">DeFi lessons and experiments. No wallet connection.</p>
       <div class="home-return-links">
       <a id="home-experiment" class="home-continue" hidden><span>Continue experimenting</span><strong id="home-experiment-title"></strong><span aria-hidden="true">→</span></a>
       <a id="home-continue" class="home-continue" hidden><span id="home-continue-label">Continue learning</span><strong id="home-continue-title"></strong><span aria-hidden="true">→</span></a>
       </div>
+      <div class="home-choose" role="group" aria-label="Choose an example">
+        <a href="learn.html#lesson=loss-vs-profit" data-example="liquidity"><small>Liquidity</small> <span>I’m up. Did I beat holding?</span></a>
+        <a href="lending.html#lesson=conditions" data-example="lending"><small>Lending</small> <span>My ETH covers the debt. Am I safe?</span></a>
+        <a href="yield-learn.html#lesson=buyers" data-example="yield"><small>Yield trading</small> <span>I earned interest. Did I profit?</span></a>
+      </div>
+      </div>
+      <section id="home-example" class="home-example" aria-labelledby="home-example-headline">
+        <div id="home-example-top" class="home-example-top">
+          <h2 id="home-example-headline">Up $414, yet $86 behind holding.</h2>
+          <p id="home-example-setup" class="home-example-setup"><span id="home-example-before">You put $500 of ETH and $500 of USDC in a pool. </span><span id="home-example-then">Then ETH rose from $2,000 to </span><strong id="home-example-moved">$4,000</strong>.</p>
+        </div>
+        <dl id="home-example-values" class="home-example-values"><div><dt id="home-example-label-0">Holding in your wallet</dt><dd id="home-example-value-0">$1,500.00</dd></div><div><dt id="home-example-label-1">In the pool, before fees</dt><dd id="home-example-value-1">$1,414.21</dd></div></dl>
+        <div class="home-example-price"><label id="home-example-slider-label" for="home-example-slider">Move the ETH price</label><output id="home-example-shown" for="home-example-slider">$4,000</output></div>
+        <div class="home-example-plot" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="home-example-area" d="M0.00 99.24 L1.00 96.09 L2.00 92.84 L3.00 89.91 L4.00 86.68 L5.00 83.75 L6.00 80.75 L7.00 77.68 L8.00 74.72 L9.00 71.72 L10.00 68.84 L11.00 66.07 L12.00 63.26 L13.00 60.44 L14.00 57.73 L15.00 55.02 L16.00 52.42 L17.00 49.83 L18.00 47.25 L19.00 44.80 L20.00 42.36 L21.00 40.05 L22.00 37.77 L23.00 35.52 L24.00 33.31 L25.00 31.23 L26.00 29.20 L27.00 27.22 L28.00 25.30 L29.00 23.51 L30.00 21.72 L31.00 20.05 L32.00 18.46 L33.00 16.94 L34.00 15.50 L35.00 14.10 L36.00 12.82 L37.00 11.62 L38.00 10.51 L39.00 9.59 L40.00 8.45 L41.00 7.65 L42.00 6.95 L43.00 6.19 L44.00 5.68 L45.00 5.15 L46.00 4.73 L47.00 4.41 L48.00 4.19 L49.00 4.04 L50.00 4.00 L51.00 4.05 L52.00 4.17 L53.00 4.40 L54.00 4.70 L55.00 5.16 L56.00 5.63 L57.00 6.25 L58.00 6.95 L59.00 7.72 L60.00 8.55 L61.00 9.44 L62.00 10.52 L63.00 11.66 L64.00 12.85 L65.00 14.09 L66.00 15.53 L67.00 16.85 L68.00 18.38 L69.00 20.11 L70.00 21.70 L71.00 23.49 L72.00 25.31 L73.00 27.14 L74.00 29.18 L75.00 31.23 L76.00 33.30 L77.00 35.55 L78.00 37.81 L79.00 40.07 L80.00 42.32 L81.00 44.75 L82.00 47.36 L83.00 49.76 L84.00 52.34 L85.00 55.07 L86.00 57.78 L87.00 60.46 L88.00 63.28 L89.00 66.07 L90.00 68.83 L91.00 71.71 L92.00 74.72 L93.00 77.68 L94.00 80.60 L95.00 83.62 L96.00 86.74 L97.00 89.81 L98.00 92.97 L99.00 96.06 L100.00 99.24 L100.00 4.00 L0.00 4.00Z"/><path id="home-example-line" d="M0.00 4.00 L100.00 4.00"/><path id="home-example-curve" d="M0.00 99.24 L1.00 96.09 L2.00 92.84 L3.00 89.91 L4.00 86.68 L5.00 83.75 L6.00 80.75 L7.00 77.68 L8.00 74.72 L9.00 71.72 L10.00 68.84 L11.00 66.07 L12.00 63.26 L13.00 60.44 L14.00 57.73 L15.00 55.02 L16.00 52.42 L17.00 49.83 L18.00 47.25 L19.00 44.80 L20.00 42.36 L21.00 40.05 L22.00 37.77 L23.00 35.52 L24.00 33.31 L25.00 31.23 L26.00 29.20 L27.00 27.22 L28.00 25.30 L29.00 23.51 L30.00 21.72 L31.00 20.05 L32.00 18.46 L33.00 16.94 L34.00 15.50 L35.00 14.10 L36.00 12.82 L37.00 11.62 L38.00 10.51 L39.00 9.59 L40.00 8.45 L41.00 7.65 L42.00 6.95 L43.00 6.19 L44.00 5.68 L45.00 5.15 L46.00 4.73 L47.00 4.41 L48.00 4.19 L49.00 4.04 L50.00 4.00 L51.00 4.05 L52.00 4.17 L53.00 4.40 L54.00 4.70 L55.00 5.16 L56.00 5.63 L57.00 6.25 L58.00 6.95 L59.00 7.72 L60.00 8.55 L61.00 9.44 L62.00 10.52 L63.00 11.66 L64.00 12.85 L65.00 14.09 L66.00 15.53 L67.00 16.85 L68.00 18.38 L69.00 20.11 L70.00 21.70 L71.00 23.49 L72.00 25.31 L73.00 27.14 L74.00 29.18 L75.00 31.23 L76.00 33.30 L77.00 35.55 L78.00 37.81 L79.00 40.07 L80.00 42.32 L81.00 44.75 L82.00 47.36 L83.00 49.76 L84.00 52.34 L85.00 55.07 L86.00 57.78 L87.00 60.46 L88.00 63.28 L89.00 66.07 L90.00 68.83 L91.00 71.71 L92.00 74.72 L93.00 77.68 L94.00 80.60 L95.00 83.62 L96.00 86.74 L97.00 89.81 L98.00 92.97 L99.00 96.06 L100.00 99.24"/></svg>
+          <span id="home-example-stem"></span><span id="home-example-mark"></span><span id="home-example-dot"></span><span id="home-example-level">Same as holding</span><span id="home-example-kind">Uniswap v2-style pool</span><strong id="home-example-chart">5.7% behind holding</strong>
+        </div>
+        <input id="home-example-slider" type="range" min="0" max="400" step="1" value="300" aria-valuetext="$4,000. Up $414, yet $86 behind holding." aria-describedby="home-example-setup home-example-why" disabled>
+        <div class="home-example-ends"><span id="home-example-low">$500</span><button id="home-example-jump" type="button" disabled><span>Try $2,000</span></button><span id="home-example-high">$8,000</span></div>
+        <p id="home-example-why" class="home-example-why">As ETH rose, traders bought it from the pool. Earning $86 in fees would close the gap.</p>
+        <p class="home-example-links"><a id="home-example-lab" href="liquidity.html#scenario=cp50-v2&amp;investment=1000&amp;start=2000&amp;future=4000&amp;fees=0&amp;feeMode=cash&amp;feeAPR=0&amp;days=30&amp;openCost=0&amp;collectCost=0&amp;closeCost=0">Open in the lab →</a><a id="home-example-lesson" href="learn.html#lesson=loss-vs-profit">See the lesson →</a></p>
+        <p id="home-example-status" class="sr-only" role="status"></p>
+      </section>
     </section>
-    <section class="home-topics" aria-label="Choose a topic">
-      <article class="home-topic" aria-labelledby="home-liquidity-title">
-        <div class="home-topic-heading"><p class="eyebrow">POOLS, PRICES &amp; FEES</p><h2 id="home-liquidity-title">Liquidity</h2></div>
-        <p class="home-question">How do price ranges and fees change the outcome?</p>
-        <div class="home-topic-actions"><a class="button secondary home-lab-link" href="liquidity.html#experiment">Open the liquidity lab <span aria-hidden="true">→</span></a><a class="button secondary home-learn-link" href="learn.html#lesson=swap-impact" aria-label="Learn liquidity step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a></div>
-        <p class="home-progress" data-topic="liquidity" data-label="Liquidity" hidden><progress max="13" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
-        <div class="home-visual" aria-label="A swap sends ETH into a pool and USDC back to the trader">
-          <span class="home-party">Trader</span>
-          <div class="home-transfer"><span class="home-eth">ETH <span aria-hidden="true">→</span></span><span class="home-usdc"><span aria-hidden="true">←</span> USDC</span></div>
-          <span class="home-party home-pool">Pool</span>
-        </div>
-        <p class="home-topic-copy">Swaps, price ranges, fees and comparisons with holding.</p>
-        <a class="home-detail-link" href="liquidity.html#inspect">Inspect liquidity records →</a>
-      </article>
-      <article class="home-topic" aria-labelledby="home-lending-title">
-        <div class="home-topic-heading"><p class="eyebrow">COLLATERAL, DEBT &amp; RISK</p><h2 id="home-lending-title">Lending</h2></div>
-        <p class="home-question">How do price and interest change a borrowing setup?</p>
-        <div class="home-topic-actions"><a class="button secondary home-lab-link" href="lending.html#experiment">Open the lending lab <span aria-hidden="true">→</span></a><a class="button secondary home-learn-link" href="lending.html#lesson=supply" aria-label="Learn lending step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a></div>
-        <p class="home-progress" data-topic="lending" data-label="Lending" hidden><progress max="8" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
-        <div class="home-visual home-loan-visual" aria-label="Borrowing gives you USDC in your wallet and creates an equal USDC debt">
-          <span class="home-party">Borrow</span>
-          <div class="home-loan-branches"><span>+ USDC in wallet</span><span>+ USDC debt</span></div>
-        </div>
-        <p class="home-topic-copy">Supply assets, borrow against collateral and explore borrowing loops.</p>
-        <a class="home-detail-link" href="lending.html#loops">ETH/USDC borrowing loops →</a>
-        <a class="home-detail-link" href="lending.html#lst-loops">wstETH/WETH loops →</a>
-      </article>
-      <article class="home-topic" aria-labelledby="home-yield-title">
-        <div class="home-topic-heading"><p class="eyebrow">PRINCIPAL &amp; INTEREST</p><h2 id="home-yield-title">Yield trading</h2></div>
-        <p class="home-question">When is future interest worth its price today?</p>
-        <div class="home-topic-actions"><a class="button secondary home-lab-link" href="yield.html">Open the yield lab <span aria-hidden="true">→</span></a><a class="button secondary home-learn-link" href="yield-learn.html#lesson=split" aria-label="Learn yield trading step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a></div>
-        <p class="home-progress" data-topic="yield" data-label="Yield trading" hidden><progress max="4" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
-        <div class="home-visual home-loan-visual">
-          <span class="home-party">One deposit</span>
-          <div class="home-loan-branches"><span>PT · principal</span><span>YT · future yield</span></div>
-        </div>
-        <p class="home-topic-copy">Buy the principal, buy the future interest, or keep the deposit. Compare the outcomes at maturity or if you sell early.</p>
-        <a class="home-detail-link" href="yield-inspect.html">Inspect a past sDAI market →</a>
-      </article>
+    <section id="home-tools" class="home-tools" aria-labelledby="home-tools-title" tabindex="-1">
+      <div class="home-tools-heading"><h2 id="home-tools-title">Labs and lessons</h2><a href="liquidity.html#saved-experiments">Your saved experiments →</a></div>
+      <div class="home-topics">
+        <article class="home-topic" aria-labelledby="home-liquidity-title">
+          <p class="eyebrow">UNISWAP-STYLE POOLS</p>
+          <h3 id="home-liquidity-title"><a class="home-tool home-lab-link" href="liquidity.html#experiment">Liquidity lab <span aria-hidden="true">→</span></a></h3>
+          <a class="home-tool home-learn-link" href="learn.html#lesson=swap-impact" aria-label="Learn liquidity step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a>
+          <p class="home-progress" data-topic="liquidity" data-label="Liquidity" hidden><progress max="13" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
+          <a class="home-tool" href="liquidity.html#range-lab">Try a Uniswap v3 price range <span aria-hidden="true">→</span></a>
+          <a class="home-tool" href="liquidity.html#position-lab">Look up a real Uniswap v3 position <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="home-topic" aria-labelledby="home-lending-title">
+          <p class="eyebrow">AAVE-STYLE LOANS</p>
+          <h3 id="home-lending-title"><a class="home-tool home-lab-link" href="lending.html#experiment">Lending lab <span aria-hidden="true">→</span></a></h3>
+          <a class="home-tool home-learn-link" href="lending.html#lesson=supply" aria-label="Learn lending step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a>
+          <p class="home-progress" data-topic="lending" data-label="Lending" hidden><progress max="8" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
+          <a class="home-tool" href="lending.html#loops">ETH/USDC borrowing loops <span aria-hidden="true">→</span></a>
+          <a class="home-tool" href="lending.html#lst-loops">wstETH/WETH loops <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="home-topic" aria-labelledby="home-yield-title">
+          <p class="eyebrow">PENDLE-STYLE PT &amp; YT</p>
+          <h3 id="home-yield-title"><a class="home-tool home-lab-link" href="yield.html">Yield trading lab <span aria-hidden="true">→</span></a></h3>
+          <a class="home-tool home-learn-link" href="yield-learn.html#lesson=split" aria-label="Learn yield trading step by step"><span class="home-learn-label">Learn step by step</span> <span aria-hidden="true">→</span></a>
+          <p class="home-progress" data-topic="yield" data-label="Yield trading" hidden><progress max="4" value="0"></progress><span class="home-progress-count"></span><span class="home-progress-next"></span></p>
+          <a class="home-tool" href="yield-inspect.html">Inspect a past sDAI market <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
     </section>
-    <p class="home-reassurance">Every tool and lesson is open from the beginning. <a href="liquidity.html#saved-experiments">Your saved experiments →</a></p>
-    <p class="home-methods">No wallet connection. Change the assumptions in an experiment, or inspect what happened in a recorded market. <a href="methods.html">How the results are made →</a></p>
+    <p class="home-methods">The examples use made-up prices and rates, with USDC at $1. They leave out gas, the loan leaves out interest, and the yield fee is 5%. <a href="methods.html">How the results are made&nbsp;→</a></p>
     <section id="app-startup" class="notice app-startup" data-state="loading" data-nosnippet aria-labelledby="app-startup-title">
       <h2 id="app-startup-title">Opening your saved shortcuts…</h2>
       <p id="app-startup-message" role="status">You can still open the labs and lessons. If your saved shortcuts don’t appear, reload the page.</p>

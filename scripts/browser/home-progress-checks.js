@@ -29,7 +29,7 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
       [false, 'Learn step by step', 'learn.html#lesson=swap-impact', 'Learn liquidity step by step'],
       [false, 'Learn step by step', 'lending.html#lesson=supply', 'Learn lending step by step'],
       [false, 'Learn step by step', 'yield-learn.html#lesson=split', 'Learn yield trading step by step'],
-    ], 'A first visit keeps the plain topic cards.');
+    ], 'A first visit keeps the plain rows.');
 
     // One finished lesson: every topic shows its count, and the finished bookmark points forward.
     await save({ 'degenerator-learning-liquidity-v1': record(['swap-impact']), 'teren-learning-location-v1': 'learn.html#lesson=swap-impact' });
@@ -71,13 +71,13 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true, 'Home progress fits at ' + width + 'px.');
       const rows = await evaluate(`Array.from(document.querySelectorAll('.home-progress'), row => {
         const box = row.getBoundingClientRect(), hint = row.querySelector('.home-progress-next').getBoundingClientRect();
-        return { height: box.height, inside: hint.right <= box.right + 1, visual: row.closest('.home-topic').querySelector('.home-visual').getBoundingClientRect().top };
+        return { height: box.height, inside: hint.right <= box.right + 1, lab: row.closest('.home-topic').querySelector('.home-lab-link').getBoundingClientRect().top, after: row.nextElementSibling.getBoundingClientRect().top };
       })`);
       assert.ok(rows.every(row => row.inside), 'A long next-lesson title is shortened inside its card.');
       assert.ok(rows.every(row => Math.abs(row.height - rows[0].height) < 1), 'Progress rows share one height, with or without a next lesson.');
       if (width >= 960) {
-        assert.ok(rows.every(row => Math.abs(row.visual - rows[0].visual) < 1), 'The three cards stay aligned.');
-        assert.ok(await evaluate("[...document.querySelectorAll('.home-topic-actions .button')].every(a=>a.getBoundingClientRect().bottom<innerHeight)"), 'Lab and lesson buttons stay on the first laptop screen.');
+        assert.ok(rows.every(row => Math.abs(row.lab - rows[0].lab) < 1 && Math.abs(row.after - rows[0].after) < 1), 'The three topics stay aligned.');
+        assert.ok(await evaluate("[...document.querySelectorAll('.home-lab-link, .home-learn-link')].every(a=>a.getBoundingClientRect().bottom<innerHeight)"), 'Labs and lessons stay on the first laptop screen.');
       }
     }
     console.log('PASS: Home progress per topic, next and resumed lessons, finished-topic review, read-only storage and 1366px/390px/320px layouts');

@@ -3,73 +3,194 @@
 .home-nav { display: flex; gap: 8px; }
 .home-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; color: var(--muted); font-size: 14px; }
 .home-nav a:hover { color: var(--accent); }
+.home-nav .home-tools-link { color: var(--accent); white-space: pre; }
 .home-page main { max-width: 1120px; padding-top: 32px; }
 .home-intro { margin-bottom: 24px; }
 .home-intro .eyebrow { font-size: 12px; }
 .home-intro h1 { font-size: clamp(44px, 6vw, 60px); letter-spacing: -2px; line-height: 1.15; margin-bottom: 14px; }
 .home-description { color: var(--muted); font-size: clamp(17px, 2vw, 21px); line-height: 1.55; margin: 0; }
-.home-topic-jumps { display: none; }
-.home-continue { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: fit-content; max-width: 100%; min-width: 0; padding: 12px 16px; margin-top: 24px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
-.home-continue>span:first-child { color: var(--muted); }
+/* A returning reader's shortcuts, above the questions. */
+.home-return-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.home-return-links:has(a:not([hidden])) { margin-bottom: 8px; }
+.home-continue { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: fit-content; max-width: 100%; min-width: 0; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+.home-continue > span:first-child { color: var(--muted); }
 .home-continue strong { font-weight: 500; color: var(--accent); }
-.home-topics { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.home-topic { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 24px; }
-.home-topic .eyebrow { font-size: 11px; margin-bottom: 10px; }
-.home-topic h2 { font-size: 26px; line-height: 1.25; letter-spacing: -.7px; }
-.home-question { font-size: 18px; line-height: 1.5; margin: 14px 0; min-height: 54px; }
-.home-topic-copy { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 18px 0 24px; }
-.home-visual { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px; background: var(--bg); border-radius: 10px; min-height: 92px; font-size: 14px; }
-.home-party { font-weight: 600; }
-.home-pool { padding: 16px 12px; border: 1px solid var(--border); border-radius: 12px; }
-.home-transfer { display: grid; gap: 8px; flex: 1; max-width: 150px; }
-.home-transfer>span { display: flex; justify-content: space-between; padding-inline: 8px; border-bottom: 2px solid; }
-.home-eth { color: var(--allocation-eth); }
-.home-usdc { color: var(--allocation-stripe); border-image: repeating-linear-gradient(90deg, var(--allocation-stripe) 0 5px, transparent 5px 8px) 1; }
-.home-loan-branches { display: grid; gap: 10px; border-left: 1px solid var(--border-strong); margin-left: 8px; }
-.home-loan-branches span { position: relative; padding-left: 18px; color: var(--accent); }
-.home-loan-branches span::before { content: ''; position: absolute; left: 0; top: 50%; width: 10px; border-top: 1px solid var(--border-strong); }
-.home-loan-branches span:last-child { color: var(--text); }
-.home-topic-actions { display: grid; gap: 10px; margin: 0 0 18px; }
-.home-topic-actions .button { display: flex; align-items: center; justify-content: space-between; min-height: 48px; width: 100%; padding: 10px 14px; font-size: 15px; text-align: left; }
-.home-topic-actions .button span[aria-hidden="true"] { font-size: 20px; }
-/* Shown on every topic once one lesson is done; a first visit keeps the plain cards. */
-.home-progress { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: -4px 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+/* Three questions choose the live example: a filled circle marks the one shown. Without
+   the script they are links to the lessons that answer them. */
+.home-choose { display: grid; gap: 8px; margin-top: 24px; }
+.home-choose :is(a, button) { position: relative; display: block; min-height: 58px; padding: 6px 40px 7px 16px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.4; text-align: left; }
+.home-choose :is(a, button):hover { border-color: var(--accent); }
+.home-choose small { display: block; margin-bottom: 1px; color: var(--accent); font-size: 12px; font-weight: 500; }
+.home-choose button::after { content: ""; position: absolute; top: 50%; right: 16px; width: 12px; height: 12px; margin-top: -6px; border: 1.5px solid var(--muted); border-radius: 50%; }
+.home-choose button[aria-pressed=true] { border-color: var(--accent); background: var(--highlight); }
+.home-choose button[aria-pressed=true]::after { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 3px, transparent 3.6px); }
+
+.home-example { min-width: 0; padding: 20px 24px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+/* Room for the longest headline and story. The script measures more where a font needs it. */
+.home-example-top { min-height: 79px; }
+.home-example h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.5px; text-wrap: balance; }
+.home-example-setup { margin: 5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+.home-example-setup strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.home-example-values { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.home-example-values dt { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.home-example-values dd { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -.5px; }
+/* The amounts carry a dash and a line only where the chart draws those two amounts. */
+.home-example-values.has-lines dt::before { content: ""; display: inline-block; width: 18px; margin: 0 8px 4px 0; border-top: 2px dashed var(--text); }
+.home-example-values.has-lines div + div dt::before { border-top: 3px solid var(--accent); }
+.home-example-price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; }
+.home-example-price output { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The chart is inset by half a thumb, so the dot stands over the slider's thumb. */
+.home-example-plot { position: relative; height: 76px; margin: 18px 14px 0; }
+.home-example-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.home-example-plot path { fill: none; vector-effect: non-scaling-stroke; }
+#home-example-area { fill: var(--highlight); }
+#home-example-area.is-loss { fill: var(--error); fill-opacity: .28; }
+#home-example-line { stroke: var(--text); stroke-width: 2; stroke-dasharray: 6 5; }
+#home-example-curve { stroke: var(--accent); stroke-width: 3; }
+#home-example-stem { position: absolute; bottom: -8px; width: 0; border-left: 1px solid var(--accent); opacity: .6; }
+#home-example-mark, #home-example-dot { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
+#home-example-mark { width: 10px; height: 10px; border: 2px solid var(--muted); background: var(--surface); }
+#home-example-dot { width: 16px; height: 16px; border: 3px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* Where the first example starts, until the script places them. */
+#home-example-stem, #home-example-dot { left: 75%; top: 31.23%; }
+#home-example-mark { left: 50%; top: 4%; }
+#home-example-level, #home-example-kind { position: absolute; top: -14px; color: var(--muted); font-size: 12px; line-height: 1.3; }
+#home-example-level { left: 0; }
+#home-example-kind { right: 0; }
+/* The two charts that rise to the right leave their free corner on the left. */
+#home-example-level:empty + #home-example-kind { right: auto; left: 0; }
+#home-example-chart { position: absolute; left: 50%; bottom: 2px; padding: 0 5px; background: var(--surface); white-space: nowrap; transform: translateX(-50%); font-size: 13px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; pointer-events: none; }
+#home-example-chart:empty { display: none; }
+
+.home-example input[type=range] { display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; touch-action: pan-y; }
+.home-example input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--border-strong); }
+.home-example input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border-strong); }
+.home-example input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
+.home-example input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
+.home-example-ends { position: relative; display: flex; align-items: center; justify-content: space-between; height: 40px; margin-top: -8px; color: var(--muted); font-size: 13px; }
+/* A 44px target around a smaller label, under the point it goes to. */
+.home-example-ends button { position: absolute; left: 50%; top: -2px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; transform: translateX(-50%); white-space: nowrap; }
+.home-example-ends button span { display: block; padding: 4px 11px; border-radius: 7px; background: var(--highlight); }
+.home-example-ends button:hover { color: var(--text); }
+.home-example-ends button:disabled { opacity: 1; }
+/* Dimmed only when the example cannot run, not during the moment before it does. */
+.home-example.is-still :is(input, button) { opacity: .5; }
+@media (scripting: none) { .home-example :is(input[type=range], button) { opacity: .5; } }
+.home-example-why { min-height: 3em; margin: 6px 0 0; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.home-example-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 6px 0 0; border-top: 1px solid var(--border); font-size: 15px; font-weight: 600; }
+.home-example-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-example-links a + a { color: var(--accent); }
+.home-example-links a:hover, .home-tools-heading a:hover { text-decoration: underline; }
+
+/* Every lab, lesson and record, one row each. */
+.home-tools { scroll-margin-top: 16px; }
+.home-tools:focus { outline: none; }
+.home-tools-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 16px; margin-bottom: 8px; }
+.home-tools-heading h2 { font-size: 23px; letter-spacing: -.6px; }
+.home-tools-heading a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 14px; }
+.home-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.home-topic { padding: 14px 20px 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.home-topic .eyebrow { margin: 0; font-size: 11px; letter-spacing: 1.4px; }
+.home-topic h3 { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.4px; scroll-margin-top: 40px; }
+.home-tool { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; }
+.home-topic h3 .home-tool { font-size: inherit; }
+.home-topic > .home-tool { border-top: 1px solid var(--border); }
+.home-topic > .home-learn-link { color: var(--accent); }
+.home-tool:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Shown on every topic once one lesson is done; a first visit keeps the plain rows. */
+.home-progress { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .home-progress progress { flex: 0 0 100%; display: block; width: 100%; height: 5px; margin-bottom: 8px; border: 0; border-radius: 4px; overflow: hidden; accent-color: var(--accent); }
 .home-progress progress::-webkit-progress-bar { background: var(--bg); }
 .home-progress progress::-webkit-progress-value { background: var(--accent); }
 .home-progress progress::-moz-progress-bar { background: var(--accent); }
 .home-progress-count { flex: none; }
 .home-progress-next { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--accent); }
-.home-return-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.home-return-links .home-continue { margin-top: 0; }
-.home-return-links:has(a:not([hidden])) { margin-bottom: 8px; }
-.home-reassurance a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.home-detail-link { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 14px; min-height: 48px; font-size: 14px; color: var(--muted); }
-.home-detail-link:hover,.home-methods a:hover { text-decoration: underline; }
-.home-reassurance { margin: 28px 0 8px; font-size: 15px; }
-.home-methods { max-width: 760px; margin: 0; color: var(--muted); font-size: 14px; }
+.home-methods { margin: 20px 0 0; color: var(--muted); font-size: 14px; }
 .home-methods a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 960px) {
-  .home-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Side by side, tight enough to keep each lab and its lessons on the first laptop screen. */
+@media (min-width: 900px) {
+  .home-page main { padding-top: 20px; }
+  .home-intro { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; margin-bottom: 8px; }
+  .home-intro h1, .home-intro .eyebrow { margin-bottom: 8px; }
+  .home-description { font-size: 16px; }
+  .home-choose { margin-top: 20px; }
+  .home-return-links { gap: 6px; margin-top: 14px; }
+  .home-continue { padding-block: 6px; font-size: 13px; }
+  .home-return-links:has(a:not([hidden])) { margin-bottom: 0; }
+  .home-return-links:has(a:not([hidden])) + .home-choose { gap: 6px; margin-top: 12px; }
+  .home-return-links:has(a:not([hidden])) + .home-choose :is(a, button) { min-height: 50px; padding-block: 3px 4px; }
+  /* The shortcuts share this column, so the headline keeps to one line in a wider font too. */
+  .home-intro-text:has(.home-return-links a:not([hidden])) h1 { font-size: 52px; }
+  .home-example { padding-block: 14px 2px; }
+  #home-example-before { display: block; }
+  .home-example-values, .home-example-price { margin-top: 6px; }
+  .home-example-plot { height: 66px; }
+  .home-example-why { margin-top: 2px; }
+  .home-tools-heading { margin-bottom: 2px; }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .home-example h2 { font-size: 21px; }
+  .home-example-top { min-height: 103px; }
+}
+@media (max-width: 1100px) {
+  .home-topic .eyebrow { font-size: 10px; letter-spacing: .4px; white-space: nowrap; }
+}
+@media (max-width: 899px) {
+  .home-choose { margin-bottom: 14px; }
+}
+@media (min-width: 621px) and (max-width: 899px) {
+  .home-choose { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-choose :is(a, button) { padding: 9px 26px 10px 14px; font-size: 15px; }
 }
 @media (max-width: 750px) {
-  .home-page main { padding: 28px 20px 16px; }
-  .home-intro { margin-bottom: 26px; }
-  .home-continue { grid-template-columns: minmax(0, 1fr) auto; }
-  .home-continue>span:first-child, .home-continue strong { grid-column: 1; }
-  .home-continue>span:last-child { grid-column: 2; grid-row: 1 / 3; }
-  .home-topic-jumps { display: flex; gap: 6px; margin-top: 20px; }
-  .home-topic-jumps a { display: inline-flex; align-items: center; justify-content: center; flex: 1 0 auto; min-height: 44px; padding: 8px 6px; border: 1px solid var(--border); border-radius: 8px; color: var(--accent); font-size: 14px; }
-  .home-topic h2 { scroll-margin-top: 20px; }
-  .home-topics { grid-template-columns: 1fr; gap: 20px; }
-  .home-topic { padding: 22px; }
-  .home-question { min-height: 0; }
-  .home-page .brand-logo { width: 120px; height: 33px; }
   .home-topbar { padding-block: 12px; }
+  .home-page .brand-logo { width: 120px; height: 33px; }
+  .home-nav { gap: 0; }
+  .home-nav a { padding-inline: 8px; font-size: 13px; }
+  .home-nav-more { display: none; }
+  .home-page main { padding: 18px 20px 16px; }
+  .home-intro { margin-bottom: 26px; }
+  .home-intro .eyebrow { display: none; }
+  .home-intro h1 { font-size: 40px; margin-bottom: 4px; }
+  .home-description { font-size: 14px; }
+  .home-return-links { gap: 6px; margin-top: 12px; }
+  .home-continue { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 13px; }
+  .home-choose { gap: 5px; margin-top: 12px; }
+  .home-choose button::after { right: 9px; width: 11px; height: 11px; }
+  .home-example { padding: 12px 16px 4px; }
+  .home-example h2 { font-size: 20px; }
+  .home-example-top { min-height: 97px; }
+  .home-example-setup { font-size: 14px; }
+  .home-example-values, .home-example-price { margin-top: 8px; }
+  .home-example-values dd { font-size: 22px; }
+  .home-example-plot { height: 62px; }
+  .home-example-links { justify-content: space-between; margin-top: 8px; font-size: 14px; }
+  .home-tools-heading h2 { font-size: 21px; }
+  .home-topics { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 620px) {
+  .home-choose :is(a, button) { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 6px; align-items: center; min-height: 46px; padding: 4px 22px 4px 11px; font-size: 13.5px; line-height: 1.3; letter-spacing: -.1px; }
+  .home-choose small { margin: 0; }
+  .home-topic .eyebrow { font-size: 11px; letter-spacing: 1.4px; }
+}
+@media (max-width: 389px) {
+  .home-example-top { min-height: 118px; }
+  .home-example-values.has-lines dt { letter-spacing: -.2px; }
+  .home-example-values.has-lines dt::before { width: 13px; margin-right: 5px; }
 }
 @media (max-width: 360px) {
-  .home-page main { padding-inline: 16px; }
-  .home-topic { padding: 20px; }
-  .home-nav a { padding-inline: 8px; }
   .home-page .brand-logo { width: 105px; height: 29px; }
+  .home-nav a { padding-inline: 5px; font-size: 12px; }
+  .home-page main { padding-inline: 12px; }
+  .home-choose :is(a, button) { grid-template-columns: 68px minmax(0, 1fr); padding: 4px 18px 4px 8px; font-size: 12.5px; letter-spacing: -.2px; }
+  .home-choose small { font-size: 11px; }
+  .home-example { padding-inline: 12px; }
+  .home-example h2 { font-size: 19px; }
+  .home-example-top { min-height: 116px; }
+  .home-example-why { min-height: 4.5em; }
+  .home-example-values dt { font-size: 12px; }
+  .home-example-values.has-lines dt::before { display: block; margin: 0 0 4px; }
 }

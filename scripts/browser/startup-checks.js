@@ -148,6 +148,14 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
     await waitForFailure();
     assert.equal(await evaluate("document.querySelector('.home-lab-link').checkVisibility()"), true);
     assert.equal(await evaluate("document.querySelector('.home-learn-link').checkVisibility()"), true);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose a')].map(link=>link.getAttribute('href'))"), ['learn.html#lesson=loss-vs-profit', 'lending.html#lesson=conditions', 'yield-learn.html#lesson=buyers'], 'Without its script each question is a link to its lesson.');
+    await clearFault();
+
+    // A failure in the live example alone leaves Home started, its links in place and its slider off.
+    await intercept('', '*/home-example*.js');
+    await waitForStartup();
+    await evaluate("new Promise((resolve,reject)=>{const deadline=Date.now()+10000;const check=()=>{if(document.getElementById('home-example').classList.contains('is-still'))resolve();else if(Date.now()>deadline)reject(new Error('The still example is not marked'));else setTimeout(check,20)};check()})");
+    assert.deepEqual(await evaluate("[document.getElementById('home-example-slider').disabled,document.querySelectorAll('.home-choose a').length,document.getElementById('home-example-headline').textContent]"), [true, 3, 'Up $414, yet $86 behind holding.']);
     await clearFault();
 
     for (const width of [1440, 390]) {

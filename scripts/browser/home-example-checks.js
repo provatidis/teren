@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { dragRangeToMax } from './touch-range.js';
+
+const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+const part = name => 'home-example-' + name;
+
+// Home's three questions, their one live example, and the plain links under them.
+export async function checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, base }) {
+  const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+  const ready = () => evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => {
+    if (!document.getElementById('home-example-slider').disabled) resolve(); else if (Date.now() > deadline) reject(new Error('The home example did not start')); else setTimeout(check, 20); }; check(); })`);
+  const open = async () => { await navigate(base); await ready(); await settle(evaluate); };
+  const choose = async name => { await evaluate(`document.querySelector('.home-choose [data-example="${name}"]').click()`); await settle(evaluate); };
+  const jump = async () => { await evaluate("document.getElementById('home-example-jump').click()"); await settle(evaluate); };
+  const say = async (...parts) => Promise.all(parts.map(name => text(part(name))));
+  const stored = () => evaluate("JSON.stringify([Object.entries(localStorage).sort(), Object.entries(sessionStorage).sort()])");
+  await navigate(base);
+  const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
+  try {
+    // A first visit: no shortcuts of the reader’s own above the questions.
+    await evaluate('localStorage.clear(); sessionStorage.clear()');
+    await size(390, 844); await open();
+    const before = await stored();
+    assert.deepEqual(await say('headline', 'setup', 'shown', 'jump'), ['Up $414, yet $86 behind holding.',
+      'You put $500 of ETH and $500 of USDC in a pool. Then ETH rose from $2,000 to $4,000.', '$4,000', 'Try $2,000']);
+    assert.ok(await evaluate("document.querySelector('.home-example-ends').getBoundingClientRect().bottom < innerHeight"), 'The questions, the result, the slider and its button share the first phone screen.');
+
+    // There and back: the button goes to the point where the surprise ends, then returns.
+    await jump(); assert.deepEqual(await say('headline', 'jump'), ['Same price. Same $1,000.', 'Back to $4,000']);
+    await jump(); assert.deepEqual(await say('headline', 'jump'), ['Up $414, yet $86 behind holding.', 'Try $2,000']);
+    await fill(part('slider'), '100'); assert.equal(await text(part('headline')), 'Down $293, and $43 behind holding.');
+    await jump(); assert.equal(await text(part('jump')), 'Back to $1,000', 'The way back is to the reader’s own price.');
+    await jump(); assert.equal(await text(part('shown')), '$1,000');
+
+    // Each topic keeps its own place, and says its choice and result to assistive technology.
+    await choose('lending');
+    assert.deepEqual(await say('headline', 'setup', 'label-1', 'value-1', 'status'), ['$200 above the debt, yet the loan can be liquidated.',
+      'You borrowed $1,000 against 1 ETH at $2,000. Then ETH fell to $1,200.', '80% of your $1,200', '$960', '$1,200. $200 above the debt, yet the loan can be liquidated.']);
+    await jump(); assert.equal(await text(part('headline')), 'Exactly on the liquidation line.');
+    await choose('yield'); await jump();
+    assert.deepEqual(await say('headline', 'shown', 'why'), ['You got your $100 back.', '10.53%', 'You broke even. The same $100 left in the deposit would have made $10.53.']);
+    await choose('liquidity'); assert.equal(await text(part('shown')), '$1,000');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose button')].map(b=>b.getAttribute('aria-pressed'))"), ['true', 'false', 'false']);
+    assert.equal(await evaluate("document.getElementById('home-example-slider').getAttribute('aria-valuetext')"), '$1,000. Down $293, and $43 behind holding.');
+
+    // The dot stands over the thumb and the button under its point; a finger drag moves only the example.
+    for (const name of ['liquidity', 'lending', 'yield']) {
+      await choose(name);
+      const off = await evaluate(`(() => { const s = document.getElementById('home-example-slider'), box = s.getBoundingClientRect();
+        const middle = id => { const r = document.getElementById('home-example-' + id).getBoundingClientRect(); return r.left + r.width / 2; };
+        return [Math.abs(middle('dot') - (box.left + 14 + (box.width - 28) * s.value / s.max)), Math.abs(middle('mark') - middle('jump'))]; })()`);
+      assert.ok(off.every(distance => distance < 1), name + ' ' + off);
+    }
+    await choose('liquidity'); await dragRangeToMax({ evaluate, call, fill }, part('slider'), { inset: 14 });
+    assert.equal(await text(part('headline')), 'Up $1,000, yet $500 behind holding.');
+    await evaluate("document.getElementById('home-example-slider').focus()"); for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+    await settle(evaluate);
+    assert.equal(await text(part('shown')), '$7,940');
+    assert.equal(await stored(), before, 'Trying the examples saves nothing and leaves every shortcut alone.');
+
+    // Nothing around the slider moves while it is dragged, whatever the sentences say.
+    for (const width of [320, 360, 375, 390, 430, 620, 700, 820, 900, 1024, 1180, 1280, 1366, 1440]) {
+      await size(width, 844); await open();
+      const seen = await evaluate(`[...document.querySelectorAll('.home-choose button')].map(button => { button.click();
+        const slider = document.getElementById('home-example-slider'), example = document.getElementById('home-example'), heights = new Set(), tops = new Set();
+        for (let n = 0; n <= Number(slider.max); n++) { slider.value = n; slider.dispatchEvent(new Event('input', { bubbles: true })); heights.add(example.offsetHeight); tops.add(slider.offsetTop); }
+        const box = id => document.getElementById('home-example-' + id).getBoundingClientRect();
+        return { name: button.dataset.example, heights: [...heights], tops: [...tops], clear: box('jump').left >= box('low').right && box('jump').right <= box('high').left,
+          inside: [...example.querySelectorAll('dd,dt')].every(e => e.scrollWidth <= e.clientWidth) }; })`);
+      for (const { name, heights, tops, clear, inside } of seen) assert.ok(heights.length === 1 && tops.length === 1 && clear && inside, width + 'px ' + name + ' ' + JSON.stringify({ heights, tops, clear, inside }));
+      assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Home fits at ' + width + 'px.');
+      assert.ok(await evaluate("[...document.querySelectorAll('.home-choose button, .home-example-ends button, .home-example-links a, .home-tool')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
+    }
+
+    // Turning the phone measures the room again.
+    await size(390, 844); await open(); await choose('lending'); await size(844, 390); await settle(evaluate);
+    assert.equal(await evaluate("(() => { const s = document.getElementById('home-example-slider'), tops = new Set(); for (let n = 0; n <= 140; n++) { s.value = n; s.dispatchEvent(new Event('input', { bubbles: true })); tops.add(s.offsetTop); } return tops.size; })()"), 1);
+    assert.equal(await text(part('shown')), '$2,000', 'A resize keeps the example and its place.');
+
+    // “Open in the lab” carries the reader’s own number to a lab that shows the same result.
+    await size(390, 844);
+    for (const [name, value, shows] of [
+      ['liquidity', 100, "document.getElementById('scenario-future').value === '1000' && document.getElementById('scenario-lp-value').textContent === '$707.11'"],
+      ['lending', 60, "document.getElementById('loan-future').value === '1200' && document.getElementById('loan-health').textContent === '0.96'"],
+      ['yield', 60, "document.getElementById('split-first').value === '6' && /57\\.00/.test(document.querySelector('main').textContent) && /43\\.00/.test(document.querySelector('main').textContent)"],
+    ]) {
+      await open(); await choose(name); await fill(part('slider'), String(value));
+      const loaded = nextEvent('Page.loadEventFired');
+      await evaluate("document.getElementById('home-example-lab').click()"); await loaded;
+      await evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { let ok = false; try { ok = ${shows}; } catch {} if (ok) resolve(); else if (Date.now() > deadline) reject(new Error('The ${name} lab does not show Home’s result')); else setTimeout(check, 40); }; check(); })`);
+    }
+    assert.equal(await stored(), before, 'Opening an example in its lab leaves the reader’s own setups alone.');
+
+    // The top link and both Uniswap rows land where they say.
+    await open(); await evaluate("document.querySelector('.home-tools-link').click()"); await settle(evaluate);
+    assert.ok(await evaluate("(r => r.top >= 0 && r.top < 120)(document.getElementById('home-tools-title').getBoundingClientRect())"));
+    for (const [row, heading] of [['liquidity.html#range-lab', 'range-lab'], ['liquidity.html#position-lab', 'position-lab']]) {
+      await open(); const loaded = nextEvent('Page.loadEventFired');
+      await evaluate(`document.querySelector('.home-tool[href="${row}"]').click()`); await loaded;
+      await evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { if (document.getElementById('${heading}')?.checkVisibility()) resolve(); else if (Date.now() > deadline) reject(new Error('${row}')); else setTimeout(check, 40); }; check(); })`);
+    }
+    // Both of a returning reader’s shortcuts: above the questions, with the labs and lessons still on the first laptop screen.
+    await evaluate("localStorage.setItem('teren-learning-location-v1','lending.html#lesson=borrow')");
+    await navigate(base + 'lending.html#experiment'); await fill('loan-future', '1700');
+    await size(1366, 768); await open();
+    assert.deepEqual(await evaluate("['home-experiment','home-continue'].map(id => document.getElementById(id).checkVisibility() && document.getElementById(id).getBoundingClientRect().bottom <= document.querySelector('.home-choose').getBoundingClientRect().top)"), [true, true]);
+    assert.ok(await evaluate("[...document.querySelectorAll('.home-lab-link, .home-learn-link')].every(a => a.getBoundingClientRect().bottom < innerHeight)"), 'Two shortcuts leave every lab and its lessons on the first laptop screen.');
+    console.log('PASS: Home’s three live examples, their jump buttons, steady layout from 320px to 1440px, lab handoffs and untouched saved work');
+  } finally {
+    await size(1440, 1100);
+    await evaluate(`localStorage.clear(); sessionStorage.clear();
+      for (const [key, value] of ${JSON.stringify(saved)}[0]) localStorage.setItem(key, value);
+      for (const [key, value] of ${JSON.stringify(saved)}[1]) sessionStorage.setItem(key, value);`);
+  }
+}
