@@ -1,4 +1,5 @@
 import { readNumber } from '../lib/number-field.js';
+import { followSetup } from '../lib/setup-address.js';
 import { calculateWidthComparison, centeredBounds, DEFAULT_WIDTHS, WIDTH_LIMITS, WIDTH_MODEL, widthPriceDomain } from '../models/range-width.js';
 import { isWidthHash } from '../lib/width-links.js';
 import { widthFlowHash, widthFlowFromHash } from '../lib/width-flow-links.js';
@@ -23,7 +24,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
   const fields = { investment: 'width-capital', initialPrice: 'width-start', futurePrice: 'width-price', widthA: 'width-a', widthB: 'width-b' };
   const saved = readWidthDraft();
   const references = new Map();
-  let current = null, domain = null;
+  let current = null, domain = null, example = false;
   function fill(input) {
     for (const [key, id] of Object.entries(fields)) $(id).value = input[key];
   }
@@ -179,17 +180,23 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       $('width-share').disabled = !feeFlow.isValid();
       $('width-fee-invalid').textContent = feeFlow.isValid() ? '' : 'Check the Follow the fees inputs before saving or sharing this comparison.';
       if (!feeFlow.isValid()) $('width-save-status').textContent = '';
+      else if (example) $('width-save-status').textContent = 'Lesson setup. Copy a link to keep your changes.';
       if (persist && feeFlow.isValid()) {
         const flow = feeFlow.getState();
-        const savedOK = saveWidthDraft(current, undefined, flow);
-        saved.inputs = input; saved.status = savedOK ? 'saved' : 'unavailable';
-        $('width-save-status').textContent = savedOK ? 'Comparison kept in this browser. Share the link to reopen it elsewhere.' : 'This browser could not save the comparison. Use the share link to keep it.';
         $('width-notice').textContent = '';
         if (isWidthHash(location.hash)) {
           const hash = widthFlowHash(current, flow);
-          history.replaceState(null, '', location.pathname + location.search + hash);
-          saveExperimentLocation(flow ? FEE_FLOW_MODEL : WIDTH_MODEL, hash);
+          // Switching between Compare widths and Follow the fees gives the
+          // same example a fresh history entry. Keep it separate on reload too.
+          if (example && history.state?.terenLessonLab !== 'fees') history.replaceState({ ...history.state, terenLessonLab: 'fees' }, '');
+          followSetup(hash);
+          if (!example) saveExperimentLocation(flow ? FEE_FLOW_MODEL : WIDTH_MODEL, hash);
         }
+        // The lesson's comparison follows its link without replacing the reader's batches.
+        if (example) return;
+        const savedOK = saveWidthDraft(current, undefined, flow);
+        saved.inputs = input; saved.status = savedOK ? 'saved' : 'unavailable';
+        $('width-save-status').textContent = savedOK ? 'Comparison kept in this browser. Share the link to reopen it elsewhere.' : 'This browser could not save the comparison. Use the share link to keep it.';
       }
     } catch (error) {
       current = null; $('width-inputs').open = true; feeFlow.update(null);
@@ -226,8 +233,11 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
     if (!isWidthHash(location.hash)) return;
     try {
       const parsed = widthFlowFromHash(location.hash), shared = parsed.inputs;
-      if (shared) feeFlow.restore(parsed.flow);
-      else if (['#follow-fees', '#fee-mechanics'].includes(location.hash)) feeFlow.restore({ ...(feeFlow.getState() || DEFAULT_FEE_FLOW), enabled: true });
+      if (shared) {
+        example = history.state?.terenLessonLab === 'fees';
+        feeFlow.restore(parsed.flow);
+        $('width-save-status').textContent = '';
+      } else if (['#follow-fees', '#fee-mechanics'].includes(location.hash)) feeFlow.restore({ ...(feeFlow.getState() || DEFAULT_FEE_FLOW), enabled: true });
       fill(shared || current || saved.inputs || DEFAULT_WIDTHS); render();
       $('width-notice').textContent = shared ? 'Shared hypothetical comparison loaded.'
         : saved.status === 'invalid' ? 'The previous local comparison could not be read. Showing the default setup; editing it will replace that local copy.'

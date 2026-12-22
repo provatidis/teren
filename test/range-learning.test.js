@@ -161,6 +161,7 @@ test('moving a range sells at the move and again on the way up, with the cost co
   assert.deepEqual(evidence.scene.rows.map(row => usd(stateAt(row.input, 2000).lpBeforeFees)), ['$5,000.00', '$3,667.48']);
   assert.equal(rangePositionState(evidence.scene.rows[1].input, 1400).amounts, '1.2176 ETH + 1,879.67 USDC');
   assert.equal(evidence.explore.length, 1); assert.equal(evidence.explore[0].text, 'Try the moved range in the lab ↗');
+  assert.equal(new URL(evidence.explore[0].href, 'https://teren.sh/').search, '?from=range-management');
   const opened = rangeFromHash(evidence.explore[0].href.slice(evidence.explore[0].href.indexOf('#')));
   assert.deepEqual([opened.investment, opened.initialPrice, opened.futurePrice, opened.lowerPrice, opened.upperPrice, opened.fees], [moved.investment, 1400, 1400, 1260, 1540, 0]);
   assert.match(evidence.exploreNote, /not with the claim left alone/);
@@ -172,7 +173,7 @@ test('lesson 1’s answer shows both gaps and opens both claims in the lab at th
   assert.deepEqual(evidence.explore.map(link => link.text), ['Open the narrow claim at $2,090 in the lab ↗', 'Open the wider claim at $2,090 in the lab ↗']);
   for (const [index, key] of ['narrow', 'wide'].entries()) {
     const href = evidence.explore[index].href, opened = rangeFromHash(href.slice(href.indexOf('#')));
-    assert.match(href, /^liquidity\.html#/);
+    assert.equal(new URL(href, 'https://teren.sh/').search, '?from=range-width');
     assert.deepEqual([opened.futurePrice, opened.lowerPrice, opened.upperPrice, opened.fees, opened.fullRangeFees],
       [2090, width.start[key].lowerPrice, width.start[key].upperPrice, 0, 0]);
   }

@@ -1,6 +1,6 @@
 import { readNumber } from '../lib/number-field.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
-import { isLendingLessonExample, lendingPrompt } from '../lib/lending-links.js';
+import { isLendingLessonExample, linkedSetupNote, lendingPrompt } from '../lib/lending-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
@@ -183,7 +183,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       return item;
     }));
   }
-  function render(save = false, { opened = false } = {}) {
+  function render(save = false) {
     revision++;
     $('loop-save-status').textContent = '';
     $('loop-share-url').hidden = true;
@@ -222,7 +222,9 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-round-up').disabled = !roundsValid || input.rounds === 5;
     for (const button of document.querySelectorAll('[data-loop-rounds]')) button.setAttribute('aria-pressed', String(roundsValid && Number(button.dataset.loopRounds) === input.rounds));
     for (const button of document.querySelectorAll('[data-loop-price]')) {
-      button.setAttribute('aria-pressed', String(!errors.start && !errors.future && input.future === input.start * Number(button.dataset.loopPrice)));
+      const price = input.start * Number(button.dataset.loopPrice);
+      button.disabled = !!errors.start || price < LOOP_LIMITS.future[0] || price > LOOP_LIMITS.future[1];
+      button.setAttribute('aria-pressed', String(!button.disabled && input.future === price));
     }
     $('loop-quick-result').dataset.state = firstInvalid ? 'invalid' : 'above';
     $('loop-show-result').textContent = firstInvalid ? 'Check inputs ↑' : invalidReference ? 'Check comparison ↑' : 'Full result ↓';
@@ -283,7 +285,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     if (!save || invalidReference || !event.valid) return;
     const hash = loopHash(input, comparisonRounds, comparisonBorrowPercent, event.assumptions);
     const lessonExample = isLendingLessonExample();
-    if (!opened && (lessonExample || readLoopHash(location.hash).status !== 'none')) followSetup(hash);
+    if (lessonExample || readLoopHash(location.hash).status !== 'none') followSetup(hash);
     if (lessonExample) return;
     const resumable = saveExperimentLocation(LOOP_MODEL, hash);
     $('loop-storage').textContent = saveLoopDraft(input, undefined, comparisonRounds, comparisonBorrowPercent, event.assumptions)
@@ -309,12 +311,13 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       liquidation.write(shared.liquidation);
       comparisonRounds = shared.comparisonRounds; comparisonBorrowPercent = shared.comparisonBorrowPercent ?? null;
       $('loop-reference-borrow').value = comparisonBorrowPercent ?? shared.input.borrowPercent;
-      write(shared.input); render(!isLendingLessonExample(), { opened: true });
+      write(shared.input); render();
+      $('loop-storage').textContent = linkedSetupNote();
     }
   }
   $('loop-reference-borrow').value = comparisonBorrowPercent ?? stored.input.borrowPercent;
   write(stored.input); render();
-  $('loop-storage').textContent = isLendingLessonExample() ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
+  $('loop-storage').textContent = isLendingLessonExample() ? linkedSetupNote()
     : stored.status === 'unavailable'
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
     : 'Working loop kept in this browser, separately from your single loan. Copy a link to keep or share it.';

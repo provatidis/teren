@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.39 · 2026-12-22
+
+- **Mistyped amounts stay invalid.** The labs used to strip repeated separators, turning `5..125` ETH into 5,125 ETH and `3,000,50` into 300,050. They now check the grouping before calculating or saving. The single loan and borrowing loop also disable price shortcuts when the starting price is invalid or the result would be outside the allowed range.
+- **Opening a lending link leaves your working setup alone.** A loan, borrowing loop or wstETH loop from a shared link becomes your working setup when you edit its inputs. Looking through the stages of another wstETH example leaves your own assumptions intact.
+- **Liquidity lesson examples stay separate.** Editing a lesson’s full-range position, price range or fee comparison leaves your own setup, batches and Home shortcut intact, even after reloading the example.
+- **A long slider drag keeps its final price.** Browsers could ignore repeated address changes and reload an earlier value. The labs now update the result throughout the drag and finish updating the setup link on release.
+
 ## 1.72.38 · 2026-12-22
 
 The final challenge of the liquidity essentials, from the same review.

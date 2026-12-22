@@ -1,11 +1,28 @@
-// An address that names a setup follows the reader's edits. Otherwise a reload or Back
-// reads the old setup out of it and puts it over the one they made. Browsers may refuse a
-// page that rewrites its address too often, as a long drag can: then the last setup is
-// written a moment later.
-let retry = 0;
+// Only the address waits during a long drag. The results and local draft still
+// follow every movement. Flush on release so an immediate reload sees the edit.
+const releases = ['pointerup', 'pointercancel', 'change'];
+let pending, timer;
+
+function replace(from, hash, delay = 1000) {
+  if (location.hash !== from || from === hash) return;
+  // Some browsers throw at their history limit. Chrome silently ignores the write.
+  try { history.replaceState(history.state, '', hash); } catch { /* Check the address below. */ }
+  if (location.hash === from && delay <= 16000) timer = setTimeout(() => replace(from, hash, delay * 2), delay);
+}
+
+function flush() {
+  clearTimeout(timer);
+  for (const type of releases) removeEventListener(type, flush, true);
+  const { from, hash } = pending;
+  pending = null;
+  replace(from, hash);
+}
+
 export function followSetup(hash) {
-  clearTimeout(retry);
-  const from = location.hash;
-  try { history.replaceState(history.state, '', hash); }
-  catch { retry = setTimeout(() => { if (location.hash === from) followSetup(hash); }, 1000); }
+  clearTimeout(timer);
+  // initMotion marks a pointer drag, never a keyboard step or typed amount.
+  if (!globalThis.document?.documentElement.dataset.scrubbing) return replace(location.hash, hash);
+  if (!pending) for (const type of releases) addEventListener(type, flush, true);
+  pending = { from: location.hash, hash };
+  timer = setTimeout(flush, 150); // A pause, or a release outside the window.
 }

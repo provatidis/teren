@@ -6,6 +6,12 @@ export function isLendingLessonExample() {
   return new URLSearchParams(location.search).get('from') === 'lesson';
 }
 
+export function linkedSetupNote() {
+  return isLendingLessonExample()
+    ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
+    : 'Setup opened from a link. Editing it updates your working setup.';
+}
+
 // A lesson link can name the part of a lab its subject is on ("show"), and the
 // lesson whose question belongs there ("ask"). Both are read once and leave the
 // address. "from=lesson" stays for as long as the reader is in that example:

@@ -342,13 +342,12 @@ export function initRangeLab({ navigation, arrival }) {
     }
   }
   fillInputs(DEFAULT_RANGE);
-  // Arriving from lesson 6: its prompt sits beside the price slider, and the page lands there.
-  const opened = loadShared(), example = Boolean(opened) && arrival?.lab === 'range';
-  if (example && current) {
-    showLessonPrompt($('cl-lesson-prompt'), labPrompt(arrival.lesson, current), document.querySelector('#range-lab .cl-explorer-heading'));
-  }
+  // Only some range examples carry a question beside the price slider.
+  const opened = loadShared();
+  const prompt = opened && current && arrival?.lab === 'range' ? labPrompt(arrival.lesson, current) : null;
+  if (prompt) showLessonPrompt($('cl-lesson-prompt'), prompt, document.querySelector('#range-lab .cl-explorer-heading'));
   const keeping = keepSetup({ model: MODEL, hash: () => current ? rangeHash(current) : '', draft: getExperimentDraft,
-    status: $('cl-storage'), example });
+    status: $('cl-storage') });
   const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'range') keeping.opened(); };
   window.addEventListener('hashchange', () => { leaveLesson(); restoreLocation(); });
 
@@ -382,5 +381,5 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
   for (const event of ['input', 'change', 'click']) $('range-lab').addEventListener(event, () => keeping.changed());
-  return { setStartingPrice: setRangeStartingPrice, setScenario, getExperimentDraft, restoreExperimentDraft, setExperiment, restoreLocation };
+  return { setStartingPrice: setRangeStartingPrice, setScenario, getExperimentDraft, isLessonExample: keeping.isLessonExample, restoreExperimentDraft, setExperiment, restoreLocation };
 }

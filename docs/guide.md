@@ -34,9 +34,11 @@ The optional V2-style reference in the range lab keeps its own cash fees and use
 
 Home introduces Liquidity, Lending and Yield trading. Each topic offers a direct experiment and **Learn step by step**. **Continue experimenting** restores the last valid assumptions edited or saved in this browser, independently of lesson progress. Its local bookmark contains inputs, not recorded provenance; use named saves to retain a source snapshot. **Your saved experiments** opens the shared library. Phones have a shortcut to each topic above the cards. The Teren logo returns Home, and **Continue learning** reopens the most recently visited lesson in this browser after it has been opened in this release. It is a navigation bookmark, not a completion mark.
 
-The full-range and range labs each keep the last valid setup you made in this browser, so a new tab or a later visit opens with it, on the lab you changed last. Opening a shared link or a lesson’s example shows it without replacing yours; changing a shared link’s setup makes it yours. Every lab keeps the address in step with your edits when the address names a setup, so a reload or Back returns to what you had.
+The full-range and range labs each keep your last valid setup in this browser. Opening a shared setup leaves your own inputs alone until you edit the shared one. You can also try changes in a lesson’s example without replacing your own setup, even after you reload that example. Copy its setup link to keep a variation. The swap sandbox uses the same virtual wallet across lessons and tabs.
 
-Type amounts either way: 3,000 and 3000 are three thousand, 0.5 and 0,5 are one half. A comma with three digits after it groups thousands, as the pages print them. When you leave a field it shows the number the lab is using.
+When the address contains a setup, it follows your valid edits. After dragging a slider, release it before copying the address or reloading.
+
+The labs read `3,000` as three thousand, as printed on the page. Both `0.5` and `0,5` mean one half. For three decimal places, use a point. For example, `5.125` is a little over five ETH, while `5,125` is five thousand one hundred and twenty-five ETH. On a comma-only keypad, type `5,1250` for the fractional amount. When you leave the field it shows the number the lab understood.
 
 The liquidity lab now lives at `liquidity.html`. Existing links such as `/#scenario=...`, `/#inspect` and `/#historical-case` still open the corresponding liquidity view and preserve their fragment. Home links and lesson links remain directly shareable.
 

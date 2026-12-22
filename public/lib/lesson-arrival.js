@@ -1,17 +1,20 @@
 // A lesson's lab link says which lesson the reader came from. The marker sits in
 // the address's query, outside the lab's own strict link, and holds a lesson
-// number only. The words a lab shows always come from this file, never from
+// number or name. The words a lab shows always come from this file, never from
 // the address. The lab removes the marker once it has read it, so reloading,
 // copying, saving or sharing never brings the prompt back.
 import { fmt, usd } from './format.js';
 import { LEARNING_ROUTES } from './entry-links.js';
 
 const PARAM = 'from';
-// The lab that shows each lesson's prompt. A lesson missing here carries no marker.
+// The lab each lesson opens.
 const LABS = { 1: 'sandbox', 2: 'sandbox', 3: 'full', 4: 'full', 5: 'full', 6: 'range', 7: 'full' };
 
-// Lessons after the essentials are named in the marker, and each opens one lab.
+// An example without a prompt still needs to leave the reader's own setup alone.
 const NAMED = {
+  'range-width': { lab: 'range' },
+  'range-management': { lab: 'range' },
+  'claim-tokens': { lab: 'range' },
   'period-vs-holding': { lab: 'range', route: 'learn.html#applied=period-vs-holding' },
   'fee-tiers': { lab: 'fees', route: 'learn.html#manage=fee-tiers' },
 };

@@ -4,7 +4,7 @@ import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { LOAN_MODEL, LOAN_DEFAULTS, LOAN_LIMITS, calculateLoan, validateLoan, upgradeLoan } from '../models/collateral-loan-v2.js';
 import { readLoanDraft, saveLoanDraft, readLiquidationDraft, saveLiquidationDraft } from '../data/lending-state.js';
 import { LIQUIDATION_DEFAULTS, LIQUIDATION_LIMITS, validateLiquidation, singleLiquidation, interestReference, healthPriceCurve } from '../models/loan-explanations.js';
-import { isLendingLessonExample, loanHash, readLoanHash, lendingPrompt } from '../lib/lending-links.js';
+import { isLendingLessonExample, linkedSetupNote, loanHash, readLoanHash, lendingPrompt } from '../lib/lending-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { healthLabel, loanStatus, boundaryDistance, loanMoney as usd } from '../lib/lending-presentation.js';
 import { signedUSD, formatTokenQuantity } from '../lib/format.js';
@@ -29,7 +29,7 @@ export function initLending({ arrival } = {}) {
   function writeLiquidation(input) {
     for (const key of liquidationKeys) $('liquidation-' + key).value = input[key];
   }
-  function renderExplanations(input, result, save) {
+  function renderExplanations(input, result) {
     const curve = healthPriceCurve(input);
     $('loan-chart-details').hidden = !curve;
     if (curve) {
@@ -64,7 +64,6 @@ export function initLending({ arrival } = {}) {
     }
     const invalid = Object.keys(errors).length > 0;
     if (invalid) { current = null; $('loan-share').disabled = true; $('loan-save').disabled = true; }
-    if (save && !invalid) saveLiquidationDraft(assumptions);
     const eligible = result.end.status === 'eligible';
     if (eligible && !wasEligible) $('loan-liquidation').open = true;
     wasEligible = eligible;
@@ -105,7 +104,7 @@ export function initLending({ arrival } = {}) {
     for (const key of keys) $('loan-' + key).value = input[key];
     $('loan-collateralEnabled').checked = input.collateralEnabled;
   }
-  function render(save = false, { opened = false, keepScale = false } = {}) {
+  function render(save = false, { keepScale = false } = {}) {
     revision++;
     $('loan-save-status').textContent = '';
     const input = readInputs();
@@ -145,7 +144,9 @@ export function initLending({ arrival } = {}) {
       : 'One-year growth at these fixed rates: ' + annualGrowth(input.supplyAPR) + ' supply · ' + annualGrowth(input.borrowAPR) + ' debt' + (compound ? ' (equivalent APY).' : '.');
     $('loan-show-result').textContent = invalidLoan ? 'Check inputs ↑' : 'Full result ↓';
     for (const button of document.querySelectorAll('[data-loan-price]')) {
-      button.setAttribute('aria-pressed', String(!errors.start && !errors.future && input.future === input.start * Number(button.dataset.loanPrice)));
+      const price = input.start * Number(button.dataset.loanPrice);
+      button.disabled = !!errors.start || price < LOAN_LIMITS.future[0] || price > LOAN_LIMITS.future[1];
+      button.setAttribute('aria-pressed', String(!button.disabled && input.future === price));
     }
     current = invalid ? null : calculateLoan(input);
     if (invalidLoan) {
@@ -208,14 +209,15 @@ export function initLending({ arrival } = {}) {
     }
     $('loan-repay-note').textContent = usd(responses.repay.spent) + ' repaid · ' + usd(responses.repay.unused) + ' budget left';
     $('loan-add-note').textContent = formatTokenQuantity(result.input.budget / input.future, 6) + ' ETH added at this price';
+    renderExplanations({ ...input, budget: result.input.budget }, result);
+    // Keep the loan and its liquidation assumptions together, only after a valid edit.
+    if (!save || !current) return;
     const lessonExample = isLendingLessonExample();
-    renderExplanations({ ...input, budget: result.input.budget }, result, save && !lessonExample);
-    if (!save) return;
-    const hash = current && loanHash(current.input, readLiquidation());
-    if (hash && !opened && (lessonExample || readLoanHash(location.hash).status !== 'none')) followSetup(hash);
+    const liquidation = readLiquidation(), hash = loanHash(current.input, liquidation);
+    if (lessonExample || readLoanHash(location.hash).status !== 'none') followSetup(hash);
     if (lessonExample) return;
-    const resumable = hash && saveExperimentLocation(LOAN_MODEL, hash);
-    if (!invalid) $('loan-storage').textContent = saveLoanDraft(input)
+    const resumable = saveExperimentLocation(LOAN_MODEL, hash);
+    $('loan-storage').textContent = saveLoanDraft(input) && saveLiquidationDraft(liquidation)
       ? 'Working setup kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
       : 'Browser saving is unavailable. Copy a setup link to keep this setup.';
   }
@@ -225,7 +227,8 @@ export function initLending({ arrival } = {}) {
     if (shared.status === 'ready') {
       writeInputs(shared.input);
       writeLiquidation(shared.liquidation || LIQUIDATION_DEFAULTS);
-      render(!isLendingLessonExample(), { opened: true });
+      render();
+      $('loan-storage').textContent = linkedSetupNote();
     }
   }
   function focusField(key) {
@@ -241,7 +244,7 @@ export function initLending({ arrival } = {}) {
   writeInputs(stored.input);
   writeLiquidation(readLiquidationDraft());
   render();
-  $('loan-storage').textContent = isLendingLessonExample() ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
+  $('loan-storage').textContent = isLendingLessonExample() ? linkedSetupNote()
     : stored.status === 'unavailable'
     ? 'The previous draft could not be read. Default inputs are shown; copy a link to keep your work.'
     : 'Working setup kept in this browser. Copy a link to keep or share it.';
