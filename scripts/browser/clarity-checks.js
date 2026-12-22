@@ -22,8 +22,8 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
     assert.equal(await evaluate("document.querySelectorAll('script').length"), 0);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   }
-  assert.match(await evaluate('document.body.textContent'), /Confirming its claimed contract state independently requires reading Ethereum/);
-  assert.match(await evaluate('document.body.textContent'), /does not backtest that range against the record/);
+  assert.match(await evaluate('document.body.textContent'), /A file that passes these checks is not proof of what was on Ethereum/);
+  assert.match(await evaluate('document.body.textContent'), /It does not test that range against the record/);
   await navigate(base + 'learn.html#lesson=swap-impact');
   await navigate(base + 'liquidity.html');
   assert.match(await evaluate("document.getElementById('lab-full-tab').textContent"),/V2-style/);
@@ -55,6 +55,19 @@ export async function checkMobileTools({ evaluate, click, navigate, base, call }
     for (const page of ['about.html', 'methods.html']) {
       await navigate(base + page);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
+    }
+  }
+  // Methods: each entry in the contents, and each older link, lands on its own heading below the top bar.
+  for (const width of [390, 320]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+    await navigate(base + 'methods.html');
+    const entries = await evaluate("Array.from(document.querySelectorAll('.methods-contents a')).map(a => ({ id: a.hash.slice(1), name: a.textContent, height: a.getBoundingClientRect().height }))");
+    assert.equal(entries.length, 13);
+    assert.ok(entries.every(entry => entry.height >= 44), 'Each entry is a full touch target.');
+    for (const { id, name } of [...entries, { id: 'models', name: 'Liquidity experiments' }]) {
+      await navigate(base + 'methods.html#' + id);
+      const landed = await evaluate(`(() => { const target = document.getElementById(${JSON.stringify(id)}), heading = target.matches('h3') ? target : target.querySelector('h2'); const box = heading.getBoundingClientRect(); return { name: heading.textContent, clear: box.top >= document.querySelector('.topbar').getBoundingClientRect().bottom && box.bottom <= innerHeight }; })()`);
+      assert.deepEqual(landed, { name, clear: true }, id + ' at ' + width);
     }
   }
   await navigate(base + 'liquidity.html');
