@@ -24,11 +24,13 @@
 .topic-nav [aria-current] { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .topic-nav a:hover { color: var(--accent); background: var(--surface); }
 .product-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
-/* The narrowest width with everything on one row: a wide system font needs the room. */
-@media (min-width: 751px) and (max-width: 820px) {
-  .topbar { gap: 12px; }
-  .topic-nav { gap: 2px; }
-  .topic-nav a, .topic-nav .topic-current { padding-inline: 8px; }
+/* The narrowest widths with everything on one row. A wide system font needs the room, and the logo gives way to it. */
+@media (min-width: 751px) and (max-width: 860px) {
+  .topbar:has(.site-nav) { grid-template-columns: minmax(105px, 145px) 1fr auto; gap: 12px; }
+  .topbar:has(.site-nav) .brand { width: auto; }
+  .topbar:has(.site-nav) .brand-logo { width: 100%; height: auto; }
+  .topbar:has(.site-nav) .topic-nav { gap: 2px; }
+  .topbar:has(.site-nav) :is(.topic-nav a, .topic-current) { padding-inline: 8px; }
 }
 @media (max-width: 750px) {
   .topbar {
