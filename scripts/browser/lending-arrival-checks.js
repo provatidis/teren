@@ -139,9 +139,9 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
     assert.equal(await text('loan-quick-health'), 'Health factor 1.44', 'Borrowing less raises the health factor, and the bar above the question says so');
 
     await open(answerLink('lesson=conditions').href);
-    assert.deepEqual([await text('loan-quick-health'), await text('loan-time-value')], ['Health factor 1.60', '0 days'], 'The loan opens at its start');
+    assert.deepEqual([await text('loan-quick-health'), await evaluate("document.getElementById('loan-days').value")], ['Health factor 1.60', '0'], 'The loan opens at its start');
     await fill('loan-time-slider', '365');
-    assert.deepEqual([await text('loan-quick-health'), await text('loan-time-value'), await hidden('loan-lesson-prompt')], ['Health factor 1.62', '365 days', false], 'A year at 3% and 2% raises the health factor');
+    assert.deepEqual([await text('loan-quick-health'), await evaluate("document.getElementById('loan-days').value"), await hidden('loan-lesson-prompt')], ['Health factor 1.62', '365', false], 'A year at 3% and 2% raises the health factor');
     assert.match(await text('loan-accrual-figure'), /5 ETH original \+ 0\.15 ETH interest[\s\S]*5,000 USDC original \+ 100 USDC interest/, 'The two bars answer “which side grew faster”');
 
     await open(answerLink('lesson=respond').href);

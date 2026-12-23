@@ -5,6 +5,7 @@ import { checkLessonStart } from './browser/lesson-start-checks.js';
 import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
+import { checkLoanBoard } from './browser/loan-board-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
 import { checkLendingArrivals } from './browser/lending-arrival-checks.js';
 import { checkLendingCards } from './browser/lending-card-checks.js';
@@ -368,6 +369,12 @@ try {
     await call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile, eventsEnabled: true });
     await checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
+  }
+  if (process.env.BROWSER_CHECKS === 'loan') {
+    await checkLending({ evaluate, click, fill, text, navigate, base, call, nextEvent });
+    await checkLoanConsequences({ evaluate, click, fill, text, navigate, base, call });
+    await checkLoanBoard({ evaluate, click, fill, text, navigate, base, call });
     return;
   }
   if (process.env.BROWSER_CHECKS === 'risk') {
@@ -925,6 +932,7 @@ try {
   await checkMobileInspect({ evaluate, call, click, fill, navigate, nextEvent, base });
   await checkLending({ evaluate, click, fill, text, navigate, base, call, nextEvent });
   await checkLoanConsequences({ evaluate, click, fill, text, navigate, base, call });
+  await checkLoanBoard({ evaluate, click, fill, text, navigate, base, call });
   await checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });
   await checkLPEconomics({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile, nextEvent });
   await checkLabRisk({ evaluate, click, fill, text, navigate, reload, base, call });

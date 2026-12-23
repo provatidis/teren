@@ -16,13 +16,9 @@
 .fee-flow .fine-print { font-size: 14px; line-height: 1.7; }
 .fee-flow-board { display: grid; grid-template-columns: minmax(0,1fr); }
 .fee-flow-board > * { min-width: 0; }
-/* A line shares its place with hidden copies of its longest versions, so nothing around it moves when it changes. */
-.fee-flow-room { display: grid; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums; }
-.fee-flow-room > * { grid-area: 1 / 1; min-width: 0; }
-.fee-flow-room > [aria-hidden], .is-unseen { visibility: hidden; }
 /* Token balances shares the price line and needs no such room. */
-#width-results > .width-price-controls .fee-flow-room { display: block; }
-#width-results > .width-price-controls .fee-flow-room > [aria-hidden] { display: none; }
+#width-results > .width-price-controls .steady-line { display: block; }
+#width-results > .width-price-controls .steady-line > [aria-hidden] { display: none; }
 
 .fee-flow-market .width-bands-figure { margin: 0; }
 .fee-flow-market .width-bands-figure figcaption { margin: 2px 0 0; font-size: 13px; line-height: 1.45; }
@@ -67,8 +63,8 @@
 
 #fee-flow-totals { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--border); }
 #fee-flow-totals h3 { margin: 0 0 4px; font-size: 22px; }
-#fee-flow-totals > .fee-flow-room { margin: 0 0 12px; }
-#fee-flow-totals > .fee-flow-room > p { margin: 0; font-size: 15px; line-height: 1.6; }
+#fee-flow-totals > .steady-line { margin: 0 0 12px; }
+#fee-flow-totals > .steady-line > p { margin: 0; font-size: 15px; line-height: 1.6; }
 /* Both ranges share their rows, as they do in Token balances. */
 #fee-flow-outcomes { grid-template-rows: repeat(7,auto); }
 #fee-flow-outcomes .fee-flow-column { display: grid; grid-row: span 7; grid-template-rows: subgrid; grid-template-columns: minmax(0,1fr); padding: 12px 10px; }

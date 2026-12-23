@@ -1,3 +1,4 @@
+import { keepRoom, showAmount } from '../lib/steady-lines.js';
 import { readNumber } from '../lib/number-field.js';
 import { calculateFeeFlow, DEFAULT_FEE_FLOW, MAX_FEE_BATCHES, validateFeeFlow } from '../models/range-fee-flow-v2.js';
 import { calculateWidthComparison, centeredBounds, WIDTH_LIMITS } from '../models/range-width.js';
@@ -25,17 +26,6 @@ const OTHERS_OUTSIDE = 'They are outside their range at the selected price.';
 const boundsText = (bounds, state) => 'Other LPs: ' + usd(bounds.lowerPrice) + '–' + usd(bounds.upperPrice) + '. ' + state;
 const addedText = count => count + (count === 1 ? ' batch added. ' : ' batches added. ') + 'Move the price to see what happens to the kept fee tokens.';
 const totalsText = (count, price, holding) => count + ' of ' + MAX_FEE_BATCHES + ' batches · totals valued at ETH ' + usd(price) + '. Holding the starting basket: ' + usd(holding) + '.';
-// Hidden copies of a line's longest versions keep its room, so nothing around it moves when the line changes.
-function keepRoom(line, ...versions) {
-  const copies = [...line.parentElement.children].filter(child => child.hasAttribute('aria-hidden'));
-  versions.forEach((text, index) => {
-    const copy = copies[index] || line.parentElement.appendChild(node(line.localName, '', line.className));
-    copy.setAttribute('aria-hidden', 'true');
-    if (copy.textContent !== text) copy.textContent = text;
-  });
-}
-// The styles size an amount by its length, so a long one stays on its line.
-function showAmount(line, text) { line.textContent = text; line.style.setProperty('--letters', text.length); }
 const shareText = share => fmt(share * 100, share > 0 && share < .0001 ? 4 : 2) + '%';
 
 export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
@@ -64,11 +54,11 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
     showStatus('');
   }
   function metric(list, label) {
-    const row = node('div'), value = node('dd', undefined, 'fee-flow-room'), shown = node('span');
+    const row = node('div'), value = node('dd', undefined, 'steady-line'), shown = node('span');
     value.append(shown); row.append(node('dt', label), value); list.append(row); return shown;
   }
   function roomy(card, tag) {
-    const box = node('div', undefined, 'fee-flow-room'), line = node(tag);
+    const box = node('div', undefined, 'steady-line'), line = node(tag);
     box.append(line); card.append(box); return line;
   }
   function makeCards() {

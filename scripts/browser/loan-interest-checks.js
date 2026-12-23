@@ -12,6 +12,7 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
   const session = await evaluate(`${JSON.stringify(sessionKeys)}.map(k=>[k,sessionStorage.getItem(k)])`);
   const value = id => evaluate(`document.getElementById('${id}').value`);
   const hidden = id => evaluate(`document.getElementById('${id}').hidden`);
+  const shown = id => evaluate(`document.getElementById('${id}').checkVisibility({ visibilityProperty: true })`);
   const draft = () => evaluate("localStorage.getItem('teren-lending-draft-v1')");
   try {
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
@@ -42,12 +43,13 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
     await click('loan-reset'); await fill('loan-days', '12.345');
     const validDraft = await draft();
     await fill('loan-days', '');
-    assert.equal(await hidden('loan-accrual'), true);
+    assert.equal(await shown('loan-accrual-figure'), false);
+    assert.equal(await shown('loan-days'), true, 'The unfinished field stays where it is.');
     assert.equal(await draft(), validDraft);
     await reload(); assert.equal(await value('loan-days'), '12.345');
     assert.equal(await value('loan-time-slider'), '12.345');
     await fill('loan-budget', '');
-    assert.equal(await hidden('loan-accrual'), false);
+    assert.equal(await shown('loan-accrual-figure'), true);
     assert.equal(await evaluate("document.getElementById('loan-save').disabled"), true);
     assert.equal(await draft(), validDraft);
     await fill('loan-budget', '500');
@@ -129,9 +131,7 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
       await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
       await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });
       assert.equal(await value('loan-days'), '1825');
-      assert.match(await text('loan-time-value'), /1,825 days/);
       await fill('loan-days', '1');
-      assert.equal(await text('loan-time-value'), '1 day');
       assert.match(await evaluate("document.getElementById('loan-time-slider').getAttribute('aria-valuetext')"), /^1 day; /);
       assert.equal(await value('loan-future'), '2000');
       await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Home', code: 'Home', windowsVirtualKeyCode: 36 });
