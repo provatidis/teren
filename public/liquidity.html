@@ -62,14 +62,7 @@
       <button id="lab-range-tab" type="button" role="tab" aria-selected="false" aria-controls="range-lab" tabindex="-1">Price range · v3-style</button>
     </div>
     <section id="lp-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-full-tab">
-      <div class="lab-heading"><div><p class="eyebrow">FULL-RANGE LIQUIDITY</p><h2 id="scenario-heading">Provide liquidity, or hold?</h2><p id="scenario-meaning" class="body-copy">Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.</p></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
-      <details class="quick-changes"><summary>Try a quick change</summary>
-      <div class="guided-experiments" aria-label="Quick changes">
-        <button type="button" class="experiment-card" data-experiment="double"><span class="eyebrow">PRICE INCREASE</span><strong>ETH price doubles</strong><span>Start with zero fees and see how the tokens rebalance.</span></button>
-        <button type="button" class="experiment-card" data-experiment="half"><span class="eyebrow">PRICE DECREASE</span><strong>ETH price halves</strong><span>Both strategies fall in value. Compare the size of the gap.</span></button>
-        <button type="button" class="experiment-card" data-experiment="break-even"><span class="eyebrow">FEE TARGET</span><strong>Fees needed to match holding</strong><span>Set assumed fee income to the amount needed to match holding.</span></button>
-      </div>
-      </details>
+      <div class="lab-heading"><div><h2 id="scenario-heading">Provide liquidity, or hold?</h2></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
       <p id="experiment-status" class="fine-print" role="status"></p>
       <div id="scenario-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="scenario-lesson-prompt-label"></strong> <span id="scenario-lesson-prompt-copy"></span></p></div>
       <div class="scenario-layout">
@@ -141,25 +134,31 @@
         <div class="card scenario-output">
           <div id="scenario-invalid" class="scenario-invalid" hidden><h3>Enter a valid scenario to compare outcomes.</h3><p class="body-copy">Check the highlighted input message. Results and sharing will return when all inputs are valid.</p></div>
           <div id="scenario-results" role="region" aria-label="Full-range outcomes" tabindex="-1">
-            <div class="scenario-totals"><div><span class="label">Holding</span><strong id="scenario-hold-value">—</strong><span id="scenario-hold-return" class="stat-note"></span></div><div><span class="label">Your position after fees &amp; costs</span><strong id="scenario-lp-value">—</strong><span id="scenario-lp-return" class="stat-note"></span></div></div>
-            <p id="scenario-fees-included" class="scenario-fees-included phone-only"></p>
-            <div id="scenario-economics" class="lp-economics"></div>
-            <p id="scenario-verdict" class="scenario-verdict" aria-live="polite"></p>
-            <div class="scenario-metrics"><div><span class="label">ETH price change</span><strong id="scenario-price-change">—</strong></div><div><span class="label">Impermanent loss · before fees</span><strong id="scenario-il">—</strong></div><div><span class="label">Fees needed to match holding</span><strong id="scenario-break-even">—</strong><span id="scenario-break-even-apr" class="lp-target-apr"></span><span class="fine-print">Actual fees depend on trading and competing liquidity.</span><button id="scenario-match-fees" class="chip-button" type="button">Match holding</button><span id="scenario-match-status" class="fine-print" role="status"></span></div></div>
-            
+            <div class="scenario-totals"><div><span class="label">Holding your starting tokens</span><strong id="scenario-hold-value">—</strong><span id="scenario-hold-return" class="stat-note"></span></div><div><span class="label">Your position after fees &amp; costs</span><strong id="scenario-lp-value">—</strong><span id="scenario-lp-return" class="stat-note"></span></div></div>
+            <div id="scenario-standing" class="lab-standing"><strong id="scenario-explorer-gap"></strong><p id="scenario-fees-included"></p></div>
             <div id="scenario-explorer" class="scenario-explorer">
               <div class="cl-explorer-heading"><label for="scenario-price-slider">Explore the future price</label><strong id="scenario-explorer-price"></strong></div>
               <input id="scenario-price-slider" type="range" min="-200" max="200" step="1" value="0" aria-describedby="scenario-explorer-help">
               <div class="range-labels"><span id="scenario-explorer-low"></span><span id="scenario-explorer-change"></span><span id="scenario-explorer-high"></span></div>
-              <div class="scenario-explorer-row"><strong id="scenario-explorer-gap"></strong><button id="scenario-explorer-start" class="chip-button" type="button">Back to starting price</button></div>
+              <div class="scenario-explorer-tokens"><div class="scenario-assets"><div><h3>Holding in your wallet</h3><p id="scenario-hold-eth"></p><p id="scenario-hold-usdc"></p></div><div><h3>Your claim in the pool</h3><p id="scenario-lp-eth"></p><p id="scenario-lp-usdc"></p><p id="scenario-cash-fees" class="muted"></p></div></div><button id="scenario-explorer-start" class="chip-button" type="button">Back to starting price</button></div>
               <p id="scenario-explorer-help" class="fine-print">Each price shows a separate outcome. Fees and costs stay fixed as you move the slider.</p>
             </div>
-            <div class="scenario-assets"><div><h3>Holding in your wallet</h3><p id="scenario-hold-eth"></p><p id="scenario-hold-usdc"></p></div><div><h3>Your claim in the pool</h3><p id="scenario-lp-eth"></p><p id="scenario-lp-usdc"></p><p id="scenario-cash-fees" class="muted"></p></div></div>
+            <p id="scenario-verdict" class="scenario-verdict" aria-live="polite"></p>
+            <p id="scenario-meaning" class="body-copy">Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.</p>
+            <div id="scenario-economics" class="lp-economics"></div>
+            <div class="scenario-metrics"><div><span class="label">ETH price change</span><strong id="scenario-price-change">—</strong></div><div><span class="label">Impermanent loss · before fees</span><strong id="scenario-il">—</strong></div><div><span class="label">Fees needed to match holding</span><strong id="scenario-break-even">—</strong><span id="scenario-break-even-apr" class="lp-target-apr"></span><span class="fine-print">Actual fees depend on trading and competing liquidity.</span><button id="scenario-match-fees" class="chip-button" type="button">Match holding</button><span id="scenario-match-status" class="fine-print" role="status"></span></div></div>
             <p class="fine-print">Your claim before fees: <strong id="scenario-lp-before-fees"></strong>. Arbitrage trades rebalance the pool to your future ETH price, changing the token amounts you can withdraw.</p>
             <figure class="scenario-figure"><div class="scenario-chart-heading"><h3>Explore the price range</h3><div class="chart-legend"><span><i class="legend-hold"></i>Holding</span><span><i class="legend-lp"></i>Your position after fees &amp; costs</span></div></div><svg id="scenario-chart" viewBox="0 0 620 260" role="img" aria-labelledby="scenario-chart-title"><title id="scenario-chart-title">Holding compared with your position as ETH market price changes</title><g class="grid"><path d="M60 28H590 M60 118H590 M60 208H590"/></g><text id="scenario-y-high" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-mid" x="52" text-anchor="end" class="chart-label"></text><text id="scenario-y-zero" x="52" text-anchor="end" class="chart-label"></text><path id="scenario-chart-marker" class="scenario-marker"/><path id="scenario-hold-path" class="scenario-hold-line"/><path id="scenario-lp-path" class="curve-line"/><circle id="scenario-hold-dot" r="5" class="scenario-hold-dot"/><circle id="scenario-lp-dot" r="5" class="curve-dot"/><text id="scenario-x-low" x="60" y="233" class="chart-label"></text><text id="scenario-x-high" x="590" y="233" text-anchor="end" class="chart-label"></text><text x="325" y="251" text-anchor="middle" class="chart-label chart-axis-title">Future ETH market price →</text></svg><figcaption id="scenario-chart-note" class="fine-print"></figcaption></figure>
           </div>
         </div>
       </div>
+      <details class="quick-changes"><summary>Try a quick change</summary>
+      <div class="guided-experiments" aria-label="Quick changes">
+        <button type="button" class="experiment-card" data-experiment="double"><span class="eyebrow">PRICE INCREASE</span><strong>ETH price doubles</strong><span>Start with zero fees and see how the tokens rebalance.</span></button>
+        <button type="button" class="experiment-card" data-experiment="half"><span class="eyebrow">PRICE DECREASE</span><strong>ETH price halves</strong><span>Both strategies fall in value. Compare the size of the gap.</span></button>
+        <button type="button" class="experiment-card" data-experiment="break-even"><span class="eyebrow">FEE TARGET</span><strong>Fees needed to match holding</strong><span>Set assumed fee income to the amount needed to match holding.</span></button>
+      </div>
+      </details>
       <section class="card scenario-share-card" aria-labelledby="scenario-share-title"><h3 id="scenario-share-title">Save or share this setup</h3><p class="body-copy">Keep this setup with notes, or share its exact assumptions.</p>
           <button id="scenario-save" class="button primary" type="button">Save experiment <span>+</span></button><p id="scenario-save-status" class="fine-print" role="status"></p>
           <div class="scenario-actions"><button id="scenario-share" class="button secondary" type="button">Copy setup link</button><button id="scenario-export" class="button secondary" type="button">Export CSV</button><button id="scenario-image" class="button secondary" type="button">Create result card</button></div>
@@ -175,7 +174,7 @@
     </section>
     <section id="range-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-range-tab" hidden>
       <div class="lab-heading">
-        <div><p class="eyebrow">CONCENTRATED LIQUIDITY</p><h2>Test a liquidity price range</h2><p class="body-copy">Choose price bounds and compare your claim’s tokens and value at different ETH prices.</p></div>
+        <div><h2>Test a liquidity price range</h2><p class="body-copy">Choose price bounds and compare your claim’s tokens and value at different ETH prices.</p></div>
         <span class="small-badge">Uniswap v3-style · Price range</span>
       </div>
       <p id="cl-link-status" class="fine-print cl-link-status" role="status" hidden></p>
@@ -275,19 +274,13 @@
           <div id="cl-invalid" class="card cl-invalid" hidden><span class="small-badge">Check your setup</span><h3>Check the range inputs</h3><p class="body-copy">Check the highlighted input message. Results and sharing will return when all inputs are valid.</p></div>
           <div id="cl-results" class="card cl-output" role="region" aria-label="Range outcomes" tabindex="-1">
             <div class="cl-state-line"><span id="cl-state" class="cl-state-badge">In range</span><span id="cl-range-label" class="cl-range-label"></span></div>
-            <p id="cl-state-note" class="cl-state-note"></p>
             <div class="cl-totals">
-              <div class="cl-total"><span class="label">Holding your starting mix</span><strong id="cl-hold-value">—</strong><span id="cl-hold-return" class="stat-note"></span><p id="cl-held-note"></p></div>
+              <div class="cl-total"><span class="label">Holding your starting tokens</span><strong id="cl-hold-value">—</strong><span id="cl-hold-return" class="stat-note"></span><p id="cl-held-note"></p></div>
               <div class="cl-total cl-total-range"><span class="label">Your position after fees &amp; costs</span><strong id="cl-value">—</strong><span id="cl-return" class="stat-note"></span><p id="cl-fees-note"></p></div>
             </div>
-            <details id="cl-reference" class="cl-reference">
-              <summary>Compare with a v2-style 50/50 position</summary>
-              <p class="fine-print">This reference uses the same budget but starts with equal token values. Its starting tokens may differ from your range’s, so it has its own holding benchmark.</p>
-              <div class="cl-reference-totals"><div class="cl-total"><span class="label">v2-style 50/50 position</span><strong id="cl-full-value">—</strong><span id="cl-full-return" class="stat-note"></span><p id="cl-full-note"></p></div><div class="cl-total"><span class="label">Holding the 50/50 starting mix</span><strong id="cl-full-hold">—</strong><p>Holding benchmark for the v2-style position.</p></div></div>
-              <p class="fine-print">Opening this comparison also adds its line to the chart below.</p>
-            </details>
+            <div id="cl-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="cl-lesson-prompt-label"></strong> <span id="cl-lesson-prompt-copy"></span></p></div>
+            <div id="cl-standing" class="lab-standing"><strong id="cl-gap"></strong></div>
             <div class="cl-price-explorer">
-              <div id="cl-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="cl-lesson-prompt-label"></strong> <span id="cl-lesson-prompt-copy"></span></p></div>
               <div class="cl-explorer-heading"><label for="cl-explorer">Explore the future price</label><strong id="cl-explorer-value"></strong></div>
               <input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2100" aria-describedby="cl-explorer-help">
               <div class="range-labels"><span id="cl-explorer-low"></span><span>Future ETH price</span><span id="cl-explorer-high"></span></div>
@@ -297,6 +290,13 @@
               </div>
               <p id="cl-explorer-help" class="sr-only">Use the price slider, the price checkpoints, or the future price input. You can also select a price on the chart.</p>
             </div>
+            <p id="cl-state-note" class="cl-state-note"></p>
+            <details id="cl-reference" class="cl-reference">
+              <summary>Compare with a v2-style 50/50 position</summary>
+              <p class="fine-print">This reference uses the same budget but starts with equal token values. Its starting tokens may differ from your range’s, so it has its own holding benchmark.</p>
+              <div class="cl-reference-totals"><div class="cl-total"><span class="label">v2-style 50/50 position</span><strong id="cl-full-value">—</strong><span id="cl-full-return" class="stat-note"></span><p id="cl-full-note"></p></div><div class="cl-total"><span class="label">Holding the 50/50 starting mix</span><strong id="cl-full-hold">—</strong><p>Holding benchmark for the v2-style position.</p></div></div>
+              <p class="fine-print">Opening this comparison also adds its line to the chart below.</p>
+            </details>
             <div id="cl-economics" class="lp-economics"></div>
             <p id="cl-verdict" class="scenario-verdict" aria-live="polite"></p>
             <p class="cl-benchmark-note">Holding keeps the exact ETH and USDC your range started with.</p>
@@ -314,7 +314,7 @@
               </p>
             </div>
             <figure class="cl-figure">
-              <div class="cl-chart-heading"><h3>Values across future ETH prices</h3><div class="cl-chart-legend"><span><i class="cl-legend-hold"></i>Holding your starting mix</span><span id="cl-legend-full" hidden><i class="cl-legend-full"></i>v2-style 50/50 position</span><span><i class="cl-legend-range"></i>Your position</span></div></div>
+              <div class="cl-chart-heading"><h3>Values across future ETH prices</h3><div class="cl-chart-legend"><span><i class="cl-legend-hold"></i>Holding your starting tokens</span><span id="cl-legend-full" hidden><i class="cl-legend-full"></i>v2-style 50/50 position</span><span><i class="cl-legend-range"></i>Your position</span></div></div>
               <svg id="cl-chart" viewBox="0 0 720 300" role="img" aria-labelledby="cl-chart-title cl-chart-desc">
                 <title id="cl-chart-title">Concentrated liquidity compared with holding and full-range liquidity</title><desc id="cl-chart-desc">The shaded band is the chosen range. Use the price slider to explore outcomes.</desc>
                 <rect id="cl-chart-band" class="cl-chart-band" y="26" height="220"/>
@@ -341,7 +341,7 @@
         </div>
       </div>
       <p class="period-reading"><a href="#compare-widths">Compare widths with the same starting mix →</a></p>
-      <details id="cl-comparison-card" class="card cl-comparisons"><summary>Compare prices at the edges</summary><p class="body-copy">Select a row to explore it. Each row keeps the same range, investment and separate fee assumptions.</p><p class="fine-print table-scroll-hint">Swipe or scroll sideways to see every column.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Range comparison table"><table role="table" class="scenario-table cl-table"><caption class="sr-only">Concentrated range outcomes at key future prices</caption><thead><tr role="row"><th scope="col">Future ETH price</th><th scope="col">Range status</th><th scope="col">Holding your starting mix</th><th scope="col">v2-style 50/50 position</th><th scope="col">Your position</th><th scope="col">Difference vs holding</th></tr></thead><tbody id="cl-comparisons"></tbody></table></div></details>
+      <details id="cl-comparison-card" class="card cl-comparisons"><summary>Compare prices at the edges</summary><p class="body-copy">Select a row to explore it. Each row keeps the same range, investment and separate fee assumptions.</p><p class="fine-print table-scroll-hint">Swipe or scroll sideways to see every column.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Range comparison table"><table role="table" class="scenario-table cl-table"><caption class="sr-only">Concentrated range outcomes at key future prices</caption><thead><tr role="row"><th scope="col">Future ETH price</th><th scope="col">Range status</th><th scope="col">Holding your starting tokens</th><th scope="col">v2-style 50/50 position</th><th scope="col">Your position</th><th scope="col">Difference vs holding</th></tr></thead><tbody id="cl-comparisons"></tbody></table></div></details>
       <details class="model-details"><summary>How this range model works</summary><div>
         <p>Prices are USD per ETH, with USDC fixed at $1. The starting range determines your token mix; concentrated positions do not always begin 50/50. Holding keeps those exact starting tokens. The full-range LP invests the same amount in a separate 50/50 position.</p>
         <p>For liquidity L and lower/upper prices a and b, clamp the current price p to the range. The position holds ETH = L × (1/√p − 1/√b) and USDC = L × (√p − √a). L is sized so those assets equal your investment at the starting price. Below a the position is all ETH; above b it is all USDC.</p>

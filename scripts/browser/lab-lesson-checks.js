@@ -27,13 +27,13 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     await navigate(base + plain); await frames();
     assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0, plain);
   }
-  // Off a phone the token amounts follow the slider directly, and the chart comes after them. On a phone the
-  // verdict comes between, except for a reader whose lesson asks about those amounts: phone-start-checks.js has the rest.
+  // On every screen the distance from holding, the slider and the token amounts are one group, before the figures
+  // and the chart: phone-start-checks.js has the rest of the order.
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0');
-  assert.equal(await evaluate("document.getElementById('scenario-explorer').nextElementSibling.className"), 'scenario-assets');
+  assert.ok(await evaluate("Boolean(document.querySelector('#scenario-standing + #scenario-explorer .scenario-assets'))"));
   assert.ok(await evaluate("Boolean(document.querySelector('.scenario-assets').compareDocumentPosition(document.querySelector('.scenario-figure')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
-  assert.ok(await evaluate("Boolean(document.querySelector('.scenario-metrics').compareDocumentPosition(document.getElementById('scenario-explorer')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
+  assert.ok(await evaluate("Boolean(document.getElementById('scenario-explorer').compareDocumentPosition(document.querySelector('.scenario-metrics')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
   assert.equal(await evaluate("document.querySelector('#lp-lab .allocation-bar, #scenario-explorer svg')"), null, 'No allocation bar: a full-range position stays 50/50 by value.');
   assert.equal(await text('scenario-quick-values'), 'Position $7,071.07 · Holding $7,500.00 · Invested $5,000.00');
 
@@ -45,21 +45,20 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   await arrive(third);
   assert.equal(await evaluate('location.search'), '', 'The marker leaves the address once read.');
   assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 3: Move ETH away from its starting price, then bring it back. What happens to your claim?');
-  assert.equal(await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.id"), 'scenario-explorer');
-  assert.equal(await evaluate("document.getElementById('scenario-explorer').nextElementSibling.className"), 'scenario-assets');
+  assert.ok(await evaluate("Boolean(document.querySelector('#scenario-lesson-prompt + #scenario-standing + #scenario-explorer .scenario-assets'))"));
   assert.equal(await evaluate('document.activeElement.id'), 'scenario-lesson-prompt');
   assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 1, 'The prompt appears once.');
-  assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-price-slider', 'scenario-explorer-price', 'scenario-hold-eth', 'scenario-lp-eth', 'scenario-lp-usdc']), []);
+  assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-explorer-gap', 'scenario-price-slider', 'scenario-explorer-price', 'scenario-hold-eth', 'scenario-lp-eth', 'scenario-lp-usdc']), []);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   // Away, and back: the starting tokens return exactly. Fees and costs do not move.
-  assert.deepEqual(await tokens(), ['$4,000.00', '0.883883 ETH', '3,535.53 USDC', '−$428.93 vs holding']);
+  assert.deepEqual(await tokens(), ['$4,000.00', '0.883883 ETH', '3,535.53 USDC', '$428.93 behind holding']);
   assert.equal(await evaluate("document.getElementById('scenario-price-slider').value"), '100');
   await slide(-100);
-  assert.deepEqual(await tokens(), ['$1,000.00', '1.767767 ETH', '1,767.77 USDC', '−$214.47 vs holding']);
+  assert.deepEqual(await tokens(), ['$1,000.00', '1.767767 ETH', '1,767.77 USDC', '$214.47 behind holding']);
   assert.equal(await evaluate("document.getElementById('scenario-future').value"), '1000', 'The slider and the price field are one price.');
   assert.equal(await text('scenario-explorer-change'), '−50.00% from the start');
   await click('scenario-explorer-start');
-  assert.deepEqual(await tokens(), ['$2,000.00', '1.250000 ETH', '2,500.00 USDC', 'Matches holding']);
+  assert.deepEqual(await tokens(), ['$2,000.00', '1.250000 ETH', '2,500.00 USDC', 'Level with holding']);
   assert.deepEqual(await evaluate("[document.getElementById('scenario-hold-eth').textContent, document.getElementById('scenario-hold-usdc').textContent]"), ['1.250000 ETH', '2,500.00 USDC']);
   assert.deepEqual(await evaluate("[document.getElementById('scenario-explorer-start').disabled, document.getElementById('scenario-price-slider').value, document.getElementById('scenario-explorer-change').textContent, document.activeElement.id]"), [true, '0', 'Starting price', 'scenario-price-slider']);
   assert.equal(await text('scenario-quick-note'), '$0.00 assumed fees · $0.00 costs');
@@ -88,8 +87,8 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
 
   // Lesson 4, both directions: the prompt sits beside the fees, under the summary that shows both comparisons.
   for (const [variation, expected, fees, summary] of [
-    [0, '✦From lesson 4: Add fees. Can you gain on your initial investment and still trail holding?', '200', ['−$228.93 vs holding', 'Position $7,271.07 · Holding $7,500.00 · Invested $5,000.00']],
-    [1, '✦From lesson 4: Keep ETH at $750.00. Can fees put you ahead of holding while you’re still down on your initial investment?', '200', ['+$71.32 vs holding', 'Position $2,321.32 · Holding $2,250.00 · Invested $3,000.00']],
+    [0, '✦From lesson 4: Add fees. Can you gain on your initial investment and still trail holding?', '200', ['$228.93 behind holding', 'Position $7,271.07 · Holding $7,500.00 · Invested $5,000.00']],
+    [1, '✦From lesson 4: Keep ETH at $750.00. Can fees put you ahead of holding while you’re still down on your initial investment?', '200', ['$71.32 ahead of holding', 'Position $2,321.32 · Holding $2,250.00 · Invested $3,000.00']],
   ]) {
     const link = await lessonLink('loss-vs-profit', variation);
     assert.match(link, /\?from=lesson-4#scenario=cp50-v1&/);
@@ -118,29 +117,29 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   const fifth = await lessonLink('fee-break-even');
   await arrive(fifth);
   assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 5: Match holding, then move the price. Does the match hold?');
-  assert.ok(await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.classList.contains('scenario-metrics')"));
-  assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-break-even', 'scenario-match-fees', 'scenario-price-slider', 'scenario-explorer-gap']), []);
-  assert.deepEqual([await text('scenario-break-even'), await text('scenario-match-fees'), await text('scenario-explorer-gap')], ['$428.93', 'Match holding', '−$328.93 vs holding']);
+  assert.ok(await evaluate("Boolean(document.querySelector('#scenario-lesson-prompt + .scenario-metrics + #scenario-standing + #scenario-explorer'))"));
+  assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-break-even', 'scenario-match-fees', 'scenario-price-slider', 'scenario-explorer-gap', 'scenario-hold-usdc', 'scenario-lp-usdc']), []);
+  assert.deepEqual([await text('scenario-break-even'), await text('scenario-match-fees'), await text('scenario-explorer-gap')], ['$428.93', 'Match holding', '$328.93 behind holding']);
   await click('scenario-match-fees');
   assert.equal(await text('scenario-match-status'), 'Assumed fees set to $428.93. They stay fixed when the price moves.');
-  assert.deepEqual([await text('scenario-explorer-gap'), await text('scenario-quick-gap')], ['Matches holding', 'Matches holding']);
-  assert.deepEqual(await offScreen(['scenario-match-fees', 'scenario-match-status', 'scenario-price-slider', 'scenario-explorer-gap']), [], 'After matching, the slider is still on the same screen.');
+  assert.deepEqual([await text('scenario-explorer-gap'), await text('scenario-quick-gap')], ['Level with holding', 'Level with holding']);
+  assert.deepEqual(await offScreen(['scenario-match-fees', 'scenario-match-status', 'scenario-price-slider', 'scenario-explorer-gap', 'scenario-lp-usdc']), [], 'After matching, the slider is still on the same screen.');
   // The field shows cents; the exact amount is what the lab uses, shares and reopens.
   assert.equal(await evaluate("document.getElementById('scenario-fees').value"), '428.93');
   await slide(50);
-  assert.deepEqual([await text('scenario-explorer-price'), await text('scenario-explorer-gap'), await text('scenario-quick-note'), await text('scenario-match-status')], ['$2,830.00', '+$339.12 vs holding', '$428.93 assumed fees · $0.00 costs', '']);
+  assert.deepEqual([await text('scenario-explorer-price'), await text('scenario-explorer-gap'), await text('scenario-quick-note'), await text('scenario-match-status')], ['$2,830.00', '$339.12 ahead of holding', '$428.93 assumed fees · $0.00 costs', '']);
   await click('scenario-share');
   const shared = await evaluate("document.getElementById('scenario-share-url').value");
   assert.match(shared, /future=2830&fees=428\.93218813452404&/);
   assert.doesNotMatch(shared, /from=/);
   await navigate(shared); await frames();
   assert.equal(await prompt('scenario-lesson-prompt'), null, 'A shared link carries no lesson.');
-  assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['428.93', '+$339.12 vs holding']);
+  assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['428.93', '$339.12 ahead of holding']);
   await fill('scenario-future', '4000');
-  assert.equal(await text('scenario-quick-gap'), 'Matches holding', 'Reopened, the exact amount still matches to the cent.');
+  assert.equal(await text('scenario-quick-gap'), 'Level with holding', 'Reopened, the exact amount still matches to the cent.');
   // Editing the field takes over from the kept amount.
   await fill('scenario-fees', '428.90');
-  assert.equal(await text('scenario-quick-gap'), '−$0.03 vs holding');
+  assert.equal(await text('scenario-quick-gap'), '$0.03 behind holding');
 
   // Lesson 7: the reader's own example opens with the costs beside the prompt.
   const seventh = await lessonLink('final-challenge', 0, () => click('liquidity-task-example'));
@@ -148,11 +147,11 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   await arrive(seventh);
   assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 7: Add a cost. How does your example compare with holding now?');
   assert.deepEqual([await evaluate("document.getElementById('scenario-cost-details').open"), await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.id")], [true, 'scenario-cost-details']);
-  assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['44.87', 'Matches holding']);
+  assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['44.87', 'Level with holding']);
   assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-opening-cost', 'scenario-closing-cost', 'scenario-quick-result']), []);
   assert.equal(await covered('scenario-lesson-prompt'), false);
   await fill('scenario-opening-cost', '10'); await fill('scenario-closing-cost', '10');
-  assert.deepEqual([await text('scenario-quick-gap'), await text('scenario-quick-note'), await text('scenario-break-even')], ['−$20.00 vs holding', '$44.87 assumed fees · $20.00 costs', '$64.87']);
+  assert.deepEqual([await text('scenario-quick-gap'), await text('scenario-quick-note'), await text('scenario-break-even')], ['$20.00 behind holding', '$44.87 assumed fees · $20.00 costs', '$64.87']);
 
   // Lesson 6: the range lab's slider says what the range holds, beside the prompt.
   const sixth = await lessonLink('range-boundaries');

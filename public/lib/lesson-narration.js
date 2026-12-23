@@ -1,4 +1,4 @@
-import { fmt, usd } from './format.js';
+import { fmt, usd, holdingGap } from './format.js';
 
 export function lessonFinding(id, outcome) {
   const { setup: s, result: r } = outcome;
@@ -109,7 +109,7 @@ export function priceMovePrediction(setup) {
 
 // Amounts below half a cent print as $0.00, so they read as level.
 const level = value => Math.abs(value) < .005;
-const feeStanding = behind => level(behind) ? 'Level with holding' : usd(Math.abs(behind)) + (behind > 0 ? ' behind holding' : ' ahead of holding');
+const feeStanding = behind => holdingGap(-behind);
 
 // Lesson 5 starts where lesson 4 ended: the price has moved and the claim trails holding.
 // The question says its starting point has no fees in it yet, then asks where
