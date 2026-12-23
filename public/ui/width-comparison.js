@@ -7,8 +7,8 @@ import { FEE_FLOW_MODEL, DEFAULT_FEE_FLOW } from '../models/range-fee-flow-v2.js
 import { readWidthDraft, saveWidthDraft } from '../data/width-draft.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
 import { moneyMetric } from '../lib/money-metric.js';
-import { assetAmounts, rangePriceLabels, STATE_COPY } from '../lib/range-presentation.js';
-import { compactUSD, fmt, percent, signedUSD, usd, formatTokenQuantity } from '../lib/format.js';
+import { assetAmounts, priceFromStart, rangePriceLabels, STATE_COPY } from '../lib/range-presentation.js';
+import { compactUSD, fmt, signedUSD, usd, formatTokenQuantity } from '../lib/format.js';
 import { feesPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
 
@@ -141,7 +141,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       $('width-share').disabled = false;
       $('width-inputs-overview').textContent = 'A ' + fmt(current.widthA, 2) + '% · B ' + fmt(current.widthB, 2) + '% · ' + usd(current.investment) + ' each';
       $('width-starting-tokens').textContent = 'Both start with ' + assetAmounts(current.initial) + '.';
-      $('width-current').textContent = 'ETH ' + usd(current.futurePrice) + ' · ' + percent((current.futurePrice / current.initialPrice - 1) * 100) + ' from the start';
+      $('width-current').textContent = priceFromStart(current.futurePrice, current.initialPrice);
       const slider = $('width-price-slider');
       slider.value = 1000 * (current.futurePrice - domain.low) / (domain.high - domain.low);
       slider.setAttribute('aria-valuetext', $('width-current').textContent);
@@ -176,7 +176,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
             + (gap < .005 ? 'Their fee targets are less than half a cent apart at this price.'
               : 'It needs ' + usd(gap) + ' more fees to match holding at this price.');
       renderBands(); renderGapChart();
-      feeFlow.update(current);
+      feeFlow.update(current, domain);
       $('width-share').disabled = !feeFlow.isValid();
       $('width-fee-invalid').textContent = feeFlow.isValid() ? '' : 'Check the Follow the fees inputs before saving or sharing this comparison.';
       if (!feeFlow.isValid()) $('width-save-status').textContent = '';

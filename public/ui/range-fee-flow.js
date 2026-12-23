@@ -1,5 +1,7 @@
 import { readNumber } from '../lib/number-field.js';
 import { calculateFeeFlow, DEFAULT_FEE_FLOW, MAX_FEE_BATCHES, validateFeeFlow } from '../models/range-fee-flow-v2.js';
+import { calculateWidthComparison, centeredBounds, WIDTH_LIMITS } from '../models/range-width.js';
+import { priceFromStart } from '../lib/range-presentation.js';
 import { compactUSD, fmt, formatTokenQuantity, signedUSD, usd } from '../lib/format.js';
 
 const node = (tag, text, className) => {
@@ -8,6 +10,32 @@ const node = (tag, text, className) => {
   if (className) element.className = className;
   return element;
 };
+const ofFees = share => share + ' of LP fees', otherLPs = amount => 'Other LPs · ' + usd(amount);
+const MESSAGE = {
+  edge: 'The selected price is on a range edge. Move slightly inside or outside before adding a batch.',
+  unavailable: 'At least one alternative has no active LPs. Widen a range or move the price before adding trading.',
+  alone: 'The other LPs are outside their range. Each active alternative takes all LP fees in this simplified setup.',
+  bothOutside: 'Both ranges are outside. This batch’s LP fees go to the other active LPs.',
+  onlyA: 'Only A is active here. The other range receives no new fees from this batch.',
+  onlyB: 'Only B is active here. The other range receives no new fees from this batch.',
+  equal: 'Equal ranges take equal shares from the same trading batch.',
+  bothActive: 'Both are active. The narrower range provides more liquidity from the same capital, so it receives a larger share.',
+};
+const OTHERS_OUTSIDE = 'They are outside their range at the selected price.';
+const boundsText = (bounds, state) => 'Other LPs: ' + usd(bounds.lowerPrice) + '–' + usd(bounds.upperPrice) + '. ' + state;
+const addedText = count => count + (count === 1 ? ' batch added. ' : ' batches added. ') + 'Move the price to see what happens to the kept fee tokens.';
+const totalsText = (count, price, holding) => count + ' of ' + MAX_FEE_BATCHES + ' batches · totals valued at ETH ' + usd(price) + '. Holding the starting basket: ' + usd(holding) + '.';
+// Hidden copies of a line's longest versions keep its room, so nothing around it moves when the line changes.
+function keepRoom(line, ...versions) {
+  const copies = [...line.parentElement.children].filter(child => child.hasAttribute('aria-hidden'));
+  versions.forEach((text, index) => {
+    const copy = copies[index] || line.parentElement.appendChild(node(line.localName, '', line.className));
+    copy.setAttribute('aria-hidden', 'true');
+    if (copy.textContent !== text) copy.textContent = text;
+  });
+}
+// The styles size an amount by its length, so a long one stays on its line.
+function showAmount(line, text) { line.textContent = text; line.style.setProperty('--letters', text.length); }
 const shareText = share => fmt(share * 100, share > 0 && share < .0001 ? 4 : 2) + '%';
 
 export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
@@ -33,21 +61,25 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
     for (const [key, id] of Object.entries(fields)) $(id).value = state[key];
     $('fee-flow-full-range').checked = state.competitorWidth === null;
     $('fee-flow-other-width').value = state.competitorWidth ?? DEFAULT_FEE_FLOW.competitorWidth;
-    $('fee-flow-status').textContent = '';
+    showStatus('');
   }
   function metric(list, label) {
-    const row = node('div'), value = node('dd');
-    row.append(node('dt', label), value); list.append(row); return value;
+    const row = node('div'), value = node('dd', undefined, 'fee-flow-room'), shown = node('span');
+    value.append(shown); row.append(node('dt', label), value); list.append(row); return shown;
+  }
+  function roomy(card, tag) {
+    const box = node('div', undefined, 'fee-flow-room'), line = node(tag);
+    box.append(line); card.append(box); return line;
   }
   function makeCards() {
     for (const id of ['a', 'b']) {
       const card = node('article', undefined, 'fee-flow-column'); card.dataset.range = id;
       card.append(node('h4', 'Range ' + id.toUpperCase()));
-      const status = node('p'), value = node('strong'), share = node('p');
+      const status = roomy(card, 'p'), value = card.appendChild(node('strong')), share = roomy(card, 'p');
+      share.setAttribute('aria-live', 'polite');
       const split = node('div', undefined, 'fee-flow-split'); split.setAttribute('role', 'img');
-      const portion = node('span'); split.append(portion);
-      const others = node('p');
-      card.append(status, value, share, split, others);
+      const portion = node('span'); split.append(portion); card.append(split);
+      const others = roomy(card, 'p');
       $('fee-flow-quotes').append(card);
       quoteRefs.push({ status, value, share, split, portion, others });
 
@@ -77,6 +109,34 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       refs.apply = apply; outcome.append(tokens, list, apply);
       $('fee-flow-outcomes').append(outcome); outcomeRefs.push(refs);
     }
+    keepRoom($('fee-flow-mechanism'), ...Object.values(MESSAGE));
+    keepRoom($('fee-flow-status'), addedText(2));
+  }
+  function showStatus(text) {
+    $('fee-flow-status').textContent = text;
+    $('fee-flow-only-added').classList.toggle('is-unseen', Boolean(text));
+  }
+  // A card without an amount says why, and keeps its size.
+  function emptyCard(refs, status, share = '') {
+    refs.status.textContent = status; showAmount(refs.value, '—'); refs.share.textContent = share; refs.others.textContent = '';
+  }
+  // The longest amounts stand at the ends of the price slider, which reaches further when the other LPs' range is wide.
+  function keepRooms(next, domain, lpFees) {
+    const start = comparison.initialPrice, widest = centeredBounds(start, 400);
+    const prices = [domain.low, Math.min(WIDTH_LIMITS.futurePrice.max, Math.max(domain.high, widest.upperPrice * 1.1))];
+    const ends = prices.map(futurePrice => calculateFeeFlow({ ...comparison, futurePrice }, { ...state, ...next }));
+    keepRoom($('width-current'), ...prices.map(price => priceFromStart(price, start)));
+    keepRoom($('fee-flow-count'), totalsText(MAX_FEE_BATCHES, prices[1], ends[1].comparison.holdValue));
+    keepRoom($('fee-flow-competitor-bounds'), boundsText({ ...widest, lowerPrice: start }, OTHERS_OUTSIDE));
+    quoteRefs.forEach(refs => {
+      keepRoom(refs.status, 'Outside this range', 'Active at this price');
+      keepRoom(refs.share, ofFees('100.00%')); keepRoom(refs.others, otherLPs(lpFees));
+    });
+    outcomeRefs.forEach((refs, index) => {
+      const ranges = ends.map(end => end.ranges[index]);
+      keepRoom(refs.fee, ...ranges.map(range => usd(range.feeValue))); keepRoom(refs.total, ...ranges.map(range => usd(range.total)));
+      keepRoom(refs.gap, ...ranges.map(range => signedUSD(range.netVsHolding))); keepRoom(refs.change, ...ranges.map(range => signedUSD(range.dollarChange)));
+    });
   }
   function renderLedger(calculatedBatches = []) {
     $('fee-flow-ledger-count').textContent = '(' + state.batches.length + ')';
@@ -104,7 +164,7 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
     const inputs = $('width-inputs');
     if (!state.enabled && (besideSlider.matches || comparison && !inputs.contains(document.activeElement))) showInputs();
   });
-  function render() {
+  function render(domain) {
     if (shownMode !== state.enabled) {
       shownMode = state.enabled;
       $('compare-widths').classList.toggle('width-show-fees', state.enabled);
@@ -114,14 +174,16 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
         : 'Start with the same 50/50 basket by value. Move the price and watch each range exchange ETH and USDC.';
       showInputs();
       const bands = $('width-bands').closest('figure'), controls = $('width-price-slider').parentElement;
-      if (state.enabled) $('fee-flow-market').append(bands, controls);
+      const edges = $('width-price-shortcuts').parentElement;
+      if (state.enabled) { $('fee-flow-market').append(bands, controls); $('fee-flow-prices').prepend(edges); }
       else {
+        controls.append(edges);
         $('width-results').insertBefore(bands, $('width-principal-view'));
         $('width-results').insertBefore(controls, $('width-principal-view'));
       }
     }
     $('width-principal-view').hidden = state.enabled;
-    $('width-fee-view').hidden = !state.enabled;
+    $('width-fee-view').hidden = $('fee-flow-assumptions').hidden = !state.enabled;
     $('width-balances-view').setAttribute('aria-pressed', String(!state.enabled));
     $('width-fees-view').setAttribute('aria-pressed', String(state.enabled));
     $('fee-flow-example').hidden = state.batches.length > 0;
@@ -156,62 +218,52 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       $('fee-flow-competitor-capital').title = usd(next.competition);
       $('fee-flow-competitor-bounds').textContent = fullRange
         ? 'Other LPs are active at every price. Their full range extends beyond this chart.'
-        : 'Other LPs: ' + usd(quote.competitors.bounds.lowerPrice) + '–' + usd(quote.competitors.bounds.upperPrice)
-          + '. ' + (quote.competitors.edge ? 'Selected price is at their edge.'
-            : quote.competitors.active ? 'They are active at the selected price.' : 'They are outside their range at the selected price.');
-      $('fee-flow-error').textContent = quote.atEdge
-        ? 'The selected price is on a range edge. Move slightly inside or outside before adding a batch.'
-        : quote.unavailable ? 'At least one alternative has no active LPs. Widen a range or move the price before adding trading.' : '';
-      $('fee-flow-quote').hidden = quote.atEdge;
-      $('fee-flow-source').hidden = quote.unavailable;
+        : boundsText(quote.competitors.bounds, quote.competitors.edge ? 'Selected price is at their edge.'
+            : quote.competitors.active ? 'They are active at the selected price.' : OTHERS_OUTSIDE);
+      $('fee-flow-error').textContent = quote.atEdge ? MESSAGE.edge : quote.unavailable ? MESSAGE.unavailable : '';
+      $('fee-flow-source').classList.toggle('is-unseen', quote.unavailable);
       $('fee-flow-totals').hidden = false;
       $('fee-flow-add').disabled = quote.atEdge || quote.unavailable || next.volume === 0 || state.batches.length >= MAX_FEE_BATCHES;
       $('fee-flow-example').disabled = quote.atEdge || quote.unavailable || next.volume === 0;
-      $('fee-flow-quote-price').textContent = 'Preview · new trading at ETH ' + usd(quote.price);
       for (const [id, amount] of [['fee-flow-gross', quote.traderFees], ['fee-flow-cut', quote.protocolFees], ['fee-flow-pot', quote.lpFees]]) {
         $(id).textContent = amount >= 1e4 ? compactUSD(amount) : usd(amount);
         $(id).setAttribute('aria-label', usd(amount));
         $(id).title = usd(amount);
       }
       quote.ranges.forEach((range, index) => {
-        $('fee-flow-impact-' + range.id).textContent = quote.atEdge ? 'At an edge'
-          : range.available ? shareText(range.share) : 'No active LPs';
-        const refs = quoteRefs[index];
-        refs.status.textContent = range.active ? 'Active at this price' : 'Outside this range';
-        refs.value.textContent = range.available ? usd(range.value) : '—';
-        refs.share.textContent = range.available ? 'Your range · ' + shareText(range.share) + ' of LP fees' : 'No active LPs in this alternative';
-        refs.portion.style.width = range.share * 100 + '%';
-        refs.split.hidden = !range.available;
-        refs.split.setAttribute('aria-label', 'Your share ' + shareText(range.share)
-          + '; other LPs ' + shareText(1 - range.share));
-        refs.others.textContent = range.available ? 'Other LPs · ' + usd(range.others) : 'No trading allocated here';
+        const refs = quoteRefs[index], earns = !quote.atEdge && range.available;
+        if (earns) {
+          refs.status.textContent = range.active ? 'Active at this price' : 'Outside this range';
+          showAmount(refs.value, usd(range.value));
+          refs.share.textContent = ofFees(shareText(range.share));
+          refs.portion.style.width = range.share * 100 + '%';
+          refs.split.setAttribute('aria-label', 'Your share ' + shareText(range.share)
+            + '; other LPs ' + shareText(1 - range.share));
+          refs.others.textContent = otherLPs(range.others);
+        } else if (quote.atEdge) emptyCard(refs, 'At an edge');
+        else emptyCard(refs, range.active ? 'Active at this price' : 'Outside this range', 'No active LPs');
+        refs.split.classList.toggle('is-unseen', !earns);
       });
       const active = quote.ranges.filter(range => range.active);
-      $('fee-flow-mechanism').textContent = quote.unavailable
-        ? 'Trading needs active liquidity. This setup cannot allocate the batch in both alternatives.'
-        : !quote.competitors.active
-          ? 'The other LPs are outside their range. Each active alternative takes all LP fees in this simplified setup.'
-        : active.length === 0
-        ? 'Both ranges are outside. This batch’s LP fees go to the other active LPs.'
-        : active.length === 1
-          ? 'Only ' + active[0].id.toUpperCase() + ' is active here. The other range receives no new fees from this batch.'
-          : comparison.widthA === comparison.widthB
-            ? 'Equal ranges take equal shares from the same trading batch.'
-            : 'Both are active. The narrower range provides more liquidity from the same capital, so it receives a larger share.';
+      $('fee-flow-mechanism').textContent = quote.atEdge || quote.unavailable ? ''
+        : !quote.competitors.active ? MESSAGE.alone
+        : active.length === 0 ? MESSAGE.bothOutside
+        : active.length === 1 ? MESSAGE['only' + active[0].id.toUpperCase()]
+        : comparison.widthA === comparison.widthB ? MESSAGE.equal : MESSAGE.bothActive;
       $('fee-flow-count').textContent = state.batches.length === 0
-        ? 'No batches added yet. The preview above is not included in these totals.'
-        : state.batches.length + ' of ' + MAX_FEE_BATCHES + ' batches · totals valued at ETH ' + usd(comparison.futurePrice)
-          + '. Holding the starting basket: ' + usd(result.comparison.holdValue) + '.';
+        ? 'No batches added yet. The next batch is not included in these totals.'
+        : totalsText(state.batches.length, comparison.futurePrice, result.comparison.holdValue);
       ranges.forEach((range, index) => {
         const refs = outcomeRefs[index];
         refs.eth.textContent = formatTokenQuantity(range.feeTokens.eth, 6) + ' ETH fees';
         refs.usdc.textContent = formatTokenQuantity(range.feeTokens.usdc, 2, 2) + ' USDC fees';
-        refs.fee.textContent = usd(range.feeValue); refs.total.textContent = usd(range.total);
+        refs.fee.textContent = usd(range.feeValue); showAmount($('fee-flow-kept-' + range.id), usd(range.feeValue)); refs.total.textContent = usd(range.total);
         refs.gap.textContent = signedUSD(range.netVsHolding); refs.change.textContent = signedUSD(range.dollarChange);
         refs.apply.disabled = range.feeValue > 1e9;
         refs.apply.title = range.feeValue > 1e9 ? 'This fee value exceeds the range lab’s supported input.' : '';
       });
       renderLedger(result.batches);
+      if (state.enabled) keepRooms(next, domain, quote.lpFees);
     } catch (error) {
       valid = false; result = null;
       $('fee-flow-error').textContent = error.message;
@@ -224,9 +276,11 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       $('fee-flow-competitor-capital').removeAttribute('title');
       $('fee-flow-competitor-bounds').textContent = '';
       $('fee-flow-assumptions').open = true;
-      $('fee-flow-quote').hidden = $('fee-flow-totals').hidden = true;
+      $('fee-flow-mechanism').textContent = ''; $('fee-flow-totals').hidden = true;
+      $('fee-flow-source').classList.add('is-unseen');
+      for (const refs of quoteRefs) { emptyCard(refs, 'Check inputs'); refs.split.classList.add('is-unseen'); }
+      for (const id of ['a', 'b']) showAmount($('fee-flow-kept-' + id), '—');
       $('fee-flow-add').disabled = $('fee-flow-example').disabled = true;
-      $('fee-flow-impact-a').textContent = $('fee-flow-impact-b').textContent = 'Check inputs';
       // Next-batch edits must not erase the batches already added. Recalculate
       // those using the shared setup; retain their inputs if that setup is invalid.
       let calculatedBatches = [];
@@ -235,7 +289,7 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       renderLedger(calculatedBatches);
     }
   }
-  function change() { touched = true; $('fee-flow-status').textContent = ''; onChange(); }
+  function change() { touched = true; showStatus(''); onChange(); }
   for (const id of Object.values(fields)) $(id).addEventListener(id.includes('tier') || id.includes('protocol') ? 'change' : 'input', change);
   $('fee-flow-other-width').addEventListener('input', change);
   $('fee-flow-full-range').addEventListener('change', change);
@@ -245,8 +299,7 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
   }
   function add(batches) {
     state.batches.push(...batches); change();
-    $('fee-flow-status').textContent = batches.length + (batches.length === 1 ? ' batch added. ' : ' batches added. ')
-      + 'Move the price to see what happens to the kept fee tokens.';
+    showStatus(addedText(batches.length));
     $('fee-flow-totals').classList.remove('fee-flow-added');
     requestAnimationFrame(() => $('fee-flow-totals').classList.add('fee-flow-added'));
   }
@@ -264,5 +317,5 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
   makeCards();
   return { restore, getState, isValid: () => valid,
     getCompetitorWidth: () => state.enabled ? nextInputs().competitorWidth : undefined,
-    update(input) { comparison = input; render(); } };
+    update(input, domain) { comparison = input; render(domain); } };
 }

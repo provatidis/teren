@@ -405,6 +405,18 @@
           <p id="width-error" class="field-error" role="alert"></p>
         </form>
         </details>
+        <details id="fee-flow-assumptions" class="model-details" hidden><summary>Next batch <span id="fee-flow-assumptions-summary"></span></summary>
+        <div id="fee-flow-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="fee-flow-lesson-prompt-label"></strong> <span id="fee-flow-lesson-prompt-copy"></span><span class="lab-prompt-more"></span></p></div>
+        <div class="fee-flow-settings">
+          <div class="scenario-field"><label for="fee-flow-volume">Trading volume · USD</label><input id="fee-flow-volume" type="text" inputmode="decimal" data-number autocomplete="off" value="1000000" aria-describedby="fee-flow-volume-error"><p id="fee-flow-volume-error" class="field-error" hidden></p></div>
+          <div class="scenario-field"><label for="fee-flow-competition">Other LPs’ starting capital · USD</label><input id="fee-flow-competition" type="text" inputmode="decimal" data-number autocomplete="off" value="1000000" aria-describedby="fee-flow-competition-error fee-flow-competition-help"><p id="fee-flow-competition-error" class="field-error" hidden></p></div>
+        </div>
+        <p id="fee-flow-competition-help" class="fine-print">Other LPs (liquidity providers) share this pool with you. Their capital is valued at the shared starting ETH price. Each range is a separate alternative against those same LPs.</p>
+        <details class="fee-flow-rates"><summary>Trader fee and protocol share <span id="fee-flow-rate-summary"></span></summary><div class="fee-flow-settings">
+          <div class="scenario-field"><label for="fee-flow-tier">Trader fee</label><select id="fee-flow-tier"><option value="100">0.01%</option><option value="500">0.05%</option><option value="3000" selected>0.30%</option><option value="10000">1.00%</option></select></div>
+          <div class="scenario-field"><label for="fee-flow-protocol">Protocol share of fees</label><select id="fee-flow-protocol"><option value="0">None</option><option value="4">1/4</option><option value="5">1/5</option><option value="6" selected>1/6</option><option value="7">1/7</option><option value="8">1/8</option><option value="9">1/9</option><option value="10">1/10</option></select></div>
+        </div><p class="fine-print">Chosen teaching assumptions, not the current settings of a live pool. Actual protocol shares can differ between the two input tokens.</p></details>
+        </details>
         <div id="width-results">
           <p id="width-fee-invalid" class="field-error" role="status"></p>
           <figure class="width-bands-figure">
@@ -423,7 +435,7 @@
           <div class="width-price-controls">
             <label for="width-price-slider">Move the same price for both ranges</label>
             <input id="width-price-slider" type="range" min="0" max="1000" step="1" value="500">
-            <p id="width-current" class="width-current" aria-live="polite"></p>
+            <div class="fee-flow-room"><p id="width-current" class="width-current" aria-live="polite"></p></div>
             <details class="width-edges"><summary>Choose a range edge or return to the start</summary><div id="width-price-shortcuts" class="width-shortcuts" role="group" aria-label="Compare at a range boundary">
               <button type="button" data-width-price="start">Starting price</button><button type="button" data-width-price="a-lower">A lower edge</button><button type="button" data-width-price="a-upper">A upper edge</button><button type="button" data-width-price="b-lower">B lower edge</button><button type="button" data-width-price="b-upper">B upper edge</button>
             </div></details>
@@ -452,57 +464,43 @@
           </div>
           <section id="width-fee-view" class="fee-flow" aria-labelledby="fee-flow-title" hidden>
             <h3 id="fee-flow-title" class="sr-only">Hypothetical trading batch</h3>
-            <details id="fee-flow-assumptions" class="model-details"><summary>Next batch <span id="fee-flow-assumptions-summary"></span></summary>
-            <div id="fee-flow-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="fee-flow-lesson-prompt-label"></strong> <span id="fee-flow-lesson-prompt-copy"></span><span class="lab-prompt-more"></span></p></div>
-            <div class="fee-flow-settings">
-              <div class="scenario-field"><label for="fee-flow-volume">Trading volume · USD</label><input id="fee-flow-volume" type="text" inputmode="decimal" data-number autocomplete="off" value="1000000" aria-describedby="fee-flow-volume-error"><p id="fee-flow-volume-error" class="field-error" hidden></p></div>
-              <div class="scenario-field"><label for="fee-flow-competition">Other LPs’ starting capital · USD</label><input id="fee-flow-competition" type="text" inputmode="decimal" data-number autocomplete="off" value="1000000" aria-describedby="fee-flow-competition-error fee-flow-competition-help"><p id="fee-flow-competition-error" class="field-error" hidden></p></div>
-            </div>
-            <p id="fee-flow-competition-help" class="fine-print">Other LPs (liquidity providers) share this pool with you. Their capital is valued at the shared starting ETH price. Each range is a separate alternative against those same LPs.</p>
-            <details class="fee-flow-rates"><summary>Trader fee and protocol share <span id="fee-flow-rate-summary"></span></summary><div class="fee-flow-settings">
-              <div class="scenario-field"><label for="fee-flow-tier">Trader fee</label><select id="fee-flow-tier"><option value="100">0.01%</option><option value="500">0.05%</option><option value="3000" selected>0.30%</option><option value="10000">1.00%</option></select></div>
-              <div class="scenario-field"><label for="fee-flow-protocol">Protocol share of fees</label><select id="fee-flow-protocol"><option value="0">None</option><option value="4">1/4</option><option value="5">1/5</option><option value="6" selected>1/6</option><option value="7">1/7</option><option value="8">1/8</option><option value="9">1/9</option><option value="10">1/10</option></select></div>
-            </div><p class="fine-print">Chosen teaching assumptions, not the current settings of a live pool. Actual protocol shares can differ between the two input tokens.</p></details>
-            </details>
-            <div id="fee-flow-market"></div>
-            <div class="fee-flow-next">
-            <section class="fee-flow-competition" aria-labelledby="fee-flow-competition-title">
-              <h3 id="fee-flow-competition-title">The other LPs’ range</h3>
-              <p id="fee-flow-competitor-capital" class="body-copy"></p>
-              <label for="fee-flow-other-width">Other LPs’ range width <output id="fee-flow-width-value" for="fee-flow-other-width"></output></label>
-              <input id="fee-flow-other-width" type="range" min="1" max="400" step="any" value="100" aria-describedby="fee-flow-competitor-bounds fee-flow-concentration-help">
-              <div class="fee-flow-slider-ends" aria-hidden="true"><span>Tighter range</span><span>Wider range</span></div>
-              <label class="fee-flow-full-range"><input id="fee-flow-full-range" type="checkbox"> Spread their capital across all prices (full range)</label>
-              <div class="fee-flow-impact" aria-live="polite"><p>Your share of the next batch’s LP fees</p><div><span>A <strong id="fee-flow-impact-a"></strong></span><span>B <strong id="fee-flow-impact-b"></strong></span></div></div>
-              <p id="fee-flow-competitor-bounds" class="fine-print"></p>
-              <p id="fee-flow-concentration-help" class="fine-print">Changing this width keeps their starting capital the same.</p>
-              <button id="fee-flow-start" type="button" class="button secondary">Compare at the starting price</button>
-              <p class="fine-print">One illustrative range for all other LPs.</p>
-            </section>
-            <div class="fee-flow-preview">
-            <p class="fine-print">Only added batches earn fees here. Moving the price adds no trading.</p>
-            <p id="fee-flow-error" class="field-error" role="status"></p>
-            <div id="fee-flow-quote">
-              <p id="fee-flow-quote-price" class="fee-flow-quote-price"></p>
-              <div id="fee-flow-source" class="fee-flow-source" aria-label="Where this batch’s fees go">
-                <div><span>Traders pay in fees</span><strong id="fee-flow-gross"></strong></div>
-                <span class="fee-flow-arrow" aria-hidden="true">→</span>
-                <div><span>To the protocol</span><strong id="fee-flow-cut"></strong></div>
-                <div><span>Left for active LPs</span><strong id="fee-flow-pot"></strong></div>
+            <div class="fee-flow-board">
+              <div id="fee-flow-market" class="fee-flow-market"></div>
+              <div class="fee-flow-others">
+                <label for="fee-flow-other-width">Other LPs’ range width <span class="fee-flow-room"><output id="fee-flow-width-value" for="fee-flow-other-width"></output><span aria-hidden="true">400.00% total width</span></span></label>
+                <input id="fee-flow-other-width" type="range" min="1" max="400" step="any" value="100" aria-describedby="fee-flow-competitor-bounds fee-flow-concentration-help">
+                <div class="fee-flow-slider-ends" aria-hidden="true"><span>Tighter range</span><span>Wider range</span></div>
+                <label class="fee-flow-full-range"><input id="fee-flow-full-range" type="checkbox"> Spread their capital across all prices (full range)</label>
               </div>
-              <p class="fine-print">A and B are separate alternatives. Each shares the LP fees with the same other LPs.</p>
-              <div id="fee-flow-quotes" class="fee-flow-columns"></div>
-              <p id="fee-flow-mechanism" class="body-copy"></p>
+              <div class="fee-flow-now">
+                <p id="fee-flow-share-label" class="fee-flow-share-label">Your share of the next batch’s LP fees</p>
+                <div id="fee-flow-quotes" class="fee-flow-columns" role="group" aria-labelledby="fee-flow-share-label"></div>
+                <div id="fee-flow-kept" class="fee-flow-kept"><p>Fees kept from your batches</p><strong><span class="sr-only">Range A: </span><span id="fee-flow-kept-a"></span></strong><strong><span class="sr-only">Range B: </span><span id="fee-flow-kept-b"></span></strong></div>
+                <div class="fee-flow-room fee-flow-say"><p id="fee-flow-mechanism"></p><p id="fee-flow-error" role="status"></p></div>
+                <div class="fee-flow-actions"><button id="fee-flow-add" type="button" class="button primary">Add this trading batch</button><button id="fee-flow-example" type="button" class="button secondary">Try two batches</button></div>
+                <div class="fee-flow-room fee-flow-note"><p id="fee-flow-only-added" class="fine-print">Only added batches earn fees here. Moving the price adds no trading.</p><p id="fee-flow-status" role="status" class="fine-print"></p></div>
+                <div id="fee-flow-prices" class="fee-flow-prices"><button id="fee-flow-start" type="button" class="button secondary">Compare at the starting price</button></div>
+              </div>
+              <section id="fee-flow-totals" aria-labelledby="fee-flow-totals-title">
+                <h3 id="fee-flow-totals-title">Fees kept from your batches</h3>
+                <div class="fee-flow-room"><p id="fee-flow-count" class="body-copy"></p></div>
+                <div id="fee-flow-outcomes" class="fee-flow-columns"></div>
+                <p class="fine-print">Moving the price changes the value of retained ETH fees. Leaving a range does not remove fee tokens already earned.</p>
+              </section>
+              <div class="fee-flow-about">
+                <div id="fee-flow-source" class="fee-flow-source" role="group" aria-label="Where this batch’s fees go">
+                  <div><span>Traders pay in fees</span><strong id="fee-flow-gross"></strong></div>
+                  <div><span>To the protocol</span><strong id="fee-flow-cut"></strong></div>
+                  <div><span>Left for active LPs</span><strong id="fee-flow-pot"></strong></div>
+                </div>
+                <p class="fine-print">A and B are separate alternatives. Each shares the LP fees with the same other LPs.</p>
+                <h3>The other LPs’ range</h3>
+                <p id="fee-flow-competitor-capital" class="body-copy"></p>
+                <p id="fee-flow-concentration-help" class="fine-print">Changing this width keeps their starting capital the same.</p>
+                <p class="fine-print">One illustrative range for all other LPs.</p>
+                <div class="fee-flow-room fee-flow-bounds"><p id="fee-flow-competitor-bounds" class="fine-print"></p></div>
+              </div>
             </div>
-            </div></div>
-            <div class="fee-flow-actions"><button id="fee-flow-add" type="button" class="button primary">Add this trading batch</button><button id="fee-flow-example" type="button" class="button secondary">Try two batches</button></div>
-            <p id="fee-flow-status" role="status" class="fine-print"></p>
-            <section id="fee-flow-totals" aria-labelledby="fee-flow-totals-title">
-              <h3 id="fee-flow-totals-title">Fees kept from your batches</h3>
-              <p id="fee-flow-count" class="body-copy"></p>
-              <div id="fee-flow-outcomes" class="fee-flow-columns"></div>
-              <p class="fine-print">Moving the price changes the value of retained ETH fees. Leaving a range does not remove fee tokens already earned.</p>
-            </section>
             <details id="fee-flow-ledger" class="model-details"><summary>Inspect the batches <span id="fee-flow-ledger-count"></span></summary><ol id="fee-flow-batches"></ol></details>
             <div class="fee-flow-actions"><button id="fee-flow-undo" class="button secondary" type="button">Undo last batch</button><button id="fee-flow-clear" class="text-button" type="button">Clear batches</button></div>
             <p class="fine-print">Changing A/B widths or the shared starting setup recalculates every batch. Trading and competitor settings apply to the next batch. Keep up to eight batches; share the comparison to retain all of them.</p>

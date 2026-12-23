@@ -22,7 +22,7 @@
 #width-results > .width-bands-figure figcaption { margin-top: 4px; }
 #width-results > .width-price-controls { margin-top: 0; }
 #width-results > .width-price-controls > label { margin-bottom: 6px; }
-#width-results > .width-price-controls > .width-current { min-height: 0; margin: 4px 0 0; }
+#width-results > .width-price-controls .width-current { min-height: 0; margin: 4px 0 0; }
 #width-results > .width-price-controls > .width-edges { margin: 2px 0 0; }
 #width-results > .width-price-controls summary { line-height: 44px; }
 #width-fee-invalid:empty { margin: 0; }

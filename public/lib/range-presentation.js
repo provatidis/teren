@@ -1,4 +1,6 @@
-import { formatTokenQuantity as tokenQuantity } from './format.js';
+import { formatTokenQuantity as tokenQuantity, percent, usd } from './format.js';
+
+export const priceFromStart = (price, start) => 'ETH ' + usd(price) + ' · ' + percent((price / start - 1) * 100) + ' from the start';
 
 export const STATE_COPY = Object.freeze({
   below: { title: 'Below range', assets: 'All ETH', note: 'Your claim is all ETH. It earns no trading fees until the price is back in your range.' },

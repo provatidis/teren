@@ -1,5 +1,16 @@
 # Release history
 
+## 1.72.57 · 2026-12-23
+
+Follow the fees shows what each range earns and keeps beside its two sliders, on phones and computers. No model, calculation, saved comparison or shared link changed.
+
+- **The price slider, the other LPs’ width, both fee shares and the fees you kept are in one block.** On an iPhone 17 the dollar amounts start 312px below the price slider instead of 1,317px, and the kept fees 444px below instead of 2,075px. The price slider is 644px down the screen instead of 714px.
+- **On a computer the two shares stand beside the sliders, and the totals under them.** In a 1440 × 790 window the last total is 570px below the price slider instead of 1,440px.
+- **Nothing moves while either slider is dragged.** The two shares used to jump by up to 136px on that phone when the other LPs went out of range.
+- **The setup is two closed boxes above the chart: Capital, ranges and exact price, and Next batch.** The split between traders, protocol and LPs and the notes about the other LPs follow the totals on a phone. On a computer they stand beside them.
+- **An unfinished entry shows a dash instead of the previous amounts.**
+- **Fewer words.** Each share is stated once, inside its card. The line that repeated the selected price is gone, and so are “No trading allocated here” and one sentence that repeated the message above the button. The totals now say “The next batch is not included in these totals.”
+
 ## 1.72.56 · 2026-12-23
 
 Historical cases show their results and chart while you move through the checkpoints, on phones and computers. No sentence, recorded value, model or calculation changed.
