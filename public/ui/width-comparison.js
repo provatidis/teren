@@ -199,7 +199,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
         $('width-save-status').textContent = savedOK ? 'Comparison kept in this browser. Share the link to reopen it elsewhere.' : 'This browser could not save the comparison. Use the share link to keep it.';
       }
     } catch (error) {
-      current = null; $('width-inputs').open = true; feeFlow.update(null);
+      current = null; feeFlow.update(null); $('width-inputs').open = true;
       $('width-error').textContent = invalidFields.length ? '' : error.message;
       $('width-inputs-overview').textContent = invalidFields.length ? 'Check the highlighted inputs' : 'Comparison unavailable';
       $('width-save-status').textContent = '';

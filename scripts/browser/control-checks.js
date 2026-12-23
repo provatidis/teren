@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fontWidth } from './font-width.js';
 
 const PAGES = ['', 'liquidity.html#lp-lab', 'liquidity.html#range-lab', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox',
   'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'lending.html#experiment',
@@ -21,6 +22,15 @@ export async function checkControls({ evaluate, navigate, call, base }) {
     check();
   })`);
   const open = async page => { await navigate(base + page); await settled(); };
+  const openSliders = async page => {
+    await open(page);
+    if (page.includes('applied=')) {
+      // A recorded lesson shows its slider once the question is answered or skipped.
+      await evaluate("[...document.querySelectorAll('#applied-lesson button, .applied-lesson button')].find(button => button.checkVisibility() && /Not sure/.test(button.textContent))?.click()");
+      await settled();
+    }
+    if (page.endsWith('#lst-loops')) { await evaluate("document.getElementById('lst-view-hold').click()"); await settled(); }
+  };
   await navigate(base);
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   try {
@@ -51,13 +61,7 @@ export async function checkControls({ evaluate, navigate, call, base }) {
     const seen = new Set();
     await size(390, 844);
     for (const page of PAGES) {
-      await open(page);
-      if (page.includes('applied=')) {
-        // A recorded lesson shows its slider once the question is answered or skipped.
-        await evaluate("[...document.querySelectorAll('#applied-lesson button, .applied-lesson button')].find(button => button.checkVisibility() && /Not sure/.test(button.textContent))?.click()");
-        await settled();
-      }
-      if (page.endsWith('#lst-loops')) { await evaluate("document.getElementById('lst-view-hold').click()"); await settled(); }
+      await openSliders(page);
       for (const slider of await evaluate(`[...document.querySelectorAll('input[type=range]')].filter(input => input.checkVisibility()).map(input => {
         const style = getComputedStyle(input);
         return { id: input.id, height: input.getBoundingClientRect().height, look: style.appearance, touch: style.touchAction, border: style.borderTopWidth, fill: style.backgroundColor };
@@ -82,6 +86,32 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false, page);
     }
     assert.deepEqual(SLIDERS.filter(id => !seen.has(id)), [], 'Every kind of slider was measured.');
+
+    // A slider stays where it was taken: no text above it may grow or shrink while it is dragged.
+    // The two liquidity labs keep to this in the site's usual font only; a wider one wraps their returns at some prices.
+    const usualFontOnly = await fontWidth(evaluate) < 1.02 ? [] : ['scenario-price-slider', 'cl-explorer'];
+    const drift = () => evaluate(`[...document.querySelectorAll('input[type=range]')].filter(input => input.checkVisibility() && !${JSON.stringify(usualFontOnly)}.includes(input.id)).map(input => {
+      const low = Number(input.min), high = Number(input.max), was = input.value, places = new Set();
+      const put = value => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); places.add(Math.round(input.getBoundingClientRect().top + scrollY)); };
+      for (let step = 0; step <= 40; step++) put(low + (high - low) * step / 40);
+      put(was);
+      return [input.id, Math.max(...places) - Math.min(...places)];
+    }).filter(([, moved]) => moved > 1)`);
+    for (const [width, height] of [[402, 730], [1440, 790]]) {
+      await size(width, height);
+      for (const page of PAGES) {
+        await openSliders(page);
+        const cases = page.includes('#historical-case') ? await evaluate("document.getElementById('period-case').options.length") : 1;
+        for (let index = 0; index < cases; index++) {
+          if (cases > 1) {
+            await evaluate(`(picker => { picker.selectedIndex = ${index}; picker.dispatchEvent(new Event('change', { bubbles: true })); })(document.getElementById('period-case'))`);
+            await settled();
+          }
+          assert.deepEqual(await drift(), [], 'Sliders that move while dragged on ' + (page || 'Home') + ' at ' + width + 'px, case ' + (index + 1));
+        }
+      }
+    }
+    await size(390, 844);
 
     // The explanation and the saved list under each lending lab are two cards, not one.
     for (const lab of ['experiment', 'borrowing-loops', 'lst-loops']) {
