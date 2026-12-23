@@ -70,7 +70,7 @@ export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, na
   assert.equal(await evaluate("document.getElementById('compare-widths').classList.contains('width-show-fees')"), true);
   assert.equal(await onScreen('fee-flow-lesson-prompt'), true);
   assert.equal(await evaluate("document.getElementById('fee-flow-competition').getBoundingClientRect().bottom <= innerHeight"), true, 'The control the prompt names is on the same screen.');
-  const shares = async () => (await evaluate("['fee-flow-impact-a','fee-flow-impact-b'].map(id => document.getElementById(id).textContent).join('|')")).split('|').map(value => Number(value.replace('%', '')));
+  const shares = async () => (await evaluate("[...document.querySelectorAll('#fee-flow-quotes [aria-live]')].map(share => share.textContent).join('|')")).split('|').map(value => Number(value.replace('% of LP fees', '')));
   const before = await shares();
   assert.ok(before.every(share => share > 0), 'Both ranges earn at the starting price.');
   await evaluate("(input => { input.value = '2000000'; input.dispatchEvent(new Event('input', { bubbles: true })); })(document.getElementById('fee-flow-competition'))");

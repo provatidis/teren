@@ -3,6 +3,52 @@ import { calculateFeeFlow, DEFAULT_FEE_FLOW } from '../../public/models/range-fe
 import { DEFAULT_WIDTHS, calculateWidthComparison } from '../../public/models/range-width.js';
 import { widthFlowHash, widthFlowFromHash } from '../../public/lib/width-flow-links.js';
 import { dragRangeToMax } from './touch-range.js';
+import { fontWidth } from './font-width.js';
+
+// Both sliders, what each range earns from the next batch and what it keeps share one screen, and nothing moves under a drag.
+async function checkSharedScreen({ evaluate, click, fill, navigate, call, base }) {
+  // A wider font needs a phone as much larger to show the same words.
+  const wider = await fontWidth(evaluate);
+  for (const [plainWidth, plainHeight] of [[320, 640], [375, 667], [402, 730], [768, 1024], [1001, 768], [1440, 790]]) {
+    const computer = plainWidth > 1000, narrowest = plainWidth === 320, [width, height] = computer ? [plainWidth, plainHeight] : [Math.min(1000, Math.ceil(plainWidth * wider)), Math.ceil(plainHeight * wider)];
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+    await navigate(base + 'liquidity.html#follow-fees'); await click('width-reset'); await navigate(base + 'liquidity.html#follow-fees');
+    for (const setup of ['no batches', 'two batches', 'the largest batch']) {
+      if (setup === 'two batches') await click('fee-flow-example');
+      if (setup === 'the largest batch') { await fill('fee-flow-volume', '1000000000'); await click('fee-flow-add'); }
+      const seen = await evaluate(`(() => {
+        const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect(), shown = element => element.checkVisibility({ visibilityProperty: true }) && element.textContent.trim() !== '';
+        const cards = $('fee-flow-quotes'), amounts = [...document.querySelectorAll('#fee-flow-quotes strong, #fee-flow-kept strong > :last-child' + (${JSON.stringify(setup)} === 'the largest batch' ? '' : ', #fee-flow-outcomes dd > :not([aria-hidden])'))];
+        const parts = [$('width-bands'), $('width-price-slider'), $('fee-flow-other-width'), cards, $('fee-flow-kept'), $('fee-flow-add'), $('fee-flow-start'), $('fee-flow-outcomes'), $('fee-flow-source'), $('fee-flow-competitor-bounds'), $('fee-flow-ledger')];
+        const places = new Set(), said = new Set(), noted = new Set(); let broken = 0;
+        for (const id of ['width-price-slider', 'fee-flow-other-width']) {
+          const slider = $(id), low = Number(slider.min), reach = Number(slider.max) - low, was = slider.value;
+          for (const value of [...Array.from({ length: 41 }, (_, step) => low + reach * step / 40), was]) {
+            slider.value = value; slider.dispatchEvent(new Event('input', { bubbles: true }));
+            places.add(parts.map(part => Math.round(box(part).top)).join());
+            said.add([$('fee-flow-mechanism'), $('fee-flow-error')].filter(shown).length); noted.add([$('fee-flow-only-added'), $('fee-flow-status')].filter(shown).length);
+            for (const amount of amounts) {
+              if (!amount.checkVisibility()) continue;
+              const range = document.createRange(); range.selectNodeContents(amount);
+              if (range.getClientRects().length > 1 || box(range).right > box(amount.closest('article, .fee-flow-kept strong')).right) broken++;
+            }
+          }
+        }
+        const price = box($('width-price-slider')), kept = $('fee-flow-kept');
+        return { places: places.size, said: [...said], noted: [...noted], broken, reach: (kept.checkVisibility() ? box(${narrowest} ? cards : kept).bottom : Math.max(box(cards).bottom, box($('fee-flow-other-width')).bottom)) - (kept.checkVisibility() ? price.top : box($('width-bands')).top),
+          room: innerHeight - box(document.querySelector('.topbar')).bottom, beside: box(cards).left >= price.right, totals: box($('fee-flow-totals')).left >= price.right, strip: kept.checkVisibility(),
+          pair: Math.abs(box(cards.children[0]).top - box(cards.children[1]).top), wide: document.documentElement.scrollWidth > innerWidth };
+      })()`);
+      const at = width + 'x' + height + ' ' + setup + ': ';
+      assert.equal(seen.places, 1, at + 'the chart, a slider, a button or a result moved while a slider was dragged');
+      assert.deepEqual([seen.said, seen.noted], [[1], [1]], at + 'one sentence explains the result and one line speaks about the batches');
+      assert.equal(seen.broken, 0, at + 'amounts that break or leave their card');
+      assert.ok(seen.reach <= seen.room, at + 'the sliders and what they change take ' + seen.reach + 'px of ' + seen.room);
+      assert.deepEqual([seen.beside, seen.totals, seen.strip], [computer, computer, !computer], at + 'a computer shows the shares and the totals beside the sliders; a phone repeats the kept fees under the cards');
+      assert.ok(seen.pair < 1, at + 'the two ranges stand side by side'); assert.equal(seen.wide, false, at + 'too wide');
+    }
+  }
+}
 
 export async function checkFeeFlow({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const keys = ['teren-width-comparison-v1', 'teren-experiment-location-v1'];
@@ -11,6 +57,8 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
   const value = id => evaluate(`document.getElementById('${id}').value`);
   const state = () => evaluate("JSON.parse(localStorage.getItem('teren-width-comparison-v1'))");
   const openAssumptions = () => evaluate("document.getElementById('fee-flow-assumptions').open=true");
+  const seen = id => evaluate(`document.getElementById('${id}').checkVisibility({ visibilityProperty: true })`);
+  const cards = () => evaluate("[...document.querySelectorAll('#fee-flow-quotes article')].map(card => [...card.querySelectorAll('strong, .fee-flow-room > :not([aria-hidden])')].map(line => line.textContent))");
   try {
     await click('width-reset');
     await navigate(base + 'liquidity.html#follow-fees');
@@ -41,7 +89,8 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     await fill('width-price', '4000');
     assert.equal(await evaluate("document.getElementById('fee-flow-add').disabled"), true);
     assert.match(await text('fee-flow-error'), /no active LPs/);
-    assert.equal(await evaluate("document.getElementById('fee-flow-source').hidden"), true);
+    assert.equal(await seen('fee-flow-source'), false);
+    assert.deepEqual(await cards(), [['Outside this range', '—', 'No active LPs', ''], ['Outside this range', '—', 'No active LPs', '']]);
     assert.equal((await state()).flow.batches.length, 2);
     await click('fee-flow-full-range');
     assert.match(await text('fee-flow-mechanism'), /Both ranges are outside/);
@@ -71,7 +120,8 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
         assert.equal(await text('fee-flow-competitor-capital'), field === 'competition' ? 'Check starting capital' : 'Next batch unavailable');
         assert.equal(await text('fee-flow-competitor-bounds'), '');
         assert.equal(await evaluate("document.getElementById('fee-flow-competitor-capital').hasAttribute('title')"), false);
-        assert.equal(await evaluate("['fee-flow-quote','fee-flow-totals'].every(id=>document.getElementById(id).hidden)"), true);
+        assert.deepEqual([await seen('fee-flow-source'), await seen('fee-flow-totals'), await text('fee-flow-kept-a'), await text('fee-flow-kept-b')], [false, false, '—', '—'], 'No older amount stands beside an unfinished entry.');
+        assert.deepEqual(await cards(), [['Check inputs', '—', '', ''], ['Check inputs', '—', '', '']]);
         assert.equal(await evaluate("['fee-flow-add','fee-flow-example','width-share'].every(id=>document.getElementById(id).disabled)"), true);
         assert.equal(await evaluate("localStorage.getItem('teren-width-comparison-v1')"), lastValid, 'Invalid next-batch edits preserve the saved valid comparison.');
         assert.equal(await text('fee-flow-batches'), ledgerBefore, 'Already added batches remain visible while the next batch is invalid.');
@@ -140,6 +190,8 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     await click('width-balances-view');
     assert.equal(await evaluate("document.getElementById('width-principal-view').hidden"), false);
     assert.match(await text('width-holding'), /exclude fees/);
+    // The chart, the price controls and the range edges are shared, and go back where they stood.
+    assert.deepEqual(await evaluate("['.width-bands-figure', '.width-price-controls', '.width-price-controls > .width-edges'].map(part => document.querySelectorAll('#width-results > ' + part).length)"), [1, 1, 1]);
     await click('width-fees-view');
     assert.match(await text('fee-flow-count'), /2 of 8/);
     await evaluate("document.getElementById('width-inputs').open=true");
@@ -147,6 +199,7 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     await fill('width-price', String(edge));
     assert.equal(await evaluate("document.getElementById('fee-flow-add').disabled"), true);
     assert.match(await text('fee-flow-error'), /range edge/);
+    assert.deepEqual(await cards(), [['At an edge', '—', '', ''], ['At an edge', '—', '', '']]);
     assert.match(await text('fee-flow-count'), /2 of 8/);
     await fill('width-price', '2400');
     for (let i = 0; i < 6; i++) await click('fee-flow-add');
@@ -157,6 +210,9 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     const malformed = shared.replace('flow=', 'bad=');
     await navigate(malformed); assert.match(await text('width-notice'), /default setup/);
     assert.equal(await evaluate("document.getElementById('width-fee-view').hidden"), true);
+    await checkSharedScreen({ evaluate, click, fill, navigate, call, base });
+    await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+    console.log('PASS: Follow the fees keeps both sliders, the shares and the kept fees on one screen, still at every price and width');
     console.log('PASS: fee allocation, retained tokens, preview separation, bounded ledger, edge protection, exact sharing, Home resume and handoffs');
 
     const mobileLink = widthFlowHash(DEFAULT_WIDTHS, { ...DEFAULT_FEE_FLOW, enabled: true });
