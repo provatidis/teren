@@ -1,9 +1,11 @@
 // A line that changes while a slider moves keeps the room of its longest version, and an amount
 // keeps to one line, so nothing around them moves.
 
-// Hidden copies of a line's longest versions, in the same grid cell as the line (.steady-line).
+// Hidden copies of a line's longest versions, in the same grid cell as the line (.steady-line). A copy that
+// is no longer needed is emptied.
 export function keepRoom(line, ...versions) {
   const copies = [...line.parentElement.children].filter(child => child.hasAttribute('aria-hidden'));
+  for (const copy of copies.slice(versions.length)) if (copy.textContent) copy.textContent = '';
   versions.forEach((text, index) => {
     let copy = copies[index];
     if (!copy) {
@@ -19,4 +21,11 @@ export function keepRoom(line, ...versions) {
 // The styles size an amount by its length, so a long one stays on its line.
 export function showAmount(line, text) { line.textContent = text; line.style.setProperty('--letters', text.length); }
 
-export const longest = texts => texts.reduce((most, text) => text.length > most.length ? text : most, '');
+// The longest of a line's texts. Words of the same length differ in width ("more", "less"), so each wording
+// within two letters of the longest is kept once; digits all have the same width.
+export function longest(texts) {
+  const most = Math.max(0, ...texts.map(text => text.length)), kept = new Map();
+  for (const text of texts) if (text.length >= most - 2) kept.set(text.replace(/\d/g, '0'), text);
+  return [...kept.values()];
+}
+export const mostLetters = texts => Math.max(1, ...texts.map(text => text.length));

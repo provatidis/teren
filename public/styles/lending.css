@@ -73,7 +73,7 @@
 .loan-risk>:is(h3,.loan-boundary-line,.boundary-distance){grid-column:1/-1}
 .loan-boundary-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.5;margin:4px 0 0;font-variant-numeric:tabular-nums}
 .loan-boundary-line strong{white-space:nowrap}
-.loan-risk strong>*{text-align:right}
+.loan-risk strong>*,.loan-boundary-line strong>*{text-align:right}
 .loan-risk .boundary-distance{font-size:13px;line-height:1.5;margin:2px 0 0}
 .loan-health{font-size:32px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--accent);white-space:nowrap}
 .loan-risk[data-state=eligible],.loan-risk[data-state=boundary]{border-color:#e5bd85;background:#392f28}
@@ -205,10 +205,10 @@
   .lending-page .intro .subtitle { line-height: 1.6; }
   .lending-page .loan-model-label { margin-bottom: 16px; }
   .loan-setup { padding: 16px 20px; }
-  .loan-quick-result { margin: 0 0 16px; padding: 6px 12px; }
+  .loan-quick-result { padding: 6px 12px; }
   /* The short result takes no room of its own: it shows while the result it repeats is out of view. */
-  #loan-quick-result { position: fixed; left: 20px; right: 20px; margin: 0; visibility: hidden; }
-  #loan-quick-result.is-away { visibility: visible; }
+  .loan-quick-result { position: fixed; left: 20px; right: 20px; margin: 0; visibility: hidden; }
+  .loan-quick-result.is-away { visibility: visible; }
   .loan-quick-result p { margin-top: 0; }
   .loan-layout :is(input, button, select, summary) {
     scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px);
@@ -220,7 +220,7 @@
   .lending-page .intro h1 { font-size: 28px; }
   .lending-title-row { gap: 10px; }
   .loan-setup, .loan-conditions { padding: 16px; }
-  #loan-quick-result { left: 12px; right: 12px; }
+  .loan-quick-result { left: 12px; right: 12px; }
 }
 /* A lesson's question, shown beside the control it names, and the places a lesson's link lands on.
    Both stop clear of the result bar that stays in view on a phone. */

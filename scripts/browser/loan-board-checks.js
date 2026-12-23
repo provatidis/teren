@@ -77,3 +77,97 @@ export async function checkLoanBoard({ evaluate, click, fill, text, navigate, ba
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   }
 }
+
+// Stepping the rounds or pressing a price moves nothing around the loop's result, which stands beside both on a
+// computer and between them on a phone.
+export async function checkLoopBoard({ evaluate, click, fill, text, navigate, base, call }) {
+  const keys = ['teren-loop-draft-v1', 'teren-experiment-location-v1'];
+  await navigate(base + 'lending.html#loops');
+  const saved = await evaluate(`${JSON.stringify(keys)}.map(key => [key, localStorage.getItem(key)])`);
+  const frames = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))))');
+  const readout = () => evaluate("document.getElementById('loop-quick-result').checkVisibility({ visibilityProperty: true })");
+  try {
+    for (const [width, height] of [[320, 640], [402, 730], [768, 1024], [1440, 790]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+      await navigate(base + 'lending.html#loops'); await click('loop-reset');
+      for (const setup of ['the usual loop', '500,000 ETH at $3,000']) {
+        if (setup !== 'the usual loop') { await fill('loop-collateral', '500000'); await fill('loop-start', '3000'); await fill('loop-borrowPercent', '70'); await fill('loop-days', '365'); }
+        const seen = await evaluate(`(() => {
+          const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect();
+          const parts = [...document.querySelectorAll('#loop-build, #loop-build :is(input, button, p), #loop-now :is(h2, p, small, strong), #loop-now .loop-risk, [aria-labelledby=loop-conditions-title] :is(h2, input, button)')].filter(part => part.checkVisibility({ visibilityProperty: true }) && !part.closest('#loop-invalid'));
+          const places = new Set(), amounts = [...document.querySelectorAll('#loop-outcome .loop-metrics strong > span:not([aria-hidden]), #loop-boundary-price')]; let broken = 0;
+          while (!$('loop-round-down').disabled) $('loop-round-down').click();
+          for (let rounds = 0; rounds <= 5; rounds++) {
+            for (const price of document.querySelectorAll('[data-loop-price]')) {
+              price.click(); places.add(parts.map(part => Math.round(box(part).top + scrollY) + ':' + Math.round(box(part).height)).join());
+              for (const amount of amounts) { const range = document.createRange(); range.selectNodeContents(amount); if (new Set([...range.getClientRects()].map(line => Math.round(line.top))).size > 1 || box(range).right > box($('loop-outcome')).right) broken++; }
+            }
+            if (rounds < 5) $('loop-round-up').click();
+          }
+          const build = box($('loop-build')), now = box($('loop-now')), conditions = box(document.querySelector('[aria-labelledby=loop-conditions-title]'));
+          return { places: places.size, broken, beside: now.left >= build.right && now.left >= conditions.right, between: now.top >= build.bottom && now.bottom <= conditions.top, wide: document.documentElement.scrollWidth > innerWidth };
+        })()`);
+        const at = width + 'x' + height + ' ' + setup + ': ';
+        assert.equal(seen.places, 1, at + 'something moved while the rounds or the price changed');
+        assert.equal(seen.broken, 0, at + 'an amount breaks or leaves its card');
+        assert.deepEqual([seen.beside, seen.between, seen.wide], [width > 750, width <= 750, false], at + 'the result stands with both sets of controls');
+      }
+    }
+    // An unfinished field keeps the result's place, and the short result waits until the full one is out of view.
+    await call('Emulation.setDeviceMetricsOverride', { width: 402, height: 730, deviceScaleFactor: 1, mobile: true });
+    await navigate(base + 'lending.html#loops'); await click('loop-reset');
+    const top = () => evaluate("document.getElementById('loop-future').getBoundingClientRect().top + scrollY"), before = await top();
+    await fill('loop-future', '');
+    assert.deepEqual([await top(), await evaluate("document.getElementById('loop-fix-input').checkVisibility()")], [before, true]);
+    await fill('loop-future', '2000');
+    await evaluate('scrollTo(0, 0)'); await frames();
+    assert.equal(await readout(), false, 'Nothing covers the start of the page');
+    await evaluate("document.getElementById('loop-difference').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
+    assert.equal(await readout(), false, 'The full result needs no short one');
+    await evaluate("document.getElementById('loop-days').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
+    assert.deepEqual([await readout(), await text('loop-show-result')], [true, 'Full result ↑']);
+    await fill('loop-rounds', '3');
+    await evaluate('new Promise(resolve => setTimeout(resolve, 700))');
+    assert.equal(await text('loop-announcement'), await text('loop-quick-value') + '. ' + await text('loop-quick-state') + '.');
+    console.log('PASS: the borrowing loop keeps its result with both sets of controls, still at every round and price');
+  } finally {
+    await evaluate(`${JSON.stringify(saved)}.forEach(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value))`);
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  }
+}
+
+// The wstETH loop's two sliders come first, each with its result under it, and stay with them while they are dragged.
+export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
+  await navigate(base + 'lending.html#lst-loops');
+  const saved = await evaluate('Object.entries(localStorage)');
+  try {
+    for (const [width, height] of [[320, 640], [402, 730], [768, 1024], [1440, 790]]) for (const comparing of [false, true]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+      await navigate(base + 'lending.html#lst-loops'); await click('lst-reset'); await click('lst-view-hold');
+      if (comparing) await click('lst-compare-toggle');
+      const seen = await evaluate(`(() => {
+        const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect(), phone = innerWidth <= 750;
+        const parts = [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-discount-result').parentElement, $('lst-oracle-summary'), $('lst-balance-label').parentElement, $('lst-net'), $('lst-difference'), $('lst-health')].filter(part => part.checkVisibility());
+        const beside = phone ? parts.slice(0, 5) : parts, places = new Set();
+        for (const slider of [$('lst-days'), $('lst-discount')]) {
+          const low = Number(slider.min), reach = Number(slider.max) - low, was = slider.value;
+          for (const value of [...Array.from({ length: 25 }, (_, step) => low + reach * step / 24), was]) {
+            slider.value = value; slider.dispatchEvent(new Event('input', { bubbles: true }));
+            places.add(beside.map(part => Math.round(box(part).top + scrollY) + ':' + Math.round(box(part).height)).join());
+          }
+        }
+        $('lst-days').scrollIntoView({ block: 'center', behavior: 'instant' });
+        return { places: places.size, reach: Math.max(...parts.slice(0, phone ? 4 : 3).map(part => box(part).bottom)) - box($('lst-days-input')).top, room: innerHeight - box(document.querySelector('.topbar')).bottom,
+          order: [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-discount-result'), $('lst-stakingAPY'), $('lst-carry-threshold')].every((part, index, all) => !index || all[index - 1].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > innerWidth };
+      })()`);
+      const at = width + 'x' + height + (comparing ? ' comparing: ' : ': ');
+      assert.equal(seen.places, 1, at + 'something beside the sliders moved while one was dragged');
+      assert.ok(seen.reach <= seen.room, at + 'both sliders and their results take ' + seen.reach + 'px of ' + seen.room);
+      assert.deepEqual([seen.order, seen.wide], [true, false], at + 'the order or the width');
+    }
+    console.log('PASS: the wstETH loop keeps both sliders and their results on one screen, still at every time and discount');
+  } finally {
+    await evaluate(`localStorage.clear(); ${JSON.stringify(saved)}.forEach(([key, value]) => localStorage.setItem(key, value))`);
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  }
+}

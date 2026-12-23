@@ -64,10 +64,10 @@ export function createLoanInterestScene(root) {
       row.details.textContent = originalAndInterest(data);
       if (!others) return;
       const same = others.map(all => all[index]);
-      keepRoom(row.total, longest(same.map(item => quantity(item.total, item.unit))));
-      keepRoom(row.details, longest(same.map(originalAndInterest)));
+      keepRoom(row.total, ...longest(same.map(item => quantity(item.total, item.unit))));
+      keepRoom(row.details, ...longest(same.map(originalAndInterest)));
     });
     caption.text.textContent = captionText(result);
-    if (reach) keepRoom(caption.text, longest(reach.map(captionText)));
+    if (reach) keepRoom(caption.text, ...longest(reach.map(captionText)));
   } };
 }

@@ -13,9 +13,33 @@ import { healthLabel, loanStatus, boundaryDistance } from '../lib/lending-presen
 import { loopTokens, loopMoney, loopComparison, loopUnwindLabels, loopRoundLabel } from '../lib/loop-presentation.js';
 import { fmt, compactUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
+import { phoneOrder } from '../lib/phone-order.js';
+import { followReadout } from '../lib/quick-readout.js';
+import { settledMessage } from '../lib/settled-message.js';
+import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
 
 const money = loopMoney;
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
+// The lines and amounts beside the controls, for one result.
+const TITLES = ['Your loop compared with holding', 'Supply only compared with holding'];
+const LINES = {
+  'outcome-title': ({ input }) => TITLES[input.rounds ? 0 : 1],
+  health: ({ end }) => 'Health factor: ' + healthLabel(end.healthFactor),
+  status: ({ end }) => loanStatus(end),
+  difference: ({ end, holdingValue }) => loopComparison(end.netAssets, holdingValue).label,
+  'result-context': ({ input }) => 'At ' + money(input.future) + '/ETH' + (input.days === 0 ? ', with no time elapsed.' : ', after ' + formatTokenQuantity(input.days, 2) + (input.days === 1 ? ' day.' : ' days.')),
+  exposure: ({ input, startingExposure }) => input.rounds ? 'About ' + fmt(startingExposure) + '× the original ETH before interest' : 'Your original supply, including any assumed interest',
+  'cash-note': ({ input }) => input.rounds ? 'Borrowed cash was spent buying ETH' : 'No USDC was borrowed',
+  'net-note': ({ end }) => 'ETH value ' + money(end.collateralValue) + ' minus debt; no borrowed cash remains',
+  'boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : money(end.boundaryPrice) + '/ETH',
+  'risk-distance': ({ input, end }) => boundaryDistance(input.future, end.boundaryPrice),
+  'borrowPercent-help': ({ input }) => input.rounds === 0 ? 'No borrowing is applied at zero rounds. This fraction is used when you add a round.'
+    : 'Round 1 borrows ' + usdc(input.collateral * input.start * input.borrowPercent / 100) + '. Later rounds borrow the same fraction of the preceding purchase’s value.',
+};
+const AMOUNTS = {
+  tokens: ({ end }) => loopTokens(end.collateralTokens), debt: ({ end }) => money(end.debt),
+  net: ({ end }) => money(end.netAssets), hold: ({ holdingValue }) => money(holdingValue),
+};
 
 export function initBorrowingLoops({ initLiquidation, arrival }) {
   const $ = id => document.getElementById(id);
@@ -24,6 +48,10 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   let current = null, firstInvalid, revision = 0;
   let comparisonRounds = stored.comparisonRounds;
   let comparisonBorrowPercent = stored.comparisonBorrowPercent ?? null;
+  const readout = followReadout($('loop-quick-result'), () => comparisonRounds === null || $('loop-round-comparison').hidden ? $('loop-difference') : $('loop-reference-difference'), $('loop-show-result'), document.querySelector('#lending-loops .loan-model-label'));
+  const announce = settledMessage($('loop-announcement'));
+  // On a phone the result sits between the two sets of controls, so each has it on the same screen.
+  phoneOrder([[$('loop-now'), $('loop-build')]]);
   const liquidation = initLiquidation(() => render(true));
   liquidation.write(stored.liquidation);
 
@@ -46,6 +74,25 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       const group = node('div'); group.append(node('dt', label), node('dd', value)); list.append(group);
     }
     return list;
+  }
+  // Each line keeps the room it needs at any number of rounds, at the three prices a button sets and at a
+  // price typed beyond them, so pressing a button moves nothing around it.
+  let roomsFor = null;
+  function renderLines(result) {
+    const { input } = result;
+    for (const [name, text] of Object.entries({ ...LINES, ...AMOUNTS })) $('loop-' + name).textContent = text(result);
+    const setup = JSON.stringify({ ...input, rounds: null, future: null }), prices = [.75, 1, 1.25].map(change => input.start * change);
+    const beyond = input.future < prices[0] || input.future > prices[2] ? input.future : null;
+    if (roomsFor?.setup === setup && (beyond === null || roomsFor.beyond === beyond)) return;
+    roomsFor = { setup, beyond };
+    if (beyond !== null) prices.push(beyond);
+    const reach = [result];
+    for (let rounds = 0; rounds <= 5; rounds++) for (const future of prices) {
+      const other = { ...input, rounds, future };
+      if (!Object.keys(validateLoop(other)).length) reach.push(calculateLoop(other));
+    }
+    for (const [name, text] of Object.entries({ ...LINES, ...AMOUNTS })) keepRoom($('loop-' + name), ...longest(reach.map(text)));
+    document.querySelector('#loop-outcome .loop-metrics').style.setProperty('--letters', mostLetters(Object.values(AMOUNTS).flatMap(text => reach.map(text))));
   }
   function renderLedger(result) {
     const opened = new Set([...$('loop-ledger').querySelectorAll('details[open]')].map(item => item.dataset.loopRound));
@@ -193,7 +240,6 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-compare-toggle').setAttribute('aria-expanded', String(comparing));
     $('loop-compare-toggle').textContent = comparing ? 'Stop comparing' : 'Compare loop setups';
     $('loop-compare-options').hidden = !comparing;
-    $('loop-round-comparison').hidden = !comparing;
     if (comparing) $('loop-reference-rounds').value = comparisonRounds;
     $('loop-reference-shared').checked = comparisonBorrowPercent === null;
     $('loop-reference-borrow-field').hidden = comparisonBorrowPercent === null;
@@ -201,7 +247,6 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-reference-error').hidden = !invalidReference;
     $('loop-reference-error').textContent = invalidReference ? 'Use a number from 1% to the shared maximum LTV (' + input.maxLTV + '%).' : '';
     $('loop-reference-borrow').setAttribute('aria-invalid', String(invalidReference));
-    $('loop-round-comparison').hidden = !comparing || invalidReference;
     $('loop-compare-show').disabled = invalidReference;
     $('loop-share').textContent = comparing ? 'Copy comparison link' : 'Copy setup link';
     if (errors.borrowPercent && Number.isFinite(input.borrowPercent) && Number.isFinite(input.maxLTV) && input.borrowPercent > input.maxLTV) {
@@ -214,7 +259,8 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       $('loop-' + key + '-error').hidden = !errors[key];
     }
     $('loop-invalid').hidden = !firstInvalid;
-    $('loop-results').hidden = !!firstInvalid;
+    for (const id of ['loop-results', 'loop-outcome']) $(id).hidden = !!firstInvalid;
+    $('loop-round-comparison').hidden = !comparing || invalidReference || !!firstInvalid;
     $('loop-share').disabled = !!firstInvalid || invalidReference;
     $('loop-save').disabled = !!firstInvalid || invalidReference;
     const roundsValid = Number.isInteger(input.rounds) && !errors.rounds;
@@ -227,11 +273,12 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       button.setAttribute('aria-pressed', String(!button.disabled && input.future === price));
     }
     $('loop-quick-result').dataset.state = firstInvalid ? 'invalid' : 'above';
-    $('loop-show-result').textContent = firstInvalid ? 'Check inputs ↑' : invalidReference ? 'Check comparison ↑' : 'Full result ↓';
+    readout.label(firstInvalid ? 'Check inputs ↑' : invalidReference ? 'Check comparison ↑' : null);
     if (firstInvalid) {
       current = null;
       $('loop-quick-value').textContent = 'Check loop inputs';
       $('loop-quick-state').textContent = errors[firstInvalid];
+      announce('');
       if (errors.collateral || errors.start || errors.borrowPercent || errors.rounds) $('loop-borrowPercent-help').textContent = 'Complete the highlighted inputs to calculate the first round’s borrowing.';
       if (errors.collateral || errors.start) $('loop-setup-caption').textContent = 'Check original capital inputs';
       return;
@@ -242,30 +289,17 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-quick-result').dataset.state = end.status;
     $('loop-quick-value').textContent = pair ? loopComparison(end.netAssets, pair.reference.end.netAssets, 'reference').compact : comparison.compact;
     $('loop-quick-state').textContent = (pair ? loopRoundLabel(input.rounds) + ' vs ' + loopRoundLabel(comparisonRounds).toLowerCase() + ' · ' : '') + 'Health factor: ' + healthLabel(end.healthFactor);
-    $('loop-outcome-title').textContent = input.rounds ? 'Your loop compared with holding' : 'Supply only compared with holding';
+    if (save) announce($('loop-quick-value').textContent + '. ' + $('loop-quick-state').textContent + '.');
+    renderLines(result);
     $('loop-capital-note').textContent = 'Both start with ' + loopTokens(input.collateral) + ' worth ' + money(result.ownCapital) + '. No outside capital is added.';
-    $('loop-result-context').textContent = 'At ' + money(input.future) + '/ETH' + (input.days === 0 ? ', with no time elapsed.' : ', after ' + formatTokenQuantity(input.days, 2) + (input.days === 1 ? ' day.' : ' days.'));
     $('loop-ledger-title').textContent = input.rounds ? 'Follow each round' : 'Starting supply';
     $('loop-ledger-context').textContent = input.rounds ? 'All rounds use the starting price of ' + money(input.start) + '/ETH and happen before time passes.'
       : 'Your original ETH is supplied at the starting price of ' + money(input.start) + '/ETH.';
     $('loop-ledger-help').hidden = input.rounds === 0;
-    $('loop-tokens').textContent = loopTokens(end.collateralTokens);
-    $('loop-exposure').textContent = input.rounds ? 'About ' + fmt(result.startingExposure) + '× the original ETH before interest' : 'Your original supply, including any assumed interest';
-    $('loop-debt').textContent = money(end.debt);
-    $('loop-cash-note').textContent = input.rounds ? 'Borrowed cash was spent buying ETH' : 'No USDC was borrowed';
-    $('loop-net').textContent = money(end.netAssets);
-    $('loop-net-note').textContent = 'ETH value ' + money(end.collateralValue) + ' minus debt; no borrowed cash remains';
-    $('loop-hold').textContent = money(result.holdingValue);
-    $('loop-difference').textContent = comparison.label;
     $('loop-difference').dataset.relation = comparison.relation;
-    $('loop-borrowPercent-help').textContent = input.rounds === 0 ? 'No borrowing is applied at zero rounds. This fraction is used when you add a round.'
-      : 'Round 1 borrows ' + usdc(input.collateral * input.start * input.borrowPercent / 100) + '. Later rounds borrow the same fraction of the preceding purchase’s value.';
     $('loop-setup-caption').textContent = loopTokens(input.collateral) + ' at ' + money(input.start) + '/ETH';
-    $('loop-health').textContent = 'Health factor: ' + healthLabel(end.healthFactor);
-    $('loop-risk-copy').textContent = loanStatus(end) + '. Health factor measures backing, not profit or price exposure.';
     $('loop-risk-boundary').textContent = end.boundaryPrice === null ? 'With no debt, there is no loan liquidation boundary.'
       : 'At these balances, the price boundary is ' + money(end.boundaryPrice) + '/ETH. Below it, liquidation is possible.';
-    $('loop-risk-distance').textContent = boundaryDistance(input.future, end.boundaryPrice);
     $('loop-risk').dataset.state = end.status;
     $('loop-liquidation-warning').hidden = end.status !== 'eligible' && end.status !== 'boundary';
     $('loop-accounting').replaceChildren(...facts([

@@ -21,6 +21,10 @@ import { pickedPrice } from '../lib/price-slider.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
 import { onPhone } from '../lib/phone-order.js';
+import { keepRoom } from '../lib/steady-lines.js';
+
+// What the range does at one price, in words.
+const stateNote = (price, { note }) => 'At ' + usd(price) + ', ' + note.charAt(0).toLowerCase() + note.slice(1);
 
 export function initRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
@@ -104,6 +108,8 @@ export function initRangeLab({ navigation, arrival }) {
     setText('cl-explorer-holds', STATE_COPY[result.state].title + ' · ' + assetAmounts(result.pooled));
     $('cl-explorer-low').textContent = compactUSD(domain.low);
     $('cl-explorer-high').textContent = compactUSD(domain.high);
+    // The figures under this line stay where they are in every state.
+    keepRoom($('cl-state-note'), ...Object.values(STATE_COPY).map(copy => stateNote(domain.high, copy)));
   }
   function renderChart(result) {
     const includeReference = $('cl-reference').open;
@@ -193,7 +199,7 @@ export function initRangeLab({ navigation, arrival }) {
       const copy = STATE_COPY[result.state];
       setText('cl-state', copy.title);
       $('cl-state').dataset.state = result.state;
-      $('cl-state-note').textContent = 'At ' + usd(result.futurePrice) + ', ' + copy.note.charAt(0).toLowerCase() + copy.note.slice(1);
+      $('cl-state-note').textContent = stateNote(result.futurePrice, copy);
       const prices = rangePriceLabels(result.lowerPrice, result.upperPrice);
       $('cl-range-label').textContent = prices.lower + ' – ' + prices.upper;
       $('cl-setup-overview').textContent = usd(result.investment) + ' · ' + prices.lower + ' – ' + prices.upper;

@@ -349,38 +349,55 @@
         <div id="loop-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="loop-lesson-prompt-label"></strong> <span id="loop-lesson-prompt-copy"></span></p></div>
         <div id="loop-quick-result" class="lab-quick-result loan-quick-result">
           <div class="quick-result-heading">
-            <strong id="loop-quick-value" role="status">
-            </strong>
+            <strong id="loop-quick-value"></strong>
             <button id="loop-show-result" class="text-button" type="button">Full result ↓</button>
           </div>
           <p id="loop-quick-state">
           </p>
         </div>
+        <p id="loop-announcement" class="sr-only" role="status"></p>
         <div class="loop-layout">
           <div class="loop-controls">
-            <section class="card loop-card" aria-labelledby="loop-build-title">
+            <section id="loop-build" class="card loop-card" aria-labelledby="loop-build-title">
               <p class="eyebrow">01 · BUILD</p>
               <h2 id="loop-build-title">Choose your loop</h2>
               <p class="body-copy">Borrow USDC → buy ETH → supply it.</p>
-              <div class="scenario-field">
-                <label for="loop-rounds">Borrowing rounds <span>0–5</span>
-                </label>
+              <div class="scenario-field loop-row-field">
+                <label for="loop-rounds">Borrowing rounds <span>0–5</span></label>
                 <div class="loop-round-control">
                   <button id="loop-round-down" class="loop-round-button" type="button" aria-label="Remove a borrowing round">−</button>
                   <input id="loop-rounds" type="text" inputmode="decimal" data-number autocomplete="off" value="1" aria-describedby="loop-rounds-error">
                   <button id="loop-round-up" class="loop-round-button" type="button" aria-label="Add a borrowing round">+</button>
                 </div>
-                <p id="loop-rounds-error" class="field-error" hidden>
-                </p>
+                <p id="loop-rounds-error" class="field-error" hidden></p>
               </div>
-              <div class="scenario-field">
-                <label for="loop-borrowPercent">Borrow each round <span>% of value just supplied</span>
-                </label>
+              <div class="scenario-field loop-row-field">
+                <label for="loop-borrowPercent">Borrow each round <span>% of value just supplied</span></label>
                 <input id="loop-borrowPercent" type="text" inputmode="decimal" data-number autocomplete="off" value="50" aria-describedby="loop-borrowPercent-help loop-borrowPercent-error">
-                <p id="loop-borrowPercent-help" class="fine-print">First round: a fraction of your original ETH value. Later rounds: a fraction of the preceding purchase’s value, not all collateral.</p>
-                <p id="loop-borrowPercent-error" class="field-error" hidden>
-                </p>
+                <p id="loop-borrowPercent-error" class="field-error" hidden></p>
+                <p class="fine-print steady-line"><span id="loop-borrowPercent-help">First round: a fraction of your original ETH value. Later rounds: a fraction of the preceding purchase’s value, not all collateral.</span></p>
               </div>
+            </section>
+            <section class="card loop-card" aria-labelledby="loop-conditions-title">
+              <p class="eyebrow">02 · CHANGE CONDITIONS</p>
+              <h2 id="loop-conditions-title">Test price and time</h2>
+              <div class="scenario-field loop-row-field">
+                <label for="loop-future">Later ETH price <span>USD</span></label>
+                <input id="loop-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loop-future-error">
+                <p id="loop-future-error" class="field-error" hidden></p>
+              </div>
+              <div class="loop-stages" role="group" aria-label="Loop price changes">
+                <button type="button" data-loop-price="0.75">−25%</button>
+                <button type="button" data-loop-price="1">Unchanged</button>
+                <button type="button" data-loop-price="1.25">+25%</button>
+              </div>
+              <div class="scenario-field loop-row-field">
+                <label for="loop-days">Time elapsed <span>days</span></label>
+                <input id="loop-days" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="loop-days-error">
+                <p id="loop-days-error" class="field-error" hidden></p>
+              </div>
+            </section>
+            <div class="card loop-card loop-options">
               <button id="loop-compare-toggle" class="text-button loop-compare-toggle" type="button" aria-expanded="false" aria-controls="loop-compare-options">Compare loop setups</button>
               <div id="loop-compare-options" hidden>
                 <div class="scenario-field">
@@ -447,29 +464,6 @@
                 </div>
                 <p class="fine-print">All rounds happen at the starting price, before time passes. ETH represents WETH. Rates and rules are teaching assumptions.</p>
               </details>
-            </section>
-            <section class="card loop-card" aria-labelledby="loop-conditions-title">
-              <p class="eyebrow">02 · CHANGE CONDITIONS</p>
-              <h2 id="loop-conditions-title">Test price and time</h2>
-              <div class="scenario-field">
-                <label for="loop-future">Later ETH price <span>USD</span>
-                </label>
-                <input id="loop-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loop-future-error">
-                <p id="loop-future-error" class="field-error" hidden>
-                </p>
-              </div>
-              <div class="loop-stages" role="group" aria-label="Loop price changes">
-                <button type="button" data-loop-price="0.75">−25%</button>
-                <button type="button" data-loop-price="1">Unchanged</button>
-                <button type="button" data-loop-price="1.25">+25%</button>
-              </div>
-              <div class="scenario-field">
-                <label for="loop-days">Time elapsed <span>days</span>
-                </label>
-                <input id="loop-days" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="loop-days-error">
-                <p id="loop-days-error" class="field-error" hidden>
-                </p>
-              </div>
               <details id="loop-rates">
                 <summary>Interest assumptions</summary>
                 <div class="scenario-field">
@@ -497,78 +491,72 @@
                   </p>
                 </div>
               </details>
-              <p id="loop-rate-summary" class="fine-print">
-              </p>
+              <p id="loop-rate-summary" class="fine-print"></p>
               <a href="#loop-lesson=build" class="loop-learn-link">Learn borrowing loops →</a>
-            </section>
+            </div>
           </div>
           <div class="loop-analysis">
-            <div id="loop-invalid" class="notice error" hidden>
-              <p>Check the highlighted inputs. <button id="loop-fix-input" class="text-button" type="button">Go to the first field ↑</button>
-              </p>
-            </div>
-            <div id="loop-results">
-              <section id="loop-round-comparison" class="card loop-card" aria-labelledby="loop-round-comparison-title" tabindex="-1" hidden>
-                <p class="eyebrow">SAME CONDITIONS</p>
-                <h2 id="loop-round-comparison-title">Compare your loop choices</h2>
-                <p id="loop-round-comparison-context" class="body-copy"></p>
-                <p class="fine-print">Your setup’s assets minus debt · before liquidation</p>
-                <p id="loop-reference-difference" class="loop-comparison"></p>
-                <table class="loop-compare-table">
-                  <caption class="sr-only">Loop choices compared at shared prices, time and rates</caption>
-                  <thead><tr><th scope="col">Measure</th><th scope="col">Your setup<span id="loop-current-label"></span><small id="loop-current-fraction"></small></th><th scope="col">Reference<span id="loop-reference-label"></span><small id="loop-reference-fraction"></small></th></tr></thead>
-                  <tbody id="loop-compare-rows"></tbody>
-                </table>
-                <details class="loop-disclosure"><summary>Compare build and unwind costs</summary>
-                  <table class="loop-compare-table"><caption class="sr-only">Build costs and fixed-price unwind previews</caption><thead><tr><th scope="col">Measure</th><th scope="col">Your setup</th><th scope="col">Reference</th></tr></thead><tbody id="loop-compare-cost-rows"></tbody></table>
-                </details>
-                <p id="loop-round-comparison-takeaway" class="body-copy"></p>
-                <p id="loop-compare-warning" class="loan-attention" hidden>At least one setup is at or below its liquidation boundary. These are balances before liquidation, not an amount you could withdraw. A liquidation would change them.</p>
-                <p class="fine-print">Headline balances are before liquidation. Unwind rows show the separate fixed-price preview; a blocked preview leaves balances unchanged. These endpoints cannot establish survival of earlier prices. Supply only earns assumed interest; holding keeps ETH in a wallet.</p>
-              </section>
+            <section id="loop-round-comparison" class="card loop-card" aria-labelledby="loop-round-comparison-title" tabindex="-1" hidden>
+              <p class="eyebrow">SAME CONDITIONS</p>
+              <h2 id="loop-round-comparison-title">Compare your loop choices</h2>
+              <p id="loop-round-comparison-context" class="body-copy"></p>
+              <p class="fine-print">Your setup’s assets minus debt · before liquidation</p>
+              <p id="loop-reference-difference" class="loop-comparison"></p>
+              <table class="loop-compare-table">
+                <caption class="sr-only">Loop choices compared at shared prices, time and rates</caption>
+                <thead><tr><th scope="col">Measure</th><th scope="col">Your setup<span id="loop-current-label"></span><small id="loop-current-fraction"></small></th><th scope="col">Reference<span id="loop-reference-label"></span><small id="loop-reference-fraction"></small></th></tr></thead>
+                <tbody id="loop-compare-rows"></tbody>
+              </table>
+              <details class="loop-disclosure"><summary>Compare build and unwind costs</summary>
+                <table class="loop-compare-table"><caption class="sr-only">Build costs and fixed-price unwind previews</caption><thead><tr><th scope="col">Measure</th><th scope="col">Your setup</th><th scope="col">Reference</th></tr></thead><tbody id="loop-compare-cost-rows"></tbody></table>
+              </details>
+              <p id="loop-round-comparison-takeaway" class="body-copy"></p>
+              <p id="loop-compare-warning" class="loan-attention" hidden>At least one setup is at or below its liquidation boundary. These are balances before liquidation, not an amount you could withdraw. A liquidation would change them.</p>
+              <p class="fine-print">Headline balances are before liquidation. Unwind rows show the separate fixed-price preview; a blocked preview leaves balances unchanged. These endpoints cannot establish survival of earlier prices. Supply only earns assumed interest; holding keeps ETH in a wallet.</p>
+            </section>
+            <div id="loop-now" class="loop-now">
+              <div id="loop-invalid" class="notice error" hidden>
+                <p>Check the highlighted inputs. <button id="loop-fix-input" class="text-button" type="button">Go to the first field ↑</button></p>
+              </div>
               <section id="loop-outcome" class="card loop-card" aria-labelledby="loop-outcome-title" tabindex="-1">
                 <p class="eyebrow">SAME ORIGINAL CAPITAL</p>
-                <h2 id="loop-outcome-title">Your loop compared with holding</h2>
-                <p id="loop-capital-note" class="body-copy">
-                </p>
-                <p id="loop-difference" class="loop-comparison"></p>
-                <p id="loop-result-context" class="fine-print"></p>
+                <h2 class="steady-line"><span id="loop-outcome-title">Your loop compared with holding</span></h2>
+                <p class="loop-comparison steady-line"><span id="loop-difference"></span></p>
+                <p class="fine-print steady-line"><span id="loop-result-context"></span></p>
                 <div class="loop-metrics">
                   <div>
                     <span>ETH supplied</span>
-                    <strong id="loop-tokens">
-                    </strong>
-                    <small id="loop-exposure">
-                    </small>
+                    <strong class="steady-line"><span id="loop-tokens"></span></strong>
+                    <small class="steady-line"><span id="loop-exposure"></span></small>
                   </div>
                   <div>
                     <span>USDC debt</span>
-                    <strong id="loop-debt">
-                    </strong>
-                    <small id="loop-cash-note">Borrowed cash was spent buying ETH</small>
+                    <strong class="steady-line"><span id="loop-debt"></span></strong>
+                    <small class="steady-line"><span id="loop-cash-note">Borrowed cash was spent buying ETH</span></small>
                   </div>
                   <div>
                     <span>Assets minus debt · before liquidation</span>
-                    <strong id="loop-net">
-                    </strong>
-                    <small id="loop-net-note">
-                    </small>
+                    <strong class="steady-line"><span id="loop-net"></span></strong>
+                    <small class="steady-line"><span id="loop-net-note"></span></small>
                   </div>
                   <div>
                     <span>Hold your original ETH</span>
-                    <strong id="loop-hold">
-                    </strong>
+                    <strong class="steady-line"><span id="loop-hold"></span></strong>
                   </div>
                 </div>
                 <div id="loop-risk" class="loop-risk">
-                  <strong id="loop-health">
-                  </strong>
-                  <p id="loop-risk-copy">
-                  </p>
-                  <p id="loop-risk-boundary">
-                  </p>
-                  <p id="loop-risk-distance" class="boundary-distance"></p>
+                  <strong class="steady-line"><span id="loop-health"></span></strong>
+                  <p class="loop-status steady-line"><span id="loop-status"></span></p>
+                  <p class="loan-boundary-line"><span>Liquidation boundary</span> <strong class="steady-line"><span id="loop-boundary-price"></span></strong></p>
+                  <p class="boundary-distance steady-line"><span id="loop-risk-distance"></span></p>
                 </div>
+              </section>
+            </div>
+            <div id="loop-results">
+              <div class="card loop-card loop-explained">
+                <p id="loop-capital-note" class="body-copy"></p>
+                <p id="loop-risk-copy" class="body-copy">Health factor measures backing, not profit or price exposure.</p>
+                <p id="loop-risk-boundary" class="body-copy"></p>
                 <p id="loop-liquidation-warning" class="loan-attention" hidden>These balances are before liquidation. An actual liquidation would remove collateral and change the result. This endpoint does not show whether liquidation happened earlier.</p>
                 <details class="loop-disclosure">
                   <summary>Where the difference comes from</summary>
@@ -576,7 +564,7 @@
                   </dl>
                   <p class="fine-print">The holding benchmark keeps the original ETH in a wallet without supply interest. Supply-only keeps it supplied with no debt at the same assumed supply rate.</p>
                 </details>
-              </section>
+              </div>
               <section class="card loop-card" aria-labelledby="loop-ledger-title">
                 <h2 id="loop-ledger-title">Follow each round</h2>
                 <p id="loop-ledger-context" class="body-copy"></p>
@@ -818,6 +806,20 @@
   <input id="lst-days" type="range" min="0" max="1825" step="any" value="365" aria-describedby="lst-days-error">
   <p id="lst-days-error" class="field-error" hidden></p>
 </div>
+              <div id="lst-carry-preview" class="lst-inline-result lst-mobile-result">
+                <span id="lst-carry-label">Loop minus holding</span><strong id="lst-carry-value"></strong><span>Health factor: <b id="lst-carry-health"></b></span>
+                <div id="lst-reference-preview" class="lst-reference-preview" hidden><span id="lst-reference-carry-label">Reference vs holding</span><strong id="lst-reference-carry-value"></strong><span id="lst-reference-carry-health-row">Health factor: <b id="lst-reference-carry-health"></b></span></div>
+                <small>Before liquidation and exit</small>
+              </div>
+              <div class="lst-slider-field">
+  <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
+  <input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error">
+  <p id="lst-discount-error" class="field-error" hidden></p>
+</div>
+              <p class="lst-inline-result steady-line"><span id="lst-discount-result"></span></p>
+              <p id="lst-oracle-summary" class="lst-inline-result"></p>
+              <a class="learn-explore" href="#lst-lesson=discount">Explore a market discount step by step →</a>
+              <p id="lst-preview-warning" class="lst-comparison-warning lst-mobile-warning" hidden></p>
               <div class="lst-fields"><div class="scenario-field">
   <label for="lst-stakingAPY">Staking yield <span>% APY</span></label>
   <input id="lst-stakingAPY" type="text" inputmode="text" data-number autocomplete="off" value="3" aria-describedby="lst-stakingAPY-error">
@@ -832,20 +834,8 @@
                 <dl id="lst-break-even"><div><dt>Borrow APR to match holding</dt><dd id="lst-break-even-value"></dd></div><div><dt>Your average borrow APR</dt><dd id="lst-average-apr"></dd></div></dl>
                 <button id="lst-check-exit" class="text-button" type="button">Check the result after exit costs →</button>
               </div>
-              <div id="lst-carry-preview" class="lst-inline-result lst-mobile-result">
-                <span id="lst-carry-label">Loop minus holding</span><strong id="lst-carry-value"></strong><span>Health factor: <b id="lst-carry-health"></b></span>
-                <div id="lst-reference-preview" class="lst-reference-preview" hidden><span id="lst-reference-carry-label">Reference vs holding</span><strong id="lst-reference-carry-value"></strong><span id="lst-reference-carry-health-row">Health factor: <b id="lst-reference-carry-health"></b></span></div>
-                <small>Before liquidation and exit</small>
-              </div>
               <p id="lst-rate-summary" class="fine-print"></p>
-              <div class="lst-slider-field">
-  <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
-  <input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error">
-  <p id="lst-discount-error" class="field-error" hidden></p>
-</div>
-              <p id="lst-discount-result" class="lst-inline-result"></p>
               <p id="lst-break-even-note" class="fine-print" hidden></p>
-              <p id="lst-preview-warning" class="lst-comparison-warning lst-mobile-warning" hidden></p>
               <details id="lst-rates"><summary>Change rates during the period</summary>
                 <label class="loan-checkbox"><input id="lst-rateChange" type="checkbox" aria-describedby="lst-rateChange-error"> Change the borrow rate once</label><p id="lst-rateChange-error" class="field-error" hidden></p>
                 <div id="lst-rate-change-fields" class="lst-fields" hidden><div class="scenario-field">
@@ -865,8 +855,6 @@
 </div>
                 <p class="fine-print">Leave additional lending yield at zero if the collateral earns none. Staking growth is already counted in the conversion rate.</p>
               </details>
-              <p id="lst-oracle-summary" class="lst-inline-result"></p>
-              <a class="learn-explore" href="#lst-lesson=discount">Explore a market discount step by step →</a>
               <details id="lst-oracle-settings"><summary>Oracle and dollar price</summary>
                 <div class="scenario-field"><label for="lst-oracleMode">How the lender values wstETH</label>
                   <select id="lst-oracleMode" aria-describedby="lst-oracle-help lst-oracleMode-error"><option value="rate">Track the conversion rate</option><option value="market">Follow the market discount</option></select>
@@ -887,11 +875,11 @@
               <details id="lst-primary-details" class="lst-primary-details" open><summary id="lst-primary-details-summary" hidden>Your setup in detail</summary>
             <div id="lst-hold-results" class="lst-outcomes">
               <div class="lst-headline"><p>Assets minus debt · before liquidation and exit</p><strong id="lst-net"></strong><span id="lst-usd"></span></div>
-              <div class="lst-balance-visual"><svg id="lst-balance-chart" viewBox="0 0 500 85" role="img" aria-label="Collateral value and WETH debt"><defs><pattern id="lst-debt-hatch" patternUnits="userSpaceOnUse" width="7" height="7"><path d="M-2 2L2-2M0 7L7 0M5 9L9 5" class="lst-debt-stripe"/></pattern></defs><rect id="lst-collateral-bar" x="0" y="4" width="500" height="22" rx="3" class="lst-collateral-bar"/><rect id="lst-debt-bar" x="0" y="52" width="0" height="22" rx="3" class="lst-debt-bar"/><rect id="lst-debt-pattern" x="0" y="52" width="0" height="22" rx="3" fill="url(#lst-debt-hatch)"/></svg><p id="lst-balance-label"></p></div>
+              <div class="lst-balance-visual"><svg id="lst-balance-chart" viewBox="0 0 500 85" role="img" aria-label="Collateral value and WETH debt"><defs><pattern id="lst-debt-hatch" patternUnits="userSpaceOnUse" width="7" height="7"><path d="M-2 2L2-2M0 7L7 0M5 9L9 5" class="lst-debt-stripe"/></pattern></defs><rect id="lst-collateral-bar" x="0" y="4" width="500" height="22" rx="3" class="lst-collateral-bar"/><rect id="lst-debt-bar" x="0" y="52" width="0" height="22" rx="3" class="lst-debt-bar"/><rect id="lst-debt-pattern" x="0" y="52" width="0" height="22" rx="3" fill="url(#lst-debt-hatch)"/></svg><p class="steady-line"><span id="lst-balance-label"></span></p></div>
               <dl class="lst-facts"><div><dt>Hold the original wstETH</dt><dd id="lst-holding"></dd></div><div><dt>Loop minus holding</dt><dd id="lst-difference"></dd></div><div><dt>Health factor · oracle value</dt><dd id="lst-health"></dd></div><div><dt>WETH debt</dt><dd id="lst-debt"></dd></div></dl>
-              <p id="lst-health-note" class="lst-status" role="status"></p>
-              <p id="lst-path-note" class="notice error" hidden></p>
+              <p id="lst-health-state" class="lst-status steady-line" role="status"><span id="lst-health-note"></span></p>
               <dl class="lst-prices"><div><dt>Conversion rate</dt><dd id="lst-conversion"></dd></div><div><dt>Market sale price</dt><dd id="lst-market"></dd></div><div><dt>Oracle price</dt><dd id="lst-oracle"></dd></div></dl>
+              <p id="lst-path-note" class="notice error" hidden></p>
               <p class="fine-print">The discount is a stress applied at the selected endpoint. These balances assume no earlier liquidation. Unwrapping wstETH gives stETH; it does not guarantee an immediate ETH exit.</p>
             </div>
           <details id="lst-accounting"><summary>Where the difference comes from</summary><dl id="lst-ledger" class="lst-facts"></dl><p class="fine-print">The holding reference keeps your original wstETH in a wallet, earning the same staking growth. It earns no extra collateral lending yield. Rates and prices are assumptions; the comparison excludes exit costs.</p></details>

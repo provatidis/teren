@@ -24,8 +24,8 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
   // hold the same words.
   const wider = await fontWidth(evaluate);
   const phone = (width, height) => size(Math.ceil(width * wider), Math.ceil(height * wider));
-  const full = ['.scenario-totals', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider', '.scenario-assets', '#scenario-explorer-start', '#scenario-explorer-help', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-metrics', '.scenario-figure', '.quick-changes'];
-  const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '#cl-reference', '#cl-economics'];
+  const full = ['.scenario-totals', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider', '.scenario-assets', '#scenario-explorer-start', '#scenario-explorer-help', '.scenario-metrics', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-figure', '.quick-changes'];
+  const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '.cl-metrics', '#cl-reference', '#cl-economics'];
   const yieldParts = ['.yield-path', '#split-rates', '#split-try-rate', '#split-reading', '#yield-plot-panel', '[aria-labelledby=split-title]', '#comparison'];
   try {
     // An iPhone 17 shows 402 by 730 above Safari's bar.
@@ -52,6 +52,10 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     // The slider moves the token amounts, so both are seen together: from the results to the last amount is less than a screen.
     const reach = (first, last) => evaluate(`document.querySelector('${last}').getBoundingClientRect().bottom - document.querySelector('${first}').getBoundingClientRect().top < innerHeight - document.querySelector('.topbar').getBoundingClientRect().height`);
     assert.equal(await reach('.scenario-totals', '.scenario-assets'), true);
+    // Impermanent loss and the fees needed follow them, still on the slider's screen once the page is scrolled to it.
+    const together = (first, last) => evaluate(`(() => { const top = document.querySelector('${first}'); top.scrollIntoView({ block: 'start', behavior: 'instant' }); const end = document.querySelector('${last}').getBoundingClientRect().bottom - top.getBoundingClientRect().top;
+      const room = innerHeight - document.querySelector('.topbar').getBoundingClientRect().bottom; scrollTo(0, 0); return end <= room; })()`);
+    assert.equal(await together('.scenario-totals', '#scenario-break-even'), true);
     assert.deepEqual([await words('#scenario-hold-return'), await words('#scenario-lp-return')], ['+50.00% vs. investment', '+43.42% vs. investment']);
     for (const hidden of ['#example-start', '#experiment-entry', '#workspace-subtitle', '#scenario-form']) assert.equal(await shown(hidden), false, hidden);
     // Back at the starting price the position is ahead only by the assumed fees, and the line beside it says so.
@@ -87,6 +91,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     assert.deepEqual(await missing(['#cl-setup-summary', '#cl-hold-value', '#cl-value', '#cl-gap', '#cl-explorer', '#cl-explorer-holds']), []);
     assert.equal(await words('#cl-gap'), '$31.16 behind holding');
     assert.deepEqual(await order(range), range);
+    assert.equal(await together('#cl-gap', '#cl-break-even'), true);
     const notes = async point => { await evaluate(`document.querySelector('#range-lab [data-range-price=${point}]').click()`); return words('#cl-state-note'); };
     assert.match(await notes('above'), /^At \$[\d,.]+, your claim is all USDC\. It earns no trading fees until the price is back in your range\.$/);
     assert.match(await notes('below'), /^At \$[\d,.]+, your claim is all ETH\. It earns no trading fees until the price is back in your range\.$/);

@@ -11,8 +11,9 @@ import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
-import { keepRoom, longest } from '../lib/steady-lines.js';
+import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
 import { followReadout } from '../lib/quick-readout.js';
+import { settledMessage } from '../lib/settled-message.js';
 
 export function initLending({ arrival } = {}) {
   const $ = id => document.getElementById(id);
@@ -58,16 +59,13 @@ export function initLending({ arrival } = {}) {
     interestScene.render(result, reach);
     for (const [id, text] of Object.entries({ ...lines, ...amounts })) $(id).textContent = text(result);
     if (!reach) return;
-    for (const [id, text] of Object.entries(lines)) keepRoom($(id), id === 'loan-state' ? 'Above the liquidation boundary' : longest(reach.map(text)));
-    document.querySelector('.loan-now .loan-balance-list').style.setProperty('--letters', longest(Object.values(amounts).flatMap(text => reach.map(text))).length);
+    // Two wordings the samples can miss: a price just above the boundary, and the longest state.
+    const rare = { 'loan-health': result.end.debt ? '> 1.00' : 'No debt', 'loan-state': 'Above the liquidation boundary' };
+    for (const [id, text] of Object.entries(lines)) keepRoom($(id), ...longest([...reach.map(text), rare[id] ?? '']));
+    document.querySelector('.loan-now .loan-balance-list').style.setProperty('--letters', mostLetters(Object.values(amounts).flatMap(text => reach.map(text))));
   }
-  const readout = followReadout($('loan-quick-result'), $('loan-health'), $('loan-show-result'), document.querySelector('#lending-experiment .loan-model-label'));
-  // One message once a change settles, wherever it came from.
-  let announcing = null;
-  function announce(message) {
-    clearTimeout(announcing);
-    announcing = message === $('loan-announcement').textContent ? null : setTimeout(() => { $('loan-announcement').textContent = message; }, 500);
-  }
+  const readout = followReadout($('loan-quick-result'), () => $('loan-health'), $('loan-show-result'), document.querySelector('#lending-experiment .loan-model-label'));
+  const announce = settledMessage($('loan-announcement'));
   const interestScene = createLoanInterestScene($('loan-accrual-figure'));
   const liquidationKeys = Object.keys(LIQUIDATION_LIMITS);
   const readLiquidation = () => Object.fromEntries(liquidationKeys.map(key => [key, readNumber($('liquidation-' + key))]));
