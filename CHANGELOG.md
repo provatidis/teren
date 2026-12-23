@@ -1,5 +1,15 @@
 # Release history
 
+## 1.72.56 · 2026-12-23
+
+Historical cases show their results and chart while you move through the checkpoints, on phones and computers. No sentence, recorded value, model or calculation changed.
+
+- **The slider, all six results and the chart are in one block.** The slider is 428px down an iPhone 17’s screen instead of 869px, or 1,174px in “One week”. In a 1440 × 790 window it is 399px down instead of 643px, or 896px.
+- **Time in range and time outside join the four dollar results.** Time in range is 353px below the slider on that phone instead of 1,101px. In “Exit and return” you can now watch it fall from 98.7% to 28.2% while the fees stay at $0.23.
+- **On a computer the chart stands beside the slider and the results.** On a phone it follows the results. The recorded ETH price is on top of it, and the checkpoint buttons are under it.
+- **“The full recorded week”, the explanations, the pool and the dates follow below the buttons.** A message about a case that could not be opened still stands at the top.
+- **The slider, the results, the chart and the buttons stay still at every checkpoint.**
+
 ## 1.72.55 · 2026-12-23
 
 Lesson 5’s experiment keeps its slider still after **Match holding**. No sentence, model or result changed.
