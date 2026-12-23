@@ -24,7 +24,7 @@
 .fee-benchmarks dd { margin: 8px 0 0; }
 .fee-jit-scene { margin: 20px 0; }
 .fee-jit-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
-.fee-jit-stages strong { display: block; font-size: 15px; min-height: 2.8em; line-height: 1.4; }
+.fee-jit-stages strong { display: block; font-size: 15px; min-height: 2.8em; margin-bottom: 6px; line-height: 1.4; }
 .fee-jit-stages p { font-size: 14px; }
 .fee-jit-bar { display: flex; height: 28px; border: 1px solid var(--border-strong); border-radius: 4px; overflow: hidden; }
 .fee-jit-existing { width: 100%; background: var(--accent); }

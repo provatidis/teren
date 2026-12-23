@@ -93,7 +93,7 @@
 .app-startup .case-source-links { margin-top: 12px; }
 
 @media (max-width: 750px) {
-  .yield-inspect-page main { padding: 22px 16px; }
+  .yield-inspect-page main { padding: 22px 20px; }
   .case-navigation { gap: 0; margin: 14px 0 12px; }
   .case-navigation a { flex: 1; padding-inline: 5px; }
   .case-receipts { grid-template-columns: 1fr; gap: 8px; }

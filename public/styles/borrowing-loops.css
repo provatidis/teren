@@ -10,7 +10,7 @@
 .loop-card .body-copy { margin: 0 0 18px; }
 .loop-card .scenario-field { margin: 18px 0; }
 .loop-card summary { cursor: pointer; min-height: 44px; line-height: 1.8; padding: 10px 0; font-size: 14px; color: var(--accent); }
-.loop-card select { width: 100%; min-height: 48px; padding: 10px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); background: var(--surface); font: inherit; }
+.loop-card select { width: 100%; }
 .loop-round-control { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
 .loop-round-control input { text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .loop-round-control input::-webkit-inner-spin-button, .loop-round-control input::-webkit-outer-spin-button { appearance: none; margin: 0; }

@@ -9,7 +9,7 @@
 .scenario-field{margin:0 0 18px}
 .scenario-field label{font-size:12px; color:var(--text); display:flex; justify-content:space-between; gap:10px; margin-bottom:9px}
 .scenario-field label span{font-size:10px; color:var(--muted)}
-.scenario-field input{display:block; width:100%; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); padding:12px 14px; border-radius:8px; font-size:20px; font-variant-numeric:tabular-nums}
+.scenario-field input:where(:not([type=range])){display:block; width:100%; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); padding:12px 14px; border-radius:8px; font-size:20px; font-variant-numeric:tabular-nums}
 .scenario-field .fine-print{margin-top:9px}
 .scenario-presets{display:flex; gap:7px; margin:-7px 0 23px}
 .scenario-presets button{flex:1; font-size:11px; padding:7px 5px; border:1px solid var(--border-strong); background:var(--surface); color:var(--muted); border-radius:6px}
@@ -19,7 +19,7 @@
 .text-button{border:0; background:none; color:var(--muted); font-size:12px; padding:8px 0}
 .text-button:hover{color:var(--text)}
 .share-wrap{margin-top:15px; font-size:11px; color:var(--muted); line-height:1.7}
-.share-wrap input{width:100%; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); padding:10px; border-radius:6px; font-size:11px}
+.share-wrap input{width:100%; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); padding:10px; border-radius:6px}
 .scenario-totals{display:grid; grid-template-columns:1fr 1fr; gap:18px}
 .scenario-totals>div{padding:18px; border:1px solid var(--border); border-radius:10px; background:var(--surface); min-width:0}
 .scenario-totals strong{display:block; font-size:clamp(22px,2.4vw,33px); letter-spacing:-1px; font-weight:500; margin:12px 0 8px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
@@ -54,13 +54,14 @@
 .scenario-table tbody th{font-weight:400}
 .scenario-table tr:last-child th,.scenario-table tr:last-child td{border-bottom:0}
 .selected-scenario{background:var(--highlight);box-shadow:inset 3px 0 var(--accent)}
-.scenario-row-button{background:none; border:0; color:var(--text); padding:0; font-size:12px; text-align:left}
+.scenario-row-button{background:none; border:0; color:var(--text); min-height:36px; margin-block:-8px; padding:0; font-size:12px; text-align:left}
 .scenario-row-button:hover{color:var(--accent)}
-.model-details{margin-top:18px; border:1px solid var(--border); border-radius:10px; padding:16px 20px; color:var(--muted); font-size:12px; line-height:1.8}
+.model-details{margin-top:18px; border:1px solid var(--border); border-radius:10px; padding:8px 20px; color:var(--muted); font-size:12px; line-height:1.8}
+.model-details[open]{padding-bottom:16px}
 .model-details summary{cursor:pointer; color:var(--text); font-weight:500}
 .model-details p:last-child{margin-bottom:0}
 .scenario-invalid{padding:35px 0}
-.sandbox-heading{scroll-margin-top:25px}
+.sandbox-heading{scroll-margin-top:8px}
 @media(max-width:1000px){.scenario-layout{grid-template-columns:290px minmax(0,1fr); gap:18px}
 .scenario-totals{grid-template-columns:1fr}
 .scenario-metrics{grid-template-columns:1fr 1fr}
@@ -87,9 +88,8 @@
 }
 /* The price slider beside the token amounts. */
 .scenario-explorer{margin-top:22px; padding-top:20px; border-top:1px solid var(--border)}
-.scenario-explorer input[type=range]{width:100%}
 .scenario-explorer-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
-.scenario-explorer-row strong{font-size:15px; font-weight:500; font-variant-numeric:tabular-nums}
+.scenario-explorer-row strong{font-size:15px; line-height:1.5; font-weight:500; font-variant-numeric:tabular-nums}
 .scenario-explorer .fine-print{margin:10px 0 0}
 .scenario-explorer + .scenario-assets{border-top:0; padding-top:14px}
 .chip-button{border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:7px 12px; font-size:var(--type-control, 12px); min-height:44px}

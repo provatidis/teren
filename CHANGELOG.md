@@ -1,5 +1,20 @@
 # Release history
 
+## 1.72.45 · 2026-12-23
+
+The same control now looks and works the same on every page. No lesson, result or model changed.
+
+- **One slider.** The labs, the recorded cases and two lessons still had a thin slider, five of them only 6px tall to touch. Every slider now has the large round handle Home and the other lessons use, and a swipe up or down over it scrolls the page.
+- **One menu.** Safari on a Mac drew the menus as thin 22px controls, and two in Follow the fees were plain gray boxes in every browser. All of them now share one box and arrow.
+- **iPhone Safari:** on a slow connection, a link into a lesson or lab could land with its title hidden behind the header. The page now waits for its styles before it measures anything. Tapping the notes or search field of a saved experiment no longer zooms the page in.
+- **Fold-out rows** such as “Costs” and “How this model works” are as tall as a button and centered. Some were 17px, and others had their text at the top of an empty box.
+- **Home between phone and laptop widths:** on a tablet, or a phone held sideways, a question could run into its selection circle. It no longer does.
+- **The last yield lesson’s slider** stays under your finger on a phone. The line below it no longer moves the page as its length changes.
+- **Setup sentences in the yield and recorded lessons** use the full width on a phone. They were squeezed into a narrow column, up to ten lines long.
+- **Page edges line up.** The yield pages use the same margins as the rest of the site, and the yield lab the same width as the other labs. The footer on a phone is left-aligned.
+- **Landing on a lab, a lesson or a recorded case** no longer leaves a strip of the section above under the header.
+- Links on a line of their own, the sandbox’s tabs and its small menus are easier to tap. Page introductions have more room between lines, two cards at the end of each lending lab no longer touch, and an arrow no longer wraps onto a line of its own at common phone widths.
+
 ## 1.72.44 · 2026-12-23
 
 Home shows what Teren does before asking anyone to choose.

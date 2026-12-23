@@ -58,7 +58,7 @@
 .liquidation-ledger th { font-weight: 500; }
 .liquidation-ledger small { display: block; color: var(--muted); font-size: 12px; }
 .liquidation-ledger [data-balance=equity] { font-weight: 600; }
-.liquidation-walk .learn-explore { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.liquidation-walk .learn-explore { font-size: 14px; }
 @media (max-width: 450px) {
   .liquidation-walk { margin-inline: -9px; padding-inline: 10px; }
 }

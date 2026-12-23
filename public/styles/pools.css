@@ -1,5 +1,5 @@
 /* Pool research and guided experiments */
-.pool-section { margin-bottom: 38px;  scroll-margin-top: 24px;  }
+.pool-section { margin-bottom: 38px;  scroll-margin-top: 4px;  }
 .pool-layout { display: grid;  grid-template-columns: 1fr 1fr;  gap: 36px;  }
 .pool-layout h2 { max-width: 410px;  line-height: 1.3;  }
 .pool-layout .body-copy { line-height: 1.8;  }
@@ -15,7 +15,7 @@
 .pool-result-heading a { font-size: 11px;  color: var(--muted);  text-decoration: underline;  overflow-wrap: anywhere;  line-height: 1.7;  }
 .pool-price { display: block;  font-size: 38px;  font-weight: 500;  margin: 8px 0 16px;  letter-spacing: -1px;  color: var(--accent);  overflow-wrap: anywhere;  }
 .pool-reserves { display: flex;  flex-wrap: wrap;  gap: 16px;  font-size: 12px;  color: var(--muted);  }
-.snapshot-details { border-top: 1px solid var(--border);  padding-top: 16px;  margin-top: 18px;  font-size: 12px;  color: var(--muted);  line-height: 1.8;  }
+.snapshot-details { border-top: 1px solid var(--border);  padding-top: 6px;  margin-top: 18px;  font-size: 12px;  color: var(--muted);  line-height: 1.8;  }
 .snapshot-details summary { cursor: pointer;  color: var(--text);  }
 .snapshot-details dl { display: grid;  grid-template-columns: 170px minmax(0, 1fr);  gap: 10px 20px;  }
 .snapshot-details dd { margin: 0;  overflow-wrap: anywhere;  font-family: ui-monospace, monospace;  }

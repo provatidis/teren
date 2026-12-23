@@ -13,7 +13,7 @@
 .condition-status { font-size: 13px; line-height: 1.6; min-height: 3.2em; margin: 4px 0 8px; }
 .condition-figure[data-state=eligible] .condition-health strong { color: var(--error); }
 .condition-key { min-height: 3.2em; }
-.condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .condition-modes button { font-size: 14px; min-height: 48px; }
 .condition-scene .scene-price-heading { min-height: 1.7em; }
 /* The line under the slider is empty away from the question. Its row stays, so nothing below moves. */

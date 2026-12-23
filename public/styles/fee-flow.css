@@ -16,10 +16,11 @@
 .fee-flow-settings > * { min-width: 0; }
 .fee-flow-settings .field-error { overflow-wrap: anywhere; }
 .fee-flow-settings label { line-height: 1.6; }
-.fee-flow-settings select { width: 100%; min-height: 48px; font: inherit; }
+.fee-flow-settings select { width: 100%; }
 .fee-flow-rates { margin: 16px 0; }
 #fee-flow-rate-summary { color: var(--muted); margin-left: 10px; }
-.fee-flow-quote-price { font-size: 18px; margin-top: 24px; }
+.fee-flow-quote-price { font-size: 18px; line-height: 1.5; margin-top: 24px; }
+#fee-flow-concentration-help { margin-bottom: 14px; }
 .fee-flow-source { display: grid; grid-template-columns: 1fr auto 1fr 1fr; align-items: stretch; gap: 12px; margin: 16px 0; }
 .fee-flow-arrow { align-self: center; }
 .fee-flow-source > div { border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
