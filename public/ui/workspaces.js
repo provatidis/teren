@@ -27,6 +27,7 @@ export function initWorkspaces() {
     const focusWasHidden = (key === 'mechanics' && toolMenu.contains(document.activeElement))
       || Object.entries(panels).some(([name, panel]) => name !== key && panel.contains(document.activeElement));
     for (const [name, panel] of Object.entries(panels)) panel.hidden = name !== key;
+    document.getElementById('workspace-intro').dataset.workspace = key;
     document.getElementById('workspace-eyebrow').textContent = copy[key][0];
     title.textContent = copy[key][1];
     document.getElementById('workspace-subtitle').textContent = copy[key][2];

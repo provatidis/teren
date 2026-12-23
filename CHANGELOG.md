@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.51 · 2026-12-23
+
+On a phone, Home and four labs open on the control you came for and its result. No model or result changed. On a computer only one line changed, the range lab’s note.
+
+- **Liquidity lab, full range:** both results first, then “Position includes $100.00 assumed fees · $0.00 costs”, then the price slider and its gap. The setup is one row, “Edit prices, fees & costs”, and opens by itself when a field needs correcting. The slider is 655px down an iPhone 17’s screen, where the first field used to be at 1,018px.
+- **Liquidity lab, price range:** the two results stand side by side, or one above the other when they do not fit, and the slider follows them.
+- **On every screen, the range lab’s note** above or below your range now says “It earns no trading fees until the price is back in your range.” It used to say “It stops trading while the price stays above your range.”
+- **Swap sandbox:** the swap comes before the four totals, and the quote shows the pool’s price above the average price you get.
+- **Yield trading lab:** the slider and its result come before “One deposit, two buyers”. A short text above the slider says what PT and YT are and what YT costs here.
+- **Home, when you come back:** both “Continue” links are one box, and the example’s slider is on the first screen.
+- Links from lessons still open the lab at the part they are about.
+
 ## 1.72.50 · 2026-12-23
 
 Five places where a page pointed, rounded or opened a step off. No model changed.

@@ -151,7 +151,7 @@ export const YIELD_LESSONS = [
       'YT holders can collect interest as it accrues. Here the interest stays in the earning asset. We value it in USDC after the 5% fee on YT interest.',
     ],
     // The lesson follows the seller. The lab shows the same deposit to its two buyers, at the top of the page.
-    sources: [academy, claims, fees], experimentHref: experiment(original), experimentLabel: 'See this deposit from the buyers’ side in the lab',
+    sources: [academy, claims, fees], experimentHref: experiment(original, { place: 'split' }), experimentLabel: 'See this deposit from the buyers’ side in the lab',
   },
   {
     id: 'buyers', short: 'Why buy PT or YT?', title: 'Why buy either part?',

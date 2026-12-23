@@ -21,7 +21,7 @@ export async function checkExperimentFlow({ evaluate, click, fill, text, navigat
     await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     for (const [fragment, prefix, field, value] of [['lp-lab', 'scenario', 'scenario-future', '4500'], ['range-lab', 'cl', 'cl-future', '2400']]) {
       await navigate(base + 'liquidity.html#' + fragment);
-      if (prefix === 'cl') await evaluate("document.getElementById('cl-setup-details').open=true");
+      await evaluate(`document.getElementById('${prefix === 'cl' ? 'cl-setup-details' : 'scenario-controls'}').open=true`);
       // Align the input below its scroll margin so the summary is in its sticky state.
       await evaluate(`document.getElementById('${field}').focus();document.getElementById('${field}').scrollIntoView({block:'start'})`);
       await fill(field, value); await settle(evaluate);
@@ -61,8 +61,9 @@ export async function checkExperimentFlow({ evaluate, click, fill, text, navigat
       assert.ok(await evaluate(`document.activeElement.matches('#${body} .selected-scenario button')`));
       assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false);
     }
-    await navigate(base + 'liquidity.html#experiment'); await click('example-start'); await settle(evaluate);
-    assert.ok(await evaluate("document.getElementById('scenario-investment').getBoundingClientRect().bottom<=innerHeight"), 'The beginner route reveals the first input in one step.');
+    await navigate(base + 'about.html'); await navigate(base + 'liquidity.html#experiment'); await click('scenario-setup-summary'); await settle(evaluate);
+    // phone-start-checks.js asks for the first input on the first screen of an iPhone 17. A smaller phone fits the row and the input on one screen.
+    assert.ok(await evaluate("document.getElementById('scenario-investment').getBoundingClientRect().bottom - document.getElementById('scenario-setup-summary').getBoundingClientRect().top <= innerHeight - document.querySelector('.topbar').getBoundingClientRect().bottom"), 'The setup row and the first input fit on one screen.');
   }
   await navigate(base + 'liquidity.html#historical-case');
   assert.equal(await evaluate("document.getElementById('nav-inspect').getAttribute('aria-current')"), 'page');

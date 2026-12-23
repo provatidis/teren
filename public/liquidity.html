@@ -48,7 +48,7 @@
       <noscript><div class="notice"><p>JavaScript is needed for the calculators and snapshot imports. Enable it to use the liquidity labs.</p></div></noscript>
     </section>
     <div id="app-content" inert>
-    <section class="intro">
+    <section id="workspace-intro" class="intro">
       <div><p id="workspace-eyebrow" class="eyebrow evidence-badge">HYPOTHETICAL MODELS</p><h1 id="workspace-title" tabindex="-1">Liquidity lab</h1><p id="workspace-subtitle" class="subtitle">Change price, range or fees. Compare with holding.</p></div><div id="experiment-entry" class="intro-actions intro-range-link"><a id="example-start" class="button primary" href="#lp-lab"><span>Try an example</span><span aria-hidden="true">→</span></a><a href="learn.html#lesson=swap-impact">Start learning →</a></div>
     </section>
     <div id="workspace-tools" class="workspace-tools">
@@ -62,7 +62,7 @@
       <button id="lab-range-tab" type="button" role="tab" aria-selected="false" aria-controls="range-lab" tabindex="-1">Price range · v3-style</button>
     </div>
     <section id="lp-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-full-tab">
-      <div class="lab-heading"><div><p class="eyebrow">FULL-RANGE LIQUIDITY</p><h2 id="scenario-heading">Provide liquidity, or hold?</h2><p class="body-copy">Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.</p></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
+      <div class="lab-heading"><div><p class="eyebrow">FULL-RANGE LIQUIDITY</p><h2 id="scenario-heading">Provide liquidity, or hold?</h2><p id="scenario-meaning" class="body-copy">Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.</p></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
       <details class="quick-changes"><summary>Try a quick change</summary>
       <div class="guided-experiments" aria-label="Quick changes">
         <button type="button" class="experiment-card" data-experiment="double"><span class="eyebrow">PRICE INCREASE</span><strong>ETH price doubles</strong><span>Start with zero fees and see how the tokens rebalance.</span></button>
@@ -73,8 +73,10 @@
       <p id="experiment-status" class="fine-print" role="status"></p>
       <div id="scenario-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="scenario-lesson-prompt-label"></strong> <span id="scenario-lesson-prompt-copy"></span></p></div>
       <div class="scenario-layout">
-        <div id="scenario-controls" class="card scenario-controls" role="region" aria-label="Full-range assumptions" tabindex="-1">
-          <h3>Your assumptions</h3><p class="body-copy">Start with equal dollar amounts of ETH and USDC.</p><p id="scenario-origin" class="fine-print" hidden></p>
+        <details id="scenario-controls" class="card scenario-controls" aria-label="Full-range assumptions" tabindex="-1" open>
+          <summary id="scenario-setup-summary" class="cl-setup-summary"><span>Edit prices, fees &amp; costs</span><span id="scenario-setup-overview"></span></summary>
+          <div class="cl-setup-body">
+          <h3 class="wide-only">Your assumptions</h3><p class="body-copy">Start with equal dollar amounts of ETH and USDC.</p><p id="scenario-origin" class="fine-print" hidden></p>
           <section id="scenario-quick-result" class="lab-quick-result" aria-label="Live comparison with holding"><div class="quick-result-heading"><strong id="scenario-quick-gap">—</strong><button id="scenario-show-results" class="text-button" type="button">Full results ↓</button></div><p id="scenario-quick-values"></p><p id="scenario-quick-note"></p></section>
           <form id="scenario-form">
             <div class="scenario-field"><label for="scenario-investment">Initial investment <span>USD</span></label><input id="scenario-investment" type="text" inputmode="decimal" data-number autocomplete="off" value="5000" required aria-describedby="scenario-investment-error"><p id="scenario-investment-error" class="field-error" hidden></p></div>
@@ -134,11 +136,13 @@
           </form>
           <button id="scenario-reset" class="text-button" type="button">Reset scenario</button>
           <p class="fine-print">This lab is independent of your saved swap sandbox.</p>
-        </div>
+          </div>
+        </details>
         <div class="card scenario-output">
           <div id="scenario-invalid" class="scenario-invalid" hidden><h3>Enter a valid scenario to compare outcomes.</h3><p class="body-copy">Check the highlighted input message. Results and sharing will return when all inputs are valid.</p></div>
           <div id="scenario-results" role="region" aria-label="Full-range outcomes" tabindex="-1">
             <div class="scenario-totals"><div><span class="label">Holding</span><strong id="scenario-hold-value">—</strong><span id="scenario-hold-return" class="stat-note"></span></div><div><span class="label">Your position after fees &amp; costs</span><strong id="scenario-lp-value">—</strong><span id="scenario-lp-return" class="stat-note"></span></div></div>
+            <p id="scenario-fees-included" class="scenario-fees-included phone-only"></p>
             <div id="scenario-economics" class="lp-economics"></div>
             <p id="scenario-verdict" class="scenario-verdict" aria-live="polite"></p>
             <div class="scenario-metrics"><div><span class="label">ETH price change</span><strong id="scenario-price-change">—</strong></div><div><span class="label">Impermanent loss · before fees</span><strong id="scenario-il">—</strong></div><div><span class="label">Fees needed to match holding</span><strong id="scenario-break-even">—</strong><span id="scenario-break-even-apr" class="lp-target-apr"></span><span class="fine-print">Actual fees depend on trading and competing liquidity.</span><button id="scenario-match-fees" class="chip-button" type="button">Match holding</button><span id="scenario-match-status" class="fine-print" role="status"></span></div></div>
@@ -723,7 +727,7 @@
             <div class="token-box"><div class="token-label"><label for="swap-amount">You pay</label><span id="input-balance"></span></div><div class="token-row"><input id="swap-amount" aria-describedby="swap-error" type="text" inputmode="decimal" data-number autocomplete="off" value="1" required><select id="input-token" aria-label="Token to pay"><option value="eth">ETH</option><option value="usdc">USDC</option></select></div></div>
             <button class="direction" id="reverse" type="button" aria-label="Reverse swap direction">↓</button>
             <div class="token-box output-box"><div class="token-label"><span id="swap-output-label">You receive (estimated)</span><span id="output-balance"></span></div><div class="token-row"><output id="swap-output">—</output><span id="output-token" class="token-pill">USDC</span></div></div>
-            <dl class="quote-details"><div><dt>Average price <span class="muted">(fee included)</span></dt><dd id="average-price">—</dd></div><div><dt>Pool fee <span class="muted">(0.3%)</span></dt><dd id="fee">—</dd></div><div><dt>Price impact <span class="muted">(excluding fee)</span></dt><dd id="impact">—</dd></div><div><dt><label for="slippage">Slippage tolerance</label></dt> <dd><select id="slippage"><option value="0.005">0.5%</option><option value="0.01" selected>1.0%</option><option value="0.03">3.0%</option></select></dd></div><div><dt>Minimum received</dt><dd id="minimum">—</dd></div></dl>
+            <dl class="quote-details"><div class="phone-only"><dt>Pool price</dt><dd id="quote-pool-price">—</dd></div><div><dt>Average price <span class="muted">(fee included)</span></dt><dd id="average-price">—</dd></div><div><dt>Pool fee <span class="muted">(0.3%)</span></dt><dd id="fee">—</dd></div><div><dt>Price impact <span class="muted">(excluding fee)</span></dt><dd id="impact">—</dd></div><div><dt><label for="slippage">Slippage tolerance</label></dt> <dd><select id="slippage"><option value="0.005">0.5%</option><option value="0.01" selected>1.0%</option><option value="0.03">3.0%</option></select></dd></div><div><dt>Minimum received</dt><dd id="minimum">—</dd></div></dl>
             <div class="form-error-row"><p class="form-done" id="swap-done" role="status"></p><p class="form-error" id="swap-error" role="status"></p><button class="text-button" id="swap-reset" type="button" hidden>↻ Reset sandbox</button></div><button class="button primary" id="swap-button" type="submit">Simulate swap <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
           </form>
           <p class="fine-print">Slippage tolerance sets the minimum output you accept. Price impact is already included in the quote. This sandbox executes immediately and does not simulate intervening trades.</p>

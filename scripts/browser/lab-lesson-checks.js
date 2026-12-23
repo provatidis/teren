@@ -27,13 +27,17 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     await navigate(base + plain); await frames();
     assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0, plain);
   }
-  // The token amounts follow the slider directly, and the chart comes after them.
+  // Off a phone the token amounts follow the slider directly, and the chart comes after them. On a phone the
+  // verdict comes between, except for a reader whose lesson asks about those amounts: phone-start-checks.js has the rest.
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0');
   assert.equal(await evaluate("document.getElementById('scenario-explorer').nextElementSibling.className"), 'scenario-assets');
   assert.ok(await evaluate("Boolean(document.querySelector('.scenario-assets').compareDocumentPosition(document.querySelector('.scenario-figure')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
   assert.ok(await evaluate("Boolean(document.querySelector('.scenario-metrics').compareDocumentPosition(document.getElementById('scenario-explorer')) & Node.DOCUMENT_POSITION_FOLLOWING)"));
   assert.equal(await evaluate("document.querySelector('#lp-lab .allocation-bar, #scenario-explorer svg')"), null, 'No allocation bar: a full-range position stays 50/50 by value.');
   assert.equal(await text('scenario-quick-values'), 'Position $7,071.07 · Holding $7,500.00 · Invested $5,000.00');
+
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 
   // Lesson 3: prompt, slider and both token amounts on one phone screen.
   const third = await lessonLink('token-balances');
@@ -42,6 +46,7 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.equal(await evaluate('location.search'), '', 'The marker leaves the address once read.');
   assert.equal(await prompt('scenario-lesson-prompt'), '✦From lesson 3: Move ETH away from its starting price, then bring it back. What happens to your claim?');
   assert.equal(await evaluate("document.getElementById('scenario-lesson-prompt').nextElementSibling.id"), 'scenario-explorer');
+  assert.equal(await evaluate("document.getElementById('scenario-explorer').nextElementSibling.className"), 'scenario-assets');
   assert.equal(await evaluate('document.activeElement.id'), 'scenario-lesson-prompt');
   assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 1, 'The prompt appears once.');
   assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-price-slider', 'scenario-explorer-price', 'scenario-hold-eth', 'scenario-lp-eth', 'scenario-lp-usdc']), []);

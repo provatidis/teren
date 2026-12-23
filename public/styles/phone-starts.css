@@ -1,0 +1,62 @@
+/* On a phone each lab opens on its results and the control that moves them. lib/phone-order.js
+   puts the parts in this order; a computer keeps its own arrangement. */
+@media (max-width: 750px) {
+  /* The liquidity lab: its name and what kind of numbers it shows, on one line. */
+  .liquidity-page #workspace-intro[data-workspace=experiment] { margin-top: -8px; }
+  #workspace-intro[data-workspace=experiment] > div:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; width: 100%; }
+  #workspace-intro[data-workspace=experiment] h1 { grid-area: 1 / 1; margin: 0; }
+  #workspace-intro[data-workspace=experiment] .eyebrow { grid-area: 1 / 2; justify-self: end; margin: 0; padding: 5px 9px; font-size: 10px; }
+  #workspace-intro[data-workspace=experiment] .subtitle, #experiment-entry { display: none; }
+  #workspace-intro[data-workspace=experiment] + .workspace-tools { margin: 6px 0 12px; }
+
+  /* The setup is one row until the reader opens it. */
+  #lp-lab .lab-heading { margin-bottom: 10px; }
+  #lp-lab .scenario-layout { gap: 12px; }
+  #lp-lab .scenario-controls { padding: 0 16px; }
+  #lp-lab .scenario-controls[open] { padding-bottom: 18px; }
+  #scenario-setup-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px; font-size: 13.5px; }
+  #scenario-setup-summary::before { content: "▸"; content: "▸" / ""; }
+  .scenario-controls[open] > #scenario-setup-summary::before { content: "▾"; content: "▾" / ""; }
+  #scenario-setup-summary::-webkit-details-marker { display: none; }
+  #scenario-setup-overview { margin-left: auto; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+  #lp-lab .cl-setup-body { padding-top: 2px; }
+  #lp-lab .cl-setup-body > .body-copy { margin: 0 0 14px; }
+  #experiment-status { margin: 0 0 10px; }
+  #experiment-status:empty { display: none; }
+  #lp-lab .quick-changes { margin: 18px 0; }
+
+  /* Two results side by side while both amounts fit, one above the other when they do not. */
+  .scenario-output, #cl-results { padding: 16px; }
+  .scenario-totals, .cl-results-column .cl-totals { display: flex; flex-wrap: wrap; gap: 10px; }
+  .scenario-totals > div, .cl-totals > .cl-total { flex: 1 1 calc(50% - 5px); box-sizing: border-box; min-width: min-content; }
+  .scenario-totals > div { padding: 10px 6px 10px 10px; }
+  .cl-totals > .cl-total { margin: 0; padding: 12px; }
+  .scenario-totals strong, .cl-totals > .cl-total strong { margin: 4px 0; font-size: 21px; white-space: nowrap; }
+  .scenario-totals .label, .cl-totals > .cl-total .label { font-size: 12.5px; line-height: 1.35; }
+  .cl-totals > .cl-total .label { display: block; min-height: 34px; }
+  .scenario-totals .stat-note { font-size: 12px; line-height: 1.4; }
+  .cl-totals > .cl-total p { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
+  .scenario-fees-included { margin: 8px 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+  /* The slider with the gap it opens or closes directly under it. */
+  .scenario-fees-included + .scenario-explorer { margin: 0 0 14px; padding-top: 0; border-top: 0; }
+  .scenario-explorer-row { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 0; }
+  #scenario-results > #scenario-meaning { margin: 0 0 18px; }
+  #range-lab .lab-heading { margin-bottom: 12px; }
+  #cl-results .cl-state-line { margin-bottom: 12px; }
+  #cl-results .cl-totals { margin: 0 0 14px; }
+  #cl-results .cl-price-explorer { margin: 0 0 10px; padding-top: 0; border-top: 0; }
+
+  /* The swap sandbox: Reset beside the name, the swap, then the totals. */
+  #swap-sandbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin-bottom: 14px; }
+  #swap-sandbox > div { display: contents; }
+  #swap-sandbox .eyebrow { grid-column: 1 / -1; margin-bottom: 8px; }
+  #swap-sandbox h2 { align-self: center; }
+  #swap-sandbox #reset { grid-area: 2 / 2; min-height: 44px; }
+  #swap-sandbox .body-copy { grid-column: 1 / -1; margin-top: 8px; }
+  #mechanics-workspace .stats { margin: 0; }
+  #mechanics-workspace .loss-card { grid-row: auto; }
+  #mechanics-workspace .trade-card { padding-top: 14px; }
+  #swap-panel .section-heading { margin: 14px 0 10px; }
+  #sandbox-try-size { margin: 0 0 12px; }
+}

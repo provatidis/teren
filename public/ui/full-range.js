@@ -18,6 +18,7 @@ import { exactField } from '../lib/exact-field.js';
 import { SLIDER_STEPS, sliderSpan, priceAt, positionOf } from '../lib/price-slider.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
+import { onPhone, phoneOrder } from '../lib/phone-order.js';
 
 export function initFullRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
@@ -33,6 +34,13 @@ export function initFullRangeLab({ navigation, arrival }) {
   let startingSource = null;
   let cardURL = null;
   let cardGeneration = 0;
+  // On a phone the setup is one row above the results, which the reader opens to edit.
+  function syncSetup() {
+    if (!onPhone.matches) $('scenario-controls').open = true;
+    else if (!$('scenario-controls').contains(document.activeElement)) $('scenario-controls').open = false;
+  }
+  onPhone.addEventListener('change', syncSetup);
+  syncSetup();
 
   function readInputs() {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : key === 'fees' ? exactFees.read() : readNumber($(id))])) };
@@ -46,6 +54,12 @@ export function initFullRangeLab({ navigation, arrival }) {
       if (key === 'fees') exactFees.fill(scenario[key]);
       else $(id).value = key === 'feeDays' && !scenario[key] ? '' : scenario[key];
     }
+  }
+
+  // The narrow result cards on a phone say “vs. investment”, as the range lab does.
+  function showReturn(node, value) {
+    const initial = Object.assign(document.createElement('span'), { className: 'wide-only', textContent: 'initial ' });
+    node.replaceChildren(percent(value) + ' vs. ', initial, 'investment');
   }
 
   function renderChart(result) {
@@ -170,8 +184,10 @@ export function initFullRangeLab({ navigation, arrival }) {
       $('scenario-save').disabled = false;
       moneyMetric($('scenario-hold-value'), result.holdValue);
       moneyMetric($('scenario-lp-value'), result.lpValue);
-      $('scenario-hold-return').textContent = `${percent(result.holdReturn)} vs. initial investment`;
-      $('scenario-lp-return').textContent = `${percent(result.lpReturn)} vs. initial investment`;
+      showReturn($('scenario-hold-return'), result.holdReturn);
+      showReturn($('scenario-lp-return'), result.lpReturn);
+      $('scenario-setup-overview').textContent = 'Invested ' + usd(result.investment);
+      $('scenario-fees-included').textContent = 'Position includes ' + usd(result.feeIncome) + ' assumed fees · ' + usd(result.costs) + ' costs';
       const magnitude = Math.abs(result.difference);
       $('scenario-verdict').textContent = magnitude < 0.005
         ? 'Your position and holding differ by less than half a cent under these assumptions.'
@@ -199,6 +215,7 @@ export function initFullRangeLab({ navigation, arrival }) {
         $('scenario-cost-details').open = true;
       }
       feedback.invalid(error.message);
+      $('scenario-controls').open = true;
       $('scenario-results').hidden = true;
       $('scenario-comparison-card').hidden = true;
       $('scenario-invalid').hidden = false;
@@ -292,6 +309,11 @@ export function initFullRangeLab({ navigation, arrival }) {
         ? 'Assumed fees now equal the amount needed to match holding.'
         : 'Price experiment loaded with your current investment and starting price. Assumed fee income is $0.';
     } catch (error) { $('experiment-status').textContent = error.message; }
+    // On a phone these buttons stand below everything they change: go back up to the message and the results.
+    if (onPhone.matches) {
+      $('scenario-results').focus({ preventScroll: true });
+      $('lp-lab').scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   });
 
   function setStartingPrice(price, label, origin = null) {
@@ -326,13 +348,26 @@ export function initFullRangeLab({ navigation, arrival }) {
   }
   fillInputs(DEFAULT_SCENARIO);
   const opened = loadShared();
+  let resultsTogether = false;
   // Arriving from a lesson: its prompt goes beside the control it names, and the
   // page lands there. Only for the scenario the lesson's own link opened.
   if (opened && arrival?.lab === 'full' && current) {
+    // Lessons 3 and 5 ask about the slider together with the amounts beside it: their results keep that order on a phone too.
+    resultsTogether = [3, 5].includes(arrival.lesson);
+    // Lessons 4 and 7 land on a field.
+    if ([4, 7].includes(arrival.lesson)) $('scenario-controls').open = true;
     const beside = { 3: $('scenario-explorer'), 4: document.querySelector('#lp-lab .lp-fee-mode'), 5: document.querySelector('#lp-lab .scenario-metrics'), 7: $('scenario-cost-details') }[arrival.lesson];
     if (arrival.lesson === 7) $('scenario-cost-details').open = true;
     if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
   }
+  const results = $('scenario-results'), layout = document.querySelector('#lp-lab .scenario-layout');
+  phoneOrder([
+    [$('scenario-origin'), $('experiment-status')],
+    [document.querySelector('#lp-lab .quick-changes'), layout],
+    // Both results and the fees in them, the slider that moves them, the verdict, then what the names mean.
+    ...(resultsTogether ? [] : [[$('scenario-explorer'), $('scenario-fees-included')], [$('scenario-verdict'), $('scenario-explorer')]]),
+    [$('scenario-meaning'), $('scenario-verdict')],
+  ]);
   const keeping = keepSetup({ model: MODEL, hash: () => current ? scenarioHash(current) : '', draft: getExperimentDraft,
     status: $('scenario-storage') });
   const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'full') keeping.opened(); };
@@ -355,6 +390,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     openDraft(entry);
     keeping.own();
     selectLab('full', { updateURL: false, scroll: true, immediate: true });
+    if (onPhone.matches) $('scenario-controls').open = false;
     $('scenario-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
   for (const event of ['input', 'change', 'click']) $('lp-lab').addEventListener(event, () => keeping.changed());

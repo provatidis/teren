@@ -18,9 +18,9 @@ test('each yield lesson’s first link says what it opens and where it lands', (
     ['timing', 'See the rise on day 10 in the lab'],
     ['exit', 'Explore the 15% offer'],
   ]);
-  // Lesson 1 stays at the top, where the split is. Lessons 2 and 3 land on the panel with the
+  // Lesson 1 opens on the two buyers. Lessons 2 and 3 land on the panel with the
   // slider. Lesson 4's setup carries an early sale, which lands on the comparison by itself.
-  assert.deepEqual(YIELD_LESSONS.map(item => parts(item.experimentHref).arrival.place), [null, 'path', 'path', null]);
+  assert.deepEqual(YIELD_LESSONS.map(item => parts(item.experimentHref).arrival.place), ['split', 'path', 'path', null]);
   for (const item of YIELD_LESSONS) {
     const { page, arrival, setup } = parts(item.experimentHref);
     assert.deepEqual([page, arrival.ask, arrival.search], ['/yield.html', null, '?from=lesson'], item.id + ': a first link asks nothing and keeps its lesson marker');
@@ -72,6 +72,8 @@ test('the question is in the lab’s words and stays true while the reader edits
 test('a place or question the lab does not have shows nothing, and “from=lesson” always stays', () => {
   assert.equal(yieldLessonPath(), 'yield.html?from=lesson');
   assert.equal(yieldLessonPath('path'), 'yield.html?from=lesson&show=path');
+  assert.equal(yieldLessonPath('split'), 'yield.html?from=lesson&show=split');
+  assert.throws(() => yieldLessonPath('split', 'falling'), RangeError, 'That question belongs beside the slider.');
   assert.equal(yieldLessonPath('path', 'falling'), 'yield.html?from=lesson&show=path&ask=falling');
   assert.throws(() => yieldLessonPath('comparison'), RangeError);
   assert.throws(() => yieldLessonPath('path', 'rising'), RangeError);

@@ -172,6 +172,10 @@ footer{flex-direction:column}
  .stat-note{grid-column:1/-1}
 }
 
+/* A few lines stand only on a phone, or only on a wider screen. */
+@media(min-width:751px){.phone-only{display:none!important}}
+@media(max-width:750px){.wide-only{display:none!important}}
+
 /* Keep pending controls inaccessible without shortening a reloaded document. */
 #app-content[inert] { visibility: hidden; opacity: 0; }
 .notice.app-startup { display: block; margin: 24px 0; padding: 24px; }
