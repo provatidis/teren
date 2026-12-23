@@ -1,5 +1,16 @@
 # Release history
 
+## 1.72.53 · 2026-12-23
+
+Compare widths shows both ranges while you move the price, on phones and computers. No model, result or sentence changed.
+
+- **On a phone, Range A and Range B stand side by side under the slider.** Up to 420px wide, B used to stand under A, below the screen. The slider is 578px down an iPhone 17’s screen instead of 951px, and the last result is 571px below it instead of 1,430px.
+- **On phones and tablets the inputs start closed,** in the box Follow the fees already uses: “Capital, ranges and exact price”, with both widths and the capital under it. It opens by itself when an entry needs correcting.
+- **On a computer the inputs stand beside the slider and results.** The slider is 476px down a 1440 × 790 window instead of 978px. “Token balances” and “Follow the fees” are beside the title and keep their place when you switch.
+- **Matching rows stay level in both ranges,** also when an amount takes two lines.
+- **Historical cases: the checkpoint slider no longer moves while you drag it.** It shifted by up to 111px on a phone and 30px on a computer, because the two sentences above it changed length. They now follow the checkpoint buttons.
+- **Follow the fees: the slider for the other LPs’ width no longer moves** by 32px on phones about 400px wide.
+
 ## 1.72.52 · 2026-12-23
 
 In both liquidity labs, the distance from holding, the price slider and your ETH and USDC now stay together, on phones and computers. No model or result changed.

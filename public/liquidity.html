@@ -385,6 +385,7 @@
           <button id="width-fees-view" type="button" aria-pressed="false" aria-controls="width-fee-view">Follow the fees</button>
         </div>
         <p id="width-notice" class="fine-print" role="status"></p>
+        <div class="width-columns">
         <details id="width-inputs" class="width-inputs" open><summary>Capital, ranges and exact price <span id="width-inputs-overview"></span></summary>
         <form id="width-form" novalidate>
           <details id="width-setup" class="model-details">
@@ -404,8 +405,8 @@
           <p id="width-error" class="field-error" role="alert"></p>
         </form>
         </details>
-        <p id="width-fee-invalid" class="field-error" role="status"></p>
         <div id="width-results">
+          <p id="width-fee-invalid" class="field-error" role="status"></p>
           <figure class="width-bands-figure">
             <svg id="width-bands" viewBox="0 0 600 150" role="img" aria-labelledby="width-bands-title">
               <title id="width-bands-title">Both ranges on the same price scale</title>
@@ -550,6 +551,7 @@
               <p><a href="https://developers.uniswap.org/docs/get-started/concepts/fees" target="_blank" rel="noopener noreferrer">Uniswap fee sharing ↗</a> · <a href="https://github.com/Uniswap/v3-core/blob/main/contracts/UniswapV3Pool.sol" target="_blank" rel="noopener noreferrer">Pool accounting ↗</a></p>
             </div></details>
           </section>
+        </div>
         </div>
         <div class="width-actions"><button id="width-share" type="button" class="button secondary">Copy comparison link</button><button id="width-reset" type="button" class="text-button">Reset comparison</button></div>
         <div id="width-share-result" hidden><label for="width-share-url">Comparison link</label><input id="width-share-url" type="text" readonly><p id="width-share-status" class="fine-print" role="status"></p></div>
@@ -766,10 +768,11 @@
             <p id="period-week-takeaway" class="body-copy"></p>
           </section>
           <div class="period-metrics"><div><span class="label">Principal + period fees</span><strong id="period-lp"></strong></div><div><span class="label">Hold starting principal tokens</span><strong id="period-hold"></strong></div><div><span class="label">Period fees earned so far</span><strong id="period-fees"></strong></div><div><span class="label">Difference vs holding</span><strong id="period-gap"></strong></div></div>
-          <p id="period-outcome" class="body-copy"></p>
-          <p id="period-capital-change" class="period-capital-change"></p><p class="fine-print">Dollar values are rounded separately; the difference uses unrounded values.</p>
+          <p class="fine-print">Dollar values are rounded separately; the difference uses unrounded values.</p>
           <label for="period-checkpoint" class="period-slider-label">Move through the recorded checkpoints</label><input id="period-checkpoint" type="range" min="0" max="8" step="1" value="8"><p id="period-current" class="fine-print"></p><p id="period-holds" class="period-holds"></p>
           <div class="period-checkpoint-heading"><span id="period-checkpoint-state" class="small-badge"></span><div id="period-milestones" class="period-milestones" role="group" aria-label="Jump to a recorded checkpoint"></div></div>
+          <p id="period-outcome" class="body-copy"></p>
+          <p id="period-capital-change" class="period-capital-change"></p>
           <p id="period-chart-range-note" class="fine-print"></p>
           <figure class="period-figure"><svg id="period-chart" viewBox="0 0 620 260" role="img" aria-label="Recorded price checkpoints"><path id="period-lower" class="period-bound"/><path id="period-upper" class="period-bound"/><text id="period-lower-label" x="65" class="chart-label"></text><text id="period-upper-label" x="65" class="chart-label"></text><path id="period-line" class="curve-line"/><g id="period-samples"></g><circle id="period-dot" r="7" class="curve-dot"/><text x="65" y="245" class="chart-label">Start</text><text x="555" y="245" text-anchor="end" class="chart-label">End</text></svg><figcaption class="fine-print">Dashed lines mark the fixed range. Green dots are in-range samples; amber dots are outside. Lines connect recorded samples, not every price or crossing. Fees and time in range come from cumulative contract accounting.</figcaption></figure>
           <div class="period-time"><div><span class="label">Time in range so far</span><strong id="period-range-time"></strong><p id="period-time-detail" class="fine-print"></p></div><div><span class="label">Time outside so far</span><strong id="period-outside-time"></strong></div><div><span class="label">Recorded ETH price · USDC = $1</span><strong id="period-price"></strong></div></div>

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fontWidth } from './font-width.js';
 
 // On a phone, Home and each lab open on the control and its result. The liquidity labs hold one order for
 // every screen. The sandbox and the yield lab keep one copy of every part and move it, so a computer shows
@@ -20,8 +21,8 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   const clear = () => evaluate('localStorage.clear(); sessionStorage.clear()');
   // A computer without the site's usual fonts shows a wider one. The phone is then as much larger, so that both
-  // hold the same words; 1323 is how wide the usual font sets this line at 100px.
-  const wider = Math.max(1, await evaluate("(() => { const pen = document.createElement('canvas').getContext('2d'); pen.font = '500 100px ' + getComputedStyle(document.body).fontFamily; return pen.measureText('Your position after fees & costs').width / 1323; })()"));
+  // hold the same words.
+  const wider = await fontWidth(evaluate);
   const phone = (width, height) => size(Math.ceil(width * wider), Math.ceil(height * wider));
   const full = ['.scenario-totals', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider', '.scenario-assets', '#scenario-explorer-start', '#scenario-explorer-help', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-metrics', '.scenario-figure', '.quick-changes'];
   const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '#cl-reference', '#cl-economics'];

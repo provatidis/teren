@@ -17,6 +17,15 @@
 .width-price-field { max-width: 420px; margin-top: 22px; }
 .width-price-controls { margin-top: 24px; }
 .width-price-controls > label { display: block; margin-bottom: 12px; }
+/* Token balances: the slider and both results share one screen. */
+#width-results > .width-bands-figure { margin: 0 0 14px; }
+#width-results > .width-bands-figure figcaption { margin-top: 4px; }
+#width-results > .width-price-controls { margin-top: 0; }
+#width-results > .width-price-controls > label { margin-bottom: 6px; }
+#width-results > .width-price-controls > .width-current { min-height: 0; margin: 4px 0 0; }
+#width-results > .width-price-controls > .width-edges { margin: 2px 0 0; }
+#width-results > .width-price-controls summary { line-height: 44px; }
+#width-fee-invalid:empty { margin: 0; }
 .width-current { min-height: 1.6em; font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.6; }
 .width-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
 .width-shortcuts button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); background: var(--surface); font: inherit; font-size: 14px; cursor: pointer; }
@@ -32,19 +41,20 @@
 .width-band-b { fill: var(--text); fill-opacity: .12; stroke: var(--text); stroke-dasharray: 6 4; }
 .width-price-marker { stroke: var(--text); stroke-width: 3; }
 .width-start-marker { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 4; }
-.width-holding { padding: 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 17px; line-height: 1.7; }
-.width-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.width-result { min-width: 0; border: 1px solid var(--border-strong); border-radius: 12px; padding: 24px; }
-.width-result h3 { margin: 0 0 8px; font-size: 21px; }
+.width-holding { margin: 2px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+/* Both results share their rows, so a longer label or amount in one cannot push it out of line with the other. */
+.width-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.width-result { display: grid; grid-row: span 9; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); min-width: 0; border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px 20px; }
+.width-result h3 { margin: 0 0 4px; font-size: 21px; }
 .width-result[data-range=b] { border-style: dashed; }
-.width-result-bounds { min-height: 2em; line-height: 1.6; font-size: 15px; }
-.width-result-state { font-size: 15px; line-height: 1.6; min-height: 1.6em; }
-.width-result .width-token-key { display: grid; gap: 6px; }
-.width-result dl { margin: 20px 0; }
-.width-result dl > div { border-top: 1px solid var(--border); padding: 16px 0; }
+.width-result-bounds, .width-result-state { margin: 0; line-height: 1.6; font-size: 15px; }
+.width-result .width-mix { margin-top: 10px; }
+.width-result .width-token-key { gap: 4px 18px; margin: 8px 0 0; }
+.width-result dl { display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); margin: 12px 0; }
+.width-result dl > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; border-top: 1px solid var(--border); padding: 8px 0; }
 .width-result dt { color: var(--muted); font-size: 14px; line-height: 1.5; }
-.width-result dd { margin: 8px 0 0; font-size: 24px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.width-result dd.fine-print { font-size: 13px; }
+.width-result dd { margin: 0; font-size: 21px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.width-result dd.fine-print { grid-column: 1 / -1; font-size: 13px; text-align: right; }
 .width-result dd:not(.fine-print), .width-token-key > span > span { white-space: nowrap; overflow-wrap: normal; }
 .width-result > button { width: 100%; white-space: normal; line-height: 1.5; }
 .width-takeaway { font-size: 17px; line-height: 1.8; max-width: 75ch; margin: 24px 0 12px; }
@@ -62,34 +72,63 @@
 #width-share-result { margin-top: 20px; }
 #width-share-result label { display: block; margin-bottom: 8px; }
 #width-share-url { width: 100%; }
+@media(min-width:751px) {
+  #width-results > .width-bands-figure svg { max-width: 560px; margin: 0; }
+}
+@media(min-width:1001px) {
+  .width-comparison { position: relative; }
+  .width-comparison > .width-view-switch { position: absolute; top: 26px; right: 28px; margin: 0; }
+  .width-comparison > #width-intro { max-width: min(75ch, calc(100% - 300px)); }
+  .width-comparison:not(.width-show-fees) > #width-intro { margin-bottom: 0; }
+  .width-comparison:not(.width-show-fees) .width-columns { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 0 36px; margin-top: 24px; }
+  .width-comparison:not(.width-show-fees) #width-setup { margin: 0 0 18px; }
+  .width-comparison:not(.width-show-fees) #width-setup-label { display: block; margin-left: 0; }
+  .width-comparison:not(.width-show-fees) .width-setup-fields { grid-template-columns: 1fr; gap: 12px; }
+  .width-comparison:not(.width-show-fees) .width-settings { gap: 14px; margin-top: 0; }
+}
+@media(min-width:1001px) and (max-width:1199px) {
+  .width-comparison:not(.width-show-fees) .width-columns { grid-template-columns: 270px minmax(0, 1fr); }
+  .width-cards { gap: 0 16px; }
+  .width-result { padding: 16px; }
+  .width-result .width-token-key { display: grid; }
+  .width-result dl > div { column-gap: 8px; }
+  .width-result dt { font-size: 13px; }
+  .width-result dd { font-size: 17px; }
+}
+@media(max-width:1000px) {
+  .width-comparison:not(.width-show-fees) .width-inputs { margin-bottom: 18px; }
+}
 @media(max-width:750px) {
   .width-comparison { padding: 20px; }
   .width-setup-fields { grid-template-columns: 1fr; gap: 16px; }
   .width-settings { gap: 14px; }
   #width-setup-label { display: block; margin-left: 0; }
-  .width-cards { gap: 12px; }
-  .width-result { padding: 14px; }
+  .width-holding { font-size: 13px; }
+  .width-cards { gap: 0 8px; }
+  .width-result { padding: 12px 10px; }
   .width-result h3 { font-size: 18px; }
-  .width-result-bounds { min-height: 3.2em; font-size: 13px; }
-  .width-result-state { min-height: 3.2em; font-size: 14px; }
-  .width-result dt { min-height: 3em; }
-  .width-result dd { font-size: 18px; }
-  .width-result .width-token-key { font-size: 12px; min-height: 3.8em; }
+  .width-result-bounds, .width-result-state { font-size: 13px; line-height: 1.5; }
+  .width-result-bounds { min-height: 3em; }
+  .width-result .width-mix { margin: 8px 0; }
+  .width-result .width-token-key { display: grid; gap: 2px; margin: 0; }
+  .width-result .width-token-key > span { gap: 5px; }
+  .width-result dl > div { display: block; padding: 9px 0; }
+  .width-result dt { font-size: 13px; }
+  .width-result dd { margin: 3px 0 0; font-size: 19px; }
+  .width-result dd.fine-print { font-size: 12px; text-align: left; }
+  .width-result dd:not(.fine-print), .width-result .width-token-key > span > span { white-space: normal; overflow-wrap: anywhere; }
   .width-result > button { padding: 10px 8px; font-size: 13px; }
   .width-current { font-size: 17px; min-height: 3.2em; margin-bottom: 0; }
   .width-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .width-shortcuts button:first-child { grid-column: 1 / -1; }
 }
-@media(max-width:360px) {
-  .width-comparison { padding: 16px; }
-  .width-cards { gap: 8px; }
-  .width-result { padding: 10px; }
+@media(max-width:374px) {
+  .width-result { padding: 10px 6px; }
+  .width-result .width-token-key { font-size: 12px; letter-spacing: -.01em; }
+  .width-result .width-token-key > span { gap: 4px; }
+  .width-result .allocation-swatch { width: 9px; height: 9px; }
   .width-result dd { font-size: 16px; }
 }
-@media(max-width:420px) {
-  .width-cards { grid-template-columns: 1fr; gap: 20px; }
-  .width-result { padding: 18px; }
-  .width-result dd { font-size: 24px; }
-  .width-result dt, .width-result-bounds, .width-result-state, .width-result .width-token-key { min-height: 0; }
-  .width-result .width-token-key { font-size: 14px; }
+@media(max-width:360px) {
+  .width-comparison { padding: 16px; }
 }

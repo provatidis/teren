@@ -97,6 +97,13 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       return item;
     }));
   }
+  // A computer keeps the balances view's inputs open beside the slider. Everywhere else they start closed.
+  const besideSlider = matchMedia('(min-width: 1001px)');
+  function showInputs() { $('width-inputs').open = !state.enabled && besideSlider.matches; }
+  besideSlider.addEventListener('change', () => {
+    const inputs = $('width-inputs');
+    if (!state.enabled && (besideSlider.matches || comparison && !inputs.contains(document.activeElement))) showInputs();
+  });
   function render() {
     if (shownMode !== state.enabled) {
       shownMode = state.enabled;
@@ -105,7 +112,7 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       $('width-intro').textContent = state.enabled
         ? 'Split a hypothetical trading batch at one fixed price. Add it to keep the fees, then try another price.'
         : 'Start with the same 50/50 basket by value. Move the price and watch each range exchange ETH and USDC.';
-      $('width-inputs').open = !state.enabled;
+      showInputs();
       const bands = $('width-bands').closest('figure'), controls = $('width-price-slider').parentElement;
       if (state.enabled) $('fee-flow-market').append(bands, controls);
       else {
