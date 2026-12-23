@@ -23,21 +23,40 @@
 .loan-assumptions{padding-top:18px;border-top:1px solid var(--border)}
 .loan-assumptions summary,.loan-interest summary{font-size:14px;color:var(--accent);cursor:pointer;min-height:44px;line-height:1.8}
 .loan-assumptions .scenario-field{margin-top:18px}
-.loan-conditions,.loan-risk,.loan-balances,.loan-responses,.loan-sharing{padding:26px}
+.loan-conditions,.loan-responses,.loan-sharing{padding:26px}
 .loan-analysis h2{font-size:20px;letter-spacing:-.5px;line-height:1.4;margin:0 0 16px}
-.loan-conditions .card-heading h2{margin:0}
-.loan-condition-fields{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:20px 0 24px}
-.loan-condition-fields .scenario-field{margin:0;min-width:0}
-.loan-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
-.loan-presets button{min-height:44px;padding:8px;font-size:13px}
-.loan-condition-fields .fine-print{font-size:13px;line-height:1.7;margin:0}
+/* The two sliders and everything they change, on one screen: beside them where there is room, between them where there is not. */
+.loan-conditions{container-type:inline-size}
+.loan-board{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0 0 20px}
+.loan-board>*{min-width:0}
+.loan-board .loan-condition-fields{margin:0}
+.loan-board input[type=range]{margin:2px 0 4px}
+.loan-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.loan-presets button{flex:1 1 auto;min-height:44px;padding:8px 6px;font-size:13px}
+.loan-now{display:grid;grid-template-columns:minmax(0,1fr)}
+.loan-now>*{grid-area:1/1;min-width:0;align-self:start}
+.loan-now>#loan-outcomes{display:grid;gap:12px}
+/* While a field is unfinished the results keep their place, so the field being typed in does not move. */
+.loan-now>#loan-outcomes[hidden]{display:grid!important;visibility:hidden}
+.loan-now #loan-invalid{z-index:1}
+.loan-now h3{font-size:17px;line-height:1.45;letter-spacing:-.3px;margin:0}
+.loan-now .loan-balances{container-type:inline-size}
+.loan-now .loan-balance-list{margin:4px 0 0}
+.loan-now .loan-balance-list>div{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:7px 0 6px}
+.loan-now .loan-balance-list dt{font-size:14px;line-height:1.5}
+/* A long amount gets smaller letters, never a second line. */
+.loan-now .loan-balance-list dd:not(.loan-balance-note){font-size:min(20px,calc((100cqi - 140px)*1.5/var(--letters,1)));line-height:1.4}
+.loan-now .loan-balance-list .loan-balance-note{grid-column:1/-1;font-size:13px;line-height:1.5}
+.loan-interest-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 28px;border-top:1px solid var(--border-strong);padding-top:18px}
+.loan-interest-row>*{min-width:0}
+.loan-interest-choice{margin:0}
 .loan-interest-choice select{width:100%;min-width:0}
 .loan-interest-choice .fine-print,#loan-annual-growth{font-size:14px;line-height:1.7}
-.loan-accrual{border-top:1px solid var(--border-strong);margin-top:20px;padding-top:18px}
-.loan-accrual h3{font-size:18px;line-height:1.5;margin:0 0 18px}
-.loan-accrual-control{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.7}
-.loan-accrual-control output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.loan-accrual{border-top:1px solid var(--border-strong);padding-top:12px}
+.loan-accrual h3{font-size:17px;line-height:1.45;letter-spacing:-.3px;margin:0 0 6px}
+.loan-accrual-control{font-size:14px;line-height:1.7}
 .loan-accrual-control label{white-space:nowrap}
+.loan-accrual .loan-accrual-control input[data-number]{width:9ch;font-size:16px}
 .loan-accrual-row{margin:16px 0 20px;min-width:0}
 .loan-accrual-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;font-size:14px;line-height:1.7;margin:0 0 8px}
 .loan-accrual-heading strong{font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -49,15 +68,21 @@
 .loan-accrual-row[data-balance=debt] .loan-accrual-interest{background:repeating-linear-gradient(135deg,#e5bd85 0 5px,#68492c 5px 8px)}
 .loan-accrual-detail,.loan-accrual .fine-print{font-size:14px;line-height:1.8;color:var(--muted);margin:8px 0 0}
 .loan-accrual-detail{font-variant-numeric:tabular-nums}
-#loan-outcomes{display:grid;gap:20px}
-.loan-risk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;border-color:var(--accent);background:var(--highlight)}
-.loan-risk .eyebrow{font-size:12px;margin-bottom:10px}
-.loan-risk h2{margin-bottom:10px}
-.loan-risk .body-copy{margin:0;font-size:14px}
-.loan-health{font-size:42px;font-variant-numeric:tabular-nums;letter-spacing:-1px;align-self:start;color:var(--accent);white-space:nowrap}
+.loan-risk{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:10px 14px 12px;border:1px solid var(--accent);border-radius:12px;background:var(--highlight)}
+.loan-risk .eyebrow{font-size:12px;margin:0}
+.loan-risk>:is(h3,.loan-boundary-line,.boundary-distance){grid-column:1/-1}
+.loan-boundary-line{display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:1.5;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.loan-boundary-line strong{white-space:nowrap}
+.loan-risk strong>*,.loan-boundary-line strong>*{text-align:right}
+.loan-risk .boundary-distance{font-size:13px;line-height:1.5;margin:2px 0 0}
+.loan-health{font-size:32px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--accent);white-space:nowrap}
 .loan-risk[data-state=eligible],.loan-risk[data-state=boundary]{border-color:#e5bd85;background:#392f28}
 .loan-risk[data-state=eligible] .loan-health,.loan-risk[data-state=boundary] .loan-health{color:#e5bd85}
-.loan-boundary,.loan-risk>.fine-print{grid-column:1/-1;font-size:13px;line-height:1.8;margin:12px 0 0}
+.loan-explained{padding:22px 26px}
+.loan-explained-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;align-items:start;margin:0 0 14px}
+.loan-explained-notes p{font-size:14px;line-height:1.7;margin:0}
+.loan-explained-notes p+p{margin-top:8px}
+.loan-explained>.loan-attention{margin:14px 0 0}
 .loan-balance-list{margin:0}
 .loan-balance-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:18px 0;border-top:1px solid var(--border)}
 .loan-balance-list dt{font-size:15px;line-height:1.6}
@@ -93,14 +118,13 @@
 .lending-lesson .learn-metric strong{font-size:24px;overflow-wrap:anywhere}
 .lending-lesson .learn-metric .label,.lending-lesson .learn-metric-note{font-size:14px}
 .lending-lesson :is(button,summary),#lend-title,#lend-observe-title{scroll-margin-top:24px}
-@media(max-width:1000px){.loan-layout{grid-template-columns:280px minmax(0,1fr)}.loan-response-grid{grid-template-columns:1fr}.loan-health{font-size:34px}}
+@media(max-width:1000px){.loan-layout{grid-template-columns:280px minmax(0,1fr)}.loan-response-grid{grid-template-columns:1fr}}
 @media(max-width:750px){
  .topic-switch{margin-bottom:18px;font-size:13px}.topic-switch a,.topic-current{padding:6px 16px}
  .loan-layout{grid-template-columns:1fr;gap:16px}.loan-model-label{font-size:13px}
- .loan-setup,.loan-conditions,.loan-risk,.loan-balances,.loan-responses,.loan-sharing{padding:20px}
+ .loan-setup,.loan-conditions,.loan-explained,.loan-responses,.loan-sharing{padding:20px}
+ .loan-explained-notes{grid-template-columns:1fr}
  .card.loan-method{padding-inline:20px}
- .loan-condition-fields{grid-template-columns:1fr}
- .loan-risk{gap:16px;grid-template-columns:1fr}.loan-health{grid-row:2;font-size:38px}
  .loan-balance-list>div{grid-template-columns:1fr;gap:6px}.loan-balance-list dd{font-size:24px}
  .loan-balance-list .loan-balance-note{grid-column:auto}.loan-response-grid{grid-template-columns:1fr}
  .lending-lesson h2{font-size:28px}
@@ -113,9 +137,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin-top: 16px;
-  border-top: 1px solid var(--border);
-  padding-top: 8px;
 }
 .loan-rate-summary p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .loan-rate-summary button, #loan-fix-input { min-height: 44px; font-size: 14px; color: var(--accent); }
@@ -129,9 +150,9 @@
   color: #e5bd85;
 }
 .loan-quick-result[data-state=invalid] { border-color: var(--error); }
-.loan-chart-details { grid-column: 1 / -1; border-top: 1px solid var(--border-strong); margin-top: 16px; padding-top: 10px; }
+.loan-chart-details { border-top: 1px solid var(--border); padding-top: 14px; }
 .loan-chart-details summary, .loan-liquidation summary { min-height: 44px; cursor: pointer; line-height: 1.7; }
-.loan-chart-details summary { font-size: 14px; }
+.loan-chart-details summary { font-size: 14px; color: var(--accent); }
 .loan-chart-details figure { margin: 12px 0 0; }
 .loan-chart-details svg { display: block; width: 100%; height: auto; overflow: visible; }
 .loan-chart-danger { fill: #e5bd85; opacity: .12; }
@@ -184,10 +205,11 @@
   .lending-page .intro .subtitle { line-height: 1.6; }
   .lending-page .loan-model-label { margin-bottom: 16px; }
   .loan-setup { padding: 16px 20px; }
-  .loan-quick-result { margin: 0 0 16px; padding: 6px 12px; }
+  .loan-quick-result { padding: 6px 12px; }
+  /* The short result takes no room of its own: it shows while the result it repeats is out of view. */
+  .loan-quick-result { position: fixed; left: 20px; right: 20px; margin: 0; visibility: hidden; }
+  .loan-quick-result.is-away { visibility: visible; }
   .loan-quick-result p { margin-top: 0; }
-  #loan-desktop-health { display: none; }
-  #loan-risk { scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px); }
   .loan-layout :is(input, button, select, summary) {
     scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px);
   }
@@ -198,7 +220,7 @@
   .lending-page .intro h1 { font-size: 28px; }
   .lending-title-row { gap: 10px; }
   .loan-setup, .loan-conditions { padding: 16px; }
-  .loan-condition-fields { margin-top: 14px; }
+  .loan-quick-result { left: 12px; right: 12px; }
 }
 /* A lesson's question, shown beside the control it names, and the places a lesson's link lands on.
    Both stop clear of the result bar that stays in view on a phone. */
@@ -211,3 +233,26 @@
 :is(.loan-balances, .loan-responses, .loan-conditions):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 :is(#loan-accrual, #lending-lst .lst-slider-field, #loan-setup .scenario-field):focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
 #lst-rate-summary + .lst-slider-field { margin-top: 18px; }
+/* The board on a phone, closer together so each slider keeps its results on the screen; and with room for two columns, the sliders on the left and the results on the right. */
+@container (max-width: 359px) {
+  .loan-board { gap: 10px; }
+  .loan-now > #loan-outcomes { gap: 10px; }
+  .loan-now .loan-balance-list > div { padding: 5px 0 4px; }
+  .loan-now .loan-balance-list .loan-balance-note, .loan-risk .boundary-distance { line-height: 1.4; }
+  .loan-risk { padding: 8px 12px 10px; }
+  .loan-boundary-line { font-size: 13px; margin-top: 2px; }
+  .loan-accrual { padding-top: 8px; }
+  .loan-accrual h3 { margin-bottom: 2px; }
+}
+@container (max-width: 299px) {
+  .loan-now .loan-balance-list dt { font-size: 13px; line-height: 1.4; }
+  .loan-now .loan-balance-list .loan-balance-note, .loan-risk .boundary-distance { font-size: 12px; }
+  .loan-health { font-size: 28px; }
+  .loan-boundary-line { font-size: 12px; gap: 8px; }
+}
+@container (min-width: 620px) {
+  .loan-board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 18px 28px; }
+  .loan-now { grid-column: 2; grid-row: 1 / 3; }
+  .loan-accrual { grid-column: 1; grid-row: 2; }
+  .loan-interest-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

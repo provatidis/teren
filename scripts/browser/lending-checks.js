@@ -3,15 +3,15 @@ import assert from 'node:assert/strict';
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 
 export async function checkLending({ evaluate, click, fill, text, navigate, base, call, nextEvent }) {
-  const checkPriceShortcuts = async mobile => {
+  const checkPriceShortcuts = async () => {
     assert.ok(await evaluate(`(() => {
       const price = document.getElementById('loan-future').closest('.scenario-field');
       const slider = document.getElementById('loan-slider').getBoundingClientRect();
       const presets = document.querySelector('.loan-presets');
       const box = presets.getBoundingClientRect();
-      const time = document.getElementById('loan-days').closest('.scenario-field').getBoundingClientRect();
+      const time = document.getElementById('loan-accrual').getBoundingClientRect();
       return price.contains(presets) && box.top >= slider.bottom
-        && (${mobile} ? box.bottom <= time.top : box.right <= time.left)
+        && box.bottom <= time.top
         && [...presets.querySelectorAll('button')].every(button => {
           const rect = button.getBoundingClientRect();
           return rect.height >= 44 && rect.left >= box.left && rect.right <= box.right
@@ -43,7 +43,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   await navigate(base + 'lending.html#experiment');
   assert.equal(await text('loan-health'), '1.60');
   assert.equal(await text('loan-net-assets'), '$10,000.00');
-  await checkPriceShortcuts(false);
+  await checkPriceShortcuts();
   await checkPresetValidation();
   await evaluate("document.querySelector('[data-loan-price=\"0.75\"]').click()");
   assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
@@ -176,7 +176,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     await navigate(base + 'lending.html#experiment');
     assert.equal(await evaluate("document.getElementById('loan-setup').open"), false);
     await click('loan-reset');
-    await checkPriceShortcuts(true);
+    await checkPriceShortcuts();
     await checkPresetValidation();
     assert.ok(await evaluate("document.getElementById('loan-future').getBoundingClientRect().bottom < innerHeight"), 'The first editable condition fits on the initial mobile screen.');
     await fill('loan-future', '1200');
@@ -197,7 +197,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     await fill('loan-collateral', '6');
     await click('loan-show-result'); await settle(evaluate);
     assert.equal(await evaluate('document.activeElement.id'), 'loan-risk');
-    assert.ok(await evaluate("document.getElementById('loan-risk').getBoundingClientRect().top >= document.getElementById('loan-quick-result').getBoundingClientRect().bottom"), 'The full result opens below the sticky feedback.');
+    assert.ok(await evaluate("document.getElementById('loan-risk').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom && !document.getElementById('loan-quick-result').checkVisibility({ visibilityProperty: true })"), 'The full result opens below the header, and the short one leaves with it in view.');
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     await navigate(base + 'lending.html#lesson=respond');
     assert.equal(await evaluate("document.getElementById('lend-course').open"), false);

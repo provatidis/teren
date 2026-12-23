@@ -63,3 +63,13 @@
   .scenario-totals .stat-note { display: block; min-height: 2.8em; }
   .cl-totals .stat-note { display: block; min-height: 3.4em; }
 }
+/* On the narrowest phones amounts under $1 million stay side by side, and the state has its own line,
+   so neither changes the layout during a drag. */
+@media (max-width: 359px) {
+  .scenario-totals strong, .cl-totals > .cl-total strong { font-size: 18px; }
+  .scenario-totals .stat-note { display: block; min-height: 2.8em; }
+  .cl-totals .stat-note { display: block; min-height: 3.4em; }
+  #cl-results .cl-state-line { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .cl-explorer-heading { min-height: 40px; }
+  #cl-explorer-holds { min-height: 32px; }
+}

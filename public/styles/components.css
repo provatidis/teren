@@ -35,3 +35,8 @@ input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3
 input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border-strong); }
 input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
 input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
+
+/* A line that changes while a slider moves keeps the room of its longest version (lib/steady-lines.js). */
+.steady-line { display: grid; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums; }
+.steady-line > * { grid-area: 1 / 1; min-width: 0; }
+.steady-line > [aria-hidden], .is-unseen { visibility: hidden; }

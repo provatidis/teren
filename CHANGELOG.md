@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.58 · 2026-12-24
+
+The three lending labs and both liquidity labs show what a control changes beside it, on phones and computers. No model, calculation, saved setup or shared link changed, and no visible sentence was added.
+
+- **Single loan: the price, the time and everything they change are one board.** On an iPhone 17 the health factor is 155px below the price slider instead of 1,346px, and assets minus debt 492px instead of 2,280px. Both sliders reach their results without scrolling. On a computer the results stand beside the sliders.
+- **ETH loops: the result stands between building the loop and testing its price and time.** On that phone the difference from holding is 287px below the rounds instead of 1,188px, and the health factor 615px instead of 1,743px. On a computer both sets of controls now fit on the screen with the result.
+- **wstETH loops: both sliders come first, each with its result under it.** The loop’s difference from holding is 126px below the time slider on that phone instead of 578px. The rates and the break-even rate follow.
+- **Full-range and range labs: impermanent loss and the fees needed to match holding follow the slider.** They were 1,006 and 1,075px below it on that phone in the full-range lab, and 1,562 and 1,665px in the range lab. Now they are 377 and 446px, and 424 and 528px.
+- **Nothing beside a slider moves while it is dragged,** and the loop’s result stays still while you change its rounds or press a price. An unfinished field keeps the results’ place.
+- **On a phone the short result in the lending labs shows only while the full one is out of view,** and its arrow points towards it.
+- **Fewer repeated words.** The loan’s second health badge and its second elapsed-time line are gone. Its time slider picks whole days; exact fractions can still be typed.
+
 ## 1.72.57 · 2026-12-23
 
 Follow the fees shows what each range earns and keeps beside its two sliders, on phones and computers. No model, calculation, saved comparison or shared link changed.

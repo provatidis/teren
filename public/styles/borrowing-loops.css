@@ -11,8 +11,37 @@
 .loop-card .scenario-field { margin: 18px 0; }
 .loop-card summary { cursor: pointer; min-height: 44px; line-height: 1.8; padding: 10px 0; font-size: 14px; color: var(--accent); }
 .loop-card select { width: 100%; }
-.loop-round-control { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
-.loop-round-control input { text-align: center; appearance: textfield; -moz-appearance: textfield; }
+/* A field on one row with its label, so both sets of controls stay on a screen with the result. */
+.loop-row-field { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 0 12px; align-items: center; }
+.loop-card .loop-row-field { margin: 10px 0 0; }
+.loop-row-field > label { flex-direction: column; gap: 0; margin: 0; line-height: 1.45; }
+.loop-row-field > :is(.field-error, .fine-print) { grid-column: 1 / -1; margin: 6px 0 0; line-height: 1.5; }
+.loop-card .loop-row-field + .loop-stages { margin-top: 10px; }
+.loop-options > .loop-compare-toggle { margin: 0; }
+/* The result keeps its place while a field is unfinished, so nothing around it moves. */
+.loop-now { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.loop-now > * { grid-area: 1 / 1; min-width: 0; }
+.loop-now > #loop-invalid { align-self: start; margin: 0; z-index: 1; }
+.loop-now > #loop-outcome[hidden] { display: block !important; visibility: hidden; }
+.loop-controls > section > .eyebrow, #loop-outcome > .eyebrow { margin-bottom: 6px; }
+.loop-controls > section > h2, #loop-outcome > h2 { margin-bottom: 6px; }
+.loop-controls > section > .body-copy { margin: 0; }
+#loop-outcome .loop-comparison { margin: 0; line-height: 1.4; }
+#loop-outcome > .fine-print { margin: 2px 0 0; }
+#loop-outcome .loop-metrics { gap: 16px 24px; margin: 16px 0; }
+#loop-outcome .loop-metrics > div { gap: 2px; container-type: inline-size; }
+/* A long amount gets smaller letters, never a second line. */
+#loop-outcome .loop-metrics strong { font-size: min(26px, 155cqi / var(--letters, 1)); white-space: nowrap; }
+#loop-outcome .loop-metrics :is(strong, small) > span { font-size: inherit; line-height: inherit; color: inherit; }
+#loop-outcome .loop-risk { padding: 12px 16px 14px; }
+#loop-outcome .loop-risk > strong { font-size: 21px; line-height: 1.4; }
+#loop-outcome .loop-risk > p { margin: 2px 0 0; line-height: 1.5; color: var(--text); }
+#loop-outcome .loop-risk .loan-boundary-line { max-width: 380px; margin-top: 6px; }
+#loop-outcome .loop-risk .loan-boundary-line strong { font-size: inherit; color: inherit; flex-shrink: 0; }
+#loop-outcome .loop-risk .boundary-distance { font-size: 13px; }
+.loop-explained > .body-copy { font-size: 14px; line-height: 1.7; margin: 0 0 6px; }
+.loop-round-control { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
+.loop-round-control input[data-number] { padding-inline: 0; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .loop-round-control input::-webkit-inner-spin-button, .loop-round-control input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .loop-round-button { min-width: 44px; min-height: 48px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 22px; cursor: pointer; }
 .loop-round-button:hover:not(:disabled) { border-color: var(--accent); background: var(--highlight); }
@@ -124,6 +153,10 @@
 #loop-outcome, #loop-round-comparison, #lending-loops :is(input, select, button, summary) { scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px); }
 #loop-outcome:focus-visible, #loop-round-comparison:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 1000px) { .loop-layout { grid-template-columns: 290px minmax(0, 1fr); } .loop-metrics { grid-template-columns: 1fr; } }
+@media (min-width: 751px) and (max-width: 1000px) {
+  .loop-row-field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .loop-row-field > label { flex-direction: row; gap: 10px; }
+}
 @media (max-width: 750px) {
   .lending-page:is([data-lending-view=loops], [data-lending-view=loan]) .lending-intro .subtitle,
   .lending-page #lending-start { display: none; }
@@ -131,6 +164,19 @@
   .loop-layout { grid-template-columns: 1fr; gap: 16px; }
   .loop-card { padding: 20px; }
   .loop-metrics { gap: 18px; }
+  .loop-controls { gap: 12px; }
+  .loop-controls > section, #loop-outcome { padding: 16px 20px; }
+  .loop-row-field { grid-template-columns: minmax(0, 1fr) 152px; }
+  .loop-card .loop-row-field { margin-top: 8px; }
+  .loop-controls > section > h2, #loop-outcome > h2 { margin-bottom: 2px; }
+  /* Each amount on its label's row, so the whole result fits between the two sets of controls. */
+  #loop-outcome .loop-metrics { gap: 0; margin: 8px 0 10px; }
+  #loop-outcome .loop-metrics > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 5px 0 4px; border-top: 1px solid var(--border); }
+  #loop-outcome .loop-metrics > div > span { line-height: 1.45; }
+  #loop-outcome .loop-metrics strong > span { text-align: right; }
+  #loop-outcome .loop-metrics strong { font-size: min(20px, calc((100cqi - 150px) * 1.5 / var(--letters, 1))); line-height: 1.4; }
+  #loop-outcome .loop-metrics small { grid-column: 1 / -1; line-height: 1.45; }
+  #loop-outcome .loop-risk { padding: 8px 14px 10px; }
   .loop-metrics strong { font-size: 25px; }
   .loop-step-list > li { padding: 14px; }
   .loop-step-facts { grid-template-columns: 1fr; }

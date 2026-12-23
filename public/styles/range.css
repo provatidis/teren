@@ -53,7 +53,7 @@
 .cl-price-explorer { padding: 0 0 12px;  }
 .cl-explorer-heading { display: flex;  gap: 12px;  align-items: center;  justify-content: space-between;  margin-bottom: 18px;  }
 .cl-explorer-heading label { font-size: 12px;  line-height: 1.4;  color: var(--muted);  }
-.cl-explorer-heading strong { font-size: 22px;  font-weight: 500;  color: var(--text);  letter-spacing: -.5px;  overflow-wrap: anywhere;  }
+.cl-explorer-heading strong { font-size: 22px;  font-weight: 500;  color: var(--text);  letter-spacing: -.5px;  white-space: nowrap;  font-variant-numeric: tabular-nums;  }
 .cl-price-presets { display: flex;  flex-wrap: wrap;  gap: 7px;  margin-top: 18px;  }
 .cl-price-presets button { flex: 1;  min-width: 87px;  min-height: 40px;  padding: 8px 9px;  border: 1px solid var(--border-strong);  border-radius: 7px;  background: var(--surface);  color: var(--muted);  font-size: 10px;  }
 .cl-price-presets button[aria-pressed=true] { border-color: var(--accent);  background: var(--accent);  color: var(--accent-ink);  }

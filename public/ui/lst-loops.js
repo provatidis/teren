@@ -12,9 +12,18 @@ import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
+import { keepRoom, longest } from '../lib/steady-lines.js';
 
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
+
+// Lines beside or between the two sliders, for one result.
+const LINES = {
+  'discount-result': ({ end }) => 'Sale price: ' + tokens(end.marketPrice) + ' per wstETH · Health factor: ' + healthLabel(end.healthFactor),
+  'balance-label': ({ end }) => tokens(end.collateral, 'wstETH') + ' collateral = ' + tokens(end.collateralValue) + ' at the market price. Hatched: ' + tokens(end.debt) + ' debt.'
+    + (end.debt > end.collateralValue ? ' Debt exceeds the collateral’s sale value.' : ''),
+  'health-note': ({ input, end }) => loanStatus(end) + (input.oracleMode === 'rate' && input.discount > 0 ? '. The oracle ignores this market discount, but an exit still uses the lower sale price.' : '.'),
+};
 
 export function initLSTLoops({ arrival } = {}) {
   const $ = id => document.getElementById(id);
@@ -124,6 +133,17 @@ export function initLSTLoops({ arrival } = {}) {
     const saved = saveLSTDraft(input, view, undefined, comparison);
     $('lst-storage').textContent = saved ? 'Working setup kept in this browser. Save a named experiment or copy its link to keep a variation.' : 'Browser saving is unavailable. Copy the link to keep this setup.';
   }
+  // Each line keeps the room it needs across both sliders, so a drag moves nothing around it.
+  let roomsFor = null;
+  function renderLines(result) {
+    for (const [name, text] of Object.entries(LINES)) $('lst-' + name).textContent = text(result);
+    const setup = JSON.stringify({ ...result.input, days: null, discount: null });
+    if (setup === roomsFor) return;
+    roomsFor = setup;
+    const reach = [0, 365, Number($('lst-days').max)].flatMap(days => [0, 7.3, Number($('lst-discount').max)].map(discount => ({ ...result.input, days, discount })))
+      .filter(input => !Object.keys(validateLST(input)).length).map(calculateLST);
+    for (const [name, text] of Object.entries(LINES)) keepRoom($('lst-' + name), ...longest([result, ...reach].map(text)));
+  }
   function chart(result) {
     const { input, end } = result;
     if (end.debt === 0) {
@@ -228,10 +248,9 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-collateral-bar').setAttribute('width', balanceScale > 0 ? p.collateralValue / balanceScale * 500 : 0);
     const debtWidth = balanceScale > 0 ? p.debt / balanceScale * 500 : 0;
     for (const id of ['lst-debt-bar', 'lst-debt-pattern']) $(id).setAttribute('width', debtWidth);
-    $('lst-balance-label').textContent = tokens(p.collateral, 'wstETH') + ' collateral = ' + tokens(p.collateralValue) + ' at the market price. Hatched: ' + tokens(p.debt) + ' debt.' + (p.debt > p.collateralValue ? ' Debt exceeds the collateral’s sale value.' : '');
+    renderLines(r);
     $('lst-balance-chart').setAttribute('aria-label', $('lst-balance-label').textContent);
-    $('lst-health-note').textContent = loanStatus(p) + (input.oracleMode === 'rate' && input.discount > 0 ? '. The oracle ignores this market discount, but an exit still uses the lower sale price.' : '.');
-    $('lst-health-note').dataset.state = p.status;
+    $('lst-health-state').dataset.state = p.status;
     $('lst-oracle-summary').textContent = input.oracleMode === 'rate'
       ? 'Oracle: conversion rate. This market discount affects the sale price, not the lender’s valuation.'
       : 'Oracle: market price. This market discount reduces both sale value and the lender’s valuation.';
@@ -240,7 +259,6 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-conversion').textContent = tokens(r.rate, 'stETH / wstETH');
     $('lst-market').textContent = tokens(p.marketPrice, 'WETH / wstETH');
     $('lst-oracle').textContent = tokens(p.oraclePrice, 'WETH / wstETH');
-    $('lst-discount-result').textContent = 'Sale price: ' + tokens(p.marketPrice) + ' per wstETH · Health factor: ' + healthLabel(p.healthFactor);
     $('lst-rate-summary').textContent = 'Borrow APR compounds continuously: ' + fmt((Math.exp(input.borrowAPR / 100) - 1) * 100) + '% equivalent APY at the initial rate.' + (input.rateChange ? ' The rate changes on day ' + input.changeDay + '.' : ' It stays fixed in this scenario.');
     pairs('lst-ledger', [
       ['Starting wstETH value', tokens(r.initialValue)], ['Build swap losses', signed(-r.buildCosts)],

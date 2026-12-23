@@ -12,6 +12,8 @@
 .lst-mobile-result > * { display: block; }
 .lst-mobile-result strong { font-size: 20px; line-height: 1.6; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lst-mobile-result small { color: var(--muted); font-size: 13px; }
+.lst-controls > .lst-mobile-result { margin: 0 0 20px; }
+.lst-status.steady-line { align-items: center; }
 .lst-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; max-width: 640px; }
 .lst-views button { min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text); background: var(--surface); font: inherit; font-size: 15px; cursor: pointer; }
 .lst-views button[aria-pressed=true] { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 600; }
@@ -106,6 +108,8 @@
 @media (max-width: 750px) {
   .lending-page[data-lending-view=lst] .lending-intro .subtitle { display: none; }
   .lst-mobile-result { display: block; }
+  /* The full results follow the sliders here, so their status needs no held room. */
+  .lst-status > [aria-hidden] { display: none; }
   .lst-lab { scroll-margin-top: 132px; }
   .lst-views { gap: 6px; }
   .lst-views button { font-size: 13px; padding: 8px 6px; }

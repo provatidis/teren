@@ -11,6 +11,9 @@ import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
+import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
+import { followReadout } from '../lib/quick-readout.js';
+import { settledMessage } from '../lib/settled-message.js';
 
 export function initLending({ arrival } = {}) {
   const $ = id => document.getElementById(id);
@@ -23,6 +26,46 @@ export function initLending({ arrival } = {}) {
   let priceScale = null;
   const numericKeys = Object.keys(LOAN_LIMITS);
   const keys = [...numericKeys, 'interestMode'];
+  // The lines beside the sliders, for one result.
+  const lines = {
+    'loan-health': ({ end }) => healthLabel(end.healthFactor),
+    'loan-boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : usd(end.boundaryPrice) + '/ETH',
+    'loan-state': ({ end }) => loanStatus(end),
+    'loan-boundary-distance': ({ input, end }) => boundaryDistance(input.future, end.boundaryPrice),
+    'loan-collateral-tokens': ({ end }) => formatTokenQuantity(end.collateralTokens, 6) + ' ETH, including supply interest',
+    'loan-interest-debt': ({ borrowInterest }) => 'Includes ' + usd(borrowInterest) + ' of assumed interest',
+    'loan-net-note': ({ interestDifference }) => signedUSD(interestDifference) + ' versus holding the original ETH at this price, before costs and any liquidation.',
+  };
+  const amounts = {
+    'loan-collateral-value': ({ end }) => usd(end.collateralValue),
+    'loan-cash-value': ({ borrowedCash }) => usd(borrowedCash),
+    'loan-debt-value': ({ end }) => usd(end.debt),
+    'loan-net-assets': ({ netAssets }) => usd(netAssets),
+  };
+  // Results across both sliders show how long each line can get, so a drag moves nothing around it. The ends alone
+  // would miss some: a round amount drops its decimals, and one of a billion or more is written short. The rooms
+  // hold for every price and day, so a drag itself does not measure them again.
+  let roomsFor = null;
+  function reachOf({ input }) {
+    const { low, high } = priceScale, last = Number($('loan-time-slider').max);
+    const key = JSON.stringify([{ ...input, future: null, days: null }, low, high]);
+    if (key === roomsFor) return null;
+    roomsFor = key;
+    const days = [0, 1, ...Array.from({ length: 12 }, (_, step) => Math.round(last * (step + 1) / 13)), last - 1, last];
+    return [low, input.start, high].flatMap(future => days.map(day => calculateLoan({ ...input, future, days: day })));
+  }
+  function renderLines(result) {
+    const reach = reachOf(result);
+    interestScene.render(result, reach);
+    for (const [id, text] of Object.entries({ ...lines, ...amounts })) $(id).textContent = text(result);
+    if (!reach) return;
+    // Two wordings the samples can miss: a price just above the boundary, and the longest state.
+    const rare = { 'loan-health': result.end.debt ? '> 1.00' : 'No debt', 'loan-state': 'Above the liquidation boundary' };
+    for (const [id, text] of Object.entries(lines)) keepRoom($(id), ...longest([...reach.map(text), rare[id] ?? '']));
+    document.querySelector('.loan-now .loan-balance-list').style.setProperty('--letters', mostLetters(Object.values(amounts).flatMap(text => reach.map(text))));
+  }
+  const readout = followReadout($('loan-quick-result'), () => $('loan-health'), $('loan-show-result'), document.querySelector('#lending-experiment .loan-model-label'));
+  const announce = settledMessage($('loan-announcement'));
   const interestScene = createLoanInterestScene($('loan-accrual-figure'));
   const liquidationKeys = Object.keys(LIQUIDATION_LIMITS);
   const readLiquidation = () => Object.fromEntries(liquidationKeys.map(key => [key, readNumber($('liquidation-' + key))]));
@@ -120,8 +163,9 @@ export function initLending({ arrival } = {}) {
     const invalidLoan = !!firstInvalid;
     $('loan-invalid').hidden = !invalidLoan;
     $('loan-error-summary').textContent = invalidLoan ? errors[firstInvalid] : '';
-    $('loan-outcomes').hidden = invalidLoan;
-    $('loan-accrual').hidden = invalidLoan;
+    $('loan-fix-input').textContent = firstInvalid === 'days' ? 'Go to field ↓' : 'Go to field ↑';
+    for (const id of ['loan-outcomes', 'loan-explained', 'loan-liquidation']) $(id).hidden = invalidLoan;
+    $('loan-accrual-figure').classList.toggle('is-unseen', invalidLoan);
     $('loan-response-results').hidden = invalid;
     $('loan-share').disabled = invalid;
     $('loan-save').disabled = invalid;
@@ -142,7 +186,7 @@ export function initLending({ arrival } = {}) {
     const annualGrowth = rate => formatTokenQuantity(compound ? Math.expm1(rate / 100) * 100 : rate, 2) + '%';
     $('loan-annual-growth').textContent = errors.supplyAPR || errors.borrowAPR || errors.interestMode ? ''
       : 'One-year growth at these fixed rates: ' + annualGrowth(input.supplyAPR) + ' supply · ' + annualGrowth(input.borrowAPR) + ' debt' + (compound ? ' (equivalent APY).' : '.');
-    $('loan-show-result').textContent = invalidLoan ? 'Check inputs ↑' : 'Full result ↓';
+    readout.label(invalidLoan ? 'Check inputs ↑' : null);
     for (const button of document.querySelectorAll('[data-loan-price]')) {
       const price = input.start * Number(button.dataset.loanPrice);
       button.disabled = !!errors.start || price < LOAN_LIMITS.future[0] || price > LOAN_LIMITS.future[1];
@@ -151,41 +195,30 @@ export function initLending({ arrival } = {}) {
     current = invalid ? null : calculateLoan(input);
     if (invalidLoan) {
       $('loan-quick-health').textContent = 'Check loan inputs';
-      $('loan-desktop-health').textContent = 'Check loan inputs';
       $('loan-quick-state').textContent = 'Open the highlighted field to restore the result.';
       $('loan-quick-result').dataset.state = 'invalid';
+      announce('');
       return;
     }
     // The response budget does not change the existing loan. Keep that result
     // visible while the separate response input is incomplete or invalid.
     const result = current || calculateLoan({ ...input, budget: 0 });
-    interestScene.render(result);
     const { start, end, responses } = result;
-    $('loan-state').textContent = loanStatus(end);
     $('loan-risk').dataset.state = end.status;
-    $('loan-health').textContent = healthLabel(end.healthFactor);
     $('loan-quick-health').textContent = end.healthFactor === null ? 'No debt' : 'Health factor ' + healthLabel(end.healthFactor);
-    $('loan-desktop-health').textContent = $('loan-quick-health').textContent;
     $('loan-quick-state').textContent = loanStatus(end);
     $('loan-quick-result').dataset.state = end.status;
+    if (save) announce($('loan-quick-health').textContent + '. ' + loanStatus(end) + '.');
     $('loan-health-note').textContent = end.status === 'no-debt'
       ? 'No debt means no loan liquidation boundary. The supply still has asset and protocol risks.'
       : end.status === 'eligible'
-        ? 'A liquidator could repay debt and take collateral plus a bonus. The balances below assume this has not happened yet.'
+        ? 'A liquidator could repay debt and take collateral plus a bonus. The balances assume this has not happened yet.'
         : end.status === 'boundary'
           ? 'Health factor is exactly 1. A further adverse change would make this loan eligible for liquidation.'
           : 'Below 1, this position becomes eligible for liquidation.';
     $('loan-boundary').textContent = end.boundaryPrice === null ? 'No boundary while debt is zero.'
       : 'At these balances, the ETH price boundary is ' + usd(end.boundaryPrice) + '. Lower prices would make the position eligible.';
-    $('loan-boundary-distance').textContent = boundaryDistance(input.future, end.boundaryPrice);
     $('loan-initial-health').textContent = 'Starting health factor: ' + healthLabel(start.healthFactor);
-    $('loan-collateral-value').textContent = usd(end.collateralValue);
-    $('loan-collateral-tokens').textContent = formatTokenQuantity(end.collateralTokens, 6) + ' ETH, including supply interest';
-    $('loan-cash-value').textContent = usd(result.borrowedCash);
-    $('loan-debt-value').textContent = usd(end.debt);
-    $('loan-interest-debt').textContent = 'Includes ' + usd(result.borrowInterest) + ' of assumed interest';
-    $('loan-net-assets').textContent = usd(result.netAssets);
-    $('loan-net-note').textContent = signedUSD(result.interestDifference) + ' versus holding the original ETH at this price, before costs and any liquidation.';
     $('loan-balances-title').textContent = end.status === 'eligible' ? 'Balances before liquidation' : 'Keep both sides in view';
     $('loan-balance-context').textContent = end.status === 'eligible'
       ? 'Liquidation is possible here. These are the balances before a liquidator acts; explore one event below.'
@@ -194,12 +227,12 @@ export function initLending({ arrival } = {}) {
     $('loan-supply-interest').textContent = formatTokenQuantity(result.supplyInterestTokens, 6) + ' ETH (' + usd(result.supplyInterestTokens * input.future) + ' at this price)';
     $('loan-borrow-interest').textContent = formatTokenQuantity(result.borrowInterest, 2) + ' USDC';
     if (!keepScale) priceScale = { low: Math.min(input.start * 0.25, input.future), high: Math.max(input.start * 1.75, input.future) };
+    renderLines(result);
     $('loan-slider').min = priceScale.low;
     $('loan-slider').max = priceScale.high;
     $('loan-slider').value = input.future;
     $('loan-slider').setAttribute('aria-valuetext', usd(input.future) + ' per ETH');
     $('loan-time-slider').value = input.days;
-    $('loan-time-value').textContent = counted(formatTokenQuantity(input.days, 4), 'day');
     $('loan-time-slider').setAttribute('aria-valuetext', counted(formatTokenQuantity(input.days, 4), 'day') + '; ETH price stays at ' + usd(input.future));
     for (const name of ['unchanged', 'repay', 'add']) {
       const response = responses[name];
@@ -268,7 +301,8 @@ export function initLending({ arrival } = {}) {
   for (const key of liquidationKeys) $('liquidation-' + key).addEventListener('input', () => render(true));
   $('loan-collateralEnabled').addEventListener('change', () => render(true));
   $('loan-slider').addEventListener('input', () => { $('loan-future').value = pickedPrice(Number($('loan-slider').value), priceScale); render(true, { keepScale: true }); });
-  $('loan-time-slider').addEventListener('input', () => { $('loan-days').value = $('loan-time-slider').value; render(true); });
+  // A drag picks whole days. A typed part of a day stays as typed.
+  $('loan-time-slider').addEventListener('input', () => { $('loan-days').value = Math.round($('loan-time-slider').value); render(true); });
   for (const button of document.querySelectorAll('[data-loan-price]')) button.addEventListener('click', () => {
     $('loan-future').value = readNumber($('loan-start')) * Number(button.dataset.loanPrice); render(true);
   });

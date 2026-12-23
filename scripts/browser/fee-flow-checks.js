@@ -58,7 +58,7 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
   const state = () => evaluate("JSON.parse(localStorage.getItem('teren-width-comparison-v1'))");
   const openAssumptions = () => evaluate("document.getElementById('fee-flow-assumptions').open=true");
   const seen = id => evaluate(`document.getElementById('${id}').checkVisibility({ visibilityProperty: true })`);
-  const cards = () => evaluate("[...document.querySelectorAll('#fee-flow-quotes article')].map(card => [...card.querySelectorAll('strong, .fee-flow-room > :not([aria-hidden])')].map(line => line.textContent))");
+  const cards = () => evaluate("[...document.querySelectorAll('#fee-flow-quotes article')].map(card => [...card.querySelectorAll('strong, .steady-line > :not([aria-hidden])')].map(line => line.textContent))");
   try {
     await click('width-reset');
     await navigate(base + 'liquidity.html#follow-fees');
