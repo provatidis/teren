@@ -37,9 +37,12 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
     assert.deepEqual(await say('headline', 'setup', 'label-1', 'value-1', 'status'), ['$200 above the debt, yet the loan can be liquidated.',
       'You borrowed $1,000 against 1 ETH at $2,000. Then ETH fell to $1,200.', '80% of your $1,200', '$960', '$1,200. $200 above the debt, yet the loan can be liquidated.']);
     await jump(); assert.equal(await text(part('headline')), 'Exactly on the liquidation line.');
-    await choose('yield'); await jump();
+    await choose('yield');
+    assert.deepEqual(await say('jump', 'lesson'), ['Try about 10.53%', 'Learn how yield is split →']);
+    await jump();
     assert.deepEqual(await say('headline', 'shown', 'why'), ['You got your $100 back.', '10.53%', 'You broke even. The same $100 left in the deposit would have made $10.53.']);
     await choose('liquidity'); assert.equal(await text(part('shown')), '$1,000');
+    assert.deepEqual(await say('lesson', 'why'), ['See the lesson →', 'As ETH fell, traders sold it to the pool. Earning $42.90 in fees would close the gap.']);
     assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose button')].map(b=>b.getAttribute('aria-pressed'))"), ['true', 'false', 'false']);
     assert.equal(await evaluate("document.getElementById('home-example-slider').getAttribute('aria-valuetext')"), '$1,000. Down $293, and $43 behind holding.');
 

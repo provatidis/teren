@@ -3,7 +3,7 @@ import { followSetup } from '../lib/setup-address.js';
 import { DEPOSIT, SPLIT_DEFAULTS, SPLIT_MODEL, splitDeposit, splitInputErrors } from '../models/split-yield-v1.js';
 import { readSplitDraft, readSplitSetup, saveSplitDraft, splitHash } from '../data/split-yield-state.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
-import { fmt } from '../lib/format.js';
+import { fmt, shownDifference } from '../lib/format.js';
 import { defaultYieldExit, yieldExitErrors } from '../models/split-yield-exit-v1.js';
 import { showMaturity, showExit } from '../lib/split-yield-results.js';
 import { drawYieldPath } from '../lib/split-yield-chart.js';
@@ -16,14 +16,21 @@ const plain = value => value.toLocaleString('en-US', { maximumFractionDigits: 6 
 const dayCount = count => count + (count === 1 ? ' day' : ' days');
 const $ = id => document.getElementById(id);
 const setText = (id, value) => { $(id).textContent = value; };
+// The lab’s own later rate, or its first rate where the reader is already at that one or above it.
+const otherRate = rate => rate < SPLIT_DEFAULTS.secondApy ? SPLIT_DEFAULTS.secondApy : SPLIT_DEFAULTS.firstApy;
 
 function showDeposit(input, stage) {
   const deposit = splitDeposit(input);
   const day = { purchase: 0, change: input.switchDay, maturity: input.days }[stage];
   const earned = drawYieldPath(input, day, deposit.ytCost);
-  const difference = earned - deposit.ytCost;
-  const rates = plain(input.firstApy) + '% APY for ' + dayCount(input.switchDay) + ', then '
+  const difference = shownDifference(earned, deposit.ytCost);
+  // With one rate for the whole term the slider changes nothing, so the line under it says so and offers another.
+  const same = input.firstApy === input.secondApy;
+  const rates = same ? 'Both rates are ' + plain(input.firstApy) + '%, so the day makes no difference.'
+    : plain(input.firstApy) + '% APY for ' + dayCount(input.switchDay) + ', then '
     + plain(input.secondApy) + '% for ' + dayCount(input.days - input.switchDay) + '.';
+  $('split-try-rate').hidden = !same;
+  setText('split-try-rate', 'Try ' + otherRate(input.firstApy) + '% from that day →');
   setText('split-pt-cost', cash(deposit.ptCost));
   setText('split-yt-cost', cash(deposit.ytCost));
   setText('split-cost-label', 'YT cost · ' + cash(deposit.ytCost));
@@ -128,6 +135,7 @@ export function initSplitYield() {
     $('split-share').disabled = invalid;
     if (marketInvalid) {
       for (const id of ['split-pt-cost', 'split-yt-cost', 'split-switch-value', 'split-rates']) setText(id, '—');
+      $('split-try-rate').hidden = true;
     } else showDeposit(input, stage);
     shareable = '';
     if (!invalid) {
@@ -206,6 +214,12 @@ export function initSplitYield() {
   slider.addEventListener('input', () => {
     switchFraction = slider.valueAsNumber / Number(slider.max);
     render({ edited: true });
+  });
+  $('split-try-rate').addEventListener('click', () => {
+    $('split-second').value = otherRate(readNumber($('split-first')));
+    render({ edited: true });
+    // The button has done its work and is gone. The slider beside it now matters.
+    slider.focus({ preventScroll: true });
   });
   exitDay.addEventListener('input', () => {
     exitFraction = exitDay.valueAsNumber / Number(exitDay.max);

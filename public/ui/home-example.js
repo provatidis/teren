@@ -34,7 +34,7 @@ export function initHomeExample() {
     slider.value = n;
     slider.setAttribute('aria-valuetext', texts.shown + '. ' + texts.headline);
     place($('dot'), n); place($('stem'), n);
-    jump.firstElementChild.textContent = n === example.point ? 'Back to ' + example.shown(back[name]) : 'Try ' + example.shown(example.point);
+    jump.firstElementChild.textContent = n === example.point ? 'Back to ' + example.shown(back[name]) : example.tryPoint;
     $('lab').href = example.lab(n);
   }
   // Nothing below a sentence may move while the reader drags, and where sentences wrap depends
@@ -64,6 +64,7 @@ export function initHomeExample() {
     $('slider-label').textContent = example.slider;
     [$('low').textContent, $('high').textContent] = example.ends;
     $('lesson').href = example.lesson;
+    $('lesson').textContent = example.lessonText;
     $('level').textContent = example.level ?? '';
     $('kind').textContent = example.kind;
     // The amounts carry a dash and a line only where the chart draws those two amounts.

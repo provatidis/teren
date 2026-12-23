@@ -1,5 +1,16 @@
 # Release history
 
+## 1.72.50 · 2026-12-23
+
+Five places where a page pointed, rounded or opened a step off. No model changed.
+
+- **The yield lab says when its slider has nothing to change.** With one rate for the whole term, the line under it reads “Both rates are 6%, so the day makes no difference.” One tap on “Try 15% from that day →” sets a second rate, or 5% where the rate is already 15% or more. Home’s yield example opens the lab in that state.
+- **On a phone, the liquidity lesson list shows the chapter you are in,** with its link marked; the links open the other two. From the third Real positions lesson, your place is 432px down the list instead of 1,672px. A wider screen still shows all three chapters.
+- **Amounts that have to be enough are no longer rounded down.** Home’s fee line gives cents, rounded up: “Earning $85.79 in fees would close the gap.” Its yield button says “Try about 10.53%”.
+- **Yield results and their gains add up.** A result shown as 100.04 USDC on 100 USDC is now a gain of 0.04, not 0.03.
+- **In the swap sandbox,** the estimate beside “Swap complete” is labelled “Next swap (estimated)”, so it is not read as what you just received.
+- **Home’s yield example leads to the first yield lesson,** as “Learn how yield is split →”. It used to open the second, which already speaks of PT and YT.
+
 ## 1.72.49 · 2026-12-23
 
 Progress bars show the right amount in Firefox. No words, results or models changed.
