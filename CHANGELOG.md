@@ -1,5 +1,11 @@
 # Release history
 
+## 1.72.49 · 2026-12-23
+
+Progress bars show the right amount in Firefox. No words, results or models changed.
+
+- **In Firefox, the unfinished part of a progress bar was almost white,** so “0 of 8” looked finished. This affected the lesson list and the progress lines on Home. Both now have the same dark track as in other browsers.
+
 ## 1.72.48 · 2026-12-23
 
 The swap sandbox no longer contradicts itself after a large swap. No result or model changed.
