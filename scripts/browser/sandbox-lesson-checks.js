@@ -97,7 +97,7 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   await fill('swap-amount', await evaluate("String(JSON.parse(localStorage.getItem('defi-sandbox-v1')).state.wallet.eth)")); await click('swap-button');
   // The form still holds the amount just spent. The reset offered there sits with the message, above the action.
   const place = await evaluate("(() => { const r = id => document.getElementById(id).getBoundingClientRect(); const link = r('swap-reset'), message = r('swap-error'), action = r('swap-button'); return { message: document.getElementById('swap-error').textContent, shown: document.getElementById('swap-reset').checkVisibility(), fromMessage: link.top - message.bottom, toAction: action.top - link.bottom, height: link.height }; })()");
-  assert.ok(place.message === 'Not enough virtual funds.' && place.shown && place.fromMessage < 20 && place.toAction >= 0 && place.toAction < 40 && place.height >= 44, 'The sandbox reset sits with its message: ' + JSON.stringify(place));
+  assert.ok(place.message === 'Not enough left to repeat this swap.' && place.shown && place.fromMessage < 20 && place.toAction >= 0 && place.toAction < 40 && place.height >= 44, 'The sandbox reset sits with its message: ' + JSON.stringify(place));
   const before = await evaluate("localStorage.getItem('defi-sandbox-v1')");
   await navigate(second); await settle();
   assert.equal(await evaluate("document.getElementById('lp-reset').checkVisibility()"), true, 'The prompt names the reset and the form under it offers it.');
@@ -177,7 +177,19 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   // The reset beside an amount the wallet cannot pay keeps the reader on their tab and hands them the action.
   await click('lp-reset');
   assert.deepEqual(await evaluate("[document.getElementById('lp-panel').hidden, document.getElementById('deposit-amount').value, document.activeElement.id]"), [false, '1', 'deposit-button']);
-  await click('swap-tab'); await fill('swap-amount', '11'); await click('swap-reset');
+  // The swap form speaks the same way: a repeat only right after a swap, otherwise the amount is simply too large.
+  const swapSays = async () => [await text('swap-done'), await text('swap-error'), await evaluate("document.getElementById('swap-reset').hidden"), await evaluate("document.getElementById('swap-button').disabled")];
+  await click('swap-tab'); await fill('swap-amount', '6'); await click('swap-button');
+  assert.deepEqual(await swapSays(), ['Swap complete: 6.000000 ETH → 11,288.71 USDC', 'Not enough left to repeat this swap.', false, true]);
+  await click('lp-tab'); await click('swap-tab');
+  assert.equal(await text('swap-error'), 'Not enough left to repeat this swap.', 'Looking at the other tab does not change it.');
+  await fill('swap-amount', '7');
+  assert.deepEqual(await swapSays(), ['', 'Not enough virtual funds.', false, true]);
+  await fill('swap-amount', '6');
+  assert.deepEqual(await swapSays(), ['', 'Not enough virtual funds.', false, true], 'Typing the same amount again is a new amount.');
+  await fill('swap-amount', '1'); await click('swap-button');
+  assert.deepEqual([(await swapSays())[0].startsWith('Swap complete: 1.000000 ETH → '), ...(await swapSays()).slice(1)], [true, '', true, false], 'A swap that can be repeated has no message.');
+  await fill('swap-amount', '11'); await click('swap-reset');
   assert.deepEqual(await evaluate("[document.getElementById('swap-panel').hidden, document.getElementById('swap-amount').value, document.activeElement.id]"), [false, '1', 'swap-button']);
   await click('reset');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
