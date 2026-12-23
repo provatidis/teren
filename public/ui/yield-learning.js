@@ -4,6 +4,7 @@ import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { saveLearningLocation } from '../data/learning-location.js';
 import { learningChoices, learningSources, focusInitialLesson, showLessonTitle, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { renderLessonSetup } from '../lib/lesson-setup.js';
 import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { createPredictionPrompt, markPredictionRevealed, focusSceneOutcome, sceneNode } from '../lib/lesson-scene.js';
@@ -16,8 +17,6 @@ export function initYieldLearning() {
   const progress = readYieldProgress(YIELD_LESSONS);
   noteStored(progress, YIELD_LEARNING_KEY);
   const field = el('prediction-field'), feedback = el('prediction-feedback'), reveal = el('reveal');
-  const course = el('course');
-  const phone = matchMedia('(max-width: 750px)');
   const menu = document.getElementById('learn-lesson-list');
   let lesson, draft, scene;
 
@@ -34,7 +33,7 @@ export function initYieldLearning() {
     return { id: entry.id, link, state };
   });
   function updateNavigation() {
-    el('progress').textContent = progress.completed.length + ' of ' + links.length + ' done';
+    for (const id of ['progress', 'done']) el(id).textContent = progress.completed.length + ' of ' + links.length + ' done';
     for (const { id, link, state } of links) {
       const completed = progress.completed.includes(id);
       link.classList.toggle('learn-step-done', completed);
@@ -47,7 +46,7 @@ export function initYieldLearning() {
     progress.drafts[lesson.id] = draft;
     const saved = saveYieldProgress(progress, YIELD_LESSONS, lesson.id);
     noteStored(progress, YIELD_LEARNING_KEY);
-    el('storage').textContent = saved ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    showSaving(el('storage'), saved);
     updateNavigation();
   }
   function showPrediction() {
@@ -99,7 +98,7 @@ export function initYieldLearning() {
     saveLearningLocation('yield-learn.html' + route(entry.id));
     const index = YIELD_LESSONS.indexOf(entry);
     document.title = entry.short + ' · Yield trading lessons · Teren';
-    el('number').textContent = 'LESSON ' + (index + 1) + ' OF ' + links.length;
+    for (const id of ['number', 'current-lesson']) el(id).textContent = 'LESSON ' + (index + 1) + ' OF ' + links.length;
     for (const key of ['intro', 'title']) el(key).textContent = entry[key];
     el('scene-title').textContent = entry.scene.title;
     renderLessonSetup(el('setup'), entry.setup);
@@ -167,7 +166,6 @@ export function initYieldLearning() {
     const entry = YIELD_LESSONS.find(item => link.getAttribute('href') === route(item.id));
     if (!entry) return;
     event.preventDefault();
-    if (phone.matches) course.open = false;
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     if (lesson !== entry) activate(entry);
     el('route-note').hidden = true;
@@ -176,11 +174,6 @@ export function initYieldLearning() {
 
   menu.addEventListener('click', followLesson);
   el('next').addEventListener('click', followLesson);
-  el('all').addEventListener('click', () => {
-    course.open = true;
-    course.querySelector('summary').focus({ preventScroll: true });
-    course.scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
   el('form').addEventListener('submit', event => {
     event.preventDefault();
     if (!draft.revealed) return;
@@ -197,7 +190,7 @@ export function initYieldLearning() {
     focusLesson();
   });
   window.addEventListener('hashchange', fromLocation);
-  if (phone.matches) course.open = false;
+  initLessonStart(el('course'));
   fromLocation();
   if (location.hash === route(lesson.id)) focusInitialLesson('yl-title');
 }

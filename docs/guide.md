@@ -69,7 +69,9 @@ In the lending lessons the button under the figure has two states. On a fresh le
 
 After you check an answer, the page stays with that answer and its explanation, right or wrong. When the lesson is done, the hint and the check button go, and the done box with the next lesson follows below.
 
-**Reset progress** is at the foot of each topic’s **All lessons** menu. It asks first, then clears your answers and done marks in that topic’s lessons only: thirteen in Liquidity, eight in Lending, four in Yield trading. The other topics, your saved experiments, your working drafts and the sandbox are not touched. The page then reopens on the topic’s first lesson. Other tabs showing that topic’s lessons reload themselves. A tab your browser has suspended can miss this and save its old answers again when you return to it.
+On a phone, one row above each lesson says which lesson it is and opens the **All lessons** list. The list also holds the chapter links, how many lessons are done and whether progress is being saved. On a wider screen the list stays beside the lesson.
+
+**Reset progress** is at the foot of each topic’s **All lessons** list. It asks first, then clears your answers and done marks in that topic’s lessons only: thirteen in Liquidity, eight in Lending, four in Yield trading. The other topics, your saved experiments, your working drafts and the sandbox are not touched. The page then reopens on the topic’s first lesson. Other tabs showing that topic’s lessons reload themselves. A tab your browser has suspended can miss this and save its old answers again when you return to it.
 
 ## Lending: supply, borrow, change conditions, respond
 

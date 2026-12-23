@@ -10,6 +10,7 @@ import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { periodPointView } from '../lib/period-presentation.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
+import { showSaving } from '../lib/lesson-start.js';
 import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { formatUnits } from '../models/units.js';
@@ -24,7 +25,7 @@ export function initAppliedLearning() {
   function focus(id) { showLessonTitle($(id)); }
   function navigation() {
     $('applied-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
-    if (appliedLessonFromHash(location.hash)) learningChapter('Real positions', progress.completed.length, total);
+    if (appliedLessonFromHash(location.hash)) learningChapter('Real positions', APPLIED_IDS.indexOf(appliedLessonFromHash(location.hash)) + 1, progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-applied-id]')) {
       const id = link.dataset.appliedId, active = id === appliedLessonFromHash(location.hash), complete = progress.completed.includes(id);
       link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);
@@ -35,7 +36,7 @@ export function initAppliedLearning() {
     progress.drafts[item.id] = draft;
     const available = saveAppliedProgress(progress, item.id);
     noteStored(progress, APPLIED_KEY);
-    $('learn-storage').textContent = available ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    showSaving($('learn-storage'), available);
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + item.short + ' ↓'; navigation();
   }
   function clearFeedback() {
@@ -185,12 +186,10 @@ export function initAppliedLearning() {
     const copy = sceneNode('span', undefined, 'learn-step-copy');
     copy.append(sceneNode('strong', entry.short), ' ', sceneNode('span', undefined, 'learn-step-state'));
     link.append(sceneNode('span', String(index + 1).padStart(2, '0'), 'learn-step-number'), ' ', copy); li.append(link); $('applied-lesson-list').append(li);
-    link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) $('learn-course').open = false; });
   });
   $('applied-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (lesson && draft?.revealed) check(); });
   $('applied-retry').addEventListener('click', () => activate(true));
   $('applied-fresh').addEventListener('click', () => { draft = freshAppliedDraft(item.id); persist(); activate(true); });
-  $('applied-topics').addEventListener('click', () => { $('learn-course').open = true; const summary = $('learn-course').querySelector('summary'); summary.focus({ preventScroll: true }); $('learn-course').scrollIntoView({ block: 'start', behavior: 'instant' }); });
   $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash)) focus('applied-title'); });
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

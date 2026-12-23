@@ -104,15 +104,9 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
  .site-nav{gap:0}
  .product-nav a{padding:8px 10px;font-size:11px}
  .learn-intro{gap:16px}
- .learn-meta{gap:8px 16px;font-size:10px;margin-bottom:24px}
- .learn-meta>span+span:before{margin-right:12px}
- .learn-meta>span:last-child{flex-basis:100%}
- .learn-meta>span:last-child:before{content:none}
- .learn-workspace{grid-template-columns:1fr;gap:24px}
+ .learn-workspace{grid-template-columns:1fr}
  .learn-sidebar{position:static}
- .learn-course{padding:17px}
  .learn-independence{display:none}
- .learn-lesson-heading{gap:8px}
  #learn-lesson-title{margin-top:16px;font-size:28px}
  .learn-reading{font-size:13px;line-height:1.85}
  .learn-experiment,.learn-results,.learn-assessment,.learn-share{padding:20px}
@@ -129,10 +123,6 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 
 .learn-results,.learn-course{scroll-margin-top:24px}
 #learn-concept{margin-left:auto}
-#learn-topics{display:none}
-@media(max-width:750px){#learn-topics{display:block}.learn-lesson-heading{flex-wrap:wrap}}
-/* A long lesson name takes a second line inside its label. A second row would push the figure off a phone's first screen. */
-@media(min-width:360px) and (max-width:750px){#learn-essential .learn-lesson-heading{flex-wrap:nowrap}#learn-essential .learn-lesson-heading>:not(#learn-concept){flex:none}#learn-concept{line-height:1.35}}
 
 .learn-about-example{margin-block:-8px}
 #learn-variation-label,.learn-about-example p,:is(#manage-sources,#applied-sources,#lend-sources) a{line-height:1.6}
@@ -196,7 +186,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 #manage-lesson-list .learn-step-copy strong{font-size:14px}#manage-lesson-list .learn-step-state{font-size:12px}
 #manage-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.2;margin:20px 0 12px}
 .management-lesson :is(button,summary),#manage-title{scroll-margin-top:24px}
-@media(min-width:751px){#manage-topics{display:none}}@media(max-width:750px){#manage-title{font-size:28px}.management-lesson .learn-lesson-heading{flex-wrap:wrap}}
+@media(max-width:750px){#manage-title{font-size:28px}}
 
 /* The closed catalogue shows current progress; the expanded list shows chapter counts. */
 .learn-course[open] .learn-course-current{display:none}

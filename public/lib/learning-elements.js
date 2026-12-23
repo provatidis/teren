@@ -10,7 +10,8 @@ export function renderPredictionFeedback(element, choices, selected, actual, fin
   element.replaceChildren(title, ' ', detail);
 }
 
-export function learningChapter(chapter, completed, total) {
+export function learningChapter(chapter, lesson, completed, total) {
+  document.getElementById('learn-current-lesson').textContent = 'LESSON ' + lesson + ' OF ' + total;
   document.getElementById('learn-current-chapter').textContent = chapter;
   document.getElementById('learn-current-progress').textContent = completed + ' of ' + total + ' done';
 }

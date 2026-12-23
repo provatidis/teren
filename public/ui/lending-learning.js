@@ -21,6 +21,7 @@ import { createLoopStressScene } from '../lib/loop-stress-scene.js';
 import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-discount-scene.js';
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
+import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { learningChoices, learningSources, focusLearningFeedback, showLessonTitle, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 export function initLendingLearning() {
@@ -67,7 +68,7 @@ export function initLendingLearning() {
     markPredictionRevealed(predictionField);
   }
   function navigation() {
-    $('lend-progress').textContent = progress.completed.length + ' of ' + course.lessons.length + ' done';
+    for (const id of ['progress', 'done']) $('lend-' + id).textContent = progress.completed.length + ' of ' + course.lessons.length + ' done';
     $('lend-current-chapter').textContent = course.name;
     for (const name of Object.keys(courses)) $('lend-chapter-' + name).setAttribute('aria-current', name === chapter ? 'true' : 'false');
     for (const link of document.querySelectorAll('[data-lending-lesson]')) {
@@ -83,7 +84,7 @@ export function initLendingLearning() {
     saveLendingChapter(chapter);
     const saved = course.save(progress, lesson.id);
     noteStored(progress, course.key);
-    $('lend-storage').textContent = saved ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    showSaving($('lend-storage'), saved);
     navigation();
   }
   function clearFeedback() {
@@ -145,11 +146,12 @@ export function initLendingLearning() {
     }
     const index = course.lessons.indexOf(lesson);
     document.title = lesson.short + ' · Lending lessons · Teren';
-    $('lend-number').textContent = 'LESSON ' + (index + 1) + ' OF ' + course.lessons.length;
+    for (const id of ['number', 'current-lesson']) $('lend-' + id).textContent = 'LESSON ' + (index + 1) + ' OF ' + course.lessons.length;
     const discount = chapter === 'lst';
     if (discount) renderLSTLiquidationPanel($('lst-lesson-followup'), lesson.liquidation, example.liquidations.withBonus);
     else $('lst-lesson-followup').replaceChildren();
     $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' lessons · Open any lesson';
+    $('lend-kind').textContent = (discount ? 'Optional advanced lesson · ' : '') + 'Hypothetical example';
     $('lend-own-question').href = course.experiment;
     $('lend-title').textContent = lesson.title;
     for (const key of ['intro', 'question', 'pitfall']) $('lend-' + key).textContent = lesson[key];
@@ -240,7 +242,6 @@ export function initLendingLearning() {
     const title = document.createElement('strong'); title.textContent = item.short;
     const state = document.createElement('span'); state.className = 'learn-step-state';
     copy.append(title, ' ', state); link.append(number, ' ', copy); row.append(link); $('lend-lesson-list').append(row);
-    link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) $('lend-course').open = false; });
     });
   }
   buildNavigation();
@@ -258,11 +259,7 @@ export function initLendingLearning() {
   $('lend-reveal').addEventListener('click', () => showResult(!draft.revealed));
   $('lend-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
   $('lend-retry').addEventListener('click', () => { draft = fresh(); persist(); activate(lesson.id, true, chapter); });
-  $('lend-topics').addEventListener('click', () => {
-    $('lend-course').open = true; $('lend-course').querySelector('summary').focus({ preventScroll: true });
-    $('lend-course').scrollIntoView({ block: 'start', behavior: 'instant' });
-  });
-  if (matchMedia('(max-width: 750px)').matches) $('lend-course').open = false;
+  initLessonStart($('lend-course'));
   navigation();
   return {
     activate,

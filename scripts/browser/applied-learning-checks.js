@@ -328,7 +328,7 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     assert.equal(await fits('#applied-answer-evidence'), true);
     await noOverflow('lesson 1 answer at ' + width);
 
-    await click('applied-topics'); await evaluate("document.querySelector('[data-applied-id=claim-tokens]').click()"); await ready();
+    await evaluate("document.querySelector('#learn-course > summary').click()"); await evaluate("document.querySelector('[data-applied-id=claim-tokens]').click()"); await ready();
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false); assert.equal(await text('applied-title'), 'What does this claim hold?');
     assert.equal(await evaluate("document.getElementById('applied-title').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom"), true);
     assert.equal(await fits('#applied-scene .applied-start-figure'), true);
@@ -343,7 +343,6 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     assert.equal(await text('applied-feedback-title'), 'Lesson 2 done.');
     assert.equal(await fits('#applied-answer-evidence'), true);
     await noOverflow('lesson 2 at ' + width);
-    await click('learn-resume'); await noOverflow('resume at ' + width);
 
     await navigate(base + 'learn.html#applied=period-vs-holding'); await ready();
     await evaluate("document.querySelector('input[name=applied-prediction][value=less]').click()"); await reveal();
@@ -359,12 +358,12 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     await noOverflow('lesson 3 at ' + width);
 
-    await click('applied-topics');
+    await evaluate("document.querySelector('#learn-course > summary').click()");
     await evaluate("document.querySelector('[data-management-id=range-width]').click()");
     assert.equal(await evaluate("document.getElementById('learn-applied').hidden&&!document.getElementById('learn-management').hidden"), true);
     await evaluate("document.querySelector('.learn-entry-links a[href=\"#applied=fees-over-time\"]').click()"); await ready();
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-applied').hidden"), true);
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await navigate(base + 'liquidity.html');
-  console.log('PASS: recorded-case lessons on phones: each figure, tile, table and answer figure inside the screen, focus on the answer’s feedback, chapter switching, resume and no overflow at 390px/320px');
+  console.log('PASS: recorded-case lessons on phones: each figure, tile, table and answer figure inside the screen, focus on the answer’s feedback, chapter switching and no overflow at 390px/320px');
 }

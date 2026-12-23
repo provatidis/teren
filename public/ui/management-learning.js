@@ -9,6 +9,7 @@ import { managementLessonFromHash } from '../lib/management-links.js';
 import { readManagementProgress, saveManagementProgress, freshManagementDraft, MANAGEMENT_KEY } from '../data/management-progress.js';
 import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
+import { showSaving } from '../lib/lesson-start.js';
 import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
@@ -32,7 +33,7 @@ export function initManagementLearning() {
   function focus(id) { showLessonTitle($(id)); }
   function navigation() {
     $('manage-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
-    if (managementLessonFromHash(location.hash)) learningChapter('Range choices', progress.completed.length, total);
+    if (managementLessonFromHash(location.hash)) learningChapter('Range choices', MANAGEMENT_IDS.indexOf(managementLessonFromHash(location.hash)) + 1, progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-management-id]')) {
       const id = link.dataset.managementId, active = id === managementLessonFromHash(location.hash), complete = progress.completed.includes(id);
       link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);
@@ -43,7 +44,7 @@ export function initManagementLearning() {
     progress.drafts[lesson.id] = draft;
     const available = saveManagementProgress(progress, lesson.id);
     noteStored(progress, MANAGEMENT_KEY);
-    $('learn-storage').textContent = available ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    showSaving($('learn-storage'), available);
     $('learn-resume').textContent = (draft.prediction || draft.revealed ? 'Continue: ' : 'Start: ') + lesson.short + ' ↓'; navigation();
   }
   function clearFeedback() {
@@ -151,11 +152,9 @@ export function initManagementLearning() {
     const copy = sceneNode('span', undefined, 'learn-step-copy');
     copy.append(sceneNode('strong', item.short), ' ', sceneNode('span', undefined, 'learn-step-state'));
     link.append(sceneNode('span', String(index + 1).padStart(2, '0'), 'learn-step-number'), ' ', copy); li.append(link); $('manage-lesson-list').append(li);
-    link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) $('learn-course').open = false; });
   });
   $('manage-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
   $('manage-fresh').addEventListener('click', () => { draft = freshManagementDraft(lesson.id); persist(); activate(true); });
-  $('manage-topics').addEventListener('click', () => { $('learn-course').open = true; const summary = $('learn-course').querySelector('summary'); summary.focus({ preventScroll: true }); $('learn-course').scrollIntoView({ block: 'start', behavior: 'instant' }); });
   $('learn-resume').addEventListener('click', () => { if (managementLessonFromHash(location.hash)) focus('manage-title'); });
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

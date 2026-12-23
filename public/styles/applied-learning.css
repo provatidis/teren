@@ -55,6 +55,5 @@
 .applied-lesson .learn-metrics{margin:24px 0}.applied-lesson .learn-metric-note{font-size:13px}.applied-lesson .learn-metric .label{font-size:14px}
 .applied-deeper{margin-top:24px;border-top:1px solid var(--border);padding-top:18px;font-size:14px;line-height:1.9}.applied-deeper summary{min-height:44px;color:var(--accent);cursor:pointer}.applied-deeper p{color:var(--muted)}.applied-deeper dl{display:grid;grid-template-columns:1fr 2fr;gap:12px}.applied-deeper dt{color:var(--muted)}.applied-deeper dd{margin:0;overflow-wrap:anywhere}.applied-deeper ul{padding-left:20px}.applied-deeper li{margin:12px 0}.applied-deeper a{color:var(--accent)}
 #applied-reflection{margin-top:24px}
-@media(min-width:751px){#applied-topics{display:none}}
 .applied-lesson :is(button,input,summary),#applied-title{scroll-margin-top:24px}
-@media(max-width:750px){#applied-title{font-size:28px}.applied-checkpoint-heading{align-items:flex-start;flex-direction:column}.applied-deeper dl{grid-template-columns:1fr}.applied-deeper dt{margin-top:10px}.applied-lesson .learn-metric strong{font-size:21px}.applied-lesson .learn-lesson-heading{flex-wrap:wrap}.applied-evidence{grid-template-columns:1fr}.applied-evidence dt{margin-top:10px}}
+@media(max-width:750px){#applied-title{font-size:28px}.applied-checkpoint-heading{align-items:flex-start;flex-direction:column}.applied-deeper dl{grid-template-columns:1fr}.applied-deeper dt{margin-top:10px}.applied-lesson .learn-metric strong{font-size:21px}.applied-evidence{grid-template-columns:1fr}.applied-evidence dt{margin-top:10px}}

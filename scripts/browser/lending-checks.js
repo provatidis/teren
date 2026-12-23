@@ -208,7 +208,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.ok(await evaluate("(() => { const verdict = document.getElementById('lend-application-choices-feedback-title').getBoundingClientRect(), header = document.querySelector('.topbar').getBoundingClientRect().bottom; return verdict.top >= header && verdict.bottom <= innerHeight; })()"), 'The verdict on a right answer is on screen on mobile.');
     assert.equal(await evaluate("document.getElementById('lend-feedback').compareDocumentPosition(document.getElementById('lend-answer-evidence')) & Node.DOCUMENT_POSITION_PRECEDING") > 0, true, 'The done box follows the answer and its lab link.');
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
-    await click('lend-topics');
+    await evaluate("document.querySelector('#lend-course > summary').click()");
     assert.equal(await evaluate("document.getElementById('lend-course').open"), true);
     await click('lending-nav-experiment'); await settle(evaluate);
     assert.equal(await evaluate("document.getElementById('loan-collateral').value"), '6');

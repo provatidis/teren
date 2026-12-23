@@ -957,12 +957,15 @@
       <section id="experiments-comparison" class="experiment-comparison" aria-labelledby="experiments-comparison-title" tabindex="-1" hidden><div class="experiment-comparison-heading"><h3 id="experiments-comparison-title">Compare saved experiments</h3><button id="experiments-close-comparison" class="text-button" type="button">Close comparison</button></div><p id="experiments-comparison-context" class="experiment-comparison-context"></p><p id="experiments-comparison-scope" class="fine-print">Each holding benchmark keeps that experiment’s own starting tokens. Assumed fee income and any entered costs are included; fees remain separate USD cash. Incentives and trading paths are excluded. Values use USDC = $1.</p><div id="experiments-comparison-cards" class="experiment-comparison-cards"></div></section>
     </details>
       <section id="lending-learn" hidden aria-label="Lending lessons">
+        <div class="learn-start">
         <div class="learn-meta"><span id="lend-meta-label">Four lessons · Open any lesson</span><span id="lend-storage" role="status">Progress saves in this browser.</span>
+        </div>
         </div>
         <div class="learn-workspace">
           <aside class="learn-sidebar">
             <details id="lend-course" class="card learn-course" open>
-              <summary><span>All lessons</span><span class="learn-course-current"><span id="lend-current-chapter">Essentials</span><strong id="lend-progress">0 of 4 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
+              <summary><span id="lend-current-lesson" class="learn-course-lesson">LESSON 1 OF 4</span><span>All lessons</span><span class="learn-course-current"><span id="lend-current-chapter">Essentials</span><strong id="lend-progress">0 of 4 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
+              <div class="learn-course-note"><span id="lend-done">0 of 4 done</span></div>
               <nav class="lending-chapters" aria-label="Lending chapters"><a id="lend-chapter-essentials" href="#lesson=supply">1 · Lending essentials</a><a id="lend-chapter-loops" href="#loop-lesson=build">2 · Borrowing loops</a><a id="lend-chapter-lst" href="#lst-lesson=discount">Optional · wstETH discounts</a></nav>
               <nav aria-label="Lending lessons">
                 <ol id="lend-lesson-list" class="lending-lesson-list">
@@ -985,7 +988,7 @@
             <div class="learn-lesson-heading">
               <p id="lend-number" class="eyebrow"></p>
               <span class="small-badge">Hypothetical example</span>
-              <button id="lend-topics" class="learn-text-button" type="button">All lessons ↑</button>
+              <p id="lend-kind" class="learn-kind">Hypothetical example</p>
             </div>
             <h2 id="lend-title" tabindex="-1"></h2>
             <p id="lend-intro" class="learn-reading"></p>
