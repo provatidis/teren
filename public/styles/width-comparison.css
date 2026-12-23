@@ -123,8 +123,9 @@
   .width-shortcuts button:first-child { grid-column: 1 / -1; }
 }
 @media(max-width:374px) {
-  .width-result { padding: 10px 8px; }
-  .width-result .width-token-key { font-size: 12px; }
+  .width-result { padding: 10px 6px; }
+  .width-result .width-token-key { font-size: 12px; letter-spacing: -.01em; }
+  .width-result .width-token-key > span { gap: 4px; }
   .width-result .allocation-swatch { width: 9px; height: 9px; }
   .width-result dd { font-size: 16px; }
 }
