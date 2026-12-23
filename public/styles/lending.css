@@ -30,9 +30,8 @@
 .loan-condition-fields .scenario-field{margin:0;min-width:0}
 .loan-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 0}
 .loan-presets button{min-height:44px;padding:8px;font-size:13px}
-#loan-slider,#loan-time-slider{width:100%;accent-color:var(--accent);margin:10px 0 0;min-height:44px}
 .loan-condition-fields .fine-print{font-size:13px;line-height:1.7;margin:0}
-.loan-interest-choice select{width:100%;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text)}
+.loan-interest-choice select{width:100%;min-width:0}
 .loan-interest-choice .fine-print,#loan-annual-growth{font-size:14px;line-height:1.7}
 .loan-accrual{border-top:1px solid var(--border-strong);margin-top:20px;padding-top:18px}
 .loan-accrual h3{font-size:18px;line-height:1.5;margin:0 0 18px}
@@ -78,8 +77,9 @@
 .loan-sharing{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .loan-sharing .button{width:auto;min-height:44px}
 .loan-sharing input,.loan-sharing p{flex-basis:100%;min-width:0}
-.loan-method{margin-top:24px;padding:24px}
-.loan-method summary{font-size:16px;min-height:44px;cursor:pointer}
+.card.loan-method{margin:24px 0;padding:12px 24px;border-top-color:var(--border)}
+.card.loan-method[open]{padding-bottom:24px}
+.loan-method summary{font-size:16px;line-height:1.5;cursor:pointer}
 .loan-method p{font-size:14px;line-height:1.9;color:var(--muted);max-width:900px}
 .loan-method a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .lending-lesson-list{list-style:none;padding:0;margin:18px -6px 0}
@@ -99,7 +99,8 @@
 @media(max-width:750px){
  .topic-switch{margin-bottom:18px;font-size:13px}.topic-switch a,.topic-current{padding:6px 16px}
  .loan-layout{grid-template-columns:1fr;gap:16px}.loan-model-label{font-size:13px}
- .loan-setup,.loan-conditions,.loan-risk,.loan-balances,.loan-responses,.loan-sharing,.loan-method{padding:20px}
+ .loan-setup,.loan-conditions,.loan-risk,.loan-balances,.loan-responses,.loan-sharing{padding:20px}
+ .card.loan-method{padding-inline:20px}
  .loan-condition-fields{grid-template-columns:1fr}
  .loan-risk{gap:16px;grid-template-columns:1fr}.loan-health{grid-row:2;font-size:38px}
  .loan-balance-list>div{grid-template-columns:1fr;gap:6px}.loan-balance-list dd{font-size:24px}

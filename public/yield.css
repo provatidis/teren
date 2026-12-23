@@ -7,11 +7,11 @@
 .yield-page .product-nav a { font-size: 14px; }
 .yield-page .topbar { position: sticky; z-index: 4; background: var(--bg); }
 @media (min-width: 751px) { .yield-page .topbar { top: 0; } }
-.yield-page main { max-width: 1180px; }
 .yield-intro, .yield-comparison-head {
   display: flex; align-items: center; justify-content: space-between; gap: 16px 28px;
 }
 .yield-intro { margin-bottom: 26px; }
+.yield-intro .button { flex: none; }
 .yield-intro p:not(.eyebrow), .yield-comparison-head p { margin: 4px 0 0; color: var(--muted); font-size: 16px; }
 .yield-intro .eyebrow { font-size: 12px; }
 .yield-workbench { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 18px; align-items: start; }
@@ -50,7 +50,6 @@
 .yield-path .lab-prompt { margin: 12px 0 0; font-size: 14px; line-height: 1.7; }
 .yield-slider-label, .yield-axis { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .yield-slider-label output { color: var(--accent); font-variant-numeric: tabular-nums; }
-.yield-path input[type=range] { touch-action: pan-y; }
 .yield-caption { margin: 0; }
 .yield-legend { display: flex; flex-wrap: wrap; gap: 2px 18px; }
 .yield-legend span { display: inline-flex; gap: 7px; align-items: center; }
@@ -100,7 +99,6 @@
 .exit-controls, .exit-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; }
 .exit-controls { margin: 20px 0 0; padding: 16px 0; border-block: 1px solid var(--border); }
 .exit-controls[hidden] { display: none; }
-.exit-controls input[type=range] { touch-action: pan-y; }
 .exit-rate-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px; }
 .exit-rate-row input[data-number] { max-width: 120px; min-width: 60px; }
 .exit-rate-row button { white-space: nowrap; }
@@ -125,7 +123,6 @@
 @media (max-width: 780px) {
   .yield-workbench, .exit-controls, .exit-details { grid-template-columns: minmax(0, 1fr); }
   .yield-intro, .yield-comparison-head { align-items: flex-start; flex-direction: column; }
-  .yield-page main { padding: 24px 16px; }
   .yield-panel { padding: 17px; }
   .yield-strategies { grid-template-columns: 1fr; gap: 8px; }
   .yield-strategies > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 8px; }
@@ -133,6 +130,7 @@
   .yield-strategies strong { grid-column: 2; grid-row: 1; text-align: right; }
   .yield-strategies span { grid-column: 2; grid-row: 2; text-align: right; }
 }
+@media (max-width: 750px) { .yield-page main { padding: 24px 20px; } }
 @media (max-width: 390px) {
   .yield-panel { padding: 14px; }
   .yield-branches { column-gap: 8px; }

@@ -22,6 +22,21 @@ function restoreReadingPosition() {
   });
 }
 
+// Safari starts a module while the stylesheet before it is still loading. The page would
+// then measure its header without any style, and a link into a lesson would land under it.
+// A stylesheet that fails must not keep the page closed, so the end of loading is the limit.
+function stylesReady() {
+  const waiting = [...document.querySelectorAll('link[rel=stylesheet]')].filter(link => !link.sheet);
+  if (!waiting.length || document.readyState === 'complete') return;
+  return Promise.race([
+    new Promise(resolve => addEventListener('load', resolve, { once: true })),
+    Promise.all(waiting.map(link => new Promise(resolve => {
+      link.addEventListener('load', resolve, { once: true });
+      link.addEventListener('error', resolve, { once: true });
+    }))),
+  ]);
+}
+
 export async function startPage(load) {
   const notice = document.getElementById('app-startup');
   const content = document.getElementById('app-content');
@@ -30,6 +45,7 @@ export async function startPage(load) {
   reload.addEventListener('click', () => location.reload());
 
   try {
+    await stylesReady();
     await load();
     if (content) {
       content.hidden = false;

@@ -1,7 +1,8 @@
-.matched-comparison { scroll-margin-top: 24px; margin-bottom: 24px; }
+.matched-comparison { scroll-margin-top: 4px; margin-bottom: 24px; }
 .matched-comparison h2 { margin: 12px 0; }
 .matched-controls { margin: 24px 0; }
 .matched-controls .period-slider-label { margin-bottom: 12px; }
+#comparison-current { margin-bottom: 14px; }
 .matched-figure { margin: 28px 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .matched-figure figcaption { font-size: 17px; line-height: 1.5; }
 .matched-figure svg { width: 100%; display: block; max-width: 800px; margin: auto; }
@@ -51,7 +52,7 @@
   .matched-mobile-summary { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin: 24px 0; }
   .matched-mobile-summary caption { text-align: left; font-size: 17px; margin-bottom: 16px; }
   .matched-mobile-summary th, .matched-mobile-summary td { text-align: left; padding: 14px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
-  .matched-mobile-summary th { font-weight: 400; color: var(--muted); }
+  .matched-mobile-summary th { font-weight: 400; line-height: 1.4; color: var(--muted); }
   .matched-mobile-summary td strong { display: block; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .matched-mobile-summary td span { display: block; margin-top: 8px; font-size: 13px; }
   .matched-card .matched-metrics { display: none; }

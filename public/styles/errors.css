@@ -1,4 +1,4 @@
-.error-page .brand { gap: 12px; }
+.error-page .topbar .small-badge { justify-self: end; }
 .error-page main { max-width: 760px; padding-top: 80px; }
 .error-card { padding: 42px; }
 .error-card h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.15; }

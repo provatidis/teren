@@ -5,7 +5,7 @@
 .learn-meta>span+span:before{content:"· ";margin-right:20px;color:var(--muted)}
 .learn-workspace{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;align-items:start;scroll-margin-top:24px}
 .learn-sidebar{position:sticky;top:24px;min-width:0}
-.learn-course{padding:20px}
+.learn-course{padding:12px 20px 20px}
 .learn-course summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:10px;color:var(--muted);letter-spacing:.8px}
 .learn-course summary::-webkit-details-marker{display:none}
 .learn-course summary strong{margin-left:auto;color:var(--accent);font-weight:500;font-size:11px;letter-spacing:0}
@@ -39,7 +39,7 @@
 .learn-reset [data-reset-note]{margin:8px 0 0}
 .learn-independence{font-size:11px;line-height:1.8;color:var(--muted);margin:16px 8px}
 .learn-lesson{min-width:0;max-width:850px}
-.learn-lesson-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;scroll-margin-top:16px}
+.learn-lesson-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;scroll-margin-top:10px}
 .learn-lesson-heading .eyebrow{margin:0}
 .learn-lesson-heading .small-badge{padding:6px 10px;font-size:10px}
 #learn-lesson-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.18;margin:20px 0 12px;scroll-margin-top:24px}
@@ -64,12 +64,12 @@
 .learn-metric .label{font-size:11px;line-height:1.6}
 .learn-metric-note{font-size:10px;line-height:1.7;color:var(--muted)}
 .learn-results .learn-reading{font-size:13px;margin:0 0 16px}
-.learn-explore{font-size:12px;color:var(--accent);font-weight:500}
+.learn-explore{display:inline-flex;align-items:center;min-height:44px;font-size:12px;line-height:1.5;color:var(--accent);font-weight:500}
 .learn-takeaway{font-size:16px;line-height:1.8;color:var(--text);border-left:2px solid var(--accent);padding-left:14px;margin:0 0 18px}
 .learn-explore-question{margin:0 0 6px;font-size:16px;line-height:1.5;font-weight:600;color:var(--text)}
 a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;margin-top:6px;text-decoration:none}
 .learn-share-url{width:100%;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);border-radius:9px;padding:13px 15px;font-size:16px}
-.learn-hint{margin:0 0 20px;border-top:1px solid var(--border);padding-top:14px;font-size:12px}
+.learn-hint{margin:0 0 10px;border-top:1px solid var(--border);padding-top:4px;font-size:12px}
 .learn-hint summary{color:var(--accent);cursor:pointer}
 .learn-hint p{color:var(--muted);line-height:1.8}
 .learn-feedback{margin-top:20px;padding:18px;border:1px solid var(--border);border-radius:10px;line-height:1.8}
@@ -93,13 +93,12 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-feedback .learn-continue{display:grid;gap:8px;margin-top:16px}
 .learn-feedback .learn-continue .primary{justify-content:center;text-align:center;line-height:1.6}
 .learn-feedback .learn-continue .learn-text-button{justify-self:start;min-height:44px}
-.learn-feedback .learn-continue .learn-explore{display:inline-flex;align-items:center;justify-self:start;min-height:44px;font-size:14px;line-height:1.5}
+.learn-feedback .learn-continue .learn-explore{justify-self:start;font-size:14px}
 .learn-assessment:has(.learn-pass:not([hidden])) button[type=submit],.learn-assessment:has(.learn-pass:not([hidden])) .learn-hint{display:none}
 .learn-share-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 16px}
-.learn-share-url{font-size:12px}
 #learn-card-image{display:block;width:100%;height:auto;margin:20px 0}
 #learn-card-download{display:inline-block;font-size:12px}
-@media(max-width:1000px){.learn-workspace{grid-template-columns:235px minmax(0,1fr);gap:28px}.learn-course{padding:16px}.learn-metrics{gap:12px}.product-nav a{padding:8px}}
+@media(max-width:1000px){.learn-workspace{grid-template-columns:235px minmax(0,1fr);gap:28px}.learn-course{padding:8px 16px 16px}.learn-metrics{gap:12px}.product-nav a{padding:8px}}
 @media(max-width:750px){
  .site-nav .sandbox-badge{display:none}
  .site-nav{gap:0}
@@ -135,6 +134,9 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 /* A long lesson name takes a second line inside its label. A second row would push the figure off a phone's first screen. */
 @media(min-width:360px) and (max-width:750px){#learn-essential .learn-lesson-heading{flex-wrap:nowrap}#learn-essential .learn-lesson-heading>:not(#learn-concept){flex:none}#learn-concept{line-height:1.35}}
 
+.learn-about-example{margin-block:-8px}
+#learn-variation-label,.learn-about-example p,:is(#manage-sources,#applied-sources,#lend-sources) a{line-height:1.6}
+
 /* Optional deeper reading never participates in assessment or progress. */
 .learn-deeper{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
 .learn-deeper>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:44px}
@@ -159,7 +161,8 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
 .learn-misconception{padding-left:18px;border-left:2px solid #ae9969;margin:24px 0}
 .learn-misconception h4{font-size:14px}
 .learn-misconception p:last-child{font-size:12px;margin-bottom:0}
-.learn-math{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin:24px 0}
+.learn-math{border:1px solid var(--border);border-radius:10px;padding:6px 18px;margin:24px 0}
+.learn-math[open]{padding-bottom:16px}
 .learn-math summary{font-size:12px;color:var(--accent);cursor:pointer;line-height:1.8}
 .learn-math p{font-size:12px;margin:16px 0}
 .learn-math pre{padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:11px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;margin:16px 0}
@@ -176,7 +179,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
  .learn-worked{padding:18px}
  .learn-deeper-content h4{font-size:15px}
  .learn-deeper-content p{font-size:12px}
- .learn-math{padding:14px}
+ .learn-math{padding-inline:14px}
  .learn-math pre{font-size:10px;padding:12px}
 }
 

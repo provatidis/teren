@@ -130,6 +130,6 @@ export function learningSources(container,sources) {
 export function learningPitfall(container,entry) {
   const title=document.createElement('strong'),copy=document.createElement('p'),link=document.createElement('a');
   title.textContent=entry.title;copy.textContent=entry.copy;
-  link.href=entry.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Read the source ↗';
+  link.href=entry.url;link.target='_blank';link.rel='noopener noreferrer';link.className='line-link';link.textContent='Read the source ↗';
   container.replaceChildren(title,' ',copy,' ',link);
 }

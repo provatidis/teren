@@ -49,6 +49,7 @@ import { checkAppliedLearning, checkMobileAppliedLearning } from './browser/appl
 import { checkMobileInspect } from './browser/inspect-checks.js';
 import { checkExperimentFlow } from './browser/flow-checks.js';
 import { checkPolish } from './browser/polish-checks.js';
+import { checkControls } from './browser/control-checks.js';
 import { checkReplay, checkMobileReplay } from './browser/replay-checks.js';
 import { checkNavigation, checkMobileNavigation } from './browser/navigation-checks.js';
 import { checkWorkspaces } from './browser/workspace-checks.js';
@@ -301,6 +302,11 @@ try {
     await checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Home’s live examples');
     if (process.env.BROWSER_CHECKS === 'home-examples') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'controls') {
+    await checkControls({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors while measuring the shared controls');
+    if (process.env.BROWSER_CHECKS === 'controls') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'startup') {
     await checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup });

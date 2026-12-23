@@ -6,8 +6,6 @@
 @import url("./lesson-scenes.css");
 @import url("./navigation.css");
 
-.yield-learning-page .learn-course { padding: 18px; }
-.yield-learning-page .learn-course > summary { min-height: 44px; }
 #yl-title { margin: 12px 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -.8px; }
 #yl-title:focus { outline: none; }
 #yl-scene-title, #yl-check-title { font-size: 20px; line-height: 1.4; letter-spacing: -.4px; }
@@ -18,18 +16,19 @@
 #yl-scene-explorer .scene-price-control { margin: 14px 0 0; }
 #yl-scene-explorer .scene-shortcuts:empty { display: none; }
 #yl-scene-explorer .scene-question-scope { margin: 0; }
-/* With a slider, amounts change width as you drag. On a narrow phone, give each
-   label its own line so a wider amount never rewraps it and pushes the slider. */
-@media (max-width: 420px) {
+/* This line takes one row or two as you drag. Two rows stay reserved, so the page never shifts under the slider. */
+@media (max-width: 1000px) { #yl-scene-explorer .scene-question-scope { min-height: 3.4em; } }
+/* With a slider, amounts change width as you drag. In a narrow column, on a phone or
+   beside the lesson list on a small tablet, give each label its own line so a wider
+   amount never rewraps it and pushes the slider. */
+@media (max-width: 420px), (min-width: 751px) and (max-width: 799px) {
   #yl-scene:has(#yl-scene-explorer:not([hidden])) .yl-bar > :is(dt, dd) { grid-column: 1 / -1; }
 }
 #yl-observe { margin-top: 16px; }
-#yl-explore { display: inline-flex; align-items: center; min-height: 44px; }
 #yl-deeper { margin-top: 8px; padding-top: 12px; }
 #yl-deeper .learn-deeper-icon { margin-left: auto; }
 #yl-sources { padding-left: 20px; }
-#yl-sources a { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); }
-#yl-hint summary { min-height: 44px; display: list-item; }
+#yl-sources a { display: inline-flex; min-height: 44px; align-items: center; line-height: 1.5; color: var(--accent); }
 .yl-claims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(156px, 100%), 1fr)); gap: 10px; margin: 0; }
 .yl-claim { --claim-color: var(--border-strong); padding: 14px; background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--claim-color); border-radius: 9px; min-width: 0; }
 .yl-claim[data-role=pt], .yl-bar[data-role=pt] { --claim-color: var(--accent); }

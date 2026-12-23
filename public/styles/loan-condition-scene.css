@@ -1,6 +1,6 @@
 .condition-figure .scene-figure-title { margin-bottom: 12px; }
 .condition-row { margin: 12px 0; }
-.condition-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; line-height: 1.6; }
+.condition-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; font-size: 14px; line-height: 1.6; }
 .condition-heading strong { font-variant-numeric: tabular-nums; }
 .condition-track { height: 14px; position: relative; margin: 8px 0; border-radius: 3px; background: var(--surface); }
 .condition-fill { display: block; height: 100%; background: #a9c7f5; border-radius: 3px; }
@@ -13,9 +13,11 @@
 .condition-status { font-size: 13px; line-height: 1.6; min-height: 3.2em; margin: 4px 0 8px; }
 .condition-figure[data-state=eligible] .condition-health strong { color: var(--error); }
 .condition-key { min-height: 3.2em; }
-.condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .condition-modes button { font-size: 14px; min-height: 48px; }
 .condition-scene .scene-price-heading { min-height: 1.7em; }
+/* The longest amount keeps its place beside its label in a wide font too, so the slider under it stays put. */
+@media (max-width: 340px) { .condition-heading { font-size: 13px; } }
 /* The line under the slider is empty away from the question. Its row stays, so nothing below moves. */
 .condition-scene .scene-question-scope { min-height: 1.7em; }
 .condition-scene .scene-price-control { margin: 12px 0 0; }

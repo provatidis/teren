@@ -6,7 +6,7 @@
 .position-form .primary { min-height: 46px; font-size: 13px; }
 .position-help { max-width: 430px; }
 .position-heading-id { display: block; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; margin: 0 0 8px; }
-.position-block { display: block; font-size: 11px; color: var(--muted); text-decoration: underline; line-height: 1.7; margin: 12px 0 22px; }
+.position-block { display: flex; align-items: center; min-height: 44px; font-size: 11px; color: var(--muted); text-decoration: underline; line-height: 1.7; margin: 0 0 10px; }
 .position-value { display: block; font-size: 38px; font-weight: 500; color: var(--accent); letter-spacing: -1px; margin: 8px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .position-token-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
 .position-token-grid div { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); padding: 14px; min-width: 0; }
@@ -20,7 +20,8 @@
 .position-current-price strong { color: var(--text); }
 .position-apply { margin-top: 22px; min-height: 48px; }
 #position-status[data-error=true] { color: var(--error); }
-#position-lab { scroll-margin-top: 24px; }
+/* Its two tabs sit above it, so a jump here rests where the card starts, whichever of the page and the browser scrolls last. */
+#position-lab { scroll-margin-top: 107px; }
 @media (max-width: 750px) {
   .source-tabs { width: 100%; margin-bottom: 24px; }
   .source-tabs button { flex: 1; padding: 10px; font-size: 11px; }
@@ -35,14 +36,14 @@
 #position-result:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 750px) {
   .position-setup { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 18px; }
-  .position-setup-summary { display: list-item; cursor: pointer; font-size: 12px; font-weight: 600; min-height: 35px; }
+  .position-setup-summary { display: list-item; cursor: pointer; font-size: 12px; font-weight: 600; }
   #position-setup-overview { display: block; color: var(--muted); font-size: 10px; font-weight: 400; margin-top: 8px; overflow-wrap: anywhere; }
   .position-setup-body { margin-top: 15px; }
   .position-form { margin-top: 0; }
 }
 
 /* Fee detail is optional; principal and range remain the first view of a position. */
-.position-fees { margin-top: 22px; border: 1px solid var(--border); border-radius: 12px; padding: 18px; background: var(--surface); scroll-margin-top: 24px; }
+.position-fees { margin-top: 22px; border: 1px solid var(--border); border-radius: 12px; padding: 18px; background: var(--surface); scroll-margin-top: 8px; }
 .position-fees > summary { cursor: pointer; font-size: 14px; line-height: 1.8; min-height: 44px; color: var(--text); }
 .position-fees > summary strong { font-weight: 600; }
 .position-fees > summary span { display: block; margin-top: 5px; color: var(--accent); font-size: 13px; font-weight: 400; }
@@ -58,7 +59,7 @@
 .position-assets-total { font-size: 14px; line-height: 1.8; margin: 22px 0 0; }
 .position-assets-total strong { display: block; font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .position-fee-walkthrough, .position-fee-math { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
-.position-fee-walkthrough > summary, .position-fee-math > summary { font-size: 14px; line-height: 1.8; cursor: pointer; min-height: 36px; }
+.position-fee-walkthrough > summary, .position-fee-math > summary { font-size: 14px; line-height: 1.8; cursor: pointer; }
 #position-fee-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 36px; padding-left: 20px; margin: 20px 0 0; }
 #position-fee-steps li { padding-left: 4px; margin-bottom: 22px; font-size: 15px; line-height: 1.85; }
 #position-fee-steps li::marker { color: var(--accent); font-size: 13px; }

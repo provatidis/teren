@@ -134,7 +134,7 @@ export function initMatchedComparison({ rangeLab }) {
       for (const [label, key] of [['Current principal', 'principal'], ['Principal + new fees', 'lp'], ['Holding starting principal', 'holding'], ['New fee tokens, net of collection rounding', 'feeTokens'], ['Withdrawn during this window · may include older claims', 'withdrawn'], ['Collectable at start · excluded', 'startClaims'], ['Still collectable at selected block', 'remaining'], ['Manager debit minus actual pool payment', 'dust']]) {
         refs[key] = node('dd'); ledger.append(node('dt', label), refs[key]);
       }
-      refs.block = node('a'); refs.block.target = '_blank'; refs.block.rel = 'noopener noreferrer';
+      refs.block = node('a', undefined, 'line-link'); refs.block.target = '_blank'; refs.block.rel = 'noopener noreferrer';
       details.append(mix, ledger, refs.block,
         node('p', 'New fees = withdrawn tokens + still collectable − collectable at the start. The pool receipt checks actual payments. Collection rounding is retained.', 'fine-print'));
       const apply = node('button', 'Explore this range in Experiment →', 'button secondary'); apply.type = 'button'; apply.dataset.applyComparison = group;

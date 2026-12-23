@@ -35,6 +35,8 @@ html{scroll-padding-top:calc(var(--header-stuck-height, var(--header-height)) + 
 
 .lab-group .scenario-section,#cl-results{scroll-margin-top:calc(var(--lab-tabs-height) + 24px)}
 .scenario-section :is(input,select,button,summary){scroll-margin-top:calc(var(--lab-tabs-height) + 24px)}
+/* On a phone the lab tabs scroll away, so landing on a lab leaves no strip of them. */
+@media(max-width:750px){.lab-group .scenario-section{scroll-margin-top:8px}}
 
 /* Scroll the wordmark out of the way without changing the document's height. */
 @media(max-width:750px){

@@ -61,11 +61,6 @@
 .scene-price-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; font-size: 14px; line-height: 1.7; }
 .scene-price-heading > label { min-width: 0; }
 .scene-price-heading output { font-weight: 600; font-variant-numeric: tabular-nums; flex: none; white-space: nowrap; text-align: right; }
-.scene-price-control input[type=range] { display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 48px; padding: 0 12px; margin: 4px 0 8px; border: 0; background: transparent; }
-.scene-price-control input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--border-strong); }
-.scene-price-control input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border-strong); }
-.scene-price-control input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
-.scene-price-control input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
 .scene-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
 .scene-shortcut { padding: 8px 12px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.5; }
 .scene-shortcut[aria-pressed=true], .scene-shortcut[aria-current=step] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 -2px var(--accent); }
@@ -120,9 +115,10 @@ button.scene-range-bound-label:disabled { text-decoration: none; color: var(--te
 @media (max-width: 750px) {
   .learn-setup { padding: 14px; font-size: 15px; }
   .learn-setup dl { display: flex; flex-direction: column; gap: 10px; }
-  .learn-setup dl > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-  .learn-setup dt { flex: 1; }
-  .learn-setup dd { margin: 0; max-width: 58%; text-align: right; }
+  /* A short value shares its label’s line. A longer one starts a line of its own. */
+  .learn-setup dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; align-items: baseline; }
+  .learn-setup dt { flex: 1 0 auto; max-width: 100%; }
+  .learn-setup dd { margin: 0; }
   .scene-actions { grid-template-columns: 1fr 1fr; gap: 8px 16px; }
   .scene-actions .primary { grid-column: 1 / -1; grid-row: 1; width: 100%; justify-content: center; }
   .scene-actions button:nth-child(2) { justify-self: end; }

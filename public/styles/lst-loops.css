@@ -1,5 +1,5 @@
 .lst-lab { scroll-margin-top: 100px; }
-.lending-tools { overflow-x: auto; max-width: 100%; padding: 3px; }
+.lending-tools { overflow-x: auto; max-width: calc(100% + 6px); margin-inline: -3px; padding: 3px; }
 .lending-tools a { flex: 0 0 auto; white-space: nowrap; }
 .lending-tool-short { display: none; }
 @media (max-width: 750px) {
@@ -29,7 +29,6 @@
 .lst-lab details { margin-top: 20px; border-top: 1px solid var(--border-strong); padding-top: 12px; }
 .lst-lab summary { min-height: 44px; cursor: pointer; color: var(--accent); }
 .lst-lab input:not([type=checkbox]), .lst-lab select { width: 100%; min-width: 0; }
-.lst-lab select { min-height: 48px; padding: 10px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); background: var(--surface); }
 .lst-lab :is(button, input, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lst-slider-field > label { display: grid; grid-template-columns: minmax(0, 1fr) 10ch; align-items: baseline; gap: 12px; }
 .lst-slider-field output { white-space: nowrap; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -39,11 +38,6 @@
 .lst-exact-value input[data-number] { width: 8ch; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 .lst-exact-value input[aria-invalid=true] { border-color: var(--error); }
 .lst-exact-value > span { color: var(--muted); font-size: 13px; }
-.lst-slider-field input[type=range] { display: block; appearance: none; -webkit-appearance: none; height: 48px; padding: 0 12px; margin: 8px 0 0; border: 0; background: transparent; }
-.lst-slider-field input::-webkit-slider-runnable-track { height: 6px; border-radius: 4px; background: var(--border-strong); }
-.lst-slider-field input::-moz-range-track { height: 6px; border-radius: 4px; background: var(--border-strong); }
-.lst-slider-field input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
-.lst-slider-field input::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid var(--text); border-radius: 50%; background: var(--accent-ink); }
 .lst-inline-result { font-size: 15px; line-height: 1.7; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--surface); }
 .lst-target-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lst-target-presets button { min-height: 44px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
@@ -59,6 +53,7 @@
 .lst-exit-comparison button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
 .lst-scene { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 22px; min-width: 0; }
 /* The page's scroll padding already accounts for the sticky navigation. */
+#lst-exit-comparison-note { margin-bottom: 16px; }
 #lst-exit-scene { scroll-margin-top: 12px; }
 .lst-scene .eyebrow { font-size: 12px; }
 .lst-scene h3 { font-size: 21px; margin: 10px 0; line-height: 1.4; }
