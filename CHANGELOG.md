@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.55 · 2026-12-23
+
+Lesson 5’s experiment keeps its slider still after **Match holding**. No sentence, model or result changed.
+
+- **The price slider no longer jumps up by 55px on the first drag after Match holding,** on phones and computers. The line under the button disappeared as soon as the price moved. Coming from lesson 5, that line is above the slider.
+- **The line now stays while the price moves,** because it says that the fees stay fixed when the price moves. It goes when you change the fees, the investment, the starting price or another assumption.
+
 ## 1.72.54 · 2026-12-23
 
 “Two ranges, the same week” shows its results while you move through the days, on phones and computers. No recorded value, model or calculation changed.

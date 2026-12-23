@@ -126,8 +126,23 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.deepEqual(await offScreen(['scenario-match-fees', 'scenario-match-status', 'scenario-price-slider', 'scenario-explorer-gap', 'scenario-lp-usdc']), [], 'After matching, the slider is still on the same screen.');
   // The field shows cents; the exact amount is what the lab uses, shares and reopens.
   assert.equal(await evaluate("document.getElementById('scenario-fees').value"), '428.93');
+  // The line under the button stands above the slider here. It stays through a whole drag, and the slider stays under the finger.
+  const line = 'Assumed fees set to $428.93. They stay fixed when the price moves.';
+  for (const [width, height, mobile] of [[1440, 790, false], [375, 667, true], [390, 844, true]]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile }); await frames();
+    assert.deepEqual(await evaluate(`(() => {
+      const slider = document.getElementById('scenario-price-slider'), place = () => slider.getBoundingClientRect().top;
+      const from = place(), kept = slider.value, moved = [];
+      for (let value = Number(slider.min); value <= Number(slider.max); value += 5) {
+        slider.value = value; slider.dispatchEvent(new Event('input', { bubbles: true }));
+        if (Math.abs(place() - from) > .5 || document.getElementById('scenario-match-status').textContent !== ${JSON.stringify(line)}) moved.push([value, place() - from]);
+      }
+      slider.value = kept; slider.dispatchEvent(new Event('input', { bubbles: true }));
+      return moved;
+    })()`), [], width + 'px: the slider moves, or the line goes, while the price is dragged.');
+  }
   await slide(50);
-  assert.deepEqual([await text('scenario-explorer-price'), await text('scenario-explorer-gap'), await text('scenario-quick-note'), await text('scenario-match-status')], ['$2,830.00', '$339.12 ahead of holding', '$428.93 assumed fees · $0.00 costs', '']);
+  assert.deepEqual([await text('scenario-explorer-price'), await text('scenario-explorer-gap'), await text('scenario-quick-note'), await text('scenario-match-status')], ['$2,830.00', '$339.12 ahead of holding', '$428.93 assumed fees · $0.00 costs', line]);
   await click('scenario-share');
   const shared = await evaluate("document.getElementById('scenario-share-url').value");
   assert.match(shared, /future=2830&fees=428\.93218813452404&/);
@@ -138,8 +153,10 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   await fill('scenario-future', '4000');
   assert.equal(await text('scenario-quick-gap'), 'Level with holding', 'Reopened, the exact amount still matches to the cent.');
   // Editing the field takes over from the kept amount.
+  await click('scenario-match-fees');
+  assert.equal(await text('scenario-match-status'), line);
   await fill('scenario-fees', '428.90');
-  assert.equal(await text('scenario-quick-gap'), '$0.03 behind holding');
+  assert.deepEqual([await text('scenario-quick-gap'), await text('scenario-match-status')], ['$0.03 behind holding', ''], 'Other fees: the line no longer describes them.');
 
   // Lesson 7: the reader's own example opens with the costs beside the prompt.
   const seventh = await lessonLink('final-challenge', 0, () => click('liquidity-task-example'));
