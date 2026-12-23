@@ -73,7 +73,7 @@ export const HOME_EXAMPLES = {
     kind: 'Pendle-style yield', lesson: 'yield-learn.html#lesson=buyers', rate,
     shown: n => n === EVEN_STEP ? EVEN.toFixed(2) + '%' : rate(n).toFixed(1) + '%', y: n => .94 - split(rate(n)).ytFinal / 260,
     story: () => ['You paid $100 for only the interest on 1,000 USDC. ', 'Over the year, the deposit earned '],
-    lab: n => 'yield.html#yield=pendle-split-v1&ytPrice=0.1&days=365&firstApy=' + rate(n) + '&secondApy=' + rate(n) + '&switchDay=0&budget=100',
+    lab: n => 'yield.html?from=home&show=path#yield=pendle-split-v1&ytPrice=0.1&days=365&firstApy=' + rate(n) + '&secondApy=' + rate(n) + '&switchDay=0&budget=100',
     view(n) {
       const result = split(rate(n)), got = cents(result.ytFinal), made = cents(got - 100), deposit = exact(cents(result.holdFinal - 100));
       const values = [['You paid', '$100'], ['You got, after a fee', exact(got)]];

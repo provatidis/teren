@@ -24,6 +24,12 @@
 .topic-nav [aria-current] { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .topic-nav a:hover { color: var(--accent); background: var(--surface); }
 .product-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+/* The narrowest width with everything on one row: a wide system font needs the room. */
+@media (min-width: 751px) and (max-width: 820px) {
+  .topbar { gap: 12px; }
+  .topic-nav { gap: 2px; }
+  .topic-nav a, .topic-nav .topic-current { padding-inline: 8px; }
+}
 @media (max-width: 750px) {
   .topbar {
     height: auto;

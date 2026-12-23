@@ -12,7 +12,7 @@ import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
 import { STATE_COPY } from './range-presentation.js';
 
-const names = { 'cp50-v2': 'Full range · V2-style', 'cl-range-v2': 'Price range · V3-style', 'cp50-v1': 'Full range · V2-style', 'cl-range-v1': 'Price range · V3-style', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'wstETH loop', 'lst-loop-v2': 'wstETH loop' };
+const names = { 'cp50-v2': 'Full range · v2-style', 'cl-range-v2': 'Price range · v3-style', 'cp50-v1': 'Full range · v2-style', 'cl-range-v1': 'Price range · v3-style', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'wstETH loop', 'lst-loop-v2': 'wstETH loop' };
 export const experimentModelName = model => names[model];
 export const experimentFamily = model => lstModel(model) ? 'correlated' : loanModel(model) || model === 'borrowing-loop-v1' ? 'lending' : 'liquidity';
 export function experimentView(entry) {
@@ -135,6 +135,6 @@ export function experimentFacts(entry, detailed = false) {
       ['Required average fee APR', r.breakEvenAPR === null ? 'No duration set' : fmt(r.breakEvenAPR, 4) + '%'],
     ] : []), ['Claim before fees', usd(r.lpBeforeFees)],
     ['Impermanent loss before fees', percent(r.impermanentLoss)], ['Total fees needed to match holding', usd(r.breakEvenFees)],
-    ...(isRangeModel(entry.model) ? [['Endpoint range status', STATE_COPY[r.state].title], ['Separate V2-style 50/50 position', usd(r.fullRange.lpValue)], ['Assumed 50/50 reference fees', usd(r.fullRangeFees)]] : []),
+    ...(isRangeModel(entry.model) ? [['Endpoint range status', STATE_COPY[r.state].title], ['Separate v2-style 50/50 position', usd(r.fullRange.lpValue)], ['Assumed 50/50 reference fees', usd(r.fullRangeFees)]] : []),
   ];
 }

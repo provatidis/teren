@@ -141,8 +141,8 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-x-low').textContent = compactUSD(low);
     $('cl-x-mid').textContent = compactUSD((low + high) / 2);
     $('cl-x-high').textContent = compactUSD(high);
-    $('cl-chart-title').textContent = 'At ' + usd(result.futurePrice) + ', holding the range’s starting tokens is ' + usd(result.holdValue) + ' and your position is ' + usd(result.lpValue) + (includeReference ? '. The V2-style 50/50 position is ' + usd(result.fullRange.lpValue) : '') + '.';
-    $('cl-chart-note').textContent = 'Shaded band = your chosen range. Assumed cash fees stay fixed: range ' + usd(result.feeIncome) + (includeReference ? '; V2-style reference ' + usd(result.fullRangeFees) : '') + '. ' + (includeReference ? 'Both positions subtract ' : 'Your position subtracts ') + usd(result.costs) + ' assumed costs.';
+    $('cl-chart-title').textContent = 'At ' + usd(result.futurePrice) + ', holding the range’s starting tokens is ' + usd(result.holdValue) + ' and your position is ' + usd(result.lpValue) + (includeReference ? '. The v2-style 50/50 position is ' + usd(result.fullRange.lpValue) : '') + '.';
+    $('cl-chart-note').textContent = 'Shaded band = your chosen range. Assumed cash fees stay fixed: range ' + usd(result.feeIncome) + (includeReference ? '; v2-style reference ' + usd(result.fullRangeFees) : '') + '. ' + (includeReference ? 'Both positions subtract ' : 'Your position subtracts ') + usd(result.costs) + ' assumed costs.';
   }
   function renderComparisons(result) {
     $('cl-comparisons').replaceChildren();
@@ -160,7 +160,7 @@ export function initRangeLab({ navigation, arrival }) {
       });
       th.append(button); tr.append(th);
       for (const [label, text, style] of [
-        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Holding your starting mix', usd(row.holdValue), ''], ['V2-style 50/50 position', usd(row.fullRange.lpValue), ''],
+        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Holding your starting mix', usd(row.holdValue), ''], ['v2-style 50/50 position', usd(row.fullRange.lpValue), ''],
         ['Your position', usd(row.lpValue), ''], ['Difference vs holding', signedUSD(row.difference), row.difference >= 0 ? 'gain' : 'loss'],
       ]) {
         const td = document.createElement('td'); td.setAttribute('role', 'cell'); td.className = style;

@@ -46,7 +46,7 @@ export async function rangeCardBlob(input, siteURL) {
     text(feeBasisText(result), 60, 770, 21);
   }
   const shift = costAware ? 80 : 0;
-  text('Holding keeps the range’s starting mix. The V2-style position starts 50/50.', 60, 751 + shift, 18, '#c0cbd3');
+  text('Holding keeps the range’s starting mix. The v2-style position starts 50/50.', 60, 751 + shift, 18, '#c0cbd3');
   text('Teren calculation ' + MODEL + (costAware ? ' · USDC = $1 · Costs additional to holding · No tick rounding or compounding' : ' · USDC = $1 · No tick rounding, gas or compounding'), 60, 783 + shift, 17, '#c0cbd3');
   text('Hypothetical endpoints and assumed fees · Not a forecast', 60, 815 + shift, 17, '#c0cbd3');
   text(siteURL, 60, canvas.height - 34, 17, '#b3d7c8');

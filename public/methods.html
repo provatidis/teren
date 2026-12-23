@@ -46,7 +46,7 @@
     <nav class="methods-contents" aria-label="Methods on this page">
       <div><strong>Liquidity experiments</strong><a href="#endpoint-labs">Full range and price range</a><a href="#compare-widths">Compare widths</a><a href="#follow-the-fees">Follow the fees</a><a href="#swap-sandbox">Swap sandbox</a></div>
       <div><strong>Lending experiments</strong><a href="#single-loan">Single loan</a><a href="#eth-loops">ETH loops</a><a href="#lst-loops">wstETH loops</a></div>
-      <div><strong>Yield trading experiment</strong><a href="#split-yield">Split the yield</a></div>
+      <div><strong>Yield trading experiment</strong><a href="#split-yield">Yield trading lab</a></div>
       <div><strong>Records</strong><a href="#snapshots">Snapshots</a><a href="#history">Historical cases</a><a href="#same-week">Two ranges, the same week</a><a href="#sdai-case">A month of sDAI</a></div>
       <div><a href="#reading">Reading a result</a></div>
     </nav>
@@ -101,7 +101,7 @@
       </section>
 
       <section id="yield"><h2>Yield trading experiment</h2>
-        <h3 id="split-yield">Split the yield</h3>
+        <h3 id="split-yield">Yield trading lab</h3>
         <p><strong>It works out</strong> what three buyers have with the same budget: one buys principal (PT), one buys interest (YT) and one holds the deposit. The <a href="yield.html">yield lab</a> compares them at maturity, or on the day they sell.</p>
         <p><strong>It assumes</strong> a made-up deposit in USDC. Each PT pays 1 USDC at maturity. YT earns the deposit’s interest until then, less a 5% fee. Interest stays in the deposit until the day you compare. For an early sale, you choose the day and the market’s implied APY for the time left. On the same sale day, a higher implied APY lowers PT’s price and raises YT’s. The YT seller also keeps the interest already earned.</p>
         <p><strong>The YT targets</strong> show how much interest the original 1,000 USDC deposit must earn before the 5% fee, in USDC and as a yearly rate. They are the same whatever budget you choose. YT can earn back its price and still finish behind holding.</p>

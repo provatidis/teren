@@ -299,7 +299,7 @@ try {
     if (process.env.BROWSER_CHECKS === 'home-progress') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'home-examples') {
-    await checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, base });
+    await checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, reload, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Home’s live examples');
     if (process.env.BROWSER_CHECKS === 'home-examples') return;
   }

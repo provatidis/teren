@@ -38,6 +38,11 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       })`);
       assert.ok(gaps.every(gap => gap >= 1), 'Home at ' + width + 'px: a question reaches its circle ' + gaps);
     }
+    // The header with topics and modes keeps to the page's edges where it first fits on one row, whatever the font.
+    for (const width of [751, 768, 800, 820, 821]) {
+      await size(width, 844); await open('learn.html');
+      assert.ok(await evaluate("document.querySelector('.product-nav').getBoundingClientRect().right <= document.querySelector('.topbar').getBoundingClientRect().right - 31 && document.documentElement.scrollWidth <= innerWidth"), 'The header at ' + width + 'px runs past the page');
+    }
 
     const seen = new Set();
     await size(390, 844);
@@ -106,6 +111,16 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       })()`);
       assert.ok(before <= header + 1, page + ': a strip ends at ' + before + ', under a header that ends at ' + header);
       assert.ok(top >= header, page + ': the part starts at ' + top + ', behind a header that ends at ' + header);
+    }
+    // The header shrinks as a phone scrolls, and Safari can report that late. The yield pages land right in the
+    // first scroll, before the page has heard of it.
+    for (const [page, part] of [['yield.html', '.yield-path'], ['yield.html', '#comparison'], ['yield-inspect.html', '.case-navigation']]) {
+      await open(page);
+      const gap = await evaluate(`(() => { scrollTo(0, 0); return new Promise(resolve => setTimeout(() => {
+        const target = document.querySelector('${part}'); target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        resolve(Math.round(target.getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom));
+      }, 200)); })()`);
+      assert.ok(Math.abs(gap - 10) <= 1, page + ' ' + part + ' lands ' + gap + 'px under the header');
     }
   } finally {
     await evaluate(`((local, session) => { localStorage.clear(); sessionStorage.clear(); local.forEach(([key, value]) => localStorage.setItem(key, value)); session.forEach(([key, value]) => sessionStorage.setItem(key, value)); })(...${JSON.stringify(saved)})`);

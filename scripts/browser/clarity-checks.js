@@ -26,8 +26,8 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
   assert.match(await evaluate('document.body.textContent'), /It does not test that range against the record/);
   await navigate(base + 'learn.html#lesson=swap-impact');
   await navigate(base + 'liquidity.html');
-  assert.match(await evaluate("document.getElementById('lab-full-tab').textContent"),/V2-style/);
-  assert.match(await evaluate("document.getElementById('lab-range-tab').textContent"),/V3-style/);
+  assert.match(await evaluate("document.getElementById('lab-full-tab').textContent"),/v2-style/);
+  assert.match(await evaluate("document.getElementById('lab-range-tab').textContent"),/v3-style/);
   await navigate(base+'learn.html#lesson=swap-impact');
   const levels = await evaluate("Array.from(document.querySelectorAll('h1,h2,h3')).filter(e=>e.getClientRects().length).map(e=>Number(e.tagName.slice(1)))");
   for (let index = 1; index < levels.length; index++) assert.ok(levels[index] <= levels[index - 1] + 1, 'Visible headings do not skip a level.');

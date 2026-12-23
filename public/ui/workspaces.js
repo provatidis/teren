@@ -16,7 +16,7 @@ export function initWorkspaces() {
     toolToggle.setAttribute('aria-expanded', String(!expanded));
   });
   const copy = {
-    experiment: ['HYPOTHETICAL MODELS', 'Compare liquidity scenarios', 'Change price, range or fees. Compare with holding.'],
+    experiment: ['HYPOTHETICAL MODELS', 'Liquidity lab', 'Change price, range or fees. Compare with holding.'],
     width: ['HYPOTHETICAL MODEL · UNISWAP V3-STYLE', 'Compare range widths', 'Keep the starting capital and token mix the same. Change only the width.'],
     inspect: ['RECORDED SNAPSHOTS', 'Inspect a pool or position', 'Read principal and fee accounting at one recorded Ethereum block.'],
     replay: ['UNISWAP V3 · CHECKED AT CAPTURE', 'Replay a fixed-range position', 'Follow principal, earned fees and holding through a recorded period.'],

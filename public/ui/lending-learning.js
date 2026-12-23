@@ -83,7 +83,7 @@ export function initLendingLearning() {
     saveLendingChapter(chapter);
     const saved = course.save(progress, lesson.id);
     noteStored(progress, course.key);
-    $('lend-storage').textContent = saved ? 'Lesson progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    $('lend-storage').textContent = saved ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
     navigation();
   }
   function clearFeedback() {
@@ -149,7 +149,7 @@ export function initLendingLearning() {
     const discount = chapter === 'lst';
     if (discount) renderLSTLiquidationPanel($('lst-lesson-followup'), lesson.liquidation, example.liquidations.withBonus);
     else $('lst-lesson-followup').replaceChildren();
-    $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' steps · Open any lesson';
+    $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' lessons · Open any lesson';
     $('lend-own-question').href = course.experiment;
     $('lend-title').textContent = lesson.title;
     for (const key of ['intro', 'question', 'pitfall']) $('lend-' + key).textContent = lesson[key];

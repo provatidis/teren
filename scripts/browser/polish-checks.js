@@ -52,7 +52,7 @@ export async function checkPolish({ evaluate, navigate, call, base }) {
     await settle(evaluate);
     assert.equal(await evaluate("document.getElementById('cl-reference').open"), open);
     assert.equal(await evaluate("getComputedStyle(document.getElementById('cl-chart-full')).display !== 'none'"), open);
-    assert.equal(await evaluate("document.getElementById('cl-chart-title').textContent.includes('V2-style')"), open);
+    assert.equal(await evaluate("document.getElementById('cl-chart-title').textContent.includes('v2-style')"), open);
     assert.deepEqual(await evaluate("['cl-value','cl-hold-value'].map(id=>document.getElementById(id).textContent)"), primaryValues, 'Opening a reference must not change the experiment.');
   }
   for (const [fragment, body, input, price] of [
