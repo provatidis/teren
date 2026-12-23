@@ -90,7 +90,8 @@ function start(command, args, options, pattern) {
   children.push(child);
   return new Promise((resolve, reject) => {
     let output = '';
-    const timer = setTimeout(() => reject(new Error(`Startup timed out: ${command}\n${output}`)), 15000);
+    // Chrome has needed more than 15 seconds to start on GitHub's machines.
+    const timer = setTimeout(() => reject(new Error(`Startup timed out: ${command}\n${output}`)), 60000);
     const read = (chunk) => {
       output += chunk;
       const match = output.match(pattern);
