@@ -46,7 +46,12 @@ export function initFullRangeLab({ navigation, arrival }) {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, ['fees', ...optionalEconomics].includes(key) && !$(id).value.trim() ? 0 : key === 'fees' ? exactFees.read() : readNumber($(id))])) };
   }
 
+  // What “Match holding” was pressed for: everything but the price it lets the reader move.
+  let matchedSetup = null;
+  const setupBesidePrice = inputs => JSON.stringify({ ...inputs, futurePrice: null });
+
   function fillInputs(input) {
+    matchedSetup = null;
     const scenario = upgradeScenario(input);
     economics.mode.value = scenario.feeMode;
     economics.sync();
@@ -156,13 +161,15 @@ export function initFullRangeLab({ navigation, arrival }) {
 
   function render() {
     $('scenario-save-status').textContent = '';
-    $('scenario-match-status').textContent = '';
     cardGeneration++;
     if (cardURL) { URL.revokeObjectURL(cardURL); cardURL = null; }
     $('scenario-card-preview').hidden = true;
     $('scenario-image-status').textContent = '';
     $('experiment-status').textContent = '';
     const inputs = readInputs();
+    // The line says the fees stay fixed when the price moves, so it stays as well.
+    // Taken away during a drag, it pulled the slider up from under the finger.
+    if (setupBesidePrice(inputs) !== matchedSetup) $('scenario-match-status').textContent = '';
     const fieldError = feedback.validate(inputs);
     $('scenario-share-wrap').hidden = true;
     $('scenario-link-status').textContent = '';
@@ -244,6 +251,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     try {
       fillInputs(experimentScenario(readInputs(), 'break-even'));
       render();
+      matchedSetup = setupBesidePrice(readInputs());
       $('scenario-match-status').textContent = 'Assumed fees set to ' + usd(current.feeIncome) + '. They stay fixed when the price moves.';
     } catch (error) { $('scenario-match-status').textContent = error.message; }
   });
