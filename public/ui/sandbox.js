@@ -109,7 +109,9 @@ export function initSandbox({ arrival } = {}) {
       $('minimum').textContent = tokenFmt(minimum, other);
       const short = amount > state.wallet[token];
       $('swap-button').disabled = short;
-      $('swap-error').textContent = short ? 'Not enough virtual funds.' : quote.priceImpact > 5 ? 'Large trade: price impact exceeds 5%.' : '';
+      // Right after a swap the form still holds its amount: the message is about doing it again.
+      const tooMuch = swapDone ? 'Not enough left to repeat this swap.' : 'Not enough virtual funds.';
+      $('swap-error').textContent = short ? tooMuch : quote.priceImpact > 5 ? 'Large trade: price impact exceeds 5%.' : '';
       $('swap-reset').hidden = !short;
     } catch (error) {
       for (const id of ['swap-output', 'average-price', 'fee', 'impact', 'minimum']) $(id).textContent = '—';

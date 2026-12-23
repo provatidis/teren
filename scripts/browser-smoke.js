@@ -743,7 +743,7 @@ try {
   await fill('swap-amount', await evaluate("String(JSON.parse(localStorage.getItem('defi-sandbox-v1')).state.wallet.usdc)"));
   assert.equal(await evaluate("document.getElementById('swap-reset').hidden"), true);
   await click('swap-button');
-  assert.deepEqual([await text('swap-error'), await text('swap-reset'), await evaluate("document.getElementById('swap-reset').hidden")], ['Not enough virtual funds.', resetLabel, false]);
+  assert.deepEqual([await text('swap-error'), await text('swap-reset'), await evaluate("document.getElementById('swap-reset').hidden")], ['Not enough left to repeat this swap.', resetLabel, false]);
   // The form says the swap was made, in the activity list's own words, so the message under it is not read as a failed order.
   const made = await text('swap-done');
   assert.match(made, /^Swap complete: [\d,]+\.\d\d USDC → \d+\.\d{6} ETH$/);

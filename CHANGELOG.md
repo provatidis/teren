@@ -1,5 +1,12 @@
 # Release history
 
+## 1.72.48 · 2026-12-23
+
+The swap sandbox no longer contradicts itself after a large swap. No result or model changed.
+
+- **After a swap you cannot afford twice,** the form said the swap was complete and then “Not enough virtual funds.” It now says “Not enough left to repeat this swap.”, as deposits have since 1.72.46.
+- An amount you type that is too large still says “Not enough virtual funds.”
+
 ## 1.72.47 · 2026-12-23
 
 Lesson pages start sooner on a phone. No lesson, result or model changed, and nothing changes from 751px wide.
