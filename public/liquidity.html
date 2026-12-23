@@ -799,30 +799,34 @@
         <p id="comparison-status" class="fine-print" role="status"></p>
         <button id="comparison-retry" type="button" class="button secondary" hidden>Try opening the comparison again</button>
         <div id="comparison-result" hidden>
-          <div class="matched-controls">
-            <label class="period-slider-label" for="comparison-day">Move both positions through the week</label>
-            <input id="comparison-day" type="range" min="0" max="7" step="1" value="7">
-            <p id="comparison-current" class="fine-print" aria-live="polite"></p>
+          <div class="matched-board">
+            <div class="matched-controls">
+              <label class="period-slider-label" for="comparison-day">Move both positions through the week</label>
+              <input id="comparison-day" type="range" min="0" max="7" step="1" value="7">
+              <div class="matched-day"><p id="comparison-current" class="fine-print" aria-live="polite"></p></div>
+            </div>
+            <div id="comparison-summary"></div>
             <div id="comparison-days" class="period-milestones period-daily-milestones" role="group" aria-label="Choose a shared recorded day"></div>
+            <figure class="matched-figure">
+              <figcaption>New fees as a share of each position’s starting capital</figcaption>
+              <p class="matched-legend"><span class="matched-legend-a">A · Narrower</span><span class="matched-legend-b">B · Wider</span></p>
+              <svg id="comparison-chart" viewBox="0 0 570 220" role="img" aria-label="Recorded fee income comparison">
+                <path id="comparison-zero" class="matched-zero"/>
+                <text id="comparison-y-max" x="8" y="32" class="chart-label"></text>
+                <text id="comparison-y-zero" x="8" y="184" class="chart-label">0%</text>
+                <path id="comparison-line-narrower" class="matched-line matched-line-a"/>
+                <path id="comparison-line-wider" class="matched-line matched-line-b"/>
+                <circle id="comparison-dot-narrower" r="5" class="matched-dot-a"/>
+                <circle id="comparison-dot-wider" r="5" class="matched-dot-b"/>
+                <text x="110" y="214" class="chart-label">12 Oct</text><text x="540" y="214" text-anchor="end" class="chart-label">19 Oct</text>
+              </svg>
+              <p class="fine-print">Lines join daily samples. Fee tokens use each day’s ETH price, so their dollar value can fall.</p>
+            </figure>
           </div>
-          <figure class="matched-figure">
-            <figcaption>New fees as a share of each position’s starting capital</figcaption>
-            <p class="matched-legend"><span class="matched-legend-a">A · Narrower</span><span class="matched-legend-b">B · Wider</span></p>
-            <svg id="comparison-chart" viewBox="0 0 570 220" role="img" aria-label="Recorded fee income comparison">
-              <path id="comparison-zero" class="matched-zero"/>
-              <text id="comparison-y-max" x="8" y="32" class="chart-label"></text>
-              <text id="comparison-y-zero" x="8" y="184" class="chart-label">0%</text>
-              <path id="comparison-line-narrower" class="matched-line matched-line-a"/>
-              <path id="comparison-line-wider" class="matched-line matched-line-b"/>
-              <circle id="comparison-dot-narrower" r="5" class="matched-dot-a"/>
-              <circle id="comparison-dot-wider" r="5" class="matched-dot-b"/>
-              <text x="110" y="214" class="chart-label">12 Oct</text><text x="540" y="214" text-anchor="end" class="chart-label">19 Oct</text>
-            </svg>
-            <p class="fine-print">Lines join daily samples. Fee tokens use each day’s ETH price, so their dollar value can fall.</p>
-          </figure>
           <p class="matched-reading">Fees, the comparison with holding, and dollar change are separate outcomes. Results are before gas and incentives.</p>
-          <p class="fine-print">The starting mixes differ. Each position is compared with holding its own tokens; all percentages use its own starting capital.</p><p class="period-reading"><a href="#compare-widths">Test width with the same starting mix →</a></p>
-          <div id="comparison-mobile-summary"></div>
+          <p class="fine-print">The starting mixes differ. Each position is compared with holding its own tokens; all percentages use its own starting capital.</p>
+          <p id="comparison-captured" class="fine-print"></p>
+          <p class="period-reading"><a href="#compare-widths">Test width with the same starting mix →</a></p>
           <div id="comparison-cards" class="matched-cards"></div>
           <details class="model-details period-details">
             <summary>What this comparison establishes</summary>

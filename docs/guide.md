@@ -305,7 +305,7 @@ A separate disclosure loads three recorded v3 positions as starting capital → 
 
 ## Compare two recorded ranges
 
-Open **Compare two ranges over the same week** from a liquidity lab’s **Could fees cover this?** panel or the historical cases. The shared slider and Start/Day buttons move both positions to the same block. The chart shows new fee value as a share of each position’s starting capital; the cards separate fee income, the difference vs holding, and dollar change. Seven bars show each day’s recorded active time.
+Open **Compare two ranges over the same week** from a liquidity lab’s **Could fees cover this?** panel or the historical cases. The shared slider and Start/Day buttons move both positions to the same block. The table under the slider separates fee income, the difference vs holding, and dollar change for both ranges, on every screen. The chart shows new fee value as a share of each position’s starting capital: beside the table on a computer, under the day buttons on a phone. In each card seven bars show each day’s recorded active time.
 
 Each range keeps its own starting principal basket. **Tokens, collections and evidence** shows current principal, actual withdrawals, earlier excluded claims and remaining collectable tokens. Withdrawals can include old claims, so they are not automatically new income. **Explore this range in Experiment** starts a principal-only hypothetical scenario with zero future fees. **Export both positions and their evidence** retains both complete records.
 

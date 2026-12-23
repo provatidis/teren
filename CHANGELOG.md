@@ -1,5 +1,16 @@
 # Release history
 
+## 1.72.54 · 2026-12-23
+
+“Two ranges, the same week” shows its results while you move through the days, on phones and computers. No recorded value, model or calculation changed.
+
+- **The table with both ranges is right under the slider, on every screen.** Only phones and tablets had it, below the chart and three notes. The last result is 306px below the slider on an iPhone 17’s screen instead of 1,047px, and 330px in a 1440 × 790 window instead of 1,412px.
+- **You can now see the answer change while you drag.** The narrower range is ahead of holding on days 2 and 4, and behind it from day 5.
+- **On a computer the chart stands beside the slider and the table.** On a phone it follows the day buttons, which are now under the table.
+- **The cards no longer repeat the three results on a computer.** Phones never showed them there.
+- **“Percentages use this position’s starting capital.” is gone from both cards.** The percentages left in them are the token mix and the time in range. The note above the cards already says what the results are a share of.
+- “At the selected checkpoint” is now for screen readers only, because the day is written right above the table. The line with the week’s dates and the capture date follows the notes.
+
 ## 1.72.53 · 2026-12-23
 
 Compare widths shows both ranges while you move the price, on phones and computers. No model, result or sentence changed.
