@@ -97,7 +97,7 @@
 .home-tool:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Shown on every topic once one lesson is done; a first visit keeps the plain rows. */
 .home-progress { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.home-progress progress { flex: 0 0 100%; display: block; width: 100%; height: 5px; margin-bottom: 8px; border: 0; border-radius: 4px; overflow: hidden; accent-color: var(--accent); }
+.home-progress progress { flex: 0 0 100%; display: block; appearance: none; width: 100%; height: 5px; margin-bottom: 8px; border: 0; border-radius: 4px; overflow: hidden; background: var(--bg); }
 .home-progress progress::-webkit-progress-bar { background: var(--bg); }
 .home-progress progress::-webkit-progress-value { background: var(--accent); }
 .home-progress progress::-moz-progress-bar { background: var(--accent); }
