@@ -98,6 +98,8 @@ export function initSandbox({ arrival } = {}) {
     $('output-token').textContent = other.toUpperCase();
     displayedQuote = null;
     $('swap-done').textContent = swapDone;
+    // Beside the receipt for the last swap, the estimate has to say that it is for another one.
+    $('swap-output-label').textContent = swapDone ? 'Next swap (estimated)' : 'You receive (estimated)';
     try {
       const quote = quoteSwap(state.pool, token, amount);
       const minimum = quote.output * (1 - Number($('slippage').value));

@@ -11,6 +11,8 @@ const whole = value => '$' + Math.round(value).toLocaleString('en-US');
 const spoken = value => value < .005 ? 'less than a cent' : value < .995 ? usd(value) : whole(value);
 const exact = value => Number.isInteger(value) ? whole(value) : usd(value);
 const cents = value => Math.round(value * 100) / 100;
+// An amount that has to be enough: cents, rounded up.
+const enough = value => usd(Math.ceil(value * 100 - 1e-7) / 100);
 
 const pool = n => calculateScenario({ ...DEFAULT_SCENARIO, investment: 1000, initialPrice: 2000, fees: 0, futurePrice: priceAt(n - 200, 2000, LIMITS.futurePrice) });
 const loanPrice = n => 600 + 10 * n;
@@ -28,7 +30,7 @@ function chart({ steps, point, y, shadeAll }) {
   return { curve: line(curve), line: line([[0, level], [100, level]]),
     area: line(shadeAll ? [...curve, [100, level], [0, level]] : [[0, 100 * y(0)], [across, level], [0, level]]) + 'Z' };
 }
-const example = parts => ({ ...parts, paths: () => chart(parts) });
+const example = parts => ({ lessonText: 'See the lesson →', tryPoint: 'Try ' + parts.shown(parts.point), ...parts, paths: () => chart(parts) });
 
 export const HOME_EXAMPLES = {
   liquidity: example({
@@ -48,7 +50,7 @@ export const HOME_EXAMPLES = {
         headline: (up ? 'Up ' : 'Down ') + whole(Math.abs(change)) + (gap < .005 ? '. Almost the same as holding.' : (up ? ', yet ' : ', and ') + spoken(gap) + ' behind holding.'),
         chart: (percent < .05 ? 'Less than 0.1%' : percent.toFixed(1) + '%') + ' behind holding',
         why: (up ? 'As ETH rose, traders bought it from the pool. ' : 'As ETH fell, traders sold it to the pool. ')
-          + (gap < .005 ? 'A cent' : 'Earning ' + spoken(gap)) + ' in fees would close the gap.',
+          + (gap < .005 ? 'A cent' : 'Earning ' + enough(gap)) + ' in fees would close the gap.',
       };
     },
   }),
@@ -70,7 +72,9 @@ export const HOME_EXAMPLES = {
   }),
   yield: example({
     steps: 240, start: 60, point: EVEN_STEP, ends: ['0%', '24%'], slider: 'Move the interest rate', lines: true,
-    kind: 'Pendle-style yield', lesson: 'yield-learn.html#lesson=buyers', rate,
+    kind: 'Pendle-style yield', rate,
+    // This topic starts from its first lesson: the second already speaks of PT and YT.
+    lesson: 'yield-learn.html#lesson=split', lessonText: 'Learn how yield is split →', tryPoint: 'Try about ' + EVEN.toFixed(2) + '%',
     shown: n => n === EVEN_STEP ? EVEN.toFixed(2) + '%' : rate(n).toFixed(1) + '%', y: n => .94 - split(rate(n)).ytFinal / 260,
     story: () => ['You paid $100 for only the interest on 1,000 USDC. ', 'Over the year, the deposit earned '],
     lab: n => 'yield.html?from=home&show=path#yield=pendle-split-v1&ytPrice=0.1&days=365&firstApy=' + rate(n) + '&secondApy=' + rate(n) + '&switchDay=0&budget=100',

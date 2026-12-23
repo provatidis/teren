@@ -27,9 +27,10 @@ test('the page carries the first example in full before any script runs', () => 
   assert.equal(byId('home-example-setup'), story(liquidity, liquidity.start));
   view.values.forEach(([label, value], i) => assert.deepEqual([byId('home-example-label-' + i), byId('home-example-value-' + i)], [label, value]));
   for (const [id, text] of [['slider-label', liquidity.slider], ['shown', liquidity.shown(liquidity.start)], ['chart', view.chart], ['level', liquidity.level],
-    ['kind', liquidity.kind], ['low', liquidity.ends[0]], ['high', liquidity.ends[1]], ['jump', 'Try ' + liquidity.shown(liquidity.point)], ['why', view.why]]) assert.equal(byId('home-example-' + id), text, id);
+    ['kind', liquidity.kind], ['low', liquidity.ends[0]], ['high', liquidity.ends[1]], ['jump', liquidity.tryPoint], ['why', view.why]]) assert.equal(byId('home-example-' + id), text, id);
   assert.equal(href('home-example-lab'), liquidity.lab(liquidity.start));
   assert.equal(href('home-example-lesson'), liquidity.lesson);
+  assert.equal(byId('home-example-lesson'), liquidity.lessonText);
   assert.match(html, new RegExp('id="home-example-slider" type="range" min="0" max="' + liquidity.steps + '" step="1" value="' + liquidity.start + '"'));
   for (const part of ['area', 'line', 'curve']) assert.ok(html.includes('id="home-example-' + part + '" d="' + liquidity.paths()[part] + '"'), part);
 });
@@ -47,6 +48,15 @@ test('every example opens on its surprise, and its button leads to where the sur
   assert.equal(lending.view(lending.point).headline, 'Exactly on the liquidation line.');
   assert.equal(yieldTrading.view(yieldTrading.start).headline, '$57 in interest, yet you lost $43.');
   assert.equal(yieldTrading.view(yieldTrading.point).headline, 'You got your $100 back.');
+  // The break-even rate has no end, so its button says "about"; the other two points are exact.
+  assert.deepEqual(Object.values(HOME_EXAMPLES).map(({ tryPoint }) => tryPoint), ['Try $2,000', 'Try $1,250', 'Try about 10.53%']);
+});
+
+test('a lesson link that starts a course says what the course teaches', () => {
+  assert.deepEqual(Object.values(HOME_EXAMPLES).map(({ lesson, lessonText }) => [lesson, lessonText]), [
+    ['learn.html#lesson=loss-vs-profit', 'See the lesson →'], ['lending.html#lesson=conditions', 'See the lesson →'],
+    ['yield-learn.html#lesson=split', 'Learn how yield is split →']]);
+  assert.equal(liquidity.view(liquidity.start).why, 'As ETH rose, traders bought it from the pool. Earning $85.79 in fees would close the gap.');
 });
 
 test('the pool example says what the full-range model works out, at every price', () => {
@@ -61,7 +71,12 @@ test('the pool example says what the full-range model works out, at every price'
     const change = Math.round(Math.abs(result.lpValue - 1000)).toLocaleString('en-US');
     assert.ok(headline.startsWith((result.lpValue > 1000 ? 'Up $' : 'Down $') + change), shown + ' ' + headline);
     if (gap < .005) assert.ok(headline.endsWith('Almost the same as holding.') && why.includes(' A cent in fees'), shown);
-    else assert.ok(headline.endsWith(spoken(gap) + ' behind holding.') && why.includes('Earning ' + spoken(gap) + ' in fees'), shown + ' ' + headline + ' ' + why);
+    else {
+      assert.ok(headline.endsWith(spoken(gap) + ' behind holding.'), shown + ' ' + headline);
+      // The fees named have to be enough: cents, and never fewer than the gap.
+      const fees = amount(/Earning (\$[\d,]+\.\d\d) in fees would close the gap\.$/.exec(why)?.[1] ?? 'none');
+      assert.ok(fees >= gap - 1e-9 && fees < gap + .01, shown + ' needs ' + gap + ': ' + why);
+    }
     if (gap / result.holdValue >= .0005) assert.ok(Math.abs(parseFloat(chart) - 100 * gap / result.holdValue) <= .0501, shown + ' ' + chart);
     else assert.equal(chart, 'Less than 0.1% behind holding');
   }

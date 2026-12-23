@@ -8,7 +8,7 @@ Jump to [Yield trading lab](#yield-trading-lab), [the recorded sDAI case](#a-mon
 
 New to PT and YT? [Start with the deposit](https://teren.sh/yield-learn.html#lesson=split). The four lessons follow its owners from the first split to an early sale. Each lesson links to its example in the lab. One answer also links to a change you can try.
 
-In Experiment, start with the two buyers of one 1,000 USDC deposit. One buys the principal claim (PT) and one buys the remaining interest (YT). Move **Day the underlying rate changes** from day 80 to day 10. The same 15% annual yield then applies for 80 days instead of ten. Use the points beneath the chart to inspect interest at purchase, at the change or at maturity. The maturity results cover the whole term.
+In Experiment, start with the two buyers of one 1,000 USDC deposit. One buys the principal claim (PT) and one buys the remaining interest (YT). Move **Day the underlying rate changes** from day 80 to day 10. The same 15% annual yield then applies for 80 days instead of ten. When both rates are the same, the day makes no difference; the lab says so and offers a second rate. Use the points beneath the chart to inspect interest at purchase, at the change or at maturity. The maturity results cover the whole term.
 
 Open **Edit entry price, term and rates** for your own assumptions. Changing the term keeps the switch at approximately the same fraction of the term. **Compare the same budget** shows how many units each buyer can afford and what each receives at maturity. Compare PT’s fixed APY at entry with the annualized yield of your deposit over the whole term. Each YT target shows the gross interest needed on the original 1,000 USDC deposit and the equivalent annual rate.
 
@@ -32,7 +32,7 @@ The optional v2-style reference in the range lab keeps its own cash fees and use
 
 ## Start from Home
 
-Home opens with three questions, one each for Liquidity, Lending and Yield trading. Choose one to see its example, then move the slider: the headline, the line under it, the two amounts and the chart follow. The button under the slider goes to the point where the surprise ends, such as the starting price or the liquidation line, and then back to your own value. **Open in the lab** opens the same setup with your number in it, at the chart in the yield lab, and **See the lesson** opens the lesson that explains it. The examples use made-up prices and rates and save nothing.
+Home opens with three questions, one each for Liquidity, Lending and Yield trading. Choose one to see its example, then move the slider: the headline, the line under it, the two amounts and the chart follow. The button under the slider goes to the point where the surprise ends, such as the starting price or the liquidation line, and then back to your own value. **Open in the lab** opens the same setup with your number in it, at the chart in the yield lab, and the link beside it opens a lesson that explains it; for yield trading that is the first of the course. The examples use made-up prices and rates and save nothing.
 
 Under them, **Labs and lessons** lists each topic’s lab, **Learn step by step**, and its other tools and records. The link at the top of Home goes straight there. **Continue experimenting** restores the last valid assumptions edited or saved in this browser, independently of lesson progress. Its local bookmark contains inputs, not recorded provenance; use named saves to retain a source snapshot. **Your saved experiments** opens the shared library. The Teren logo returns Home, and **Continue learning** reopens the most recently visited lesson in this browser after it has been opened in this release. It is a navigation bookmark, not a completion mark.
 
@@ -69,7 +69,7 @@ In the lending lessons the button under the figure has two states. On a fresh le
 
 After you check an answer, the page stays with that answer and its explanation, right or wrong. When the lesson is done, the hint and the check button go, and the done box with the next lesson follows below.
 
-On a phone, one row above each lesson says which lesson it is and opens the **All lessons** list. The list also holds the chapter links, how many lessons are done and whether progress is being saved. On a wider screen the list stays beside the lesson.
+On a phone, one row above each lesson says which lesson it is and opens the **All lessons** list. The list also holds the chapter links, how many lessons are done and whether progress is being saved. In Liquidity it shows the lessons of the chapter you are in, and the links open the other two. On a wider screen the list stays beside the lesson and shows every chapter.
 
 **Reset progress** is at the foot of each topic’s **All lessons** list. It asks first, then clears your answers and done marks in that topic’s lessons only: thirteen in Liquidity, eight in Lending, four in Yield trading. The other topics, your saved experiments, your working drafts and the sandbox are not touched. The page then reopens on the topic’s first lesson. Other tabs showing that topic’s lessons reload themselves. A tab your browser has suspended can miss this and save its old answers again when you return to it.
 

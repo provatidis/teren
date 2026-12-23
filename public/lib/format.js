@@ -1,4 +1,7 @@
 export const fmt = (value, digits = 2) => value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+// The difference between two amounts as the page prints them, so that a result and its gain add up.
+const printed = value => Number(fmt(value).replaceAll(',', ''));
+export const shownDifference = (value, from) => printed(value) - printed(from);
 export function usd(value) {
   const amount = fmt(Math.abs(value));
   return (value < 0 && amount !== '0.00' ? '−' : '') + '$' + amount;

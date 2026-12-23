@@ -4,6 +4,7 @@ import { DEPOSIT, SPLIT_DEFAULTS, SPLIT_MODEL, YT_FEE, grossYieldAt, splitAtMatu
 import { readSplitDraft, readSplitHash, readSplitSetup, saveSplitDraft, splitHash } from '../public/data/split-yield-state.js';
 import { readExperimentLocation, saveExperimentLocation } from '../public/data/experiment-location.js';
 import { YIELD_LESSONS } from '../public/learning/yield-lessons.js';
+import { fmt, shownDifference } from '../public/lib/format.js';
 
 const model = overrides => splitAtMaturity({ ...SPLIT_DEFAULTS, ...overrides });
 
@@ -187,4 +188,19 @@ test('the early sale is kept beside a setup that is held to maturity, and only w
   assert.equal(Object.hasOwn(readSplitDraft(storage), 'sale'), false);
   saveSplitDraft(splitHash(inputs), storage); stored.set('teren-split-yield-exit-v1', '{');
   assert.deepEqual(readSplitDraft(storage), { status: 'saved', inputs, exit: null });
+});
+
+test('a gain is the difference between the two amounts on the page', () => {
+  const printed = value => Math.round(100 * Number(fmt(value).replaceAll(',', '')));
+  let off = 0;
+  for (let n = 0; n <= 2400; n++) {
+    const { ytFinal, holdFinal } = model({ ytPrice: 0.1, days: 365, switchDay: 0, budget: 100, firstApy: n / 100, secondApy: n / 100 });
+    for (const value of [ytFinal, holdFinal]) {
+      assert.equal(printed(shownDifference(value, 100)), printed(value) - 10000, n / 100 + '%: ' + value);
+      if (printed(value - 100) !== printed(value) - 10000) off++;
+    }
+  }
+  assert.ok(off > 0, 'Rounding the exact difference instead would be a cent out at some rates.');
+  assert.equal(fmt(shownDifference(100.035, 100)), '0.04');
+  assert.equal(shownDifference(100.004, 100), 0);
 });

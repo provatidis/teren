@@ -21,6 +21,9 @@
  .learn-course-note{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:14px 0 16px;font-size:12px}
  .learn-course-note .learn-entry-links{flex-basis:100%;margin:-8px 0 12px}
  .learn-course-note .learn-entry-links a{font-size:13px}
+ .learn-course-note .learn-entry-links a[aria-current=true]{border-bottom:2px solid var(--accent);color:var(--text);font-weight:700}
+ .learn-course [data-elsewhere]{display:none}
+ .learn-course .applied-course{margin-top:0;padding-top:8px;border-top:0}
  .learn-course-note .learn-meta{margin:0;font-size:12px}
  .learn-course-note>span{color:var(--accent)}
  .learn-lesson-heading{display:block;scroll-margin-top:80px}

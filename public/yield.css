@@ -91,6 +91,8 @@
 .yield-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0; }
 .yield-text-button { border: 0; padding: 8px; color: var(--accent); background: transparent; }
 .yield-text-button:hover { background: var(--surface); }
+.yield-try-rate { padding: 0; font-size: 14px; font-weight: inherit; text-align: left; }
+.yield-try-rate:hover { background: none; text-decoration: underline; }
 .yield-actions label { flex-basis: 100%; }
 .yield-notice { color: var(--text); padding: 10px 14px; border-left: 3px solid var(--border-strong); }
 .yield-assumptions p { max-width: 80ch; }

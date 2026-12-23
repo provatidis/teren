@@ -100,6 +100,30 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     await size(390); await settle(evaluate);
     assert.deepEqual((await seen('#app-content', 'learn-lesson-title')).slice(1, 5), [LIQUIDITY, 'LESSON 1 OF 7', 'All lessons', '⌄']);
 
+    // The liquidity list shows the chapter you are in, marks it, and leaves the other two to their links.
+    for (const [route, row, chapter, other] of [
+      ['learn.html#lesson=range-boundaries', 'LESSON 6 OF 7', ['Essentials', 'Liquidity essentials', '0 of 7 done', '#learn-lesson-list', 7], ['Choosing and managing a range', 'Two real liquidity positions']],
+      ['learn.html#manage=range-management', 'LESSON 3 OF 3', ['Range choices', 'Choosing and managing a range', '0 of 3 done', '#manage-lesson-list', 3], ['Liquidity essentials', 'Two real liquidity positions']],
+      ['learn.html#applied=period-vs-holding', 'LESSON 3 OF 3', ['Real positions', 'Two real liquidity positions', '0 of 3 done', '#applied-lesson-list', 3], ['Liquidity essentials', 'Choosing and managing a range']],
+    ]) {
+      const [name, heading, done, list, lessons] = chapter;
+      for (const [width, height] of [[390, 844], [320, 700]]) {
+        await size(width, height); await open(route); await tap('#learn-course summary');
+        const shown = await seen('#learn-course');
+        assert.deepEqual(shown.slice(0, 9), [row, 'All lessons', '⌄', 'Essentials', 'Range choices', 'Real positions', SAVES, heading, done], route + ' at ' + width);
+        for (const text of other) assert.ok(!shown.includes(text), route + ' leaves out “' + text + '”.');
+        const menu = await evaluate(`(() => { const at = e => e.getBoundingClientRect(), course = document.getElementById('learn-course'), items = [...course.querySelectorAll('ol a')].filter(a => a.checkVisibility()), here = course.querySelector('ol a[aria-current=step]');
+          return { items: items.length, inList: items.every(a => a.closest('${list}')), here: at(here).bottom - at(course).top, marked: [...course.querySelectorAll('.learn-entry-links a')].filter(a => a.getAttribute('aria-current') === 'true').map(a => a.textContent),
+            bold: [...course.querySelectorAll('.learn-entry-links a')].filter(a => getComputedStyle(a).fontWeight >= 700).map(a => a.textContent), wide: document.documentElement.scrollWidth > innerWidth }; })()`);
+        assert.deepEqual([menu.items, menu.inList, menu.marked, menu.bold, menu.wide], [lessons, true, [name], [name], false], route + ' at ' + width);
+        if (lessons === 3) assert.ok(menu.here < height - 84, 'The open lesson is on the first screen of the list at ' + width + ': ' + menu.here);
+      }
+    }
+    // Moving on to another chapter moves the list with it.
+    await size(390); await open('learn.html#applied=fees-over-time'); await tap('#learn-course summary'); await tap('.learn-entry-links a[href="#manage=range-width"]');
+    await tap('#learn-course summary');
+    assert.deepEqual((await seen('#learn-course')).slice(7, 9), ['Choosing and managing a range', '0 of 3 done']);
+
     // Wider than a phone, the start is as it was.
     for (const width of [751, 1280]) {
       await size(width, 900); await evaluate('localStorage.clear(); sessionStorage.clear()');
@@ -113,6 +137,8 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
         await open(route);
         const above = await seen('#app-content', title);
         assert.deepEqual([above.slice(0, first.length), above.slice(-last.length)], [first, last], route + ' at ' + width);
+        // Beside the lesson there is room for every chapter.
+        if (route.startsWith('learn.html')) for (const heading of ['Liquidity essentials', 'Choosing and managing a range', 'Two real liquidity positions']) assert.ok((await seen('#learn-course')).includes(heading), heading + ' at ' + width);
       }
     }
 

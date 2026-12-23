@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const FIRST = {
   split: { text: 'See this deposit from the buyers’ side in the lab ↗', note: null },
   buyers: { text: 'See what each buyer gets at 0% ↗', note: null,
-    rates: '0% APY for 80 days, then 0% for 10 days.', reading: 'At maturity, YT has earned 0.00 USDC after fees, 20.00 USDC short of the purchase price. PT can now redeem the 1,000 USDC principal.' },
+    rates: 'Both rates are 0%, so the day makes no difference.', reading: 'At maturity, YT has earned 0.00 USDC after fees, 20.00 USDC short of the purchase price. PT can now redeem the 1,000 USDC principal.' },
   timing: { text: 'See the rise on day 10 in the lab ↗', note: null,
     rates: '5% APY for 10 days, then 15% for 80 days.', reading: 'At maturity, YT has earned 30.86 USDC after fees, 10.86 USDC above the purchase price. PT can now redeem the 1,000 USDC principal.' },
   exit: { text: 'Explore the 15% offer ↗', note: 'The lab compares day-45 prices at 15% with what PT and YT would sell for at the original 8.54% implied APY.' },

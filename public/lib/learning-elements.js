@@ -14,6 +14,9 @@ export function learningChapter(chapter, lesson, completed, total) {
   document.getElementById('learn-current-lesson').textContent = 'LESSON ' + lesson + ' OF ' + total;
   document.getElementById('learn-current-chapter').textContent = chapter;
   document.getElementById('learn-current-progress').textContent = completed + ' of ' + total + ' done';
+  // The chapter's link says it is open. On a phone the list then shows only that chapter's lessons.
+  for (const link of document.querySelectorAll('.learn-entry-links a')) link.setAttribute('aria-current', String(link.textContent === chapter));
+  for (const part of document.querySelectorAll('#learn-course [data-chapter]')) part.toggleAttribute('data-elsewhere', part.dataset.chapter !== chapter);
 }
 
 // A lesson with one question passes `answer`: the reader stays with that

@@ -64,6 +64,7 @@ import assert from 'node:assert/strict';
 import { checkEntry } from './browser/entry-checks.js';
 import { checkSdaiCase } from './browser/sdai-case-checks.js';
 import { checkSplitYield } from './browser/split-yield-checks.js';
+import { checkEqualRates } from './browser/equal-rates-checks.js';
 import { checkYieldHandoffs } from './browser/yield-handoff-checks.js';
 import { checkYieldLearning } from './browser/yield-learning-checks.js';
 import { checkStartup } from './browser/startup-checks.js';
@@ -290,6 +291,7 @@ try {
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'yield') {
     await checkSplitYield({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
     await checkYieldHandoffs({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
+    await checkEqualRates({ evaluate, click, fill, text, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught errors in the yield experiment');
     if (process.env.BROWSER_CHECKS === 'yield') return;
   }
@@ -746,6 +748,8 @@ try {
   assert.deepEqual([await text('swap-error'), await text('swap-reset'), await evaluate("document.getElementById('swap-reset').hidden")], ['Not enough left to repeat this swap.', resetLabel, false]);
   // The form says the swap was made, in the activity list's own words, so the message under it is not read as a failed order.
   const made = await text('swap-done');
+  const receiveLabel = () => text('swap-output-label');
+  assert.equal(await receiveLabel(), 'Next swap (estimated)', 'Beside a receipt, the estimate says it is for the next swap.');
   assert.match(made, /^Swap complete: [\d,]+\.\d\d USDC → \d+\.\d{6} ETH$/);
   assert.equal(made, 'Swap complete: ' + await evaluate("document.querySelector('#activity li .muted').textContent"));
   await click('lp-tab');
@@ -754,10 +758,13 @@ try {
   assert.deepEqual(await evaluate("[document.getElementById('lp-panel').hidden, document.getElementById('lp-reset').hidden, document.getElementById('lp-error').textContent, document.getElementById('deposit-button').disabled, document.getElementById('activity-count').textContent, document.getElementById('portfolio').textContent, localStorage.getItem('defi-sandbox-v1')]"),
     [false, true, '', false, '0 actions', '$40,000.00', null]);
   assert.equal(await text('swap-done'), '', 'A reset clears the line about the last swap.');
+  assert.equal(await receiveLabel(), 'You receive (estimated)');
   await click('swap-tab'); await click('swap-button');
   assert.equal(await text('swap-done'), 'Swap complete: 1.000000 ETH → 1,974.32 USDC');
+  assert.equal(await receiveLabel(), 'Next swap (estimated)');
   await fill('swap-amount', '11');
   assert.equal(await text('swap-done'), '', 'Editing the form clears it: the form now quotes another trade.');
+  assert.equal(await receiveLabel(), 'You receive (estimated)');
   await click('swap-reset');
   assert.deepEqual(await evaluate("[document.getElementById('swap-panel').hidden, document.getElementById('swap-reset').hidden, document.getElementById('swap-amount').value, document.getElementById('swap-button').disabled]"), [false, true, '1', false]);
   console.log('PASS: an empty wallet offers the sandbox reset beside its message, on either tab');

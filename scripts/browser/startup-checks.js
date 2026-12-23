@@ -148,7 +148,7 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
     await waitForFailure();
     assert.equal(await evaluate("document.querySelector('.home-lab-link').checkVisibility()"), true);
     assert.equal(await evaluate("document.querySelector('.home-learn-link').checkVisibility()"), true);
-    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose a')].map(link=>link.getAttribute('href'))"), ['learn.html#lesson=loss-vs-profit', 'lending.html#lesson=conditions', 'yield-learn.html#lesson=buyers'], 'Without its script each question is a link to its lesson.');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose a')].map(link=>link.getAttribute('href'))"), ['learn.html#lesson=loss-vs-profit', 'lending.html#lesson=conditions', 'yield-learn.html#lesson=split'], 'Without its script each question is a link to its lesson.');
     await clearFault();
 
     // A failure in the live example alone leaves Home started, its links in place and its slider off.

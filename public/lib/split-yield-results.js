@@ -1,6 +1,6 @@
 import { splitAtMaturity } from '../models/split-yield-v1.js';
 import { splitAtExit } from '../models/split-yield-exit-v1.js';
-import { fmt, formatTokenQuantity } from './format.js';
+import { fmt, formatTokenQuantity, shownDifference } from './format.js';
 
 const cash = amount => fmt(amount) + ' USDC';
 const element = id => document.getElementById(id);
@@ -8,7 +8,7 @@ const setText = (id, text) => { element(id).textContent = text; };
 
 function showStrategy(prefix, value, budget) {
   setText(prefix + '-value', cash(value));
-  const change = value - budget;
+  const change = shownDifference(value, budget);
   const node = element(prefix + '-change');
   const tied = Math.abs(change) < 0.005;
   node.dataset.direction = tied ? 'flat' : change > 0 ? 'gain' : 'loss';
