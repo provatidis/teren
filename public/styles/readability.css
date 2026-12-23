@@ -25,9 +25,7 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-
 @media(max-width:1000px){.learn-workspace{grid-template-columns:255px minmax(0,1fr);gap:26px}}
 @media(max-width:750px){
  :root{--type-reading:15px}
- .learn-workspace{grid-template-columns:1fr;gap:24px}
- .learn-lesson-heading{flex-wrap:wrap;justify-content:flex-start}
- .learn-lesson-heading .learn-text-button{margin-left:auto}
+ .learn-workspace{grid-template-columns:1fr;gap:20px}
  .learn-metric{grid-template-columns:minmax(0,1fr) auto}
  .learn-metric strong{max-width:170px}
  .site-nav a{font-size:13px}

@@ -5,6 +5,7 @@
 @import url("./workspaces.css");
 @import url("./lesson-scenes.css");
 @import url("./navigation.css");
+@import url("./lesson-start.css");
 
 #yl-title { margin: 12px 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -.8px; }
 #yl-title:focus { outline: none; }
@@ -52,7 +53,6 @@
   .yl-changed { animation: yl-arrive 220ms ease-out; }
   @keyframes yl-arrive { from { transform: translateY(3px); opacity: .65; } }
 }
-@media (min-width: 751px) { #yl-all { display: none; } }
 @media (max-width: 750px) {
   .yield-learning-page .card { padding: 18px; }
   #yl-stage-controls { flex-wrap: nowrap; gap: 4px; }

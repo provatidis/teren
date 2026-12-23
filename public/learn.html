@@ -50,13 +50,16 @@
       <div><p class="eyebrow">LEARN BY DOING</p><h1 id="learn-page-title">Liquidity essentials</h1><p id="learn-page-subtitle" class="subtitle">Explore Uniswap v2-style full-range pools and Uniswap v3-style price ranges with interactive examples.</p></div>
       <button type="button" id="learn-resume" class="button secondary">Start lesson 1 ↓</button>
     </section>
+    <div class="learn-start">
     <nav class="learn-entry-links" aria-label="Learning entry points"><a href="#lesson=swap-impact">Essentials</a><a href="#manage=range-width">Range choices</a><a href="#applied=fees-over-time">Real positions</a></nav>
     <div class="learn-meta"><span>Open any lesson</span> <span id="learn-storage" role="status">Progress saves in this browser.</span></div>
+    </div>
     <div id="learn-route-note" class="notice" role="status" hidden><p>That lesson link could not be opened. Your last lesson is shown below; choose any topic from the chapter.</p></div>
     <div id="learn-workspace" class="learn-workspace">
       <aside class="learn-sidebar">
         <details id="learn-course" class="card learn-course" open>
-          <summary><span>All lessons</span><span class="learn-course-current"><span id="learn-current-chapter">Essentials</span><strong id="learn-current-progress">0 of 7 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
+          <summary><span id="learn-current-lesson" class="learn-course-lesson">LESSON 1 OF 7</span><span>All lessons</span><span class="learn-course-current"><span id="learn-current-chapter">Essentials</span><strong id="learn-current-progress">0 of 7 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
+          <div class="learn-course-note"></div>
           <div class="applied-course-heading learn-essentials-heading"><h2>Liquidity essentials</h2><span id="learn-progress-count">0 of 7 done</span></div>
           <progress id="learn-progress" max="7" value="0" aria-label="0 of 7 lessons done"></progress>
           <p id="learn-course-status" class="fine-print">Swaps and ownership, then comparisons and price ranges.</p>
@@ -81,7 +84,7 @@
         <p class="learn-independence">These lessons have their own inputs. Your experiments and virtual balances stay separate.</p>
       </aside>
       <article id="learn-essential" class="learn-lesson" aria-labelledby="learn-lesson-title">
-        <div class="learn-lesson-heading"><p id="learn-lesson-number" class="eyebrow">LESSON 1 OF 7</p><span id="learn-concept" class="small-badge">Swaps &amp; price impact</span><button type="button" id="learn-topics" class="learn-text-button">All lessons ↑</button></div>
+        <div class="learn-lesson-heading"><p id="learn-lesson-number" class="eyebrow">LESSON 1 OF 7</p><span id="learn-concept" class="small-badge">Swaps &amp; price impact</span></div>
         <h2 id="learn-lesson-title" tabindex="-1">Trade size and execution price</h2>
         <p id="learn-intro" class="learn-reading">A larger swap moves further along the pool’s curve. Predict what happens, then try it.</p>
         <section class="card learn-experiment" aria-labelledby="learn-experiment-title">
@@ -131,7 +134,7 @@
         </section>
       </article>
       <article id="learn-management" class="learn-lesson management-lesson" aria-labelledby="manage-title" hidden>
-        <div class="learn-lesson-heading"><p id="manage-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Hypothetical situation</span><button id="manage-topics" type="button" class="learn-text-button">All lessons ↑</button></div>
+        <div class="learn-lesson-heading"><p id="manage-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Hypothetical situation</span><p class="learn-kind">Hypothetical situation · Uniswap v3-style</p></div>
         <p class="learn-level">Uniswap v3-style</p><h2 id="manage-title" tabindex="-1"></h2><p id="manage-intro" class="learn-reading"></p>
         <section id="manage-activity" class="card learn-experiment" aria-labelledby="manage-scene-title">
           <h3 id="manage-scene-title"></h3>
@@ -163,7 +166,7 @@
         </section>
       </article>
       <article id="learn-applied" class="learn-lesson applied-lesson" aria-labelledby="applied-title" hidden>
-        <div class="learn-lesson-heading"><p id="applied-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Checked historical record</span><button id="applied-topics" type="button" class="learn-text-button">All lessons ↑</button></div>
+        <div class="learn-lesson-heading"><p id="applied-number" class="eyebrow">LESSON 1 OF 3</p><span class="small-badge">Checked historical record</span><p class="learn-kind">Checked historical record · Uniswap v3</p></div>
         <p class="learn-level">Uniswap v3 · Recorded case</p><h2 id="applied-title" tabindex="-1"></h2><p id="applied-intro" class="learn-reading"></p>
         <p id="applied-load-status" class="fine-print" role="status"></p>
         <button id="applied-retry" type="button" class="button secondary" hidden>Try opening it again →</button>

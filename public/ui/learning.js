@@ -15,6 +15,7 @@ import { checkLiquidityChallenge } from '../models/liquidity-challenge.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { managementLessonFromHash } from '../lib/management-links.js';
 import { readProgress, saveProgress, LEARNING_KEY } from '../data/learning-progress.js';
@@ -45,8 +46,7 @@ export function initLearning() {
   // The challenge's question opens once both goals have been met, and then stays.
   let questionOpen = false;
   let lesson, draft, outcome = null, applicationCopy = null, cardURL = null, generation = 0;
-  const courseDetails = $('learn-course');
-  courseDetails.open = !matchMedia('(max-width: 750px)').matches;
+  initLessonStart($('learn-course'));
   function persist() {
     const started = draft.prediction || draft.ran || draft.answer || draft.variant > 0 || progress.completed.includes(lesson.id);
     const index = LESSON_IDS.indexOf(lesson.id);
@@ -58,11 +58,11 @@ export function initLearning() {
     noteStored(progress, LEARNING_KEY);
     // The save takes in lessons finished in another tab; the menu then says so.
     if (progress.completed.length !== known) updateProgress();
-    $('learn-storage').textContent = available ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    showSaving($('learn-storage'), available);
   }
   function updateProgress() {
     const count = progress.completed.length;
-    if (!managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) learningChapter('Essentials', count, 7);
+    if (!managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) learningChapter('Essentials', LESSON_IDS.indexOf(lesson.id) + 1, count, 7);
     $('learn-progress-count').textContent = count + ' of 7 done';
     $('learn-progress').value = count;
     $('learn-progress').setAttribute('aria-label', count + ' of 7 lessons done');
@@ -434,9 +434,7 @@ export function initLearning() {
     const title = document.createElement('strong'); title.textContent = item.short;
     const state = document.createElement('span'); state.className = 'learn-step-state';
     copy.append(title, ' ', state); link.append(number, ' ', copy); li.append(link); groupList.append(li);
-    link.addEventListener('click', () => { if (matchMedia('(max-width: 750px)').matches) courseDetails.open = false; });
   });
-  $('learn-topics').addEventListener('click', () => { courseDetails.open = true; const summary = courseDetails.querySelector('summary'); summary.focus({ preventScroll: true }); courseDetails.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash) || managementLessonFromHash(location.hash)) return; showLessonTitle($('learn-lesson-title')); });
   window.addEventListener('hashchange', () => { if (!loadLesson()) return; showLessonTitle($('learn-lesson-title')); });
   document.addEventListener('click', event => {
@@ -444,7 +442,6 @@ export function initLearning() {
     const link = event.target.closest('a[href^="#lesson="]');
     if (link && link.hash === location.hash && link.hash === '#lesson=' + lesson?.id) {
       event.preventDefault();
-      if (matchMedia('(max-width: 750px)').matches) courseDetails.open = false;
       showLessonTitle($('learn-lesson-title'));
     }
   });

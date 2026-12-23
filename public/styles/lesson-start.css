@@ -1,0 +1,31 @@
+/* A phone starts a lesson page with its title, then one row that names the lesson and opens the list.
+   What a wide screen shows above the lessons waits inside that list (lib/lesson-start.js moves it). */
+.learn-course-lesson,.learn-course-note,.learn-kind{display:none}
+@media(max-width:750px){
+ .learn-intro .eyebrow,#learn-resume,[data-lending-view=learn] #lending-evidence{display:none}
+ .learn-intro,[data-lending-view=learn] .lending-intro{margin-bottom:18px}
+ .learn-start:not(:has(>[data-not-saving])){display:none}
+ .learn-start .learn-meta{margin:0 0 16px;font-size:13px}
+ .learn-meta>span:not([id$=storage]){display:none}
+ .learn-meta>span+span:before{content:none}
+ .learn-workspace{gap:20px}
+ .learn-sidebar>.card.learn-course{padding:0 16px;border-radius:12px;scroll-margin-top:10px}
+ .learn-sidebar>.card.learn-course[open]{padding-bottom:18px}
+ .learn-course summary{min-height:50px;font-size:14px;letter-spacing:0}
+ .learn-course summary>span:not(.learn-course-chevron){color:var(--accent)}
+ .learn-course[open] summary{border-bottom:1px solid var(--border)}
+ .learn-course summary .learn-course-lesson{display:block;margin-right:auto;font-size:12px;font-weight:600;letter-spacing:1.8px;white-space:nowrap}
+ .learn-course summary>:is(.learn-course-current,strong){display:none}
+ .learn-course-chevron{position:relative;top:-3px}
+ .learn-course[open] .learn-course-chevron{top:4px}
+ .learn-course-note{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:14px 0 16px;font-size:12px}
+ .learn-course-note .learn-entry-links{flex-basis:100%;margin:-8px 0 12px}
+ .learn-course-note .learn-entry-links a{font-size:13px}
+ .learn-course-note .learn-meta{margin:0;font-size:12px}
+ .learn-course-note>span{color:var(--accent)}
+ .learn-lesson-heading{display:block;scroll-margin-top:80px}
+ .learn-lesson-heading>:not(.learn-kind),.learn-level:has(+:is(#manage-title,#applied-title)){display:none}
+ .learn-kind{display:block;margin:0;font-size:12px;line-height:18px;color:var(--muted)}
+ .learn-lesson :is(#learn-lesson-title,#manage-title,#applied-title,#lend-title,#yl-title){margin-top:0}
+ .learn-lesson-heading:has(.learn-kind)~:is(#manage-title,#applied-title,#lend-title){margin-top:6px}
+}

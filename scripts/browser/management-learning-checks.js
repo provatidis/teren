@@ -263,7 +263,7 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     assert.equal(await fits('#manage-answer-evidence'), true);
     await noOverflow('lesson 1 answer at ' + width);
 
-    await click('manage-topics'); await evaluate("document.querySelector('[data-management-id=fee-tiers]').click()");
+    await evaluate("document.querySelector('#learn-course > summary').click()"); await evaluate("document.querySelector('[data-management-id=fee-tiers]').click()");
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false); assert.equal(await text('manage-title'), 'Does a higher fee pay you more?');
     assert.equal(await evaluate("document.getElementById('manage-title').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom"), true);
     await reveal();
@@ -279,7 +279,6 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     await answer('less');
     assert.equal(await text('manage-feedback-title'), 'Lesson 2 done.');
     await noOverflow('lesson 2 at ' + width);
-    await click('learn-resume'); await noOverflow('resume at ' + width);
 
     await navigate(base + 'learn.html#manage=range-management');
     await reveal();
@@ -293,12 +292,12 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     await noOverflow('lesson 3 at ' + width);
 
-    await click('manage-topics');
+    await evaluate("document.querySelector('#learn-course > summary').click()");
     await evaluate("document.querySelector('[data-applied-id=fees-over-time]').click()");
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-applied').hidden"), true);
     await evaluate("document.querySelector('.learn-entry-links a[href=\"#lesson=swap-impact\"]').click()");
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-essential').hidden"), true);
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await navigate(base + 'liquidity.html');
-  console.log('PASS: range-choice lessons on phones: each figure, outcome panel and answer figure inside the screen, focus on the answer’s feedback, chapter switching, resume and no overflow at 390px/320px');
+  console.log('PASS: range-choice lessons on phones: each figure, outcome panel and answer figure inside the screen, focus on the answer’s feedback, chapter switching and no overflow at 390px/320px');
 }

@@ -1,5 +1,15 @@
 # Release history
 
+## 1.72.47 · 2026-12-23
+
+Lesson pages start sooner on a phone. No lesson, result or model changed, and nothing changes from 751px wide.
+
+- **One row instead of two menus.** “LESSON 1 OF 7” and “All lessons” share a row above the lesson, and the whole row opens the list. The first liquidity lesson now starts 354px down a 390px-wide phone instead of 667px, lending 363px instead of 589px, and yield trading 331px instead of 524px.
+- **The list holds what left the page:** the links to Essentials, Range choices and Real positions, the “done” count, and “Progress saves in this browser.” If saving is unavailable, that line stays on the page, above the row.
+- **What kind of example it is** sits in one small line above the title, such as “Hypothetical situation · Uniswap v3-style”.
+- “LEARN BY DOING”, “Start lesson 1 ↓” and “Open any lesson” no longer show on a phone. The page already opens on your last lesson.
+- **Choosing a chapter in the lending list** closes the list, as choosing a lesson already did.
+
 ## 1.72.46 · 2026-12-23
 
 Names and short lines now match from one page to the next. No result or model changed.

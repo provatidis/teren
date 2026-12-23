@@ -93,8 +93,6 @@
 .lending-lesson .learn-metric strong{font-size:24px;overflow-wrap:anywhere}
 .lending-lesson .learn-metric .label,.lending-lesson .learn-metric-note{font-size:14px}
 .lending-lesson :is(button,summary),#lend-title,#lend-observe-title{scroll-margin-top:24px}
-#lend-topics{margin-left:auto}
-@media(min-width:751px){#lend-topics{display:none}}
 @media(max-width:1000px){.loan-layout{grid-template-columns:280px minmax(0,1fr)}.loan-response-grid{grid-template-columns:1fr}.loan-health{font-size:34px}}
 @media(max-width:750px){
  .topic-switch{margin-bottom:18px;font-size:13px}.topic-switch a,.topic-current{padding:6px 16px}
@@ -105,7 +103,7 @@
  .loan-risk{gap:16px;grid-template-columns:1fr}.loan-health{grid-row:2;font-size:38px}
  .loan-balance-list>div{grid-template-columns:1fr;gap:6px}.loan-balance-list dd{font-size:24px}
  .loan-balance-list .loan-balance-note{grid-column:auto}.loan-response-grid{grid-template-columns:1fr}
- .lending-lesson h2{font-size:28px}.lending-lesson .learn-lesson-heading{flex-wrap:wrap}
+ .lending-lesson h2{font-size:28px}
  .lending-lesson .learn-metric{grid-template-columns:1fr}.lending-lesson .learn-metric strong{text-align:left;font-size:22px}
 }
 
