@@ -21,13 +21,16 @@ export function initMatchedComparison({ rangeLab }) {
   const $ = id => document.getElementById(id);
   let comparison, day = 7, revision = 0;
   const cards = new Map();
-  const mobileRows = new Map();
+  const rows = new Map();
+  const dayLine = (series, index) => {
+    const { point, price } = series[0].points[index];
+    const time = new Date(point.snapshot.block.timestamp * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
+    return (index ? 'Day ' + index : 'Start') + ' · ' + time + ' · ETH ' + usd(price);
+  };
   function render() {
     const series = matchedChartSeries(comparison);
-    const selected = series[0].points[day];
     $('comparison-day').value = String(day);
-    const time = new Date(selected.point.snapshot.block.timestamp * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
-    $('comparison-current').textContent = (day ? 'Day ' + day : 'Start') + ' · ' + time + ' · ETH ' + usd(selected.price);
+    $('comparison-current').textContent = dayLine(series, day);
     $('comparison-day').setAttribute('aria-valuetext', $('comparison-current').textContent);
     for (const button of $('comparison-days').children) button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day));
     const values = series.flatMap(item => item.points.map(view => view.feePercent));
@@ -42,15 +45,9 @@ export function initMatchedComparison({ rangeLab }) {
       $('comparison-line-' + group).setAttribute('d', points.map((point, index) => (index ? 'L' : 'M') + x(index) + ' ' + y(point.feePercent)).join(' '));
       const dot = $('comparison-dot-' + group);
       dot.setAttribute('cx', x(day)); dot.setAttribute('cy', y(view.feePercent));
-      card.fees.textContent = percent(view.feePercent);
-      card.feeDollars.textContent = usd(view.feesUSD) + ' in new fee tokens';
-      card.gap.textContent = percent(view.gapPercent);
-      card.gapDollars.textContent = signedUSD(view.gapUSD) + ' versus its starting tokens';
-      card.change.textContent = percent(view.changePercent);
-      card.changeDollars.textContent = signedUSD(view.lpChangeUSD) + ' from ' + usd(view.startingUSD);
       for (const [key, value, detail] of [['fees', view.feePercent, usd(view.feesUSD)],
         ['gap', view.gapPercent, signedUSD(view.gapUSD)], ['change', view.changePercent, signedUSD(view.lpChangeUSD)]]) {
-        const cell = mobileRows.get(key)[index];
+        const cell = rows.get(key)[index];
         cell.value.textContent = percent(value); cell.detail.textContent = detail;
       }
       card.takeaway.textContent = !day ? 'Both comparisons begin with this position’s principal tokens.'
@@ -76,8 +73,13 @@ export function initMatchedComparison({ rangeLab }) {
   }
   function selectDay(next) { day = next; render(); }
   function buildCards() {
-    const summary = node('table', undefined, 'matched-mobile-summary');
-    summary.append(node('caption', 'At the selected checkpoint'));
+    // On some phones only some of these lines wrap. All eight hold the line's place, so the table under it never moves.
+    const series = matchedChartSeries(comparison);
+    $('comparison-current').parentElement.replaceChildren($('comparison-current'), ...series[0].points.map((_, index) => {
+      const line = node('p', dayLine(series, index), 'fine-print'); line.setAttribute('aria-hidden', 'true'); return line;
+    }));
+    const summary = node('table', undefined, 'matched-summary');
+    summary.append(node('caption', 'At the selected checkpoint', 'sr-only'));
     const head = node('thead'), heading = node('tr');
     for (const label of ['Outcome', 'A · Narrower', 'B · Wider']) {
       const th = node('th', label); th.scope = 'col'; heading.append(th);
@@ -90,9 +92,9 @@ export function initMatchedComparison({ rangeLab }) {
         const cell = node('td'), value = node('strong'), detail = node('span');
         cell.append(value, detail); row.append(cell); return { value, detail };
       });
-      mobileRows.set(key, refs); body.append(row);
+      rows.set(key, refs); body.append(row);
     }
-    summary.append(body); $('comparison-mobile-summary').replaceChildren(summary);
+    summary.append(body); $('comparison-summary').replaceChildren(summary);
     const elements = comparison.records.map(({ group, record }, index) => {
       const start = collectionDayView(record, 0), refs = {};
       const card = node('article', undefined, 'matched-card'); card.dataset.group = group;
@@ -111,11 +113,6 @@ export function initMatchedComparison({ rangeLab }) {
         swatch.setAttribute('aria-hidden', 'true'); label.append(swatch, ' ' + token + ' ' + share.toFixed(1) + '%'); legend.append(label);
       }
       card.append(node('p', 'Starting mix by value', 'fine-print'), mixBar, legend);
-      const metrics = node('dl', undefined, 'matched-metrics');
-      for (const [label, key, detail] of [['New fees earned', 'fees', 'feeDollars'], ['Compared with holding', 'gap', 'gapDollars'], ['Change from the start', 'change', 'changeDollars']]) {
-        const row = node('div'); refs[key] = node('dd', '', 'matched-value'); refs[detail] = node('dd', '', 'fine-print');
-        row.append(node('dt', label), refs[key], refs[detail]); metrics.append(row);
-      }
       refs.takeaway = node('p', '', 'matched-takeaway'); refs.takeaway.setAttribute('data-comparison-outcome', group);
       refs.active = node('p', '', 'fine-print'); refs.collected = node('p', '', 'fine-print');
       refs.timeline = node('div', undefined, 'matched-active-days'); refs.timeline.setAttribute('role', 'group'); refs.timeline.setAttribute('aria-label', group + ' range, daily active time');
@@ -143,7 +140,7 @@ export function initMatchedComparison({ rangeLab }) {
         rangeLab.setScenario(positionScenario(snapshot), 'Position #' + snapshot.tokenId + ' · Ethereum block ' + snapshot.block.number
           + '. New principal-only experiment with zero assumed future fees.', { kind: 'position', snapshot });
       });
-      card.append(node('p', 'Percentages use this position’s starting capital.', 'fine-print'), metrics, refs.takeaway,
+      card.append(refs.takeaway,
         node('h4', 'Time in range each day'), refs.timeline, refs.active, refs.collected, details, apply);
       cards.set(group, refs); return card;
     });
@@ -165,7 +162,8 @@ export function initMatchedComparison({ rangeLab }) {
       }
       if (current !== revision) return;
       buildCards(); render();
-      $('comparison-status').textContent = '12–19 October 2026 · eight daily checkpoints · checked at capture on ' + comparison.capturedAt.slice(0, 10) + '.';
+      $('comparison-status').textContent = '';
+      $('comparison-captured').textContent = '12–19 October 2026 · eight daily checkpoints · checked at capture on ' + comparison.capturedAt.slice(0, 10) + '.';
       $('comparison-providers').textContent = [...new Set(comparison.records.flatMap(({ record }) => [record.points[0].snapshot.provider, record.receiptProvider, ...record.eventQueries.map(query => query.provider)]))].join(' · ');
       $('comparison-result').hidden = false; $('comparison-export').disabled = false;
       requestAnimationFrame(() => { if (current === revision && location.hash === '#fee-comparison') $('fee-comparison').scrollIntoView({ block: 'start', behavior: 'instant' }); });

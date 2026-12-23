@@ -1,10 +1,22 @@
 .matched-comparison { scroll-margin-top: 4px; margin-bottom: 24px; }
 .matched-comparison h2 { margin: 12px 0; }
-.matched-controls { margin: 24px 0; }
-.matched-controls .period-slider-label { margin-bottom: 12px; }
-#comparison-current { margin-bottom: 14px; }
-.matched-figure { margin: 28px 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+#comparison-status:empty { margin: 0; }
+/* The slider, both positions' results and the chart share one screen; on a phone the chart follows the day buttons. */
+.matched-board { display: grid; grid-template-columns: minmax(0, 1fr); margin: 8px 0 20px; }
+.matched-controls .period-slider-label { margin: 12px 0 6px; }
+.matched-day { display: grid; margin-top: 4px; }
+.matched-day > p { grid-area: 1 / 1; margin: 0; }
+.matched-day > [aria-hidden] { visibility: hidden; }
+.matched-summary { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
+.matched-summary th, .matched-summary td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+.matched-summary th { font-weight: 400; line-height: 1.4; color: var(--muted); }
+.matched-summary thead th { color: var(--text); }
+.matched-summary td strong { display: block; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35; }
+.matched-summary td span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+#comparison-days { margin: 0 0 16px; }
+.matched-figure { margin: 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .matched-figure figcaption { font-size: 17px; line-height: 1.5; }
+.matched-figure figcaption, .matched-figure .fine-print { margin-bottom: 0; }
 .matched-figure svg { width: 100%; display: block; max-width: 800px; margin: auto; }
 .matched-legend { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 14px; }
 .matched-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -18,7 +30,6 @@
 .matched-dot-b { fill: var(--text); stroke: var(--surface); stroke-width: 2; }
 .matched-reading { max-width: 70ch; font-size: 15px; line-height: 1.7; margin: 24px 0; }
 .matched-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 28px; }
-.matched-mobile-summary { display: none; }
 .matched-mix { display: flex; height: 12px; overflow: hidden; border-radius: 4px; }
 .matched-mix-eth { flex: none; background: var(--allocation-eth); }
 .matched-mix-usdc { flex: 1; background: var(--allocation-usdc-background); }
@@ -28,12 +39,7 @@
 .matched-card h3 { font-size: 20px; margin: 0 0 12px; }
 .matched-card h4 { font-size: 15px; font-weight: 500; margin: 24px 0 16px; }
 .matched-range { font-size: 17px; font-variant-numeric: tabular-nums; line-height: 1.6; margin: 0; }
-.matched-metrics { margin: 20px 0; }
-.matched-metrics > div { border-top: 1px solid var(--border); padding: 16px 0; }
-.matched-metrics dt { font-size: 14px; line-height: 1.5; color: var(--muted); }
-.matched-metrics dd { margin: 8px 0 0; }
-.matched-value { font-size: 28px; font-variant-numeric: tabular-nums; }
-.matched-takeaway { font-size: 15px; line-height: 1.7; min-height: 5.1em; }
+.matched-takeaway { font-size: 15px; line-height: 1.7; min-height: 3.4em; }
 .matched-active-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .matched-active-days button { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 0; min-height: 44px; color: var(--text); background: var(--surface); font: inherit; font-size: 12px; cursor: pointer; }
 .matched-active-days button[aria-pressed=true] { border-color: var(--accent); }
@@ -49,17 +55,31 @@
 @media (max-width: 900px) {
   .matched-cards { grid-template-columns: 1fr; }
   .matched-active-days { gap: 6px; }
-  .matched-mobile-summary { display: table; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; margin: 24px 0; }
-  .matched-mobile-summary caption { text-align: left; font-size: 17px; margin-bottom: 16px; }
-  .matched-mobile-summary th, .matched-mobile-summary td { text-align: left; padding: 14px 6px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
-  .matched-mobile-summary th { font-weight: 400; line-height: 1.4; color: var(--muted); }
-  .matched-mobile-summary td strong { display: block; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .matched-mobile-summary td span { display: block; margin-top: 8px; font-size: 13px; }
-  .matched-card .matched-metrics { display: none; }
 }
-@media (max-width: 360px) {
-  .matched-mobile-summary th, .matched-mobile-summary td { padding-inline: 4px; }
-  .matched-mobile-summary td strong { font-size: 16px; }
+@media (min-width: 901px) {
+  .matched-board { grid-template: 'controls chart' auto 'table chart' 1fr 'days days' auto / minmax(0, 5fr) minmax(0, 6fr); gap: 0 28px; margin-top: 20px; }
+  .matched-controls { grid-area: controls; }
+  .matched-controls .period-slider-label { margin-top: 0; }
+  #comparison-summary { grid-area: table; }
+  #comparison-days { grid-area: days; margin: 16px 0 0; }
+  .matched-figure { grid-area: chart; align-self: start; padding: 14px 18px; }
+  .matched-summary { font-size: 15px; margin: 10px 0 0; }
+  .matched-summary th, .matched-summary td { padding: 9px 8px; }
+  .matched-summary td strong { font-size: 22px; }
+  .matched-summary td span { font-size: 14px; }
+}
+@media (max-width: 401px) {
+  .matched-day > p { letter-spacing: -.01em; }
+}
+@media (max-width: 374px) {
+  .matched-summary th, .matched-summary td { padding-inline: 3px; }
+  .matched-summary thead th:first-child { width: 27%; }
+  .matched-summary td strong { font-size: 16px; }
+  .matched-summary td span { font-size: 12px; white-space: nowrap; }
+}
+@media (max-width: 340px) {
+  .matched-summary { font-size: 13px; }
+  .matched-summary td strong { font-size: 15px; letter-spacing: -.01em; }
 }
 @media (max-width: 550px) {
   .matched-card { padding: 18px; }
