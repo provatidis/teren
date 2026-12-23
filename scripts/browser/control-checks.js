@@ -38,6 +38,15 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       })`);
       assert.ok(gaps.every(gap => gap >= 1), 'Home at ' + width + 'px: a question reaches its circle ' + gaps);
     }
+    // The header keeps to the page's edges where it first fits on one row, whatever the font. Only its logo gives way.
+    for (const width of [751, 768, 820, 860, 861]) for (const page of ['', 'learn.html', 'lending.html#experiment', 'yield-inspect.html', 'methods.html']) {
+      await size(width, 844); await open(page);
+      const header = await evaluate(`(() => {
+        const right = [...document.querySelectorAll('.topbar a')].filter(link => link.checkVisibility()).map(link => link.getBoundingClientRect().right), logo = document.querySelector('.topbar .brand-logo').getBoundingClientRect();
+        return { past: Math.round(Math.max(...right) - (innerWidth - 32)), wide: document.documentElement.scrollWidth - innerWidth, logo: Math.round(logo.width), shape: logo.width / logo.height };
+      })()`);
+      assert.ok(header.past <= 0 && header.wide <= 0 && header.logo >= 105 && header.logo <= 145 && Math.abs(header.shape - 3.625) < .05, (page || 'Home') + ' at ' + width + 'px: ' + JSON.stringify(header));
+    }
 
     const seen = new Set();
     await size(390, 844);
@@ -106,6 +115,16 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       })()`);
       assert.ok(before <= header + 1, page + ': a strip ends at ' + before + ', under a header that ends at ' + header);
       assert.ok(top >= header, page + ': the part starts at ' + top + ', behind a header that ends at ' + header);
+    }
+    // The header shrinks as a phone scrolls, and Safari can report that late. The yield pages land right in the
+    // first scroll, before the page has heard of it.
+    for (const [page, part] of [['yield.html', '.yield-path'], ['yield.html', '#comparison'], ['yield-inspect.html', '.case-navigation']]) {
+      await open(page);
+      const gap = await evaluate(`(() => { scrollTo(0, 0); return new Promise(resolve => setTimeout(() => {
+        const target = document.querySelector('${part}'); target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        resolve(Math.round(target.getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom));
+      }, 200)); })()`);
+      assert.ok(Math.abs(gap - 10) <= 1, page + ' ' + part + ' lands ' + gap + 'px under the header');
     }
   } finally {
     await evaluate(`((local, session) => { localStorage.clear(); sessionStorage.clear(); local.forEach(([key, value]) => localStorage.setItem(key, value)); session.forEach(([key, value]) => sessionStorage.setItem(key, value)); })(...${JSON.stringify(saved)})`);

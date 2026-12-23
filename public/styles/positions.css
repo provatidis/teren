@@ -24,7 +24,7 @@
 #position-lab { scroll-margin-top: 107px; }
 @media (max-width: 750px) {
   .source-tabs { width: 100%; margin-bottom: 24px; }
-  .source-tabs button { flex: 1; padding: 10px; font-size: 11px; }
+  .source-tabs button { flex: 1 1 auto; padding: 10px; font-size: 11px; }
   .position-value { font-size: 34px; }
   .position-range { padding: 15px; }
   .position-token-grid strong { font-size: 14px; }

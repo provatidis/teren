@@ -2,9 +2,9 @@
 
 [Project overview](../README.md) · [Model assumptions](models.md) · [Current review](review.md)
 
-Jump to [Split the yield](#split-the-yield), [the recorded sDAI case](#a-month-of-sdai-on-pendle), [single loans](#lending-supply-borrow-change-conditions-respond), [ETH/USDC loops](#borrowing-loops-build-change-conditions-unwind), [wstETH loops](#correlated-asset-loops), [controlled widths](#compare-widths-with-a-common-starting-mix), [fee flow](#follow-the-fees), [recorded cases](#historical-cases-fees-through-a-recorded-period), [lessons](#learn-liquidity-essentials) or [saved experiments](#saved-experiments). Each tool is available directly.
+Jump to [Yield trading lab](#yield-trading-lab), [the recorded sDAI case](#a-month-of-sdai-on-pendle), [single loans](#lending-supply-borrow-change-conditions-respond), [ETH/USDC loops](#borrowing-loops-build-change-conditions-unwind), [wstETH loops](#correlated-asset-loops), [controlled widths](#compare-widths-with-a-common-starting-mix), [fee flow](#follow-the-fees), [recorded cases](#historical-cases-fees-through-a-recorded-period), [lessons](#learn-liquidity-essentials) or [saved experiments](#saved-experiments). Each tool is available directly.
 
-## Split the yield
+## Yield trading lab
 
 New to PT and YT? [Start with the deposit](https://teren.sh/yield-learn.html#lesson=split). The four lessons follow its owners from the first split to an early sale. Each lesson links to its example in the lab. One answer also links to a change you can try.
 
@@ -16,7 +16,7 @@ Try [a deposit earning 8.90%](https://teren.sh/yield.html#yield=pendle-split-v1&
 
 In the [early-sale comparison](https://teren.sh/yield.html#early-exit), choose a sale day and an implied APY. Keep the day fixed and try a higher rate. PT sells for less, and YT’s claim on the remaining interest sells for more. Look at the interest the YT seller already earned. Changing the price of the remaining claim leaves that interest intact. Compare both buyers with the value of the unsplit deposit on the sale day.
 
-Valid edits are kept in this browser and appear under **Continue experimenting** on Home. The early-sale day and rate are kept too while you look at holding to maturity. Use **Copy setup link** to share the selected comparison and its assumptions. Earlier links still open at maturity. **Reset example** restores the 90-day case. See [the model](models.md#split-the-yield) for the yield fee, benchmark and full-redemption assumption.
+Valid edits are kept in this browser and appear under **Continue experimenting** on Home. The early-sale day and rate are kept too while you look at holding to maturity. Use **Copy setup link** to share the selected comparison and its assumptions. Earlier links still open at maturity. **Reset example** restores the 90-day case. See [the model](models.md#yield-trading-lab) for the yield fee, benchmark and full-redemption assumption.
 
 ## A month of sDAI on Pendle
 
@@ -28,11 +28,11 @@ In either endpoint lab, choose **A total cash amount** or **An average fee APR**
 
 Open **Costs** to include opening, total fee-collection and closing expenses. Enter only the additional costs relative to holding, paid separately from the starting tokens. **Where the result comes from** starts from your claim before fees, adds assumed fees, subtracts costs and compares the net result with holding your original basket. The fee target includes costs; a duration also shows the required average APR. A target is not a forecast of attainable earnings.
 
-The optional V2-style reference in the range lab keeps its own cash fees and uses the same cost budget. Copying, saving or exporting includes these assumptions. Older links and saved experiments retain their cash amounts and open with zero added costs; lessons and recorded cases keep their original accounting.
+The optional v2-style reference in the range lab keeps its own cash fees and uses the same cost budget. Copying, saving or exporting includes these assumptions. Older links and saved experiments retain their cash amounts and open with zero added costs; lessons and recorded cases keep their original accounting.
 
 ## Start from Home
 
-Home opens with three questions, one each for Liquidity, Lending and Yield trading. Choose one to see its example, then move the slider: the headline, the line under it, the two amounts and the chart follow. The button under the slider goes to the point where the surprise ends, such as the starting price or the liquidation line, and then back to your own value. **Open in the lab** opens the same setup with your number in it, and **See the lesson** opens the lesson that explains it. The examples use made-up prices and rates and save nothing.
+Home opens with three questions, one each for Liquidity, Lending and Yield trading. Choose one to see its example, then move the slider: the headline, the line under it, the two amounts and the chart follow. The button under the slider goes to the point where the surprise ends, such as the starting price or the liquidation line, and then back to your own value. **Open in the lab** opens the same setup with your number in it, at the chart in the yield lab, and **See the lesson** opens the lesson that explains it. The examples use made-up prices and rates and save nothing.
 
 Under them, **Labs and lessons** lists each topic’s lab, **Learn step by step**, and its other tools and records. The link at the top of Home goes straight there. **Continue experimenting** restores the last valid assumptions edited or saved in this browser, independently of lesson progress. Its local bookmark contains inputs, not recorded provenance; use named saves to retain a source snapshot. **Your saved experiments** opens the shared library. The Teren logo returns Home, and **Continue learning** reopens the most recently visited lesson in this browser after it has been opened in this release. It is a navigation bookmark, not a completion mark.
 
@@ -55,7 +55,7 @@ Choose **Liquidity**, **Lending** or **Yield trading** in the topic switch. Each
 | --- | --- | --- | --- |
 | Liquidity | [Full-range and price-range labs](https://teren.sh/liquidity.html#experiment) | [Essentials, range choices and recorded cases](https://teren.sh/learn.html) | [Pool snapshots and position history](https://teren.sh/liquidity.html#inspect) |
 | Lending | [Collateralized-loan lab](https://teren.sh/lending.html#experiment) | [Supply, borrow, change conditions and respond](https://teren.sh/lending.html#learn) | — |
-| Yield trading | [Split the yield](https://teren.sh/yield.html) | [From one deposit to an early sale](https://teren.sh/yield-learn.html) | [March 2024 sDAI market](https://teren.sh/yield-inspect.html) |
+| Yield trading | [Yield trading lab](https://teren.sh/yield.html) | [From one deposit to an early sale](https://teren.sh/yield-learn.html) | [March 2024 sDAI market](https://teren.sh/yield-inspect.html) |
 
 The top navigation stays visible while scrolling. Within Liquidity, the tool links follow the current workspace: calculator tools in Experiment, snapshot sources in Inspect, and a return to experiments from recorded history or Pool mechanics. Historical cases belong to Inspect and remain directly accessible from Experiment. Existing tool and shared-scenario links still open their targets directly.
 
@@ -287,8 +287,8 @@ On mobile, use **Explore experiment tools** or **Explore inspect tools** to reve
 
 ## Which Uniswap version am I exploring?
 
-- **Full range · V2-style** and the virtual pool use Uniswap v2-style mechanics. Each lesson names its pool type under **About this example**, below its figure.
-- **Price range · V3-style** and the range-choice lessons use simplified Uniswap v3-style concentrated liquidity math. Price bounds are continuous inputs here; native v3 positions use tick boundaries.
+- **Full range · v2-style** and the virtual pool use Uniswap v2-style mechanics. Each lesson names its pool type under **About this example**, below its figure.
+- **Price range · v3-style** and the range-choice lessons use simplified Uniswap v3-style concentrated liquidity math. Price bounds are continuous inputs here; native v3 positions use tick boundaries.
 - **Inspect** labels real v2 pool snapshots separately from v3 positions. All three historical cases use real v3 positions.
 
 Uniswap v3 can also provide full-range liquidity. The lab labels identify the calculations Teren uses. The `v1` in `cp50-v1` or `cl-range-v1` identifies Teren’s model revision; it does not mean Uniswap v1.

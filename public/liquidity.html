@@ -49,17 +49,17 @@
     </section>
     <div id="app-content" inert>
     <section class="intro">
-      <div><p id="workspace-eyebrow" class="eyebrow evidence-badge">HYPOTHETICAL MODELS</p><h1 id="workspace-title" tabindex="-1">Compare liquidity scenarios</h1><p id="workspace-subtitle" class="subtitle">Change price, range or fees. Compare with holding.</p></div><div id="experiment-entry" class="intro-actions intro-range-link"><a id="example-start" class="button primary" href="#lp-lab"><span>Try an example</span><span aria-hidden="true">→</span></a><a href="learn.html#lesson=swap-impact">Start learning →</a></div>
+      <div><p id="workspace-eyebrow" class="eyebrow evidence-badge">HYPOTHETICAL MODELS</p><h1 id="workspace-title" tabindex="-1">Liquidity lab</h1><p id="workspace-subtitle" class="subtitle">Change price, range or fees. Compare with holding.</p></div><div id="experiment-entry" class="intro-actions intro-range-link"><a id="example-start" class="button primary" href="#lp-lab"><span>Try an example</span><span aria-hidden="true">→</span></a><a href="learn.html#lesson=swap-impact">Start learning →</a></div>
     </section>
     <div id="workspace-tools" class="workspace-tools">
       <button id="workspace-tools-toggle" class="workspace-tools-toggle" type="button" aria-expanded="false" aria-controls="workspace-tool-links"><span id="workspace-tools-label">Explore experiment tools</span><span aria-hidden="true">⌄</span></button>
-    <nav id="workspace-tool-links" class="workspace-links" aria-label="Experiment tools"><a href="#lp-lab" data-workspaces="experiment">Full-range lab</a><a href="#range-lab" data-workspaces="experiment width">Range lab</a><a href="#compare-widths" data-workspaces="experiment width">Compare widths</a><a href="#example-library" data-workspaces="experiment">Examples</a><a href="#saved-experiments" data-workspaces="experiment">Saved experiments</a><a href="#pool-lab" data-workspaces="inspect" hidden>V2 pool snapshot</a><a href="#position-lab" data-workspaces="inspect" hidden>V3 position</a><a href="#historical-case" data-workspaces="experiment inspect replay width">Historical cases</a><a href="#swap-sandbox" data-workspaces="experiment mechanics">Pool mechanics</a><a href="#experiment" data-workspaces="inspect mechanics replay width" hidden>Back to experiments</a></nav>
+    <nav id="workspace-tool-links" class="workspace-links" aria-label="Experiment tools"><a href="#lp-lab" data-workspaces="experiment">Full-range lab</a><a href="#range-lab" data-workspaces="experiment width">Range lab</a><a href="#compare-widths" data-workspaces="experiment width">Compare widths</a><a href="#example-library" data-workspaces="experiment">Examples</a><a href="#saved-experiments" data-workspaces="experiment">Saved experiments</a><a href="#pool-lab" data-workspaces="inspect" hidden>Uniswap v2 pool</a><a href="#position-lab" data-workspaces="inspect" hidden>Uniswap v3 position</a><a href="#historical-case" data-workspaces="experiment inspect replay width">Historical cases</a><a href="#swap-sandbox" data-workspaces="experiment mechanics">Pool mechanics</a><a href="#experiment" data-workspaces="inspect mechanics replay width" hidden>Back to experiments</a></nav>
     </div>
     <div id="experiment-workspace" class="app-workspace">
     <div id="liquidity-labs" class="lab-group">
     <div class="lab-switch" role="tablist" aria-label="Liquidity experiments">
-      <button id="lab-full-tab" type="button" role="tab" aria-selected="true" aria-controls="lp-lab" tabindex="0">Full range · V2-style</button>
-      <button id="lab-range-tab" type="button" role="tab" aria-selected="false" aria-controls="range-lab" tabindex="-1">Price range · V3-style</button>
+      <button id="lab-full-tab" type="button" role="tab" aria-selected="true" aria-controls="lp-lab" tabindex="0">Full range · v2-style</button>
+      <button id="lab-range-tab" type="button" role="tab" aria-selected="false" aria-controls="range-lab" tabindex="-1">Price range · v3-style</button>
     </div>
     <section id="lp-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-full-tab">
       <div class="lab-heading"><div><p class="eyebrow">FULL-RANGE LIQUIDITY</p><h2 id="scenario-heading">Provide liquidity, or hold?</h2><p class="body-copy">Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.</p></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
@@ -260,7 +260,7 @@
               </div>
               </details>
 <div class="scenario-field" id="cl-cash-field"><label for="cl-fees">For your range <span>USD</span></label><input id="cl-fees" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="cl-fees-error cl-fee-help"><p id="cl-fees-error" class="field-error" hidden></p></div>
-              <div class="scenario-field"><label for="cl-full-fees">For the optional V2-style comparison <span>USD</span></label><input id="cl-full-fees" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="cl-full-fees-error cl-fee-help"><p id="cl-full-fees-error" class="field-error" hidden></p></div>
+              <div class="scenario-field"><label for="cl-full-fees">For the optional v2-style comparison <span>USD</span></label><input id="cl-full-fees" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="cl-full-fees-error cl-fee-help"><p id="cl-full-fees-error" class="field-error" hidden></p></div>
             </details>
             <p id="cl-error" class="form-error" role="status"></p>
           </form>
@@ -277,9 +277,9 @@
               <div class="cl-total cl-total-range"><span class="label">Your position after fees &amp; costs</span><strong id="cl-value">—</strong><span id="cl-return" class="stat-note"></span><p id="cl-fees-note"></p></div>
             </div>
             <details id="cl-reference" class="cl-reference">
-              <summary>Compare with a V2-style 50/50 position</summary>
+              <summary>Compare with a v2-style 50/50 position</summary>
               <p class="fine-print">This reference uses the same budget but starts with equal token values. Its starting tokens may differ from your range’s, so it has its own holding benchmark.</p>
-              <div class="cl-reference-totals"><div class="cl-total"><span class="label">V2-style 50/50 position</span><strong id="cl-full-value">—</strong><span id="cl-full-return" class="stat-note"></span><p id="cl-full-note"></p></div><div class="cl-total"><span class="label">Holding the 50/50 starting mix</span><strong id="cl-full-hold">—</strong><p>Holding benchmark for the V2-style position.</p></div></div>
+              <div class="cl-reference-totals"><div class="cl-total"><span class="label">v2-style 50/50 position</span><strong id="cl-full-value">—</strong><span id="cl-full-return" class="stat-note"></span><p id="cl-full-note"></p></div><div class="cl-total"><span class="label">Holding the 50/50 starting mix</span><strong id="cl-full-hold">—</strong><p>Holding benchmark for the v2-style position.</p></div></div>
               <p class="fine-print">Opening this comparison also adds its line to the chart below.</p>
             </details>
             <div class="cl-price-explorer">
@@ -310,7 +310,7 @@
               </p>
             </div>
             <figure class="cl-figure">
-              <div class="cl-chart-heading"><h3>Values across future ETH prices</h3><div class="cl-chart-legend"><span><i class="cl-legend-hold"></i>Holding your starting mix</span><span id="cl-legend-full" hidden><i class="cl-legend-full"></i>V2-style 50/50 position</span><span><i class="cl-legend-range"></i>Your position</span></div></div>
+              <div class="cl-chart-heading"><h3>Values across future ETH prices</h3><div class="cl-chart-legend"><span><i class="cl-legend-hold"></i>Holding your starting mix</span><span id="cl-legend-full" hidden><i class="cl-legend-full"></i>v2-style 50/50 position</span><span><i class="cl-legend-range"></i>Your position</span></div></div>
               <svg id="cl-chart" viewBox="0 0 720 300" role="img" aria-labelledby="cl-chart-title cl-chart-desc">
                 <title id="cl-chart-title">Concentrated liquidity compared with holding and full-range liquidity</title><desc id="cl-chart-desc">The shaded band is the chosen range. Use the price slider to explore outcomes.</desc>
                 <rect id="cl-chart-band" class="cl-chart-band" y="26" height="220"/>
@@ -337,7 +337,7 @@
         </div>
       </div>
       <p class="period-reading"><a href="#compare-widths">Compare widths with the same starting mix →</a></p>
-      <details id="cl-comparison-card" class="card cl-comparisons"><summary>Compare prices at the edges</summary><p class="body-copy">Select a row to explore it. Each row keeps the same range, investment and separate fee assumptions.</p><p class="fine-print table-scroll-hint">Swipe or scroll sideways to see every column.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Range comparison table"><table role="table" class="scenario-table cl-table"><caption class="sr-only">Concentrated range outcomes at key future prices</caption><thead><tr role="row"><th scope="col">Future ETH price</th><th scope="col">Range status</th><th scope="col">Holding your starting mix</th><th scope="col">V2-style 50/50 position</th><th scope="col">Your position</th><th scope="col">Difference vs holding</th></tr></thead><tbody id="cl-comparisons"></tbody></table></div></details>
+      <details id="cl-comparison-card" class="card cl-comparisons"><summary>Compare prices at the edges</summary><p class="body-copy">Select a row to explore it. Each row keeps the same range, investment and separate fee assumptions.</p><p class="fine-print table-scroll-hint">Swipe or scroll sideways to see every column.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Range comparison table"><table role="table" class="scenario-table cl-table"><caption class="sr-only">Concentrated range outcomes at key future prices</caption><thead><tr role="row"><th scope="col">Future ETH price</th><th scope="col">Range status</th><th scope="col">Holding your starting mix</th><th scope="col">v2-style 50/50 position</th><th scope="col">Your position</th><th scope="col">Difference vs holding</th></tr></thead><tbody id="cl-comparisons"></tbody></table></div></details>
       <details class="model-details"><summary>How this range model works</summary><div>
         <p>Prices are USD per ETH, with USDC fixed at $1. The starting range determines your token mix; concentrated positions do not always begin 50/50. Holding keeps those exact starting tokens. The full-range LP invests the same amount in a separate 50/50 position.</p>
         <p>For liquidity L and lower/upper prices a and b, clamp the current price p to the range. The position holds ETH = L × (1/√p − 1/√b) and USDC = L × (√p − √a). L is sized so those assets equal your investment at the starting price. Below a the position is all ETH; above b it is all USDC.</p>
@@ -364,7 +364,7 @@
       <p id="experiments-status" class="fine-print" role="status"></p>
       <div id="experiments-undo-row" class="experiment-undo" hidden><span id="experiments-undo-copy"></span> <button id="experiments-undo" class="text-button" type="button">Undo remove</button></div>
       <div id="experiments-empty" class="experiment-empty"><h3>No saved experiments yet</h3><p class="body-copy">Set up a liquidity, lending or loop experiment and choose “Save experiment”.</p><div class="experiment-empty-links"><a href="#lp-lab">Open full-range lab →</a><a href="#range-lab">Open range lab →</a></div></div>
-      <div id="experiments-controls" class="experiment-library-controls" hidden><div><label for="experiments-search">Find an experiment</label><input id="experiments-search" type="search" placeholder="Search names or notes" maxlength="100"></div><div><label for="experiments-model">Model</label><select id="experiments-model"><option value="all">All models</option><option value="cp50-v1">Full range · V2-style</option><option value="cl-range-v1">Price range · V3-style</option><option value="collateral-loan-v1">Single loan</option><option value="borrowing-loop-v1">Borrowing loop</option><option value="lst-loop-v1">wstETH loop</option></select></div></div>
+      <div id="experiments-controls" class="experiment-library-controls" hidden><div><label for="experiments-search">Find an experiment</label><input id="experiments-search" type="search" placeholder="Search names or notes" maxlength="100"></div><div><label for="experiments-model">Model</label><select id="experiments-model"><option value="all">All models</option><option value="cp50-v1">Full range · v2-style</option><option value="cl-range-v1">Price range · v3-style</option><option value="collateral-loan-v1">Single loan</option><option value="borrowing-loop-v1">Borrowing loop</option><option value="lst-loop-v1">wstETH loop</option></select></div></div>
       <p id="experiments-no-match" class="fine-print" hidden>No experiments match this search.</p>
       <ul id="experiments-list" class="experiment-library-list" aria-label="Saved experiments"></ul>
       <div id="experiments-comparison-controls" class="experiment-comparison-controls" hidden><p id="experiments-selection">Select two or three experiments to compare.</p><button id="experiments-compare" class="button secondary" type="button" disabled>Compare selected</button><button id="experiments-clear-selection" class="text-button" type="button" hidden>Clear selection</button></div>
@@ -563,7 +563,7 @@
     </div>
     <div id="inspect-workspace" class="app-workspace" hidden>
     <section id="pool-lab" class="pool-section card" aria-label="Research snapshots">
-      <div class="source-tabs" role="tablist" aria-label="Snapshot sources"><button id="source-pool-tab" type="button" role="tab" aria-selected="true" aria-controls="pool-source" tabindex="0">V2 pool snapshot</button><button id="source-position-tab" type="button" role="tab" aria-selected="false" aria-controls="position-lab" tabindex="-1">V3 position</button></div>
+      <div class="source-tabs" role="tablist" aria-label="Snapshot sources"><button id="source-pool-tab" type="button" role="tab" aria-selected="true" aria-controls="pool-source" tabindex="0">Uniswap v2 pool</button><button id="source-position-tab" type="button" role="tab" aria-selected="false" aria-controls="position-lab" tabindex="-1">Uniswap v3 position</button></div>
       <div id="pool-source" role="tabpanel" aria-labelledby="source-pool-tab">
       <div class="pool-layout">
         <div>

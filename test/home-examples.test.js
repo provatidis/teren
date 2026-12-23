@@ -89,7 +89,7 @@ test('the yield example compares what the buyer made with what the deposit would
     const rate = yieldTrading.rate(n), input = { ytPrice: .1, days: 365, firstApy: rate, secondApy: rate, switchDay: 0, budget: 100 }, result = splitAtMaturity(input);
     assert.ok(Math.abs(parseFloat(shown) - rate) <= .005, shown);
     assert.ok(Math.abs(amount(values[1][1]) - result.ytFinal) <= .005 && values[0][1] === '$100', shown);
-    assert.equal(yieldTrading.lab(n), 'yield.html' + splitHash(input), shown);
+    assert.equal(yieldTrading.lab(n), 'yield.html?from=home&show=path' + splitHash(input), shown);
     if (n === yieldTrading.point) { assert.ok(Math.abs(result.ytFinal - 100) < 1e-9); assert.match(why, /would have made \$10\.53\.$/); continue; }
     if (result.ytFinal < 100) { assert.match(headline, n ? /, yet you lost \$/ : /^No interest\. You lost the full \$100\.$/); assert.match(why, /about 10\.53% over the year/); continue; }
     assert.ok(Math.abs(amount(headline.split('You made')[1]) - (result.ytFinal - 100)) <= .005, shown + ' ' + headline);

@@ -46,7 +46,7 @@
 .yield-page input[aria-invalid=true] { border-color: var(--error); }
 .yield-page label small { display: block; font-size: 13px; color: var(--error); }
 .yield-path-controls { margin: 18px 0; }
-.yield-path { scroll-margin-top: calc(var(--header-height, 85px) + 10px); }
+.yield-path { scroll-margin-top: calc(var(--header-stuck-height, 85px) + 10px); }
 .yield-path .lab-prompt { margin: 12px 0 0; font-size: 14px; line-height: 1.7; }
 .yield-slider-label, .yield-axis { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .yield-slider-label output { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -69,8 +69,8 @@
 .yield-stages button:hover { border-color: var(--accent); }
 .yield-stages button[aria-pressed=true] { color: var(--text); border-color: var(--accent); background: var(--highlight); }
 .yield-reading { margin: 12px 0 0; min-height: 3.2em; font-size: 15px; }
-.yield-comparison { margin-top: 18px; scroll-margin-top: calc(var(--header-height, 85px) + 10px); }
-#early-exit { scroll-margin-top: calc(var(--header-height, 85px) + 24px); }
+.yield-comparison { margin-top: 18px; scroll-margin-top: calc(var(--header-stuck-height, 85px) + 10px); }
+#early-exit { scroll-margin-top: calc(var(--header-stuck-height, 85px) + 24px); }
 .yield-comparison-head label { width: min(100%, 210px); flex-shrink: 0; }
 .yield-strategies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
 .yield-strategies > div { min-width: 0; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; }

@@ -147,7 +147,8 @@ export function initSandbox({ arrival } = {}) {
       $('deposit-lp').textContent = fmt(quote.lp, 6);
       const insufficient = quote.eth > state.wallet.eth || quote.usdc > state.wallet.usdc;
       $('deposit-button').disabled = insufficient;
-      $('lp-error').textContent = insufficient ? 'Not enough virtual funds for both tokens.' : '';
+      // Right after a deposit the form still holds its amount: the message is about doing it again.
+      $('lp-error').textContent = !insufficient ? '' : depositDone ? 'Not enough left to repeat this deposit.' : 'Not enough virtual funds for both tokens.';
       $('lp-reset').hidden = !insufficient;
     } catch (error) {
       $('deposit-usdc').textContent = '—';

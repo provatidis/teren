@@ -155,13 +155,21 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   // deposit was made, in the activity list's words, above the message about the next one.
   await click('lp-tab'); await fill('deposit-amount', '10'); await click('deposit-button');
   assert.deepEqual([await text('lp-done'), await text('lp-error'), await evaluate("document.getElementById('lp-reset').hidden"), await text('lp-balance')],
-    ['Liquidity added: 10.000000 ETH + 20,000.00 USDC', 'Not enough virtual funds for both tokens.', false, '447.213595']);
+    ['Liquidity added: 10.000000 ETH + 20,000.00 USDC', 'Not enough left to repeat this deposit.', false, '447.213595']);
   assert.equal(await text('lp-done'), 'Liquidity added: ' + await evaluate("document.querySelector('#activity li .muted').textContent"));
   assert.ok(await evaluate("document.getElementById('lp-done').getBoundingClientRect().bottom <= document.getElementById('lp-error').getBoundingClientRect().top + 1"), 'The deposit is reported above the warning.');
   await click('swap-tab'); await click('lp-tab');
   assert.equal(await text('lp-done'), 'Liquidity added: 10.000000 ETH + 20,000.00 USDC', 'Looking at the other tab does not clear it.');
   await click('withdraw');
   assert.deepEqual([await text('lp-done'), await text('lp-error'), await text('lp-claim')], ['', '', 'Nothing yet'], 'Another action clears it.');
+  // Only the deposit just made is spoken of as a repeat. An amount the reader types that was never affordable is not.
+  await fill('deposit-amount', '6'); await click('deposit-button');
+  assert.deepEqual([await text('lp-done'), await text('lp-error')], ['Liquidity added: 6.000000 ETH + 12,000.00 USDC', 'Not enough left to repeat this deposit.']);
+  await fill('deposit-amount', '7');
+  assert.deepEqual([await text('lp-done'), await text('lp-error')], ['', 'Not enough virtual funds for both tokens.']);
+  await fill('deposit-amount', '4');
+  assert.equal(await text('lp-error'), '', 'What is left can still go in.');
+  await click('withdraw'); await fill('deposit-amount', '10');
   await click('deposit-button');
   assert.equal(await text('lp-done'), 'Liquidity added: 10.000000 ETH + 20,000.00 USDC');
   await fill('deposit-amount', '11');

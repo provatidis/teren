@@ -24,7 +24,7 @@ The **[correlated-asset loop lab](https://teren.sh/lending.html#lst-loops)** fol
 
 The [yield trading lessons](https://teren.sh/yield-learn.html#lesson=split) start with a depositor who sells the right to future interest. Follow what each buyer owns, then change when the interest arrives or explore an early sale.
 
-**[Yield trading · Split the yield](https://teren.sh/yield.html)** follows two buyers who split a hypothetical interest-bearing deposit. Compare buying PT, buying YT and keeping the underlying with equal starting budgets. Hold through maturity to see how much interest YT needs to match holding, or choose an earlier sale day and change the market’s implied APY. YT shows both the sale value of its remaining claim and the interest the seller has already earned. Each setup assumes full principal redemption at maturity and can be shared by link.
+**[Yield trading lab](https://teren.sh/yield.html)** follows two buyers who split a hypothetical interest-bearing deposit. Compare buying PT, buying YT and keeping the underlying with equal starting budgets. Hold through maturity to see how much interest YT needs to match holding, or choose an earlier sale day and change the market’s implied APY. YT shows both the sale value of its remaining claim and the interest the seller has already earned. Each setup assumes full principal redemption at maturity and can be shared by link.
 
 ## Models and recorded evidence
 

@@ -14,7 +14,7 @@
 .case-intro > p:last-child { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
 .case-navigation {
   display: flex; gap: 4px; margin: 22px 0 18px; border-bottom: 1px solid var(--border);
-  scroll-margin-top: calc(var(--header-height, 85px) + 10px);
+  scroll-margin-top: calc(var(--header-stuck-height, 85px) + 10px);
 }
 .case-navigation a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
@@ -24,7 +24,7 @@
 .case-navigation a[aria-current] { border-bottom-color: var(--accent); }
 .case-panel {
   padding: clamp(18px, 3.5vw, 36px); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; scroll-margin-top: calc(var(--header-height, 85px) + 64px);
+  border-radius: 14px; scroll-margin-top: calc(var(--header-stuck-height, 85px) + 64px);
 }
 .case-panel h2 { font-size: clamp(23px, 3.3vw, 32px); line-height: 1.2; text-wrap: balance; }
 .case-panel h3 { margin: 0; font-size: 17px; line-height: 1.35; }

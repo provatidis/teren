@@ -56,7 +56,7 @@ The three recorded-case lessons use the original two independently checked recor
 
 ## Yield trading
 
-[Four lessons](https://teren.sh/yield-learn.html) follow a 1,000 USDC deposit over 90 days using the same assumptions as [Split the yield](models.md#split-the-yield). Start with the depositor. A buyer hands over money today for the right to future interest. Only after the rights have names do the lessons introduce buying at a discount, the timing of interest and a market price for the remaining yield.
+[Four lessons](https://teren.sh/yield-learn.html) follow a 1,000 USDC deposit over 90 days using the same assumptions as the [yield trading lab](models.md#yield-trading-lab). Start with the depositor. A buyer hands over money today for the right to future interest. Only after the rights have names do the lessons introduce buying at a discount, the timing of interest and a market price for the remaining yield.
 
 | Lesson | Distinction to look for |
 | --- | --- |

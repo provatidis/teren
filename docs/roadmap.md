@@ -32,7 +32,7 @@ Release 1.44.0 made single-loan interest explicit and consistent across balances
 
 ## Yield trading
 
-The [yield lessons](https://teren.sh/yield-learn.html) and [Split the yield](https://teren.sh/yield.html) cover the original deposit, the claims on it, holding to maturity and an early sale. The [March 2024 sDAI case](https://teren.sh/yield-inspect.html) now provides a historical reference for what a YT buyer could purchase and earn. It opens in the lab as an example, where moving the rate change by a day turns the YT gain into a loss, and the last lesson links to it. PT-backed borrowing is a separate potential link to the lending labs.
+The [yield lessons](https://teren.sh/yield-learn.html) and the [yield trading lab](https://teren.sh/yield.html) cover the original deposit, the claims on it, holding to maturity and an early sale. The [March 2024 sDAI case](https://teren.sh/yield-inspect.html) now provides a historical reference for what a YT buyer could purchase and earn. It opens in the lab as an example, where moving the rate change by a day turns the YT gain into a loss, and the last lesson links to it. PT-backed borrowing is a separate potential link to the lending labs.
 
 ## Learning depth
 

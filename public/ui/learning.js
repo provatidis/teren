@@ -58,7 +58,7 @@ export function initLearning() {
     noteStored(progress, LEARNING_KEY);
     // The save takes in lessons finished in another tab; the menu then says so.
     if (progress.completed.length !== known) updateProgress();
-    $('learn-storage').textContent = available ? 'Progress saved in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
+    $('learn-storage').textContent = available ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.';
   }
   function updateProgress() {
     const count = progress.completed.length;

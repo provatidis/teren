@@ -7,7 +7,7 @@ import { fmt } from '../lib/format.js';
 import { defaultYieldExit, yieldExitErrors } from '../models/split-yield-exit-v1.js';
 import { showMaturity, showExit } from '../lib/split-yield-results.js';
 import { drawYieldPath } from '../lib/split-yield-chart.js';
-import { readYieldArrival, yieldExampleSource, yieldPrompt } from '../lib/yield-links.js';
+import { readYieldArrival, yieldExampleSource, yieldFromHome, yieldPrompt } from '../lib/yield-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 
 const fields = { ytPrice: 'split-price', days: 'split-days', firstApy: 'split-first', secondApy: 'split-second', budget: 'split-budget' };
@@ -54,6 +54,7 @@ export function initSplitYield() {
   // where to land and which question to show. Both are read once and leave the address.
   // The marker stays: see lib/yield-links.js.
   const example = yieldExampleSource(location.search);
+  const fromHome = yieldFromHome(location.search);
   const arrival = readYieldArrival(location.search);
   if (arrival.marked) history.replaceState(history.state, '', location.pathname + arrival.search + location.hash);
   const slider = $('split-switch');
@@ -149,7 +150,7 @@ export function initSplitYield() {
   }
 
   // Returns what the address asked for: a setup of its own, and the early-sale comparison.
-  function restore() {
+  function restore(arriving) {
     const draft = readSplitDraft();
     let inputs = draft.inputs || SPLIT_DEFAULTS;
     let exit = draft.exit ?? null, sale = draft.sale ?? null;
@@ -167,7 +168,8 @@ export function initSplitYield() {
         exit = shared.exit;
         jumpToExit = Boolean(exit);
         message = example === 'case' ? 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.'
-          : example ? 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.' : 'Shared yield setup loaded.';
+          : example ? 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.'
+          : arriving && fromHome ? '' : 'Shared yield setup loaded.';
       }
     } catch {
       message = 'This yield setup link could not be read. Showing ' + (draft.inputs ? 'your last saved setup.' : 'the original example.');
@@ -181,10 +183,10 @@ export function initSplitYield() {
     return { shared: Boolean(shared), jumpToExit };
   }
   const leaveLesson = () => { $('yield-lesson-prompt').hidden = true; };
-  // arriving: the page has just opened. A lesson's landing and question happen once.
+  // arriving: the page has just opened. A landing and a lesson's question happen once.
   function open(arriving = false) {
-    const { shared, jumpToExit } = restore();
-    if (arriving && example && shared && arrival.place === 'path') {
+    const { shared, jumpToExit } = restore(arriving);
+    if (arriving && (example || fromHome) && shared && arrival.place === 'path') {
       // The panel with the slider: its heading under the site header, and an
       // answer link's question between the heading and the slider.
       const panel = document.querySelector('.yield-path'), prompt = yieldPrompt(arrival.ask);

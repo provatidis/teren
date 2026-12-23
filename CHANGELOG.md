@@ -1,5 +1,18 @@
 # Release history
 
+## 1.72.46 · 2026-12-23
+
+Names and short lines now match from one page to the next. No result or model changed.
+
+- **From Home to the yield lab:** “Open in the lab” now lands on the chart, with the result Home just showed. On a phone that result was below the first screen. The line “Shared yield setup loaded.” no longer appears there; it stays for links someone shares.
+- **The labs carry the names Home gives them:** Liquidity lab and Yield trading lab. They were “Compare liquidity scenarios” and “Split the yield”. The Methods page, the browser tab and Home’s shortcut to your own yield setup follow.
+- **v2-style and v3-style** have a small v everywhere, as in the lessons. The two Inspect tabs are now “Uniswap v2 pool” and “Uniswap v3 position”.
+- **One line above the lessons** in every topic: “Four lessons · Open any lesson · Progress saves in this browser.” Some said steps, and some said progress was saved before there was any.
+- **Swap sandbox:** after a deposit of more than half the wallet, the page reported the deposit and then said there was not enough for it. It now says “Not enough left to repeat this deposit.”
+- **Search results and link previews** describe what Home does now.
+- **iPhone Safari:** a link into the yield lab or the recorded sDAI month could stop 64px short, with a strip of the card above still showing. It now lands right the first time.
+- With a wide system font, the header ran up to 23px past the edge of a window about 751 to 774px wide. It no longer does.
+
 ## 1.72.45 · 2026-12-23
 
 The same control now looks and works the same on every page. No lesson, result or model changed.

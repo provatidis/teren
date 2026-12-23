@@ -5,7 +5,7 @@ const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFram
 const part = name => 'home-example-' + name;
 
 // Home's three questions, their one live example, and the plain links under them.
-export async function checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, base }) {
+export async function checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, reload, base }) {
   const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
   const ready = () => evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => {
     if (!document.getElementById('home-example-slider').disabled) resolve(); else if (Date.now() > deadline) reject(new Error('The home example did not start')); else setTimeout(check, 20); }; check(); })`);
@@ -90,6 +90,24 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
       await evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { let ok = false; try { ok = ${shows}; } catch {} if (ok) resolve(); else if (Date.now() > deadline) reject(new Error('The ${name} lab does not show Home’s result')); else setTimeout(check, 40); }; check(); })`);
     }
     assert.equal(await stored(), before, 'Opening an example in its lab leaves the reader’s own setups alone.');
+
+    // The yield lab opens at its chart, where the reader finds the result Home just showed, and does not call it shared.
+    for (const [width, height] of [[390, 844], [768, 1024], [1366, 768]]) {
+      await size(width, height); await open(); await choose('yield');
+      const loaded = nextEvent('Page.loadEventFired');
+      await evaluate("document.getElementById('home-example-lab').click()"); await loaded; await settle(evaluate); await settle(evaluate);
+      const seen = () => evaluate(`(() => { const box = id => document.getElementById(id).getBoundingClientRect(), reading = box('split-reading');
+        return { top: Math.round(document.querySelector('.yield-path').getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom), shown: reading.top > 0 && reading.bottom <= innerHeight,
+          reading: document.getElementById('split-reading').textContent, notice: document.getElementById('yield-notice').hidden, search: location.search, focus: document.activeElement.id }; })()`);
+      const at = await seen();
+      assert.ok(at.top >= 0 && at.top <= 16, width + 'px: the chart’s panel starts ' + at.top + 'px under the header');
+      assert.deepEqual([at.shown, at.reading, at.notice, at.search, at.focus], [true, 'At maturity, YT has earned 57.00 USDC after fees, 43.00 USDC short of the purchase price. PT can now redeem the 1,000 USDC principal.', true, '?from=home', 'path-title'], width + 'px');
+      await reload();
+      await settle(evaluate);
+      assert.deepEqual([(await seen()).notice, (await seen()).reading], [true, at.reading], 'A reload does not call it shared either.');
+    }
+    assert.equal(await stored(), before, 'Looking at it in the lab saves nothing.');
+    await size(390, 844);
 
     // The top link and both Uniswap rows land where they say.
     await open(); await evaluate("document.querySelector('.home-tools-link').click()"); await settle(evaluate);
