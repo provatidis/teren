@@ -42,15 +42,15 @@
 .width-price-marker { stroke: var(--text); stroke-width: 3; }
 .width-start-marker { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 4; }
 .width-holding { margin: 2px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-/* Both results share their rows, so a longer amount in one cannot push it out of line with the other. */
+/* Both results share their rows, so a longer label or amount in one cannot push it out of line with the other. */
 .width-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
-.width-result { display: grid; grid-row: span 7; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); min-width: 0; border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px 20px; }
+.width-result { display: grid; grid-row: span 9; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); min-width: 0; border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px 20px; }
 .width-result h3 { margin: 0 0 4px; font-size: 21px; }
 .width-result[data-range=b] { border-style: dashed; }
 .width-result-bounds, .width-result-state { margin: 0; line-height: 1.6; font-size: 15px; }
 .width-result .width-mix { margin-top: 10px; }
 .width-result .width-token-key { gap: 4px 18px; margin: 8px 0 0; }
-.width-result dl { margin: 12px 0; }
+.width-result dl { display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); margin: 12px 0; }
 .width-result dl > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; border-top: 1px solid var(--border); padding: 8px 0; }
 .width-result dt { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .width-result dd { margin: 0; font-size: 21px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
