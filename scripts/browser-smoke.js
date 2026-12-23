@@ -90,7 +90,8 @@ function start(command, args, options, pattern) {
   children.push(child);
   return new Promise((resolve, reject) => {
     let output = '';
-    const timer = setTimeout(() => reject(new Error(`Startup timed out: ${command}\n${output}`)), 15000);
+    // Chrome has needed more than 15 seconds to start on GitHub's machines.
+    const timer = setTimeout(() => reject(new Error(`Startup timed out: ${command}\n${output}`)), 60000);
     const read = (chunk) => {
       output += chunk;
       const match = output.match(pattern);
@@ -441,6 +442,15 @@ try {
   }
   if (process.env.BROWSER_CHECKS === 'width') {
     await checkWidthComparison({ evaluate, click, fill, text, navigate, reload, base, call });
+    assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
+  }
+  if (process.env.BROWSER_CHECKS === 'replay') {
+    await call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile, eventsEnabled: true });
+    await checkReplay({ evaluate, click, fill, text, navigate, base, downloadFile, call });
+    await checkWeekReplay({ evaluate, click, fill, text, navigate, base, downloadFile, call });
+    await checkMobileReplay({ evaluate, click, fill, text, navigate, base, call });
+    await checkMobileWeekReplay({ evaluate, click, text, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -965,13 +975,15 @@ try {
   socket?.close();
   for (const task of pending.values()) clearTimeout(task.timer);
   for (const child of children.reverse()) {
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
       const stopped = once(child, 'exit');
       child.kill('SIGTERM');
       const force = setTimeout(() => child.kill('SIGKILL'), 3000);
       await stopped;
       clearTimeout(force);
     }
+    // A helper of the browser can outlive it and hold its output, which would keep this run from ending.
+    child.stdout?.destroy(); child.stderr?.destroy();
   }
   await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }

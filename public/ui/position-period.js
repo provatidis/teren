@@ -17,6 +17,7 @@ export function initPositionPeriod({ rangeLab }) {
   const rounded = (raw, decimals, digits) => raw === 0n ? '0' : Number(raw) / 10 ** decimals < .5 / 10 ** digits ? formatUnits(raw, decimals) : fmt(Number(raw) / 10 ** decimals, digits);
   const seconds = value => value.toLocaleString('en-US');
   const stateLabels = { inside: 'In range · both tokens', above: 'Above ETH price range · all USDC', below: 'Below ETH price range · all WETH' };
+  const checkpointLine = at => 'Checkpoint ' + (at + 1) + ' of ' + period.points.length + ' · ' + utc(period.points[at].snapshot.block.timestamp);
   const comparison = gap => Math.abs(gap) < .005 ? 'approximately equal to holding' : usd(Math.abs(gap)) + (gap < 0 ? ' behind holding' : ' ahead of holding');
   const dayDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const node = (tag, text, className) => {
@@ -35,13 +36,14 @@ export function initPositionPeriod({ rangeLab }) {
     const view = periodPointView(period, index), interval = periodIntervalView(period, index), s = view.point.snapshot;
     $('period-checkpoint').max = String(period.points.length - 1); $('period-checkpoint').value = String(index);
     $('period-checkpoint').setAttribute('aria-valuetext', 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ', ' + utc(s.block.timestamp) + ', ' + stateLabels[view.state]);
-    $('period-current').textContent = 'Checkpoint ' + (index + 1) + ' of ' + period.points.length + ' · ' + utc(s.block.timestamp);
+    $('period-current').textContent = checkpointLine(index);
     $('period-holds').textContent = 'Position principal: ' + rounded(view.principal.amount0, 6, 2) + ' USDC + ' + rounded(view.principal.amount1, 18, 4) + ' WETH. Its fees are counted separately.';
     $('period-checkpoint-state').textContent = stateLabels[view.state];
     $('period-checkpoint-state').dataset.state = view.state;
     $('period-lp').textContent = usd(view.lpUSD); $('period-hold').textContent = usd(view.holdingUSD);
     $('period-fees').textContent = feeUSD(view.feesUSD); $('period-gap').textContent = signedUSD(view.gapUSD);
     $('period-range-time').textContent = view.durationSeconds ? ((view.secondsInRange / view.durationSeconds) * 100).toFixed(1) + '%' : 'Starting checkpoint';
+    $('period-range-time').toggleAttribute('data-start', !view.durationSeconds);
     $('period-time-detail').textContent = seconds(view.secondsInRange) + ' of ' + seconds(view.durationSeconds) + ' elapsed seconds';
     $('period-outside-time').textContent = periodDuration(view.secondsOutOfRange);
     $('period-principal').textContent = tokens(view.principal.amount0, view.principal.amount1);
@@ -123,6 +125,14 @@ export function initPositionPeriod({ rangeLab }) {
     });
     $('period-milestones').replaceChildren(...buttons);
   }
+  // The checkpoint line and the range label change length. Hidden copies of every version keep
+  // the room of the longest one, so what stands below them never moves while the slider is dragged.
+  function holdLines() {
+    const hold = (shown, copies) => shown.parentElement.replaceChildren(shown, ...copies.map(copy => { copy.setAttribute('aria-hidden', 'true'); return copy; }));
+    hold($('period-current'), period.points.map((_, at) => node('p', checkpointLine(at), 'fine-print')));
+    const states = new Set(period.points.map((_, at) => periodPointView(period, at).state));
+    hold($('period-checkpoint-state'), [...states].map(state => node('span', stateLabels[state], 'small-badge')));
+  }
   function buildDailyContext() {
     $('period-week-summary').hidden = !selected.daily;
     $('period-daily-details').hidden = !selected.daily;
@@ -189,10 +199,11 @@ export function initPositionPeriod({ rangeLab }) {
       $('period-window').textContent = utc(first.block.timestamp) + ' → ' + utc(last.block.timestamp);
       $('period-captured').textContent = record.capturedAt;
       $('period-providers').textContent = [...new Set([...period.points.map(point => point.snapshot.provider), ...period.eventQueries.map(query => query.provider)])].join(' · ');
-      buildMilestones(); buildDailyContext(); render();
+      buildMilestones(); buildDailyContext(); holdLines(); render();
       const dates = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
         .formatRange(new Date(first.block.timestamp * 1000), new Date(last.block.timestamp * 1000));
-      $('period-status').textContent = (invalid ? 'That case is unavailable. Showing the baseline. ' : '') + dates + ' · ' + period.points.length + ' checkpoints · checked at capture on ' + record.capturedAt.slice(0, 10);
+      $('period-status').textContent = invalid ? 'That case is unavailable. Showing the baseline.' : '';
+      $('period-recorded').textContent = dates + ' · ' + period.points.length + ' checkpoints · checked at capture on ' + record.capturedAt.slice(0, 10);
       $('period-export').disabled = false; $('period-apply').disabled = false;
       // Loading reveals a much taller panel; resolve deep-link scrolling afterward.
       requestAnimationFrame(() => {

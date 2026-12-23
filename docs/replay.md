@@ -32,7 +32,7 @@ Release 1.34.0 adds [position #1375090](../public/examples/uniswap-v3-position-w
 
 The starting and final principal are **0 USDC** and **55672026415822610 WETH base units** (about 0.055672 ETH). The fixed range is about **$2,643.90–$2,724.41 per ETH**, above every sampled price. Principal value falls from about **$140.75 to $133.80**, a **$6.96 loss**, while **the difference vs holding is $0.00**. This separates matching holding from making a dollar profit. Values use the recorded pool ratio and USDC = $1.
 
-The record joins seven independently checked daily segments, retaining 105 complete event-query chunks. State reads came from dRPC and event queries from MEV Blocker. Each segment retains its capture date and evidence. The UI begins with starting capital → seven days → no new fees, then offers daily checkpoint shortcuts, interval fee tokens and active time. Dollar change is shown separately from the holding comparison in every case.
+The record joins seven independently checked daily segments, retaining 105 complete event-query chunks. State reads came from dRPC and event queries from MEV Blocker. Each segment retains its capture date and evidence. The UI offers daily checkpoint shortcuts, then sums up the week as starting capital → seven days → no new fees, followed by interval fee tokens and active time. Dollar change is shown separately from the holding comparison in every case.
 
 This is one inactive week, not a typical yield or an estimate of how quickly another range might earn its fee target. The dates stayed fixed, and the first eligible position was retained regardless of its size or earnings. The selection procedure and exclusions are documented below.
 

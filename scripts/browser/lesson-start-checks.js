@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 
-const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+// Two frames for the page to act, then until a recorded case has loaded: the lesson takes its place only then.
+const settle = evaluate => evaluate(`new Promise(resolve => {
+  const frames = then => requestAnimationFrame(() => requestAnimationFrame(then));
+  const loaded = () => document.querySelector('#learn-applied[aria-busy="true"]:not([hidden])') ? requestAnimationFrame(loaded) : frames(resolve);
+  frames(loaded);
+})`);
 const SAVES = 'Progress saves in this browser.', NO_SAVING = 'Saving is unavailable. You can keep learning in this tab.';
 const LIQUIDITY = 'Explore Uniswap v2-style full-range pools and Uniswap v3-style price ranges with interactive examples.';
 const YIELD = 'Follow the principal and interest on one deposit, from the split to a sale.';

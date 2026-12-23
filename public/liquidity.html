@@ -759,23 +759,38 @@
         <div class="period-case-picker"><label for="period-case">Recorded cases</label><select id="period-case" aria-describedby="period-case-detail"></select></div>
         <p id="period-case-detail" class="body-copy"></p>
         <p class="eyebrow">UNISWAP V3 · CHECKED AT CAPTURE</p><h2 id="period-title">Choose a recorded case</h2>
-        <p id="period-description" class="body-copy">Follow principal, earned fee tokens and holding through an unchanged position’s recorded period.</p>
         <p id="period-status" class="fine-print" role="status"></p><button id="period-retry" class="button secondary" type="button" hidden>Try opening the case again</button>
         <div id="period-result" hidden>
+          <div class="period-board">
+            <div class="period-controls">
+              <label for="period-checkpoint" class="period-slider-label">Move through the recorded checkpoints</label><input id="period-checkpoint" type="range" min="0" max="8" step="1" value="8">
+              <div class="period-lines"><p id="period-current" class="fine-print"></p></div>
+              <div class="period-lines period-states"><span id="period-checkpoint-state" class="small-badge"></span></div>
+            </div>
+            <div class="period-results">
+              <div><span class="label">Principal + period fees</span><strong id="period-lp"></strong></div><div><span class="label">Hold starting principal tokens</span><strong id="period-hold"></strong></div>
+              <div><span class="label">Period fees earned so far</span><strong id="period-fees"></strong></div><div><span class="label">Difference vs holding</span><strong id="period-gap"></strong></div>
+              <div><span class="label">Time in range so far</span><strong id="period-range-time"></strong></div><div><span class="label">Time outside so far</span><strong id="period-outside-time"></strong></div>
+              <p id="period-time-detail" class="fine-print"></p>
+            </div>
+            <figure class="period-figure">
+              <div class="period-price-line"><span class="label">Recorded ETH price · USDC = $1</span><strong id="period-price"></strong></div>
+              <svg id="period-chart" viewBox="0 0 620 260" role="img" aria-label="Recorded price checkpoints" aria-describedby="period-chart-range-note period-chart-key"><path id="period-lower" class="period-bound"/><path id="period-upper" class="period-bound"/><path id="period-line" class="curve-line"/><g id="period-samples"></g><circle id="period-dot" r="7" class="curve-dot"/><text x="65" y="245" class="chart-label">Start</text><text x="555" y="245" text-anchor="end" class="chart-label">End</text><text id="period-lower-label" x="65" class="chart-label"></text><text id="period-upper-label" x="65" class="chart-label"></text></svg>
+            </figure>
+            <div id="period-milestones" class="period-milestones" role="group" aria-label="Jump to a recorded checkpoint"></div>
+            <div class="period-chart-notes"><p id="period-chart-range-note" class="fine-print"></p><p id="period-chart-key" class="fine-print">Dashed lines mark the fixed range. Green dots are in-range samples; amber dots are outside. Lines connect recorded samples, not every price or crossing. Fees and time in range come from cumulative contract accounting.</p></div>
+          </div>
           <section id="period-week-summary" class="period-week-summary" aria-labelledby="period-week-heading" hidden>
             <h3 id="period-week-heading">The full recorded week</h3>
             <dl class="period-week-flow"><div><dt>Starting principal</dt><dd id="period-week-capital"></dd></div><div><dt>Recorded time</dt><dd id="period-week-time"></dd></div><div><dt>New fees earned</dt><dd id="period-week-fees"></dd></div></dl>
             <p id="period-week-takeaway" class="body-copy"></p>
           </section>
-          <div class="period-metrics"><div><span class="label">Principal + period fees</span><strong id="period-lp"></strong></div><div><span class="label">Hold starting principal tokens</span><strong id="period-hold"></strong></div><div><span class="label">Period fees earned so far</span><strong id="period-fees"></strong></div><div><span class="label">Difference vs holding</span><strong id="period-gap"></strong></div></div>
-          <p class="fine-print">Dollar values are rounded separately; the difference uses unrounded values.</p>
-          <label for="period-checkpoint" class="period-slider-label">Move through the recorded checkpoints</label><input id="period-checkpoint" type="range" min="0" max="8" step="1" value="8"><p id="period-current" class="fine-print"></p><p id="period-holds" class="period-holds"></p>
-          <div class="period-checkpoint-heading"><span id="period-checkpoint-state" class="small-badge"></span><div id="period-milestones" class="period-milestones" role="group" aria-label="Jump to a recorded checkpoint"></div></div>
+          <p id="period-holds" class="period-holds"></p>
           <p id="period-outcome" class="body-copy"></p>
           <p id="period-capital-change" class="period-capital-change"></p>
-          <p id="period-chart-range-note" class="fine-print"></p>
-          <figure class="period-figure"><svg id="period-chart" viewBox="0 0 620 260" role="img" aria-label="Recorded price checkpoints"><path id="period-lower" class="period-bound"/><path id="period-upper" class="period-bound"/><text id="period-lower-label" x="65" class="chart-label"></text><text id="period-upper-label" x="65" class="chart-label"></text><path id="period-line" class="curve-line"/><g id="period-samples"></g><circle id="period-dot" r="7" class="curve-dot"/><text x="65" y="245" class="chart-label">Start</text><text x="555" y="245" text-anchor="end" class="chart-label">End</text></svg><figcaption class="fine-print">Dashed lines mark the fixed range. Green dots are in-range samples; amber dots are outside. Lines connect recorded samples, not every price or crossing. Fees and time in range come from cumulative contract accounting.</figcaption></figure>
-          <div class="period-time"><div><span class="label">Time in range so far</span><strong id="period-range-time"></strong><p id="period-time-detail" class="fine-print"></p></div><div><span class="label">Time outside so far</span><strong id="period-outside-time"></strong></div><div><span class="label">Recorded ETH price · USDC = $1</span><strong id="period-price"></strong></div></div>
+          <p class="fine-print">Dollar values are rounded separately; the difference uses unrounded values.</p>
+          <p id="period-description" class="fine-print period-about"></p>
+          <p id="period-recorded" class="fine-print period-about"></p>
           <section class="period-interval" aria-labelledby="period-interval-title"><h3 id="period-interval-title">Since the previous checkpoint</h3><p id="period-interval-window" class="fine-print"></p><div id="period-interval-metrics" class="period-interval-metrics"><div><span class="label">Time in range in this interval</span><strong id="period-interval-range"></strong></div><div><span class="label">Fee tokens added · at selected price</span><strong id="period-interval-fees"></strong><p id="period-interval-tokens" class="fine-print"></p></div></div><p id="period-interval-explanation" class="body-copy"></p></section>
           <details id="period-daily-details" class="model-details period-details" hidden><summary>Compare all seven days</summary>
             <table class="period-daily-table"><caption>New fees in each recorded interval</caption><thead><tr><th scope="col">Day · UTC</th><th scope="col">New fees</th><th scope="col">Time in range</th></tr></thead><tbody id="period-daily-rows"></tbody></table>
