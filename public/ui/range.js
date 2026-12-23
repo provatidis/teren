@@ -20,6 +20,7 @@ import { exactField } from '../lib/exact-field.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
+import { onPhone, phoneOrder } from '../lib/phone-order.js';
 
 export function initRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
@@ -39,13 +40,18 @@ export function initRangeLab({ navigation, arrival }) {
   let source = null;
   let cardURL = null;
   let cardGeneration = 0;
-  const setupMedia = matchMedia('(max-width: 750px)');
   function syncSetup() {
-    if (!setupMedia.matches) $('cl-setup-details').open = true;
+    if (!onPhone.matches) $('cl-setup-details').open = true;
     else if (!$('cl-setup-details').contains(document.activeElement)) $('cl-setup-details').open = false;
   }
-  setupMedia.addEventListener('change', syncSetup);
+  onPhone.addEventListener('change', syncSetup);
   syncSetup();
+  // Both results, the slider that moves them, then what the range means at that price.
+  const results = $('cl-results');
+  phoneOrder([
+    [results.querySelector('.cl-price-explorer'), results.querySelector('.cl-totals')],
+    [$('cl-state-note'), results.querySelector('.cl-price-explorer')],
+  ]);
 
   function readInputs() {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => {
@@ -377,7 +383,7 @@ export function initRangeLab({ navigation, arrival }) {
     openDraft(entry);
     keeping.own();
     selectLab('range', { scroll: true });
-    if (setupMedia.matches) $('cl-setup-details').open = false;
+    if (onPhone.matches) $('cl-setup-details').open = false;
     $('cl-save-status').textContent = 'Opened “' + entry.name + '” as a working copy. Save again to keep a variation.';
   }
   for (const event of ['input', 'change', 'click']) $('range-lab').addEventListener(event, () => keeping.changed());

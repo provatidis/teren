@@ -46,7 +46,7 @@
 .yield-page input[aria-invalid=true] { border-color: var(--error); }
 .yield-page label small { display: block; font-size: 13px; color: var(--error); }
 .yield-path-controls { margin: 18px 0; }
-.yield-path { scroll-margin-top: calc(var(--header-stuck-height, 85px) + 10px); }
+.yield-workbench > .yield-panel { scroll-margin-top: calc(var(--header-stuck-height, 85px) + 10px); }
 .yield-path .lab-prompt { margin: 12px 0 0; font-size: 14px; line-height: 1.7; }
 .yield-slider-label, .yield-axis { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .yield-slider-label output { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -132,7 +132,21 @@
   .yield-strategies strong { grid-column: 2; grid-row: 1; text-align: right; }
   .yield-strategies span { grid-column: 2; grid-row: 2; text-align: right; }
 }
-@media (max-width: 750px) { .yield-page main { padding: 24px 20px; } }
+@media (max-width: 750px) {
+  .yield-page main { padding: 24px 20px; }
+  /* The slider and its result come first; lib/phone-order.js moves the two tokens below them. */
+  .yield-intro { gap: 0; margin-bottom: 16px; }
+  .yield-intro h1 { margin: 6px 0 8px; }
+  #yield-compare-link { justify-content: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); }
+  .yield-path { padding-top: 16px; }
+  .yield-basis { margin: 8px 0 14px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  /* A reader who arrives with a lesson's question has just read this: the question takes its place. */
+  .lab-prompt:not([hidden]) + .yield-basis { display: none; }
+  .yield-basis strong { color: var(--text); white-space: nowrap; }
+  .yield-path-controls { margin: 0; }
+  .yield-path-controls .yield-reading { margin-top: 8px; }
+  #yield-plot-panel { margin-top: 14px; }
+}
 @media (max-width: 390px) {
   .yield-panel { padding: 14px; }
   .yield-branches { column-gap: 8px; }

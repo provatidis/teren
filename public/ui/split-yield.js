@@ -9,6 +9,7 @@ import { showMaturity, showExit } from '../lib/split-yield-results.js';
 import { drawYieldPath } from '../lib/split-yield-chart.js';
 import { readYieldArrival, yieldExampleSource, yieldFromHome, yieldPrompt } from '../lib/yield-links.js';
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
+import { onPhone, phoneOrder } from '../lib/phone-order.js';
 
 const fields = { ytPrice: 'split-price', days: 'split-days', firstApy: 'split-first', secondApy: 'split-second', budget: 'split-budget' };
 const cash = value => fmt(value) + ' USDC';
@@ -33,6 +34,7 @@ function showDeposit(input, stage) {
   setText('split-try-rate', 'Try ' + otherRate(input.firstApy) + '% from that day →');
   setText('split-pt-cost', cash(deposit.ptCost));
   setText('split-yt-cost', cash(deposit.ytCost));
+  setText('split-basis-cost', cash(deposit.ytCost));
   setText('split-cost-label', 'YT cost · ' + cash(deposit.ytCost));
   setText('split-switch-value', 'Day ' + input.switchDay);
   $('split-switch').setAttribute('aria-valuetext', 'Day ' + input.switchDay + ' of ' + input.days);
@@ -65,6 +67,11 @@ export function initSplitYield() {
   const arrival = readYieldArrival(location.search);
   if (arrival.marked) history.replaceState(history.state, '', location.pathname + arrival.search + location.hash);
   const slider = $('split-switch');
+  // The slider and what it decides, then the two tokens in full.
+  phoneOrder([
+    [$('split-title').parentElement, document.querySelector('.yield-path')],
+    [$('split-reading'), $('split-try-rate')],
+  ]);
   const exitDay = $('split-exit-day');
   const exitApy = $('split-exit-apy');
   const stages = [...document.querySelectorAll('[data-stage]')];
@@ -117,6 +124,8 @@ export function initSplitYield() {
     }
     slider.disabled = marketInvalid;
     $('yield-plot-panel').hidden = marketInvalid;
+    // On a phone the reading stands above the chart, outside its panel.
+    $('split-reading').hidden = marketInvalid;
     $('yield-path-error').hidden = !marketInvalid;
     const exitErrors = selling ? yieldExitErrors(input, exit) : {};
     exitDay.disabled = Boolean(errors.days);
@@ -134,7 +143,7 @@ export function initSplitYield() {
     $('split-comparison-error').hidden = !invalid;
     $('split-share').disabled = invalid;
     if (marketInvalid) {
-      for (const id of ['split-pt-cost', 'split-yt-cost', 'split-switch-value', 'split-rates']) setText(id, '—');
+      for (const id of ['split-pt-cost', 'split-yt-cost', 'split-basis-cost', 'split-switch-value', 'split-rates']) setText(id, '—');
       $('split-try-rate').hidden = true;
     } else showDeposit(input, stage);
     shareable = '';
@@ -200,6 +209,9 @@ export function initSplitYield() {
       const panel = document.querySelector('.yield-path'), prompt = yieldPrompt(arrival.ask);
       if (prompt) showLessonPrompt($('yield-lesson-prompt'), prompt, null, panel);
       else landOnLessonPlace(panel, $('path-title'));
+    } else if (arriving && shared && arrival.place === 'split') {
+      // A wider screen opens with the two buyers in view.
+      if (onPhone.matches) landOnLessonPlace($('split-title').parentElement, $('split-title'));
     } else if (jumpToExit) landOnLessonPlace($('comparison'), $('comparison-title'));
   }
   for (const id of Object.values(fields)) $(id).addEventListener('input', () => {

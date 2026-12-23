@@ -156,6 +156,13 @@
   .home-return-links { gap: 6px; margin-top: 12px; }
   .home-continue { width: 100%; min-height: 44px; padding: 8px 12px; font-size: 13px; }
   .home-choose { gap: 5px; margin-top: 12px; }
+  /* A returning reader gets both ways back as one box, and the example's slider on the first screen. */
+  .home-intro-text:has(.home-return-links a:not([hidden])) .home-description { display: none; }
+  .home-intro-text:has(.home-return-links a:not([hidden])) h1 { margin: -6px 0 0; font-size: 34px; line-height: 38px; }
+  .home-return-links:has(a:not([hidden])) { gap: 0; margin-top: 8px; }
+  .home-return-links:has(a:not([hidden])) + .home-choose { margin-top: 10px; }
+  .home-continue:not([hidden]) ~ .home-continue { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+  .home-continue:has(~ .home-continue:not([hidden])) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .home-choose button::after { right: 9px; width: 11px; height: 11px; }
   .home-example { padding: 12px 16px 4px; }
   .home-example h2 { font-size: 20px; }

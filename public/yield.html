@@ -50,7 +50,7 @@
     <div id="app-content" inert>
       <div class="yield-intro">
         <div><p class="eyebrow">PENDLE · HYPOTHETICAL EXPERIMENT</p><h1>Yield trading lab</h1>
-          <p>How much would you pay today for the interest a deposit will earn before maturity?</p>
+          <p class="yield-question wide-only">How much would you pay today for the interest a deposit will earn before maturity?</p>
         </div>
         <a href="#comparison" class="button secondary" id="yield-compare-link">Compare holding or selling ↓</a>
       </div>
@@ -83,6 +83,7 @@
         <section class="yield-panel yield-path" aria-labelledby="path-title">
           <h2 id="path-title" tabindex="-1">Will the interest cover the cost of YT?</h2>
           <div id="yield-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="yield-lesson-prompt-label"></strong> <span id="yield-lesson-prompt-copy"></span></p></div>
+          <p id="split-basis" class="yield-basis phone-only">A 1,000 USDC deposit is split in two. The principal token (PT) redeems the principal at maturity. The yield token (YT) earns the interest until then, less a 5% fee. Here YT costs <strong id="split-basis-cost">—</strong>.</p>
           <div class="yield-path-controls">
             <div class="yield-slider-label"><label for="split-switch">Day the underlying rate changes</label><output id="split-switch-value" for="split-switch">—</output></div>
             <input id="split-switch" type="range" min="0" max="90" step="1" value="80" aria-describedby="split-rates">

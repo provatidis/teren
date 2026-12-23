@@ -65,6 +65,7 @@ import { checkEntry } from './browser/entry-checks.js';
 import { checkSdaiCase } from './browser/sdai-case-checks.js';
 import { checkSplitYield } from './browser/split-yield-checks.js';
 import { checkEqualRates } from './browser/equal-rates-checks.js';
+import { checkPhoneStarts } from './browser/phone-start-checks.js';
 import { checkYieldHandoffs } from './browser/yield-handoff-checks.js';
 import { checkYieldLearning } from './browser/yield-learning-checks.js';
 import { checkStartup } from './browser/startup-checks.js';
@@ -310,6 +311,11 @@ try {
     await checkLessonStart({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors at the start of the lesson pages');
     if (process.env.BROWSER_CHECKS === 'lesson-start') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'phone-starts') {
+    await checkPhoneStarts({ evaluate, navigate, click, fill, text, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors where Home and the labs open on a phone');
+    if (process.env.BROWSER_CHECKS === 'phone-starts') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'controls') {
     await checkControls({ evaluate, navigate, call, base });

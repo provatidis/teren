@@ -29,7 +29,8 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
       header: box(document.querySelector('header')).bottom, focus: document.activeElement.id || document.activeElement.tagName,
       notice: notice.hidden ? null : notice.textContent,
       prompt: prompt.hidden ? null : { label: $('yield-lesson-prompt-label').textContent, copy: $('yield-lesson-prompt-copy').textContent, ...box(prompt),
-        between: prompt.previousElementSibling.id === 'path-title' && prompt.nextElementSibling.matches('.yield-path-controls') },
+        between: prompt.previousElementSibling.id === 'path-title' && prompt.nextElementSibling.id === 'split-basis' && !$('split-basis').checkVisibility() && $('split-basis').nextElementSibling.matches('.yield-path-controls') },
+      split: box($('split-title').parentElement), buyers: box(document.querySelector('.yield-branches')),
       panel: box(document.querySelector('.yield-path')), heading: $('path-title').textContent, slider: box($('split-switch')), rates: $('split-rates').textContent,
       legend: document.querySelector('.yield-earned-key').textContent, stage: document.querySelector('[data-stage][aria-pressed=true]').textContent,
       reading: { text: $('split-reading').textContent, ...box($('split-reading')) }, comparison: box($('comparison')), selling: $('split-mode-exit').getAttribute('aria-pressed') === 'true',
@@ -87,7 +88,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     for (const [id, href] of Object.entries(links)) {
       const url = new URL(href);
       assert.deepEqual([url.pathname.endsWith('/yield.html'), url.searchParams.get('from'), url.searchParams.get('show'), url.searchParams.get('ask')],
-        [true, 'lesson', { buyers: 'path', timing: 'path', answer: 'path' }[id] ?? null, id === 'answer' ? 'falling' : null], id);
+        [true, 'lesson', { split: 'split', buyers: 'path', timing: 'path', answer: 'path' }[id] ?? null, id === 'answer' ? 'falling' : null], id);
     }
     assert.notEqual(links.exit, links.split);
 
@@ -95,10 +96,15 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     for (const [width, height, small] of [[390, 844, false], [320, 568, true], [1440, 1100, false]]) {
       if (width === 1440) await desktop(); else await phone(width, height);
       const at = ' at ' + width + 'px';
-      // Lesson 1 stays at the top, where the split is.
+      // Lesson 1 opens on the two buyers: at the top, or on a phone at their panel, which stands below the slider's there.
       await open(links.split);
       let seen = await screen();
-      assert.deepEqual([seen.search, seen.y, seen.prompt, seen.focus === 'path-title', seen.fits], ['?from=lesson', 0, null, false, true], 'lesson 1' + at);
+      assert.deepEqual([seen.search, seen.prompt, seen.focus === 'path-title', seen.fits], ['?from=lesson', null, false, true], 'lesson 1' + at);
+      if (width === 1440) assert.equal(seen.y, 0, 'lesson 1' + at);
+      else {
+        assert.equal(seen.focus, 'split-title', 'lesson 1' + at);
+        assert.ok(seen.split.top >= seen.header && seen.split.top <= seen.header + 24 && (small || seen.buyers.bottom <= seen.height), 'lesson 1' + at + ': what both buyers pay is on the landing screen');
+      }
       assert.equal(seen.notice, 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.');
       assert.deepEqual([seen.heading, seen.legend], ['Will the interest cover the cost of YT?', 'Interest earned after fees']);
       // Lessons 2 and 3 land on the panel with the slider: its heading under the site header, the result as at maturity.

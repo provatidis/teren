@@ -3,6 +3,7 @@ import { bindTablist } from '../lib/tablist.js';
 import { initialState, quoteSwap, swap, quoteDeposit, deposit, withdraw, withdrawable, impermanentLoss, portfolioValue, MARKET_PRICE } from '../amm.js';
 import { sandboxPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
+import { phoneOrder } from '../lib/phone-order.js';
 import { loadSession, saveSession, clearSession, savedStamp, STORAGE_KEY, MAX_HISTORY } from '../storage.js';
 
 export function initSandbox({ arrival } = {}) {
@@ -168,6 +169,7 @@ export function initSandbox({ arrival } = {}) {
     depositDone = done.deposit ?? '';
     $('portfolio').textContent = usd(portfolioValue(state));
     $('price').textContent = usd(state.pool.usdc / state.pool.eth);
+    $('quote-pool-price').textContent = $('price').textContent + ' per ETH';
     $('liquidity').textContent = usd(state.pool.eth * MARKET_PRICE + state.pool.usdc);
     $('share').textContent = `${fmt(state.wallet.lp / state.pool.supply * 100)}%`;
     $('eth-reserve').textContent = fmt(state.pool.eth, 4);
@@ -299,6 +301,8 @@ export function initSandbox({ arrival } = {}) {
   renderLoss();
   render();
   renderActivity();
+  // The swap itself, then the totals it changes.
+  phoneOrder([[document.querySelector('#mechanics-workspace .stats'), document.querySelector('#mechanics-workspace .trade-card')]]);
   storageNotice(saved.status);
   // Keep an open tab current: when another tab saves or resets, and when this
   // tab comes back to the front or out of the back-forward cache.

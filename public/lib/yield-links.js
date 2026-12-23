@@ -6,7 +6,8 @@
 // link, the lesson's question ("ask"). Both are read once and leave the address,
 // so a reload or a copied address never brings a question back.
 const SOURCES = ['lesson', 'case'];
-const PLACES = ['path'];
+// 'path' is the panel with the slider; 'split' the one with the two buyers, which a phone shows below it.
+const PLACES = ['path', 'split'];
 // The words a lab shows always come from this file, never from the address. They
 // use the lab's own labels and state no rate and no price: the reader can change
 // both while the question is on screen, and the lines beside it show them.
