@@ -12,6 +12,11 @@ export function signedUSD(value) {
   return (value > 0 && amount !== '$0.00' ? '+' : '') + amount;
 }
 
+// A result beside holding, in the lessons' words. Less than half a cent prints as $0.00, so it reads as level.
+export const besideHolding = difference => Math.abs(difference) < .005 ? 'level' : difference < 0 ? 'behind' : 'ahead of';
+export const holdingGap = difference => besideHolding(difference) === 'level' ? 'Level with holding'
+  : usd(Math.abs(difference)) + ' ' + besideHolding(difference) + ' holding';
+
 export const percent = (value) => (value < -0.005 ? '−' : value > 0.005 ? '+' : '') + fmt(Math.abs(value)) + '%';
 
 export function compactUSD(value) {

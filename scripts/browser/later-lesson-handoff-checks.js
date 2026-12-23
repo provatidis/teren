@@ -49,12 +49,14 @@ export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, na
   await open(range);
   assert.equal(await evaluate('location.search'), '');
   assert.equal(await prompt('cl-lesson-prompt'), '✦From Compare with holding: Lower the future ETH price by 10%, to about $2,398. How far behind holding does your position finish?');
-  assert.equal(await evaluate("document.getElementById('cl-lesson-prompt').nextElementSibling.className"), 'cl-explorer-heading');
+  assert.equal(await evaluate("document.getElementById('cl-lesson-prompt').nextElementSibling.id"), 'cl-standing');
+  assert.equal(await onScreen('cl-gap'), true, 'The answer to its question stands beside it.');
   assert.equal(await onScreen('cl-lesson-prompt'), true);
   assert.equal(await evaluate("document.activeElement.id"), 'cl-lesson-prompt');
   // The lab's answer is the figure in the lesson's Go deeper, about $48.
   await evaluate("(input => { input.value = '2398'; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); })(document.getElementById('cl-future'))");
   assert.match(await evaluate("document.getElementById('range-lab').innerText"), /Your position finishes \$47\.57 \(0\.95%\) behind holding its starting tokens\./);
+  assert.equal(await evaluate("document.getElementById('cl-gap').textContent"), '$47.57 behind holding');
   assert.match(await prompt('cl-lesson-prompt'), /^✦From Compare with holding:/, 'Moving the price is the task, so the note stays.');
   await click('cl-reset');
   assert.equal(await prompt('cl-lesson-prompt'), null);

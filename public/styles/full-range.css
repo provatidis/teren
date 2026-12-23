@@ -42,9 +42,9 @@
 .scenario-hold-dot{fill:#a9c7f5}
 .scenario-marker{fill:none; stroke:var(--border-strong); stroke-width:1; stroke-dasharray:4 4}
 .scenario-figure .fine-print{margin:0}
-.scenario-assets{display:grid; grid-template-columns:1fr 1fr; gap:22px; border-top:1px solid var(--border); padding-top:18px}
-.scenario-assets h3{font-size:12px; color:var(--muted); font-weight:500; margin-bottom:12px}
-.scenario-assets p{margin:8px 0; font-size:13px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.scenario-assets{display:grid; grid-template-columns:1fr 1fr; gap:14px; flex:1 1 300px; min-width:0}
+.scenario-assets h3{font-size:12px; color:var(--muted); font-weight:500; margin-bottom:4px}
+.scenario-assets p{margin:4px 0; font-size:13px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
 .comparison-card{margin-top:20px; padding:22px 27px}
 .comparison-card .body-copy{font-size:12px; margin:8px 0 17px}
 .table-scroll{overflow-x:auto; max-width:100%; border:1px solid var(--border); border-radius:9px}
@@ -75,7 +75,6 @@
 .scenario-totals strong{font-size:25px}
 .scenario-totals .label{font-size:10px; line-height:1.6}
 .scenario-metrics{grid-template-columns:1fr 1fr; gap:16px}
-.scenario-assets{gap:14px}
 .lab-heading{align-items:flex-start; flex-wrap:wrap}
 .comparison-card{padding:22px}
 .scenario-section{margin-bottom:35px}
@@ -83,15 +82,18 @@
 .scenario-field input[aria-invalid=true]{border-color:var(--error)}
 .scenario-totals strong, .scenario-metrics strong { overflow-wrap: normal; white-space: nowrap; }
 @media (max-width: 420px) {
-  .scenario-totals, .scenario-assets { grid-template-columns: 1fr; }
+  .scenario-totals { grid-template-columns: 1fr; }
   .scenario-totals strong { font-size: 26px; }
 }
-/* The price slider beside the token amounts. */
-.scenario-explorer{margin-top:22px; padding-top:20px; border-top:1px solid var(--border)}
-.scenario-explorer-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px}
-.scenario-explorer-row strong{font-size:15px; line-height:1.5; font-weight:500; font-variant-numeric:tabular-nums}
+/* The distance from holding, the price slider, then the token amounts it moves: one group in both labs. */
+.lab-standing{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 20px; margin:10px 0 14px}
+.lab-standing strong{font-size:17px; line-height:1.4; font-weight:500; font-variant-numeric:tabular-nums}
+.lab-standing p{margin:0; color:var(--muted); font-size:13px; line-height:1.5}
+.scenario-explorer{margin:0 0 16px}
+.scenario-explorer-tokens{display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 20px; margin:8px 0 6px}
 .scenario-explorer .fine-print{margin:10px 0 0}
-.scenario-explorer + .scenario-assets{border-top:0; padding-top:14px}
+#scenario-results > .lab-prompt, #cl-results > .lab-prompt{margin:16px 0}
+#scenario-results > #scenario-meaning{margin:0 0 20px}
 .chip-button{border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:7px 12px; font-size:var(--type-control, 12px); min-height:44px}
 .chip-button:hover:not(:disabled){background:var(--hover)}
 .chip-button:disabled{color:var(--muted); border-color:var(--border); opacity:.7}

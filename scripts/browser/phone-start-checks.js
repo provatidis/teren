@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 
-// On a phone, Home and each lab open on the control and its result. The page keeps one
-// copy of every part and moves it, so a computer shows the same parts in their old places.
+// On a phone, Home and each lab open on the control and its result. The liquidity labs hold one order for
+// every screen. The sandbox and the yield lab keep one copy of every part and move it, so a computer shows
+// theirs in their own places.
 export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, call, base }) {
   const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
   const settle = () => evaluate('new Promise(resolve => { let left = 8; const step = () => --left ? requestAnimationFrame(step) : resolve(); requestAnimationFrame(step); })');
@@ -22,8 +23,8 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
   // hold the same words; 1323 is how wide the usual font sets this line at 100px.
   const wider = Math.max(1, await evaluate("(() => { const pen = document.createElement('canvas').getContext('2d'); pen.font = '500 100px ' + getComputedStyle(document.body).fontFamily; return pen.measureText('Your position after fees & costs').width / 1323; })()"));
   const phone = (width, height) => size(Math.ceil(width * wider), Math.ceil(height * wider));
-  const full = ['.scenario-totals', '#scenario-fees-included', '#scenario-explorer', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-metrics', '.scenario-assets', '.quick-changes'];
-  const range = ['.cl-state-line', '.cl-totals', '.cl-price-explorer', '#cl-state-note', '#cl-reference', '#cl-economics'];
+  const full = ['.scenario-totals', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider', '.scenario-assets', '#scenario-explorer-start', '#scenario-explorer-help', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-metrics', '.scenario-figure', '.quick-changes'];
+  const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '#cl-reference', '#cl-economics'];
   const yieldParts = ['.yield-path', '#split-rates', '#split-try-rate', '#split-reading', '#yield-plot-panel', '[aria-labelledby=split-title]', '#comparison'];
   try {
     // An iPhone 17 shows 402 by 730 above Safari's bar.
@@ -40,17 +41,21 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     await clear(); await open('');
     assert.equal(await shown('.home-description'), true, 'A first visit keeps the introduction.');
 
-    // The full-range lab: both results, the fees they include, the slider and the gap. The setup is one row.
+    // The full-range lab: both results, how far they are apart, the fees they include and the slider. The setup is one row.
     await open('liquidity.html#experiment');
     assert.deepEqual(await missing(['#workspace-title', '#scenario-setup-summary', '#scenario-hold-value', '#scenario-lp-value', '#scenario-fees-included', '#scenario-price-slider', '#scenario-explorer-gap']), []);
     assert.deepEqual(await order(full), full);
     assert.equal(await words('#scenario-setup-summary'), 'Edit prices, fees & costs Invested $5,000.00');
     assert.equal(await words('#scenario-fees-included'), 'Position includes $100.00 assumed fees · $0.00 costs');
+    assert.equal(await words('#scenario-explorer-gap'), '$328.93 behind holding');
+    // The slider moves the token amounts, so both are seen together: from the results to the last amount is less than a screen.
+    const reach = (first, last) => evaluate(`document.querySelector('${last}').getBoundingClientRect().bottom - document.querySelector('${first}').getBoundingClientRect().top < innerHeight - document.querySelector('.topbar').getBoundingClientRect().height`);
+    assert.equal(await reach('.scenario-totals', '.scenario-assets'), true);
     assert.deepEqual([await words('#scenario-hold-return'), await words('#scenario-lp-return')], ['+50.00% vs. investment', '+43.42% vs. investment']);
     for (const hidden of ['#example-start', '#experiment-entry', '#workspace-subtitle', '#scenario-form']) assert.equal(await shown(hidden), false, hidden);
     // Back at the starting price the position is ahead only by the assumed fees, and the line beside it says so.
     await click('scenario-explorer-start');
-    assert.deepEqual([await text('scenario-lp-value'), await text('scenario-hold-value')], ['$5,100.00', '$5,000.00']);
+    assert.deepEqual([await text('scenario-lp-value'), await text('scenario-hold-value'), await text('scenario-explorer-gap')], ['$5,100.00', '$5,000.00', '$100.00 ahead of holding']);
     await click('scenario-setup-summary'); await settle();
     assert.deepEqual(await missing(['#scenario-investment']), [], 'One tap reaches the first field.');
     assert.equal(await shown('#scenario-controls h3'), false, 'The row says what this is, once.');
@@ -78,7 +83,8 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
 
     // The range lab: results side by side, the slider and what the claim holds.
     await clear(); await open('liquidity.html#range-lab');
-    assert.deepEqual(await missing(['#cl-setup-summary', '#cl-hold-value', '#cl-value', '#cl-explorer', '#cl-explorer-holds']), []);
+    assert.deepEqual(await missing(['#cl-setup-summary', '#cl-hold-value', '#cl-value', '#cl-gap', '#cl-explorer', '#cl-explorer-holds']), []);
+    assert.equal(await words('#cl-gap'), '$31.16 behind holding');
     assert.deepEqual(await order(range), range);
     const notes = async point => { await evaluate(`document.querySelector('#range-lab [data-range-price=${point}]').click()`); return words('#cl-state-note'); };
     assert.match(await notes('above'), /^At \$[\d,.]+, your claim is all USDC\. It earns no trading fees until the price is back in your range\.$/);
@@ -124,17 +130,50 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     }
     for (const route of ['', 'liquidity.html#experiment', 'liquidity.html#range-lab', 'liquidity.html#swap-sandbox', 'yield.html']) { await size(320, 730); await open(route); assert.equal(await wide(), false, route + ' at 320'); }
 
-    // On a computer every part stands where it did, and the phone's extra lines are away. Turning a phone or
-    // narrowing a window moves the same parts, and back again.
+    // On a computer the liquidity labs hold the same order beside an open setup: results, the distance from holding
+    // and the slider on a laptop's first screen, and the token amounts with them where the window allows.
+    const key = async (name, code) => { for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code }); };
+    const near = ['#workspace-title', '#scenario-hold-value', '#scenario-lp-value', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider'];
+    const nearRange = ['#cl-hold-value', '#cl-value', '#cl-gap', '#cl-explorer', '#cl-explorer-holds'];
+    for (const [width, height, rest, restRange] of [[1440, 790, ['#scenario-hold-usdc', '#scenario-lp-usdc', '#scenario-explorer-start'], ['.cl-price-presets']], [1280, 720, [], []], [1024, 768, [], []], [1000, 768, [], []]]) {
+      await phone(width, height); await clear(); await open('liquidity.html#experiment');
+      assert.deepEqual(await missing([...near, ...rest]), [], 'full range at ' + width);
+      assert.deepEqual([await shown('#scenario-form'), await shown('#example-start'), await shown('#scenario-setup-summary'), await wide()], [true, true, false, false]);
+      // Tab goes from the slider to what stands under it.
+      await evaluate("document.getElementById('scenario-price-slider').focus()"); await key('Tab', 9);
+      assert.equal(await evaluate('document.activeElement.id'), 'scenario-explorer-start');
+      await open('liquidity.html#range-lab');
+      assert.deepEqual(await missing([...nearRange, ...restRange]), [], 'price range at ' + width);
+      await evaluate("document.getElementById('cl-explorer').focus()"); await key('Tab', 9);
+      assert.equal(await evaluate('document.activeElement.dataset.rangePrice'), 'below');
+      assert.equal(await wide(), false);
+    }
+    // The slider stays where it is while it is dragged: nothing above it takes a line more at one price than at another.
+    // These widths are for the site's usual font; a wider one wraps at others.
+    if (wider < 1.02) for (const width of [375, 390, 402, 768, 820, 1024, 1440]) for (const [route, id] of [['liquidity.html#experiment', 'scenario-price-slider'], ['liquidity.html#range-lab', 'cl-explorer']]) {
+      await size(width, 800); await clear(); await open(route);
+      assert.equal(await evaluate(`(() => { const slider = document.getElementById('${id}'), low = Number(slider.min), high = Number(slider.max), places = new Set();
+        for (let step = 0; step <= 40; step++) { slider.value = low + (high - low) * step / 40; slider.dispatchEvent(new Event('input', { bubbles: true })); places.add(Math.round(slider.getBoundingClientRect().top + scrollY)); }
+        return places.size; })()`), 1, route + ' at ' + width);
+    }
+    // A quick change stands below the results here too, and leads back up to its message and what it changed.
+    await phone(1440, 790); await open('liquidity.html#experiment');
+    await evaluate("document.querySelector('.quick-changes').open = true; document.querySelector('[data-experiment=break-even]').click()"); await settle();
+    assert.equal(await evaluate('document.activeElement.id'), 'scenario-results');
+    assert.equal(await words('#scenario-explorer-gap'), 'Level with holding');
+    assert.deepEqual(await missing(['#experiment-status', '#scenario-hold-value', '#scenario-lp-value', '#scenario-explorer-gap', '#scenario-price-slider']), []);
+
+    // The parts that do move are the sandbox's and the yield lab's, with the phone's extra lines away. Turning a
+    // phone or narrowing a window moves them, and back again; the liquidity labs keep their order throughout.
     const computer = async route => {
       if (route.startsWith('yield')) {
         assert.deepEqual(await order(yieldParts), ['[aria-labelledby=split-title]', '.yield-path', '#split-rates', '#split-try-rate', '#yield-plot-panel', '#split-reading', '#comparison']);
         assert.deepEqual([await shown('#split-basis'), await shown('.yield-question')], [false, true]);
       } else {
-        assert.deepEqual(await order(full), ['#scenario-meaning', '.quick-changes', '.scenario-totals', '#scenario-fees-included', '#scenario-economics', '#scenario-verdict', '.scenario-metrics', '#scenario-explorer', '.scenario-assets']);
-        assert.deepEqual(await order(range), ['.cl-state-line', '#cl-state-note', '.cl-totals', '#cl-reference', '.cl-price-explorer', '#cl-economics']);
+        assert.deepEqual(await order(full), full);
+        assert.deepEqual(await order(range), range);
         assert.deepEqual(await order(['.stats', '.trade-card', '.curve-card']), ['.stats', '.trade-card', '.curve-card']);
-        for (const hidden of ['#scenario-setup-summary', '#scenario-fees-included']) assert.equal(await shown(hidden), false, hidden);
+        assert.equal(await shown('#scenario-setup-summary'), false);
         assert.equal(await shown('#scenario-form'), true);
         assert.equal(await shown('#example-start'), true);
         assert.equal(await words('#scenario-hold-return'), '+50.00% vs. initial investment');
@@ -152,5 +191,5 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     await evaluate(`localStorage.clear(); sessionStorage.clear(); for (const [key, value] of ${JSON.stringify(saved[0])}) localStorage.setItem(key, value); for (const [key, value] of ${JSON.stringify(saved[1])}) sessionStorage.setItem(key, value);`);
     await size(1440, 1100);
   }
-  console.log('PASS: on a phone, Home and the four labs open on their control and its result; a computer keeps every part in place');
+  console.log('PASS: on a phone, Home and the four labs open on their control and its result; a computer shows both liquidity labs in the same order');
 }

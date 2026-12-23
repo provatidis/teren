@@ -1,5 +1,5 @@
-/* On a phone each lab opens on its results and the control that moves them. lib/phone-order.js
-   puts the parts in this order; a computer keeps its own arrangement. */
+/* On a phone each lab opens on its results and the control that moves them. The liquidity labs hold
+   that order for every screen; lib/phone-order.js moves the parts of the others on a phone. */
 @media (max-width: 750px) {
   /* The liquidity lab: its name and what kind of numbers it shows, on one line. */
   .liquidity-page #workspace-intro[data-workspace=experiment] { margin-top: -8px; }
@@ -29,23 +29,19 @@
   .scenario-output, #cl-results { padding: 16px; }
   .scenario-totals, .cl-results-column .cl-totals { display: flex; flex-wrap: wrap; gap: 10px; }
   .scenario-totals > div, .cl-totals > .cl-total { flex: 1 1 calc(50% - 5px); box-sizing: border-box; min-width: min-content; }
-  .scenario-totals > div { padding: 10px 6px 10px 10px; }
-  .cl-totals > .cl-total { margin: 0; padding: 12px; }
+  .scenario-totals > div { padding: 10px 4px 10px 8px; }
+  .cl-totals > .cl-total { margin: 0; padding: 12px 8px; }
   .scenario-totals strong, .cl-totals > .cl-total strong { margin: 4px 0; font-size: 21px; white-space: nowrap; }
   .scenario-totals .label, .cl-totals > .cl-total .label { font-size: 12.5px; line-height: 1.35; }
   .cl-totals > .cl-total .label { display: block; min-height: 34px; }
   .scenario-totals .stat-note { font-size: 12px; line-height: 1.4; }
   .cl-totals > .cl-total p { margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
-  .scenario-fees-included { margin: 8px 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-
-  /* The slider with the gap it opens or closes directly under it. */
-  .scenario-fees-included + .scenario-explorer { margin: 0 0 14px; padding-top: 0; border-top: 0; }
-  .scenario-explorer-row { align-items: flex-start; flex-direction: column; gap: 8px; margin-top: 0; }
-  #scenario-results > #scenario-meaning { margin: 0 0 18px; }
+  .lab-standing { gap: 0 12px; margin: 8px 0; }
+  .lab-standing strong { font-size: 16px; }
+  .lab-standing p { font-size: 12.5px; line-height: 1.4; }
   #range-lab .lab-heading { margin-bottom: 12px; }
   #cl-results .cl-state-line { margin-bottom: 12px; }
-  #cl-results .cl-totals { margin: 0 0 14px; }
-  #cl-results .cl-price-explorer { margin: 0 0 10px; padding-top: 0; border-top: 0; }
+  #cl-results .cl-price-explorer { margin: 0 0 10px; }
 
   /* The swap sandbox: Reset beside the name, the swap, then the totals. */
   #swap-sandbox { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin-bottom: 14px; }
@@ -59,4 +55,11 @@
   #mechanics-workspace .trade-card { padding-top: 14px; }
   #swap-panel .section-heading { margin: 14px 0 10px; }
   #sandbox-try-size { margin: 0 0 12px; }
+}
+
+/* Where a return such as “+150.00% vs. investment” takes one line at some prices and two at others,
+   both lines are kept: the slider under it stays where it is while it is dragged. */
+@media (min-width: 360px) and (max-width: 400px) {
+  .scenario-totals .stat-note { display: block; min-height: 2.8em; }
+  .cl-totals .stat-note { display: block; min-height: 3.4em; }
 }

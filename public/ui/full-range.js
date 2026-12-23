@@ -8,7 +8,7 @@ import { MODEL, DEFAULT_SCENARIO, LIMITS, validateScenario, calculateScenario, c
 import { scenarioHash } from '../lib/scenario-links.js';
 import { readSharedScenario, linkedLab } from '../lib/link-router.js';
 import { scenarioCSV } from '../lib/scenario-csv.js';
-import { fmt, usd, signedUSD, percent, compactUSD } from '../lib/format.js';
+import { fmt, usd, signedUSD, besideHolding, holdingGap, percent, compactUSD } from '../lib/format.js';
 import { moneyMetric } from '../lib/money-metric.js';
 import { downloadBlob } from '../lib/download.js';
 import { resultCardBlob } from '../lib/result-card.js';
@@ -137,9 +137,8 @@ export function initFullRangeLab({ navigation, arrival }) {
     $('scenario-explorer-low').textContent = compactUSD(span.low);
     $('scenario-explorer-high').textContent = compactUSD(span.high);
     $('scenario-explorer-change').textContent = change === 0 ? 'Starting price' : percent(change) + ' from the start';
-    const tied = Math.abs(result.difference) < 0.005;
-    $('scenario-explorer-gap').textContent = tied ? 'Matches holding' : signedUSD(result.difference) + ' vs holding';
-    $('scenario-explorer-gap').className = tied || result.difference >= 0 ? 'gain' : 'loss';
+    $('scenario-explorer-gap').textContent = holdingGap(result.difference);
+    $('scenario-explorer-gap').className = besideHolding(result.difference) === 'behind' ? 'loss' : 'gain';
     $('scenario-explorer-start').disabled = result.futurePrice === result.initialPrice;
     $('scenario-price-slider').setAttribute('aria-valuetext', usd(result.futurePrice) + ', ' + (change === 0 ? 'the starting price' : percent(change) + ' from the starting price')
       + '. Your claim holds ' + fmt(result.pooled.eth, 6) + ' ETH and ' + fmt(result.pooled.usdc) + ' USDC.');
@@ -309,11 +308,9 @@ export function initFullRangeLab({ navigation, arrival }) {
         ? 'Assumed fees now equal the amount needed to match holding.'
         : 'Price experiment loaded with your current investment and starting price. Assumed fee income is $0.';
     } catch (error) { $('experiment-status').textContent = error.message; }
-    // On a phone these buttons stand below everything they change: go back up to the message and the results.
-    if (onPhone.matches) {
-      $('scenario-results').focus({ preventScroll: true });
-      $('lp-lab').scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
+    // These buttons stand below everything they change: go back up to the message and the results.
+    $('scenario-results').focus({ preventScroll: true });
+    $('lp-lab').scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 
   function setStartingPrice(price, label, origin = null) {
@@ -348,26 +345,18 @@ export function initFullRangeLab({ navigation, arrival }) {
   }
   fillInputs(DEFAULT_SCENARIO);
   const opened = loadShared();
-  let resultsTogether = false;
   // Arriving from a lesson: its prompt goes beside the control it names, and the
   // page lands there. Only for the scenario the lesson's own link opened.
   if (opened && arrival?.lab === 'full' && current) {
-    // Lessons 3 and 5 ask about the slider together with the amounts beside it: their results keep that order on a phone too.
-    resultsTogether = [3, 5].includes(arrival.lesson);
+    // Lesson 5 matches holding first, then moves the price: its button comes just before the slider.
+    if (arrival.lesson === 5) $('scenario-standing').before(document.querySelector('#lp-lab .scenario-metrics'));
     // Lessons 4 and 7 land on a field.
     if ([4, 7].includes(arrival.lesson)) $('scenario-controls').open = true;
-    const beside = { 3: $('scenario-explorer'), 4: document.querySelector('#lp-lab .lp-fee-mode'), 5: document.querySelector('#lp-lab .scenario-metrics'), 7: $('scenario-cost-details') }[arrival.lesson];
+    const beside = { 3: $('scenario-standing'), 4: document.querySelector('#lp-lab .lp-fee-mode'), 5: document.querySelector('#lp-lab .scenario-metrics'), 7: $('scenario-cost-details') }[arrival.lesson];
     if (arrival.lesson === 7) $('scenario-cost-details').open = true;
     if (beside) showLessonPrompt($('scenario-lesson-prompt'), labPrompt(arrival.lesson, current), beside);
   }
-  const results = $('scenario-results'), layout = document.querySelector('#lp-lab .scenario-layout');
-  phoneOrder([
-    [$('scenario-origin'), $('experiment-status')],
-    [document.querySelector('#lp-lab .quick-changes'), layout],
-    // Both results and the fees in them, the slider that moves them, the verdict, then what the names mean.
-    ...(resultsTogether ? [] : [[$('scenario-explorer'), $('scenario-fees-included')], [$('scenario-verdict'), $('scenario-explorer')]]),
-    [$('scenario-meaning'), $('scenario-verdict')],
-  ]);
+  phoneOrder([[$('scenario-origin'), $('experiment-status')]]);
   const keeping = keepSetup({ model: MODEL, hash: () => current ? scenarioHash(current) : '', draft: getExperimentDraft,
     status: $('scenario-storage') });
   const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'full') keeping.opened(); };

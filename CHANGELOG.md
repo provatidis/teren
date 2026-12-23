@@ -1,5 +1,17 @@
 # Release history
 
+## 1.72.52 · 2026-12-23
+
+In both liquidity labs, the distance from holding, the price slider and your ETH and USDC now stay together, on phones and computers. No model or result changed.
+
+- **On a phone, the full-range lab’s token amounts are back under the slider.** Since 1.72.51 they stood 1,140px below it, too far to watch while moving the price.
+- **On a computer, the full-range slider is on the first screen,** 662px down instead of 1,629px in a 1440 × 790 window. The setup stays open beside it.
+- **Both labs say how far you are from holding, right under the two results:** “$328.93 behind holding”, “$100.00 ahead of holding” or “Level with holding”. The full-range lab used to say “−$328.93 vs holding” and “Matches holding”; the price-range lab said it only further down.
+- **Both labs call the comparison “Holding your starting tokens”.** It was “Holding” in one and “Holding your starting mix” in the other.
+- **From lesson 5, “Match holding”, the slider and both sets of tokens open on one phone screen.** Pressing the button adds a two-line message, which pushes the last line about 10px below a 730px screen.
+- **The slider no longer shifts while you drag it,** on phones from 375px wide and on computers. A line above it used to wrap at some prices.
+- On a computer, “Try a quick change” stands below the results and leads back up to them, as on a phone. The full-range lab names the fees and costs in your position under the results, also as on a phone.
+
 ## 1.72.51 · 2026-12-23
 
 On a phone, Home and four labs open on the control you came for and its result. No model or result changed. On a computer only one line changed, the range lab’s note.

@@ -50,7 +50,7 @@
 .cl-position > div > p { margin: 0;  font-size: 14px;  line-height: 1.7;  font-variant-numeric: tabular-nums;  overflow-wrap: anywhere;  }
 .cl-position .cl-allocation-bar { flex-basis: 100%;  margin-top: 4px;  }
 .cl-position .allocation-key { flex-basis: 100%; margin: 0; }
-.cl-price-explorer { padding: 24px 0 12px;  }
+.cl-price-explorer { padding: 0 0 12px;  }
 .cl-explorer-heading { display: flex;  gap: 12px;  align-items: center;  justify-content: space-between;  margin-bottom: 18px;  }
 .cl-explorer-heading label { font-size: 12px;  line-height: 1.4;  color: var(--muted);  }
 .cl-explorer-heading strong { font-size: 22px;  font-weight: 500;  color: var(--text);  letter-spacing: -.5px;  overflow-wrap: anywhere;  }

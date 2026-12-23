@@ -1,5 +1,5 @@
 import { readNumber } from './number-field.js';
-import { usd } from './format.js';
+import { usd, besideHolding, holdingGap } from './format.js';
 import { moneyMetric } from './money-metric.js';
 
 // Present feedback beside inputs; calculation models remain the source of validity.
@@ -31,16 +31,15 @@ export function labFeedback({ prefix, fields, limits, optional = [], range = fal
     return Object.values(messages).find(Boolean) || '';
   }
   function result(value, state = '') {
-    const tied = Math.abs(value.difference) < 0.005;
-    const gap = $(prefix + '-quick-gap');
-    if (tied) gap.textContent = 'Matches holding';
+    const side = besideHolding(value.difference), gap = $(prefix + '-quick-gap');
+    if (side === 'level') gap.textContent = holdingGap(0);
     else {
       const amount = document.createElement('span');
       amount.className = 'money-figure';
-      moneyMetric(amount, value.difference, true);
-      gap.replaceChildren(amount, document.createTextNode(' vs holding'));
+      moneyMetric(amount, Math.abs(value.difference));
+      gap.replaceChildren(amount, document.createTextNode(' ' + side + ' holding'));
     }
-    $(prefix + '-quick-gap').className = tied || value.difference >= 0 ? 'gain' : 'loss';
+    gap.className = side === 'behind' ? 'loss' : 'gain';
     // With invested: both comparisons at once, against holding (the gap above) and against what went in.
     // The narrowest phones leave it out: there the extra line would crowd the inputs under this sticky box.
     const amount = Object.assign(document.createElement('span'), { className: 'quick-invested', textContent: ' · Invested ' + usd(value.investment) });

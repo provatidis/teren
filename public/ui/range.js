@@ -9,7 +9,7 @@ import { rangeHash } from '../lib/range-links.js';
 import { centeredBounds } from '../models/range-width.js';
 import { readSharedScenario, linkedLab } from '../lib/link-router.js';
 import { rangeCSV } from '../lib/range-csv.js';
-import { fmt, usd, percent, signedUSD, compactUSD } from '../lib/format.js';
+import { fmt, usd, besideHolding, holdingGap, percent, signedUSD, compactUSD } from '../lib/format.js';
 import { moneyMetric } from '../lib/money-metric.js';
 import { STATE_COPY, rangePriceLabels, assetAmounts } from '../lib/range-presentation.js';
 import { rangeCardBlob } from '../lib/range-card.js';
@@ -20,7 +20,7 @@ import { exactField } from '../lib/exact-field.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
-import { onPhone, phoneOrder } from '../lib/phone-order.js';
+import { onPhone } from '../lib/phone-order.js';
 
 export function initRangeLab({ navigation, arrival }) {
   const { selectLab } = navigation;
@@ -46,12 +46,6 @@ export function initRangeLab({ navigation, arrival }) {
   }
   onPhone.addEventListener('change', syncSetup);
   syncSetup();
-  // Both results, the slider that moves them, then what the range means at that price.
-  const results = $('cl-results');
-  phoneOrder([
-    [results.querySelector('.cl-price-explorer'), results.querySelector('.cl-totals')],
-    [$('cl-state-note'), results.querySelector('.cl-price-explorer')],
-  ]);
 
   function readInputs() {
     return { feeMode: economics.mode.value, ...Object.fromEntries(Object.entries(fields).map(([key, id]) => {
@@ -166,7 +160,7 @@ export function initRangeLab({ navigation, arrival }) {
       });
       th.append(button); tr.append(th);
       for (const [label, text, style] of [
-        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Holding your starting mix', usd(row.holdValue), ''], ['v2-style 50/50 position', usd(row.fullRange.lpValue), ''],
+        ['Range status', STATE_COPY[row.state].title, 'muted'], ['Holding your starting tokens', usd(row.holdValue), ''], ['v2-style 50/50 position', usd(row.fullRange.lpValue), ''],
         ['Your position', usd(row.lpValue), ''], ['Difference vs holding', signedUSD(row.difference), row.difference >= 0 ? 'gain' : 'loss'],
       ]) {
         const td = document.createElement('td'); td.setAttribute('role', 'cell'); td.className = style;
@@ -212,6 +206,8 @@ export function initRangeLab({ navigation, arrival }) {
       moneyMetric($('cl-value'), result.lpValue);
       $('cl-return').textContent = percent(result.lpReturn) + ' vs. investment';
       $('cl-fees-note').textContent = 'Includes ' + usd(result.feeIncome) + ' assumed fees · ' + usd(result.costs) + ' costs';
+      $('cl-gap').textContent = holdingGap(result.difference);
+      $('cl-gap').className = besideHolding(result.difference) === 'behind' ? 'loss' : 'gain';
       const magnitude = Math.abs(result.difference);
       $('cl-verdict').textContent = magnitude < 0.005
         ? 'Your position and holding its starting tokens differ by less than half a cent under these assumptions.'
@@ -351,7 +347,7 @@ export function initRangeLab({ navigation, arrival }) {
   // Only some range examples carry a question beside the price slider.
   const opened = loadShared();
   const prompt = opened && current && arrival?.lab === 'range' ? labPrompt(arrival.lesson, current) : null;
-  if (prompt) showLessonPrompt($('cl-lesson-prompt'), prompt, document.querySelector('#range-lab .cl-explorer-heading'));
+  if (prompt) showLessonPrompt($('cl-lesson-prompt'), prompt, $('cl-standing'));
   const keeping = keepSetup({ model: MODEL, hash: () => current ? rangeHash(current) : '', draft: getExperimentDraft,
     status: $('cl-storage') });
   const restoreLocation = () => { loadShared(); if (linkedLab(location.hash) === 'range') keeping.opened(); };

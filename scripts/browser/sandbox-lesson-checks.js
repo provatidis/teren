@@ -117,7 +117,7 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   await navigate(base + 'liquidity.html?from=lesson-1#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0'); await settle();
   assert.equal(await evaluate('location.search'), '');
   assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0);
-  assert.equal(await text('scenario-quick-gap'), '−$428.93 vs holding', 'The scenario still opens.');
+  assert.equal(await text('scenario-quick-gap'), '$428.93 behind holding', 'The scenario still opens.');
 
   // Every tab of this browser shares one sandbox, and lessons 1 and 2 each open it in a new tab.
   // A tab left open must not write its older copy over what another tab saved since.
