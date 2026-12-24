@@ -12,9 +12,11 @@ export function lendingReturn(value) {
   return own ? { lab, address } : null;
 }
 
-// search and hash: the lab's address as the reader leaves it.
+// search and hash: the lab's address as the reader leaves it. Of what stands after the "?" only the
+// lesson's mark says something about the setup. A campaign's tag must not cost the reader theirs.
 export function saveLendingReturn(lab, search, hash, getStorage = () => globalThis.sessionStorage) {
-  const named = lendingReturn({ lab, address: search + hash });
+  const mark = new URLSearchParams(search).get('from') === 'lesson' ? '?from=lesson' : '';
+  const named = lendingReturn({ lab, address: mark + hash });
   const value = named ?? lendingReturn({ lab, address: LABS[lab] });
   if (!value) return false;
   try { getStorage().setItem(LENDING_RETURN_KEY, JSON.stringify(value)); return true; }

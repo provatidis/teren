@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { LEARNING_ROUTES } from '../../public/lib/entry-links.js';
-import { lessonAddress, lessonRoute } from '../../public/lib/lesson-pages.js';
+import { LESSON_ADDRESSES, lessonAddress, lessonRoute } from '../../public/lib/lesson-pages.js';
+import { loanHash } from '../../public/lib/lending-links.js';
+import { loopHash } from '../../public/lib/loop-links.js';
+import { lstHash } from '../../public/lib/lst-links.js';
+import { LOAN_DEFAULTS } from '../../public/models/collateral-loan-v2.js';
+import { LOOP_DEFAULTS } from '../../public/models/borrowing-loop-v1.js';
+import { LST_DEFAULTS } from '../../public/models/lst-loop-v2.js';
 import { follow } from './follow.js';
 
 // Every lesson has a page of its own. What a link to it shows, and what stands in the page before
@@ -90,9 +96,9 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
 
     // A lesson that Back brings out of the browser's memory is the one last opened again, as one that loads afresh is.
     let kept = 0;
-    for (const [first, second, learn] of [
-      ['pool-share', 'fee-tiers', 'pool-share'], ['range-width', 'pool-share', null], ['where-fees-go', 'pool-share', null],
-      ['borrowing', 'loop-price-fall', 'borrowing'], ['loop-price-fall', 'health-factor', 'loop-price-fall'], ['wsteth-discount', 'borrowing', 'wsteth-discount'], ['yield-timing', 'pt-and-yt', null],
+    for (const [first, second] of [
+      ['pool-share', 'fee-tiers'], ['range-width', 'pool-share'], ['where-fees-go', 'pool-share'],
+      ['borrowing', 'loop-price-fall'], ['loop-price-fall', 'health-factor'], ['wsteth-discount', 'borrowing'], ['yield-timing', 'pt-and-yt'],
     ]) {
       const bookmark = () => evaluate("localStorage.getItem('teren-learning-location-v1')");
       await clear(); await navigate(base + first); await evaluate('window.checkKept = true');
@@ -102,7 +108,7 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
       await follow(evaluate, 'history.back()'); await settle();
       assert.deepEqual([await address(), await bookmark()], [at(first), lessonRoute(first)], 'Home continues with the lesson Back led to.');
       if (await evaluate('window.checkKept === true')) kept++;
-      if (learn) { await follow(evaluate, "document.querySelector('.site-nav a').click()"); assert.equal(await address(), at(learn), 'Learn leads to the lesson Back led to.'); }
+      await follow(evaluate, "document.querySelector('.site-nav a').click()"); assert.equal(await address(), at(first), 'Learn leads to the lesson Back led to.');
     }
     // The loop lab's Learn follows the loop lesson last opened. Say another was opened since; a longer way
     // back is no use here, as Chrome keeps 50 pages of history and first drops those nobody clicked in.
@@ -113,6 +119,32 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
     assert.equal(await address(), at('lending.html') + '#loops');
     assert.equal(await evaluate("document.getElementById('lending-nav-learn').getAttribute('href')"), 'loop-price-fall');
     console.log('PASS: Learn and Home lead to the lesson Back returned to, in all seven chapters (' + kept + ' of 7 out of the browser’s memory)');
+
+    // Out to the lab and back leads to the same lesson, for every lesson, and Home still continues with it.
+    const mode = word => follow(evaluate, `[...document.querySelectorAll('.site-nav a')].find(link => link.textContent.trim() === '${word}').click()`);
+    for (const own of LESSON_ADDRESSES) {
+      await clear(); await navigate(base + own);
+      await mode('Experiment'); await mode('Learn');
+      assert.equal(await address(), at(own), 'Experiment, then Learn');
+      assert.equal(await evaluate("localStorage.getItem('teren-learning-location-v1')"), lessonRoute(own));
+    }
+    // Each topic keeps its own place. A topic nobody has opened starts at its first lesson.
+    await clear();
+    for (const own of ['fee-tiers', 'yield-timing']) await navigate(base + own);
+    for (const [lab, own] of [['liquidity.html', 'fee-tiers'], ['yield.html', 'yield-timing'], ['lending.html', 'supply-and-collateral']]) {
+      await navigate(base + lab); await mode('Learn'); assert.equal(await address(), at(own), lab);
+    }
+    console.log('PASS: Experiment, then Learn, returns to each of the 25 lessons, and each topic keeps its own place');
+
+    // A setup in a link survives the way to a lesson and back, whatever a campaign or an app added to the address.
+    for (const [page, hash, field, value] of [
+      ['loan', loanHash({ ...LOAN_DEFAULTS, borrow: 1250 }), 'loan-borrow', '1250'], ['loop', loopHash({ ...LOOP_DEFAULTS, collateral: 7 }), 'loop-collateral', '7'], ['lst', lstHash({ ...LST_DEFAULTS, collateral: 7 }, 'build'), 'lst-collateral', '7'],
+    ]) for (const [added, kept] of [['?utm_source=conference', ''], ['?from=lesson&fbclid=x', '?from=lesson']]) {
+      await clear(); await navigate(base + 'lending.html' + added + hash);
+      await mode('Learn'); await mode('Experiment');
+      assert.deepEqual([await evaluate(`document.getElementById('${field}').value`), await evaluate('location.search + location.hash')], [value, kept + hash], page + ' ' + added);
+    }
+    console.log('PASS: a lending setup in a link with a campaign tag survives the way to its lesson and back');
 
     // From a lab to its lessons and back to the same setup, also by way of another lesson and a reload.
     for (const [lab, panel, field, value, first, second] of [

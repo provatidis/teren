@@ -20,7 +20,7 @@ import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
 import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readProgress, saveProgress, LEARNING_KEY } from '../data/learning-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
@@ -439,7 +439,7 @@ export function initLearning() {
     takeStored(progress, LEARNING_KEY, () => readProgress().progress);
     if (opened) { saveLearningLocation(CHAPTER + opened); persist(); }
     updateProgress();
-  });
+  }, () => seenText(progress));
   if (!opened) return;
   const focusTitle = () => showLessonTitle($('learn-lesson-title'));
   $('learn-resume').addEventListener('click', focusTitle);

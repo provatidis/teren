@@ -123,6 +123,13 @@ test('the lending lessons lead back to the lab the reader came from', () => {
     assert.equal(saveLendingReturn(lab, search, hash, () => storage), true);
     assert.deepEqual(readLendingReturn(() => storage), { lab, address }, lab + ' ' + search + hash);
   }
+  // What a campaign or an app adds to the address does not cost the reader the setup, and does not come along.
+  for (const [added, mark] of [['?utm_source=conference', ''], ['?fbclid=x&ref=y', ''], ['?from=lesson&utm_source=x', '?from=lesson'], ['?utm_source=x&from=lesson', '?from=lesson'], ['?from=home', '']]) {
+    for (const [lab, hash] of [['loan', loan], ['loops', loop]]) {
+      assert.equal(saveLendingReturn(lab, added, hash, () => storage), true);
+      assert.deepEqual(readLendingReturn(() => storage), { lab, address: mark + hash }, lab + ' ' + added);
+    }
+  }
   assert.equal(saveLendingReturn('other', '', loan, () => storage), false);
   forgetLendingReturn(() => storage);
   assert.equal(readLendingReturn(() => storage), null);

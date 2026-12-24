@@ -97,9 +97,18 @@ export async function checkOtherTabOpening({ evaluate, navigate, click, fill, ba
       await openFromMenu(to);
       await until(`${picked} === ${JSON.stringify(answer)}`, name + ': the answer the other tab gave');
       assert.equal(await stored(key, id), made, name + ': opening the lesson leaves the other tab’s answers as they were.');
+      // The older tab had this very lesson open, untouched, while the other tab answered it. It goes on to another
+      // lesson and comes Back. Until 1.73.5 it then saved its own empty copy over the answers.
+      await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
+      await navigate(base + to); await settle();
+      await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(text)})`);
+      await openFromMenu(from); await settle();
+      await follow(evaluate, 'history.back()'); await settle();
+      await until(`${picked} === ${JSON.stringify(answer)}`, name + ': the other tab’s answer after Back');
+      assert.equal(await stored(key, id), made, name + ': Back leaves the other tab’s answers as they were.');
     }
   } finally {
     await evaluate(`(state => { const [local, session] = JSON.parse(state); for (const [store, entries] of [[localStorage, local], [sessionStorage, session]]) { store.clear(); for (const [key, value] of entries) store.setItem(key, value); } })(${JSON.stringify(before)})`);
   }
-  console.log('PASS: an older tab that opens a lesson shows and keeps what another tab did there: the final challenge’s price, fees, answer and share link, and an answer in each of the seven chapters');
+  console.log('PASS: an older tab that opens a lesson shows and keeps what another tab did there, also after Back: the final challenge’s price, fees, answer and share link, and an answer in each of the seven chapters');
 }

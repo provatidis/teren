@@ -44,16 +44,13 @@ export function cameFromLending(referrer = document.referrer, origin = location.
 }
 
 // Back can show a lesson exactly as it was left. It then counts as opened again: its menu takes
-// in what was done since, and Learn and Home lead to it. A lesson that was worked on again
-// elsewhere opens afresh.
-export function keepLessonCurrent(key, id, reopened) {
-  const stored = () => {
-    try { return JSON.stringify(JSON.parse(localStorage.getItem(key))?.drafts?.[id]); } catch { return null; }
-  };
-  let left;
-  addEventListener('pagehide', () => { left = stored(); });
+// in what was done since, and Learn and Home lead to it. A lesson that was worked on elsewhere
+// opens afresh, also when that was before this tab left it: the answers this tab last read or
+// saved are the ones it shows, and counting as opened again would save those over the newer ones.
+export function keepLessonCurrent(key, id, reopened, seenText) {
+  const answers = text => { try { return JSON.stringify(JSON.parse(text())?.drafts?.[id]); } catch { return null; } };
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    if (stored() !== left) location.reload(); else reopened();
+    if (answers(() => localStorage.getItem(key)) !== answers(seenText)) location.reload(); else reopened();
   });
 }

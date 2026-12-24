@@ -1,6 +1,6 @@
 import { YIELD_LESSONS } from '../learning/yield-lessons.js';
 import { freshYieldDraft, readYieldProgress, saveYieldProgress, YIELD_LEARNING_KEY } from '../data/yield-lesson-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { saveLearningLocation } from '../data/learning-location.js';
 import { learningChoices, learningSources, focusInitialLesson, showLessonTitle, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -181,7 +181,7 @@ export function initYieldLearning() {
   keepLessonCurrent(YIELD_LEARNING_KEY, lesson.id, () => {
     takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
     saveLearningLocation(CHAPTER + lesson.id); save();
-  });
+  }, () => seenText(progress));
   stayOnLesson(focusLesson);
   focusInitialLesson('yl-title');
 }

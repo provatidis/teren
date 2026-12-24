@@ -8,7 +8,7 @@ import { APPLIED_IDS, checkAppliedUnderstanding } from '../lib/applied-lessons.j
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
 import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft, APPLIED_KEY } from '../data/applied-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { periodPointView } from '../lib/period-presentation.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
@@ -196,7 +196,7 @@ export function initAppliedLearning() {
   keepLessonCurrent(APPLIED_KEY, id, () => {
     takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
     if (id) { saveLearningLocation(CHAPTER + id); persist(); } else navigation();
-  });
+  }, () => seenText(progress));
   if (!id) return;
   $('learn-resume').addEventListener('click', focus);
   stayOnLesson(focus);
