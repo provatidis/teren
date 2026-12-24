@@ -15,7 +15,7 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   };
   const shortcut = label => evaluate(`Array.from(document.querySelectorAll('.response-scene .scene-shortcut')).find(button=>button.textContent.startsWith('${label}')).click()`);
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'lending.html#lesson=respond');
+  await navigate(base + 'repay-or-add-collateral');
   await click('lend-retry');
   const initial = await saved(), drafts = await working();
   const handoff = await evaluate("document.getElementById('lend-explore').href");
@@ -123,16 +123,16 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   assert.ok(await evaluate("JSON.parse(localStorage.getItem('teren-lending-learning-v1')).completed.includes('respond')"), 'A finished lesson stays finished.');
   await choose('application', 'added-eth'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 4 done.');
-  await navigate(base + 'lending.html#loop-lesson=stress');
+  await navigate(base + 'loop-price-fall');
   assert.equal(await evaluate("document.getElementById('lend-prediction-field').closest('.scene-prediction')===null"), false);
-  await navigate(base + 'lending.html#loop-lesson=build');
+  await navigate(base + 'borrowing-loop');
   assert.equal(await text('lend-flow-title'), 'Follow the money');
   assert.equal(await text('lend-flow-instruction'), 'Take one action, then look at what changed.');
   console.log('PASS: equal-budget response comparison, capped repayment, supplied ETH, unused cash, optional completion and restored answers/drafts/handoffs');
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
-    await navigate(base + 'lending.html#lesson=respond');
+    await navigate(base + 'repay-or-add-collateral');
     for (const budget of [0, 1000, 4950, 5000, 6000]) {
       await fill('response-budget', String(budget));
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);

@@ -1,3 +1,4 @@
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 
 // Two frames for the page to act, then until a recorded case has loaded: the lesson takes its place only then.
@@ -31,11 +32,13 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     return { open: list.open, bar: at(list).top, barHeight: at(list.querySelector('summary')).height, title: at(title).top, titleGap: at(title).top - at(list).bottom,
       header: at(document.querySelector('.topbar')).bottom, scroll: scrollY, focus: document.activeElement.id, wide: document.documentElement.scrollWidth > innerWidth };
   })()`);
-  const tap = async selector => {
+  const tap = async (selector, press = send => send()) => {
     const at = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+    await press(async () => { for (const type of ['mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 }); });
     await settle(evaluate);
   };
+  // The same tap on a link to another lesson, which opens that lesson's page.
+  const go = selector => tap(selector, send => follow(async action => action === 'tap' ? send() : evaluate(action), 'tap'));
   const landed = async (course, title, what) => {
     const now = await place(course, title);
     assert.equal(now.open, false, what + ' closes the list.');
@@ -51,7 +54,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
       await size(width, height);
       for (const [route, course, title, above] of [
         ['learn.html', 'learn-course', 'learn-lesson-title', ['Liquidity essentials', LIQUIDITY, 'LESSON 1 OF 7', 'All lessons', '⌄']],
-        ['lending.html#learn', 'lend-course', 'lend-title', ['Lending essentials', 'Supply, borrow, change conditions and compare responses.', 'LESSON 1 OF 4', 'All lessons', '⌄', 'Hypothetical example']],
+        ['lending-learn.html', 'lend-course', 'lend-title', ['Lending essentials', 'Supply, borrow, change conditions and compare responses.', 'LESSON 1 OF 4', 'All lessons', '⌄', 'Hypothetical example']],
         ['yield-learn.html', 'yl-course', 'yl-title', ['Yield trading essentials', YIELD, 'LESSON 1 OF 4', 'All lessons', '⌄']],
       ]) {
         await evaluate('localStorage.clear(); sessionStorage.clear()');
@@ -67,13 +70,13 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     // Each chapter says which lesson this is and what kind of example it uses, once.
     await size(390);
     for (const [route, course, title, row] of [
-      ['learn.html#lesson=fee-break-even', 'learn-course', 'learn-lesson-title', ['LESSON 5 OF 7', 'All lessons', '⌄']],
-      ['learn.html#manage=fee-tiers', 'learn-course', 'manage-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Hypothetical situation · Uniswap v3-style']],
-      ['learn.html#applied=claim-tokens', 'learn-course', 'applied-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Checked historical record · Uniswap v3']],
-      ['lending.html#lesson=borrow', 'lend-course', 'lend-title', ['LESSON 2 OF 4', 'All lessons', '⌄', 'Hypothetical example']],
-      ['lending.html#loop-lesson=stress', 'lend-course', 'lend-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Hypothetical example']],
-      ['lending.html#lst-lesson=discount', 'lend-course', 'lend-title', ['LESSON 1 OF 1', 'All lessons', '⌄', 'Optional advanced lesson · Hypothetical example']],
-      ['yield-learn.html#lesson=buyers', 'yl-course', 'yl-title', ['LESSON 2 OF 4', 'All lessons', '⌄']],
+      ['break-even-fees', 'learn-course', 'learn-lesson-title', ['LESSON 5 OF 7', 'All lessons', '⌄']],
+      ['fee-tiers', 'learn-course', 'manage-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Hypothetical situation · Uniswap v3-style']],
+      ['what-a-position-holds', 'learn-course', 'applied-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Checked historical record · Uniswap v3']],
+      ['borrowing', 'lend-course', 'lend-title', ['LESSON 2 OF 4', 'All lessons', '⌄', 'Hypothetical example']],
+      ['loop-price-fall', 'lend-course', 'lend-title', ['LESSON 2 OF 3', 'All lessons', '⌄', 'Hypothetical example']],
+      ['wsteth-discount', 'lend-course', 'lend-title', ['LESSON 1 OF 1', 'All lessons', '⌄', 'Optional advanced lesson · Hypothetical example']],
+      ['why-buy-pt-or-yt', 'yl-course', 'yl-title', ['LESSON 2 OF 4', 'All lessons', '⌄']],
     ]) {
       await open(route);
       assert.deepEqual((await seen('#app-content', title)).slice(2), row, route);
@@ -84,12 +87,12 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     await open('learn.html'); await tap('#learn-course summary');
     assert.deepEqual((await seen('#learn-course')).slice(0, 9), ['LESSON 5 OF 7', 'All lessons', '⌄', 'Essentials', 'Range choices', 'Real positions', SAVES, 'Liquidity essentials', '0 of 7 done']);
     assert.ok(await evaluate("[...document.querySelectorAll('.learn-entry-links a')].every((a, i, all) => a.getBoundingClientRect().height >= 44 && a.getBoundingClientRect().top === all[0].getBoundingClientRect().top)"), 'The three chapters share one row of touch targets.');
-    await tap('.learn-entry-links a[href="#applied=fees-over-time"]'); await landed('learn-course', 'applied-title', 'Real positions, from the list');
-    await tap('#learn-course summary'); await tap('.learn-entry-links a[href="#applied=fees-over-time"]'); await landed('learn-course', 'applied-title', 'The chapter already open');
-    await tap('#learn-course summary'); await tap('.learn-entry-links a[href="#lesson=swap-impact"]'); await landed('learn-course', 'learn-lesson-title', 'Essentials, from the list');
-    await open('lending.html#learn'); await tap('#lend-course summary');
+    await go('.learn-entry-links a[href="where-fees-go"]'); await landed('learn-course', 'applied-title', 'Real positions, from the list');
+    await tap('#learn-course summary'); await tap('.learn-entry-links a[href="where-fees-go"]'); await landed('learn-course', 'applied-title', 'The chapter already open');
+    await tap('#learn-course summary'); await go('.learn-entry-links a[href="price-impact"]'); await landed('learn-course', 'learn-lesson-title', 'Essentials, from the list');
+    await open('lending-learn.html'); await tap('#lend-course summary');
     assert.deepEqual((await seen('#lend-course')).slice(1, 7), ['All lessons', '⌄', '0 of 1 done', SAVES, '1 · Lending essentials', '2 · Borrowing loops']);
-    await tap('#lend-chapter-loops'); await landed('lend-course', 'lend-title', 'Borrowing loops, from the list');
+    await go('#lend-chapter-loops'); await landed('lend-course', 'lend-title', 'Borrowing loops, from the list');
     await tap('#lend-course summary');
     assert.equal((await seen('#lend-course'))[3], '0 of 3 done');
     await open('yield-learn.html'); await tap('#yl-course summary');
@@ -107,9 +110,9 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
 
     // The liquidity list shows the chapter you are in, marks it, and leaves the other two to their links.
     for (const [route, row, chapter, other] of [
-      ['learn.html#lesson=range-boundaries', 'LESSON 6 OF 7', ['Essentials', 'Liquidity essentials', '0 of 7 done', '#learn-lesson-list', 7], ['Choosing and managing a range', 'Two real liquidity positions']],
-      ['learn.html#manage=range-management', 'LESSON 3 OF 3', ['Range choices', 'Choosing and managing a range', '0 of 3 done', '#manage-lesson-list', 3], ['Liquidity essentials', 'Two real liquidity positions']],
-      ['learn.html#applied=period-vs-holding', 'LESSON 3 OF 3', ['Real positions', 'Two real liquidity positions', '0 of 3 done', '#applied-lesson-list', 3], ['Liquidity essentials', 'Choosing and managing a range']],
+      ['concentrated-liquidity', 'LESSON 6 OF 7', ['Essentials', 'Liquidity essentials', '0 of 7 done', '#learn-lesson-list', 7], ['Choosing and managing a range', 'Two real liquidity positions']],
+      ['out-of-range', 'LESSON 3 OF 3', ['Range choices', 'Choosing and managing a range', '0 of 3 done', '#manage-lesson-list', 3], ['Liquidity essentials', 'Two real liquidity positions']],
+      ['position-vs-holding', 'LESSON 3 OF 3', ['Real positions', 'Two real liquidity positions', '0 of 3 done', '#applied-lesson-list', 3], ['Liquidity essentials', 'Choosing and managing a range']],
     ]) {
       const [name, heading, done, list, lessons] = chapter;
       for (const [width, height] of [[390, 844], [320, 700]]) {
@@ -125,7 +128,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
       }
     }
     // Moving on to another chapter moves the list with it.
-    await size(390); await open('learn.html#applied=fees-over-time'); await tap('#learn-course summary'); await tap('.learn-entry-links a[href="#manage=range-width"]');
+    await size(390); await open('where-fees-go'); await tap('#learn-course summary'); await go('.learn-entry-links a[href="range-width"]');
     await tap('#learn-course summary');
     assert.deepEqual((await seen('#learn-course')).slice(7, 9), ['Choosing and managing a range', '0 of 3 done']);
 
@@ -134,9 +137,9 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
       await size(width, 900); await evaluate('localStorage.clear(); sessionStorage.clear()');
       for (const [route, title, first, last] of [
         ['learn.html', 'learn-lesson-title', ['LEARN BY DOING', 'Liquidity essentials', LIQUIDITY, 'Start lesson 1 ↓', 'Essentials', 'Range choices', 'Real positions', 'Open any lesson', SAVES, 'All lessons', '⌄', 'Liquidity essentials', '0 of 7 done'], ['LESSON 1 OF 7', 'Swaps & price impact']],
-        ['learn.html#manage=range-width', 'manage-title', ['LEARN BY DOING'], ['LESSON 1 OF 3', 'Hypothetical situation', 'Uniswap v3-style']],
-        ['learn.html#applied=fees-over-time', 'applied-title', ['LEARN BY DOING'], ['LESSON 1 OF 3', 'Checked historical record', 'Uniswap v3 · Recorded case']],
-        ['lending.html#learn', 'lend-title', ['LEARN BY DOING · LENDING', 'Lending essentials', 'Supply, borrow, change conditions and compare responses.', 'Four lessons · Open any lesson', SAVES, 'All lessons', '⌄', '1 · Lending essentials'], ['LESSON 1 OF 4', 'Hypothetical example']],
+        ['range-width', 'manage-title', ['LEARN BY DOING'], ['LESSON 1 OF 3', 'Hypothetical situation', 'Uniswap v3-style']],
+        ['where-fees-go', 'applied-title', ['LEARN BY DOING'], ['LESSON 1 OF 3', 'Checked historical record', 'Uniswap v3 · Recorded case']],
+        ['lending-learn.html', 'lend-title', ['LEARN BY DOING · LENDING', 'Lending essentials', 'Supply, borrow, change conditions and compare responses.', 'Four lessons · Open any lesson', SAVES, 'All lessons', '⌄', '1 · Lending essentials'], ['LESSON 1 OF 4', 'Hypothetical example']],
         ['yield-learn.html', 'yl-title', ['LEARN BY DOING', 'Yield trading essentials', YIELD, 'Four lessons · Open any lesson', SAVES, 'All lessons', '0 of 4 done', '⌄', '1'], ['LESSON 1 OF 4']],
       ]) {
         await open(route);
@@ -151,7 +154,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     const full = await call('Page.addScriptToEvaluateOnNewDocument', { source: "Storage.prototype.setItem = function () { throw new DOMException('Storage full', 'QuotaExceededError'); };" });
     try {
       await size(390);
-      for (const [route, course] of [['learn.html', 'learn-course'], ['learn.html#manage=range-width', 'learn-course'], ['learn.html#applied=fees-over-time', 'learn-course'], ['lending.html#learn', 'lend-course'], ['yield-learn.html', 'yl-course']]) {
+      for (const [route, course] of [['learn.html', 'learn-course'], ['range-width', 'learn-course'], ['where-fees-go', 'learn-course'], ['lending-learn.html', 'lend-course'], ['yield-learn.html', 'yl-course']]) {
         await open(route);
         // Yield saves only once the reader acts.
         if (course === 'yl-course') { await evaluate("document.querySelector('#yl-prediction-field input').click()"); await settle(evaluate); }

@@ -1,6 +1,6 @@
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { dirname, resolve, sep, extname } from 'node:path';
+import { readFile, stat } from 'node:fs/promises';
+import { basename, dirname, resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), process.env.SITE_DIR || 'public');
@@ -14,6 +14,19 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org; object-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
+// As on the published site, a page also answers without its .html. The lessons' pages are written
+// by the build, so when the source itself is served they are written here from the same templates.
+async function readPage(file, error) {
+  if (error.code !== 'ENOENT' || dirname(file) !== root || !['', '.html'].includes(extname(file))) throw error;
+  const name = basename(file, '.html');
+  try { return await readFile(resolve(root, name + '.html')); }
+  catch (missing) {
+    const { lessonRoute } = await import('./public/lib/lesson-pages.js');
+    if (missing.code !== 'ENOENT' || !lessonRoute(name) || await stat(resolve(root, 'build-manifest.json')).catch(() => null)) throw missing;
+    const { lessonPage, lessonTemplate } = await import('./scripts/lib/lesson-pages.js');
+    return lessonPage(name, await readFile(resolve(root, lessonTemplate(name)), 'utf8'));
+  }
+}
 const server = http.createServer(async (request, response) => {
   if (!['GET', 'HEAD'].includes(request.method)) {
     response.writeHead(405, { ...headers, Allow: 'GET, HEAD' }).end('Method not allowed');
@@ -27,8 +40,8 @@ const server = http.createServer(async (request, response) => {
       response.writeHead(403, headers).end('Forbidden');
       return;
     }
-    const body = await readFile(file);
-    const type = types[extname(file)] || 'application/octet-stream';
+    const body = await readFile(file).catch(error => readPage(file, error));
+    const type = types[extname(file)] || (extname(file) ? 'application/octet-stream' : 'text/html');
     const charset = type.startsWith('text/') || ['image/svg+xml', 'application/xml', 'application/json', 'application/manifest+json'].includes(type) ? '; charset=utf-8' : '';
     response.writeHead(200, { ...headers, 'Content-Type': type + charset });
     response.end(request.method === 'HEAD' ? undefined : body);

@@ -104,8 +104,3 @@ export function readLoanHash(hash) {
   const liquidation = Object.fromEntries(extra.map(key => [key, Number(params.get(key))]));
   return Object.keys(validateLiquidation(liquidation)).length ? { status: 'invalid' } : { status: 'ready', input, liquidation };
 }
-
-export function lendingLessonFromHash(hash) {
-  const match = /^#lesson=(supply|borrow|conditions|respond)$/.exec(hash);
-  return match?.[1] || null;
-}

@@ -24,7 +24,7 @@ export async function checkFoundationMotion({ evaluate, navigate, base, call }) 
     await evaluate(`localStorage.removeItem('${progressKey}')`);
 
     // Lesson 1: the question reveals the swap. The page lands, then the bars move.
-    await navigate(base + 'learn.html#lesson=swap-impact');
+    await navigate(base + 'price-impact');
     assert.equal(await evaluate("document.querySelector('.scene-player').dataset.stage"), '0');
     await evaluate("document.querySelector('.scene-prediction input[value=same]').click()");
     await evaluate("(b => scrollBy(0, b.bottom - innerHeight + 40))(document.getElementById('learn-reveal').getBoundingClientRect())");
@@ -53,7 +53,7 @@ export async function checkFoundationMotion({ evaluate, navigate, base, call }) 
 
     // Lesson 2: the revealed deposit grows the striped share; the later trade is a
     // pressed action, so it plays at once, and it does not push the bars.
-    await navigate(base + 'learn.html#lesson=pool-share');
+    await navigate(base + 'pool-share');
     const deposit = await evaluate(`(() => { document.getElementById('learn-reveal').click();
       return { owned: Array.from(document.querySelectorAll('.foundation-owned'), owned => owned.getAnimations().filter(item => !(item instanceof CSSTransition)).length), bars: ${playedBars} }; })()`);
     assert.deepEqual(deposit.owned, [1, 1], 'The striped share grows with the deposit.');
@@ -70,7 +70,7 @@ export async function checkFoundationMotion({ evaluate, navigate, base, call }) 
     // Lesson 3: the revealed price move plays the claim from its starting amounts.
     // The slider and the verdict appear under the claim without moving it, and
     // the slider takes the bars back as soon as it is used.
-    await navigate(base + 'learn.html#lesson=token-balances');
+    await navigate(base + 'pool-balances');
     await evaluate("(b => scrollBy(0, b.bottom - innerHeight + 40))(document.getElementById('learn-reveal').getBoundingClientRect())");
     const claimTop = "(r => r.top + scrollY)(document.querySelector('.scene-token-figure').getBoundingClientRect())";
     const claimAt = await evaluate(claimTop);
@@ -85,7 +85,7 @@ export async function checkFoundationMotion({ evaluate, navigate, base, call }) 
     assert.deepEqual(await evaluate(playedClaim), [null, null], 'Using the slider ends the played move.');
     await motionSettled(evaluate);
 
-    await navigate(base + 'learn.html#lesson=swap-impact');
+    await navigate(base + 'price-impact');
     await reduceMotion({ call, evaluate });
     const reduced = await act(evaluate, "document.getElementById('learn-reveal').click()");
     assert.deepEqual(reduced.bars, [null, null], 'Reduced motion shows the result at once.');

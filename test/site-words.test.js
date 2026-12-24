@@ -39,7 +39,7 @@ test('no page or label uses a name that was replaced, or a capital V for a Unisw
 test('one line above the lessons in every topic', async () => {
   const line = html => [.../<div class="learn-meta">([\s\S]*?)<\/div>/.exec(html)[1].matchAll(/<span[^>]*>([^<]*)<\/span>/g)].map(match => match[1]).join(' · ');
   assert.equal(line(await file('learn.html')), 'Open any lesson · Progress saves in this browser.');
-  for (const page of ['lending.html', 'yield-learn.html']) assert.equal(line(await file(page)), 'Four lessons · Open any lesson · Progress saves in this browser.', page);
+  for (const page of ['lending-learn.html', 'yield-learn.html']) assert.equal(line(await file(page)), 'Four lessons · Open any lesson · Progress saves in this browser.', page);
   // One place says whether progress is being saved, for every chapter.
   assert.ok((await file('lib/lesson-start.js')).includes("saved ? 'Progress saves in this browser.' : 'Saving is unavailable. You can keep learning in this tab.'"));
   for (const name of ['learning', 'applied-learning', 'management-learning', 'lending-learning', 'yield-learning']) {

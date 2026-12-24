@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import { dragRangeToMax } from './touch-range.js';
 import assert from 'node:assert/strict';
 
@@ -23,7 +24,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   const shown = selector => evaluate(`document.querySelector(${JSON.stringify(selector)})?.checkVisibility() ?? false`);
 
   // Lesson 1: the pool comes first, and its question reveals the swap in place.
-  await navigate(base + 'learn.html#lesson=swap-impact');
+  await navigate(base + 'price-impact');
   await reset();
   assert.equal(await stage(), '0');
   assert.equal(await evaluate("Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The pool comes before its question.');
@@ -149,7 +150,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
   }
 
   // Lesson 2 follows the same pattern, with one more step: a later trade beside the pool.
-  await navigate(base + 'learn.html#lesson=pool-share');
+  await navigate(base + 'pool-share');
   await reset();
   assert.equal(await stage(), '0');
   assert.equal(await evaluate("Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The pool comes before its question.');
@@ -243,7 +244,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('input[name=learn-application]'), input => input.value).sort()"), ['follow-pool', 'follow-share', 'same-tokens']);
   }
   assert.equal(await evaluate("localStorage.getItem('defi-sandbox-v1')"), sandbox);
-  await navigate(base + 'learn.html#lesson=range-boundaries');
+  await navigate(base + 'concentrated-liquidity');
   // A lesson revealed earlier folds its question, so start from a fresh variation.
   await reset();
   assert.equal(await evaluate("document.getElementById('learn-prediction-field').closest('.scene-prediction')===null"), false);
@@ -265,7 +266,7 @@ export async function checkFoundationLessons({ evaluate, click, fill, text, navi
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
     for (const id of ['swap-impact', 'pool-share']) {
       const swap = id === 'swap-impact';
-      await navigate(base + 'learn.html#lesson=' + id); await reset();
+      await navigate(base + lessonAddress('learn.html#lesson=' + id)); await reset();
       await click('learn-reveal');
       if (!swap) await click('foundation-later-show');
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);

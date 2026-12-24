@@ -1,4 +1,5 @@
 import { orderedLearningChoices, predictionFeedback } from './learning-choices.js';
+import { startsAtTop } from './lesson-visit.js';
 
 export function renderPredictionFeedback(element, choices, selected, actual, finding, note) {
   const copy = predictionFeedback(choices, selected, actual, finding, note);
@@ -79,14 +80,13 @@ export function clearUnderstandingFeedback(prefix) {
 }
 
 // A newly opened lesson link should land on that lesson. Reload and browser
-// history keep their reading position instead of being pulled back to its top.
+// history keep their reading position instead of being pulled back to its top,
+// and Learn opens the course at the top of its page.
 export function focusInitialLesson(id) {
-  if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
-  const hash = location.hash;
+  if (startsAtTop() || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
   requestAnimationFrame(() => {
     const heading = document.getElementById(id);
-    if (location.hash !== hash || !heading || heading.closest('[hidden]')) return;
-    showLessonTitle(heading);
+    if (heading && !heading.closest('[hidden]')) showLessonTitle(heading);
   });
 }
 // A lesson's title takes focus, and the page shows the row above it that says

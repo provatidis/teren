@@ -5,7 +5,8 @@ import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed, scen
 import { createRangesScene } from '../lib/liquidity-lesson-scenes.js';
 import { MANAGEMENT_CHAPTER, MANAGEMENT_SUBTITLE, MANAGEMENT_LESSONS, managementFigure, managementAnswerEvidence } from '../learning/choosing-ranges.js';
 import { MANAGEMENT_IDS, checkManagementUnderstanding } from '../models/range-decisions.js';
-import { managementLessonFromHash } from '../lib/management-links.js';
+import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
+import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readManagementProgress, saveManagementProgress, freshManagementDraft, MANAGEMENT_KEY } from '../data/management-progress.js';
 import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
@@ -23,19 +24,21 @@ function createEvidenceScene(evidence, prediction) {
   return { element, show() {}, reveal() { renderQuestionEvidence(panel, evidence); } };
 }
 
+const CHAPTER = 'learn.html#manage=';
+
 export function initManagementLearning() {
   const $ = id => document.getElementById(id), { progress } = readManagementProgress();
   noteStored(progress, MANAGEMENT_KEY);
   const field = $('manage-prediction-field'), feedback = $('manage-prediction-feedback'), show = $('manage-reveal');
-  const total = MANAGEMENT_LESSONS.length;
+  const total = MANAGEMENT_LESSONS.length, id = pageLesson(CHAPTER);
   let lesson, draft, figure, scene;
 
-  function focus(id) { showLessonTitle($(id)); }
+  function focus() { showLessonTitle($('manage-title')); }
   function navigation() {
     $('manage-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
-    if (managementLessonFromHash(location.hash)) learningChapter('Range choices', MANAGEMENT_IDS.indexOf(managementLessonFromHash(location.hash)) + 1, progress.completed.length, total);
+    if (id) learningChapter('Range choices', MANAGEMENT_IDS.indexOf(id) + 1, progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-management-id]')) {
-      const id = link.dataset.managementId, active = id === managementLessonFromHash(location.hash), complete = progress.completed.includes(id);
+      const active = link.dataset.managementId === id, complete = progress.completed.includes(link.dataset.managementId);
       link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);
       link.querySelector('.learn-step-state').textContent = complete ? 'Done' : active ? 'Now exploring' : 'Open lesson';
     }
@@ -88,7 +91,7 @@ export function initManagementLearning() {
     $('manage-feedback-title').textContent = 'Lesson ' + (index + 1) + ' done.';
     $('manage-feedback-copy').textContent = lesson.accomplishment;
     $('manage-continue').hidden = !passed;
-    $('manage-next').href = next ? '#manage=' + next.id : '#applied=fees-over-time';
+    $('manage-next').href = lessonAddress(next ? CHAPTER + next.id : 'learn.html#applied=fees-over-time');
     $('manage-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Next: Two real liquidity positions →';
     if (passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
     if (save) { persist(); focusLearningFeedback('manage', true); } else navigation();
@@ -98,16 +101,15 @@ export function initManagementLearning() {
     focusSceneOutcome($('manage-scene'));
   }
   function activate(scroll = false) {
-    const id = managementLessonFromHash(location.hash);
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     if (id) takeStored(progress, MANAGEMENT_KEY, () => readManagementProgress().progress);
     $('learn-management').hidden = !id; navigation(); if (!id) return;
-    saveLearningLocation('learn.html#manage=' + id);
+    saveLearningLocation(CHAPTER + id);
     lesson = MANAGEMENT_LESSONS.find(item => item.id === id); draft = progress.drafts[id] || freshManagementDraft(id);
     if (!validChoiceSeed(draft.choiceSeed)) draft.choiceSeed = newChoiceSeed();
     for (const key of ['prediction', 'application']) if (!lesson[key].choices.some(([value]) => value === draft[key])) draft[key] = '';
     $('learn-page-title').textContent = MANAGEMENT_CHAPTER; $('learn-page-subtitle').textContent = MANAGEMENT_SUBTITLE;
-    document.title = lesson.short + ' · Liquidity lessons · Teren'; $('learn-route-note').hidden = true;
+    document.title = lesson.short + ' · Liquidity lessons · Teren';
     $('manage-number').textContent = 'LESSON ' + (MANAGEMENT_IDS.indexOf(id) + 1) + ' OF ' + total;
     for (const key of ['title', 'intro']) $('manage-' + key).textContent = lesson[key];
     $('manage-scene-title').textContent = lesson.sceneTitle;
@@ -145,22 +147,23 @@ export function initManagementLearning() {
     }
     persist();
     showMenuEntry(document.querySelector('[data-management-id="' + id + '"]'));
-    if (scroll) focus('manage-title');
+    if (scroll) focus();
   }
   MANAGEMENT_LESSONS.forEach((item, index) => {
-    const li = document.createElement('li'), link = document.createElement('a'); link.href = '#manage=' + item.id; link.dataset.managementId = item.id;
+    const li = document.createElement('li'), link = document.createElement('a'); link.href = lessonAddress(CHAPTER + item.id); link.dataset.managementId = item.id;
     const copy = sceneNode('span', undefined, 'learn-step-copy');
     copy.append(sceneNode('strong', item.short), ' ', sceneNode('span', undefined, 'learn-step-state'));
     link.append(sceneNode('span', String(index + 1).padStart(2, '0'), 'learn-step-number'), ' ', copy); li.append(link); $('manage-lesson-list').append(li);
   });
   $('manage-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
   $('manage-fresh').addEventListener('click', () => { draft = freshManagementDraft(lesson.id); persist(); activate(true); });
-  $('learn-resume').addEventListener('click', () => { if (managementLessonFromHash(location.hash)) focus('manage-title'); });
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href^="#manage="]');
-    if (link && link.hash === location.hash && managementLessonFromHash(link.hash)) { event.preventDefault(); focus('manage-title'); }
+  activate();
+  keepLessonCurrent(MANAGEMENT_KEY, id, () => {
+    takeStored(progress, MANAGEMENT_KEY, () => readManagementProgress().progress);
+    navigation();
   });
-  window.addEventListener('hashchange', () => activate(true)); activate();
-  if (managementLessonFromHash(location.hash)) focusInitialLesson('manage-title');
+  if (!id) return;
+  $('learn-resume').addEventListener('click', focus);
+  stayOnLesson(focus);
+  focusInitialLesson('manage-title');
 }

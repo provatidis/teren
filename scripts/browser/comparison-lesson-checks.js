@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 export async function checkComparisonLessons({ evaluate, click, fill, text, navigate, reload, base, call }) {
@@ -10,7 +11,7 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   // The challenge itself uses the figure of lessons 4 and 5: see learning-application-checks.js.
   const id = 'final-challenge', application = 'ahead';
   const reveal = () => click('learn-reveal');
-  await navigate(base + 'learn.html#lesson=' + id); await reset();
+  await navigate(base + lessonAddress('learn.html#lesson=' + id)); await reset();
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').checkVisibility()"), true);
   // The first step has one true answer: holding falls below the start only when ETH falls.
   assert.deepEqual(await evaluate("[document.querySelector('.scene-prediction-question').textContent, ...Array.from(document.querySelectorAll('#learn-predictions label'), label => label.textContent.trim())]"),

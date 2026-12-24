@@ -1,3 +1,5 @@
+import { follow } from './follow.js';
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -114,9 +116,8 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   ];
   const oldLiquidity = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
   for (const [index, [id, prediction, wrong, application, outcome]] of cases.entries()) {
-    await navigate(base + 'lending.html#lesson=' + id);
-    assert.equal(await evaluate("document.getElementById('lending-experiment').hidden"), true);
-    assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[data-number]').length"), 0);
+    await navigate(base + lessonAddress('lending.html#lesson=' + id));
+    assert.equal(await evaluate("document.querySelectorAll('input[data-number]').length"), 0, 'The lab and its fields are on their own page.');
     await choose('prediction', prediction); await click('lend-reveal');
     assert.match(await text('lend-prediction-feedback'), /^The result differs from your prediction\./);
     // The outcome is told once, in words, above the question. No hidden figures repeat it.
@@ -141,28 +142,26 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.match(await evaluate("document.getElementById('lend-explore').href"), /loan=collateral-loan-v1/);
     assert.equal(await evaluate("document.getElementById('lend-explore').target"), '_blank');
   }
-  await navigate(base + 'lending.html#lesson=respond');
+  await navigate(base + 'repay-or-add-collateral');
   assert.equal(await text('lend-progress'), '4 of 4 done');
   assert.equal(await evaluate("document.getElementById('lend-continue').hidden"), false);
-  await click('lending-nav-experiment'); await settle(evaluate);
+  await follow(evaluate, "document.getElementById('lending-nav-experiment').click()");
   assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
   assert.equal(await evaluate("document.getElementById('loan-days').value"), '31', 'Returning from Learn keeps the edited loan even after viewing the 30-day link.');
   assert.equal(await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')"), oldLiquidity);
-  await click('lending-nav-learn'); await settle(evaluate);
+  await follow(evaluate, "document.getElementById('lending-nav-learn').click()");
   assert.equal(await text('lend-number'), 'LESSON 4 OF 4', 'Learn resumes the lesson that was open.');
-  await navigate(base + 'lending.html#learn');
+  await navigate(base + 'lending-learn.html');
   assert.equal(await text('lend-number'), 'LESSON 4 OF 4', 'The current lesson also survives a reload.');
   assert.equal(await evaluate("document.querySelector('.topic-current').tagName"), 'SPAN', 'The selected topic cannot silently change mode.');
-  await navigate(base + 'lending.html#lesson=conditions');
-  let loaded = nextEvent('Page.loadEventFired');
-  await click('topic-liquidity'); await loaded;
-  assert.ok(await evaluate("location.pathname.endsWith('/learn.html')"));
-  loaded = nextEvent('Page.loadEventFired');
-  await evaluate("document.querySelector('.topic-nav a[href=\"lending.html#learn\"]').click()");
-  await loaded;
+  await navigate(base + 'health-factor');
+  await follow(evaluate, "document.querySelector('.topic-nav a[href=\"learn.html\"]').click()");
+  const lastLiquidity = await evaluate("JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1'))?.lastLesson ?? 'swap-impact'");
+  assert.equal(await evaluate('location.pathname'), '/' + lessonAddress('learn.html#lesson=' + lastLiquidity), 'Learn opens the last liquidity lesson.');
+  await follow(evaluate, "document.querySelector('.topic-nav a[href=\"lending-learn.html\"]').click()");
   assert.equal(await text('lend-number'), 'LESSON 3 OF 4', 'Switching learning topics preserves the lending lesson.');
   await navigate(base + 'liquidity.html#range-lab'); await fill('cl-future', '2350');
-  loaded = nextEvent('Page.loadEventFired');
+  let loaded = nextEvent('Page.loadEventFired');
   await evaluate("document.querySelector('.topic-nav a[href^=\"lending.html\"]').click()");
   await loaded;
   loaded = nextEvent('Page.loadEventFired');
@@ -199,7 +198,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.equal(await evaluate('document.activeElement.id'), 'loan-risk');
     assert.ok(await evaluate("document.getElementById('loan-risk').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom && !document.getElementById('loan-quick-result').checkVisibility({ visibilityProperty: true })"), 'The full result opens below the header, and the short one leaves with it in view.');
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
-    await navigate(base + 'lending.html#lesson=respond');
+    await navigate(base + 'repay-or-add-collateral');
     assert.equal(await evaluate("document.getElementById('lend-course').open"), false);
     await click('lend-retry'); await choose('prediction', 'same'); await click('lend-reveal');
     await choose('application', 'added-eth'); await click('lend-check'); await settle(evaluate);
@@ -210,7 +209,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     await evaluate("document.querySelector('#lend-course > summary').click()");
     assert.equal(await evaluate("document.getElementById('lend-course').open"), true);
-    await click('lending-nav-experiment'); await settle(evaluate);
+    await follow(evaluate, "document.getElementById('lending-nav-experiment').click()");
     assert.equal(await evaluate("document.getElementById('loan-collateral').value"), '6');
   }
   console.log('PASS: lending editing feedback, rate and error shortcuts, lesson resumption, current-topic identity and preserved inputs at 390px/320px');

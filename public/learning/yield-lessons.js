@@ -84,7 +84,7 @@ function offerStage(apy) {
 
 export const YIELD_LESSONS = [
   {
-    id: 'split', short: 'What gets split?', title: 'One deposit, two things you can own',
+    id: 'split', short: 'What gets split?', title: 'I sold my future interest. What is still mine?',
     intro: 'You put 1,000 USDC into a deposit that earns interest. The amount you put in is the principal. The extra it earns over time is interest. Here, 1 USDC is worth $1.',
     setup: {
       title: 'Meet your deposit',
@@ -154,7 +154,7 @@ export const YIELD_LESSONS = [
     sources: [academy, claims, fees], experimentHref: experiment(original, { place: 'split' }), experimentLabel: 'See this deposit from the buyers’ side in the lab',
   },
   {
-    id: 'buyers', short: 'Why buy PT or YT?', title: 'Why buy either part?',
+    id: 'buyers', short: 'Why buy PT or YT?', title: 'Why buy only the principal, or only the interest?',
     intro: 'Look at the same kind of deposit from the other side of the sale. Mina wants a known payment on a set date. Leo thinks the interest over the next 90 days will be worth buying.',
     setup: {
       facts: [
@@ -204,7 +204,7 @@ export const YIELD_LESSONS = [
     sources: [academy, glossary], experimentHref: experiment(zero, { place: 'path' }), experimentLabel: 'See what each buyer gets at ' + percent(zero.firstApy),
   },
   {
-    id: 'timing', short: 'When does the interest arrive?', title: 'The same rate rise, earlier or later',
+    id: 'timing', short: 'When does the interest arrive?', title: 'The rate tripled. Does it matter when?',
     intro: 'A YT buyer pays 20 USDC for the interest on a 1,000 USDC deposit and leaves the interest there until day 90. Compare two ways those days could unfold.',
     setup: {
       facts: [
@@ -277,7 +277,7 @@ export const YIELD_LESSONS = [
     },
   },
   {
-    id: 'exit', short: 'Selling before maturity', title: 'What do you sell when you exit early?',
+    id: 'exit', short: 'Selling before maturity', title: 'I want to sell early. What is my yield worth?',
     intro: 'Each PT in this example repays 1 USDC on day 90. A buyer who pays less today earns a higher annual return if they hold until then. That return is the market’s implied APY.',
     setup: {
       facts: [

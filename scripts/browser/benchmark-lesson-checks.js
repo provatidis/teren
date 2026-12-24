@@ -19,7 +19,7 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
   };
   const shownParts = "['#benchmark-price', '#benchmark-invite', '#benchmark-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=loss-vs-profit'); await reset();
+  await navigate(base + 'impermanent-loss'); await reset();
   assert.equal(await evaluate("Boolean(document.querySelector('.benchmark-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"),
@@ -140,7 +140,7 @@ export async function checkBenchmarkLesson({ evaluate, click, fill, text, naviga
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=loss-vs-profit');
+      await navigate(base + 'impermanent-loss');
       const box = selector => `(r => [r.top, r.bottom])(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`;
       const arrive = await evaluate(`({ figure: ${box('.benchmark-figure')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth })`);
       assert.ok(arrive.fits && arrive.question[0] - arrive.figure[1] < 120, 'The question sits right under the figure: ' + JSON.stringify(arrive));

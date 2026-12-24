@@ -1,3 +1,4 @@
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 import { LST_DEFAULTS } from '../../public/models/lst-loop-v1.js';
 import { lstHash, readLSTHash } from '../../public/lib/lst-links.js';
@@ -13,19 +14,16 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
   const state = () => evaluate("JSON.parse(localStorage.getItem('teren-lst-loop-draft-v1'))");
   const visible = id => evaluate(`!document.getElementById('${id}').hidden`);
   const open = id => evaluate(`document.getElementById('${id}').open=true`);
-  const followLink = id => evaluate(`new Promise(resolve => {
-    addEventListener('hashchange', () => resolve(), { once: true });
-    document.getElementById('${id}').click();
-  })`);
+  const followLink = id => follow(evaluate, `document.getElementById('${id}').click()`);
   async function checkReturnFromLearn(linkId) {
     const draft = await state();
     assert.ok(await evaluate(`document.getElementById('${linkId}').checkVisibility()`));
     await followLink(linkId);
     assert.equal(await evaluate('document.body.dataset.lendingView'), 'learn');
-    assert.equal(await evaluate('location.hash'), '#lst-lesson=discount');
+    assert.equal(await evaluate('location.pathname + location.hash'), '/wsteth-discount');
     assert.equal(await text('lending-page-title'), 'wstETH discounts');
     await reload();
-    assert.equal(await evaluate("document.getElementById('lending-nav-experiment').hash"), '#lst-loops');
+    assert.match(await evaluate("document.getElementById('lending-nav-experiment').hash"), /^#lst(?:-loops|=)/);
     const href = await evaluate("document.getElementById('lend-explore').href");
     assert.equal(new URL(href).searchParams.get('from'), 'lesson');
     assert.equal(readLSTHash(new URL(href).hash).view, 'hold');

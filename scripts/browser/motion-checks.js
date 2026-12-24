@@ -17,7 +17,7 @@ const press = (evaluate, label) => evaluate(`(() => {
 // directly. Reduced motion removes the easing; the final sizes never differ.
 export async function checkMotion({ evaluate, navigate, base, call }) {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=loss-vs-profit');
+  await navigate(base + 'impermanent-loss');
   // Lesson 4's slider appears with its outcome. A played reveal owns the bars until the slider or a shortcut is used.
   if (!await evaluate("document.getElementById('benchmark-price').checkVisibility()")) await evaluate("document.getElementById('learn-reveal').click()");
   await motionSettled(evaluate);

@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { reduceMotion } from './motion-settled.js';
 
@@ -12,7 +13,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'lending.html#lesson=supply');
+  await navigate(base + 'supply-and-collateral');
   const working = await isolated();
   const completed = JSON.parse(await saved()).completed;
   await evaluate(`(() => {
@@ -21,7 +22,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
     progress.drafts.borrow = { prediction: 'same', reason: 'liability', application: 'opening-limit', revealed: true, seed: 17, questionRevisions: { application: 2 } };
     localStorage.setItem(key, JSON.stringify(progress));
   })()`);
-  await navigate(base + 'lending.html#lesson=borrow');
+  await navigate(base + 'borrowing');
   assert.equal(await evaluate("document.querySelector('input[name=lend-application]:checked')"), null);
   assert.deepEqual(await evaluate("[document.querySelectorAll('#lend-form fieldset').length, document.querySelectorAll('input[name=lend-reason]').length]"), [1, 0], 'The essentials ask one question and no “why”.');
   assert.deepEqual(await evaluate("[document.getElementById('lend-check-title').textContent, document.getElementById('lend-check').textContent]"), ['Apply the idea', 'Check answer →']);
@@ -31,7 +32,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
   for (const [id, questionStage, application, done] of [
     ['supply', '2', 'keep', 'Lesson 1 done.'], ['borrow', '1', 'liquidatable', 'Lesson 2 done.'],
   ]) {
-    await navigate(base + 'lending.html#lesson=' + id);
+    await navigate(base + lessonAddress('lending.html#lesson=' + id));
     await click('lend-retry');
     assert.equal(await stage(), '0');
     assert.equal(await evaluate("document.getElementById('lend-reveal').disabled"), false);
@@ -155,10 +156,10 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
   }
   assert.deepEqual(await isolated(), working, 'The working loan, loop and loop progress stay unchanged.');
   assert.deepEqual(JSON.parse(await saved()).completed, completed, 'Existing completion survives retrying a visual lesson.');
-  await navigate(base + 'lending.html#loop-lesson=stress');
+  await navigate(base + 'loop-price-fall');
   assert.equal(await evaluate("document.getElementById('lend-prediction-field').closest('.scene-prediction')===null"), false);
   assert.ok(await evaluate("document.querySelector('.scene-prediction-question').getBoundingClientRect().width") > 100);
-  await navigate(base + 'lending.html#loop-lesson=build');
+  await navigate(base + 'borrowing-loop');
   assert.equal(await evaluate("document.querySelector('.loan-scene')===null"), true);
   assert.ok(await evaluate("document.querySelector('#lend-money-flow .scene-player')!==null"));
   console.log('PASS: supply/borrow scenes, exact balances, optional predictions, keyboard actions, completion, restoration and draft/handoff isolation');
@@ -166,7 +167,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
     for (const id of ['supply', 'borrow']) {
-      await navigate(base + 'lending.html#lesson=' + id);
+      await navigate(base + lessonAddress('lending.html#lesson=' + id));
       if (id === 'borrow') {
         await click('lend-reveal');
         await choose('application', 'liquidatable'); await click('lend-check');

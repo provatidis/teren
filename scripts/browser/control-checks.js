@@ -1,10 +1,11 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
 
 const PAGES = ['', 'liquidity.html#lp-lab', 'liquidity.html#range-lab', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox',
   'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'lending.html#experiment',
-  'lending.html#borrowing-loops', 'lending.html#lst-loops', 'lending.html#lesson=conditions', 'learn.html#lesson=loss-vs-profit',
-  'learn.html#applied=period-vs-holding', 'yield.html', 'yield-learn.html#lesson=exit', 'yield-inspect.html', 'methods.html', 'about.html'];
+  'lending.html#borrowing-loops', 'lending.html#lst-loops', 'health-factor', 'impermanent-loss',
+  'position-vs-holding', 'yield.html', 'sell-yield-early', 'yield-inspect.html', 'methods.html', 'about.html'];
 const SLIDERS = ['home-example-slider', 'scenario-price-slider', 'cl-explorer', 'fee-flow-other-width', 'price-ratio', 'period-checkpoint', 'comparison-day',
   'loan-slider', 'loan-time-slider', 'lst-days', 'lst-discount', 'applied-slider', 'split-switch'];
 
@@ -24,7 +25,7 @@ export async function checkControls({ evaluate, navigate, call, base }) {
   const open = async page => { await navigate(base + page); await settled(); };
   const openSliders = async page => {
     await open(page);
-    if (page.includes('applied=')) {
+    if (page === 'position-vs-holding') {
       // A recorded lesson shows its slider once the question is answered or skipped.
       await evaluate("[...document.querySelectorAll('#applied-lesson button, .applied-lesson button')].find(button => button.checkVisibility() && /Not sure/.test(button.textContent))?.click()");
       await settled();
@@ -123,7 +124,7 @@ export async function checkControls({ evaluate, navigate, call, base }) {
 
     // In a lesson's setup a sentence gets the full width; only a short value sits across from its label.
     for (const lesson of ['split', 'buyers', 'timing', 'exit']) {
-      await open('yield-learn.html#lesson=' + lesson);
+      await open(lessonAddress('yield-learn.html#lesson=' + lesson));
       const cramped = await evaluate(`[...document.querySelectorAll('.learn-setup dl > div')].filter(row => row.checkVisibility()).filter(row => {
         const label = row.querySelector('dt').getBoundingClientRect(), value = row.querySelector('dd'), box = value.getBoundingClientRect(), range = document.createRange();
         range.selectNodeContents(value);

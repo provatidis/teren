@@ -13,7 +13,7 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
   const choose = async name => { await evaluate(`document.querySelector('.home-choose [data-example="${name}"]').click()`); await settle(evaluate); };
   const jump = async () => { await evaluate("document.getElementById('home-example-jump').click()"); await settle(evaluate); };
   const say = async (...parts) => Promise.all(parts.map(name => text(part(name))));
-  const stored = () => evaluate("JSON.stringify([Object.entries(localStorage).sort(), Object.entries(sessionStorage).sort()])");
+  const stored = () => evaluate("JSON.stringify([localStorage, sessionStorage].map(store => Object.entries(store).filter(([key]) => key !== 'teren-reading-position-v1').sort()))");
   await navigate(base);
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   try {
@@ -92,6 +92,8 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
       await evaluate("document.getElementById('home-example-lab').click()"); await loaded;
       await evaluate(`new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { let ok = false; try { ok = ${shows}; } catch {} if (ok) resolve(); else if (Date.now() > deadline) reject(new Error('The ${name} lab does not show Home’s result')); else setTimeout(check, 40); }; check(); })`);
     }
+    // The lab notes for its lessons where they should lead back to. That is not a setup of the reader's.
+    await evaluate("sessionStorage.removeItem('teren-lending-return-v1')");
     assert.equal(await stored(), before, 'Opening an example in its lab leaves the reader’s own setups alone.');
 
     // The yield lab opens at its chart, where the reader finds the result Home just showed, and does not call it shared.

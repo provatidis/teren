@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 // Reset progress: one control per topic, at the foot of its lesson menu.
 export async function checkProgressReset({ evaluate, navigate, reload, base, call, nextEvent }) {
   const topics = {
-    liquidity: { page: 'learn.html#manage=fee-tiers', first: 'learn.html#lesson=swap-impact', count: 13, name: 'liquidity', progress: 'learn-current-progress', label: '0 of 7 done',
+    liquidity: { page: 'fee-tiers', first: 'price-impact', count: 13, name: 'liquidity', progress: 'learn-current-progress', label: '0 of 7 done',
       keys: ['degenerator-learning-liquidity-v1', 'passiko-range-learning-v1', 'passiko-applied-liquidity-v1'] },
-    lending: { page: 'lending.html#loop-lesson=stress', first: 'lending.html#lesson=supply', count: 8, name: 'lending', progress: 'lend-progress', label: '0 of 4 done',
+    lending: { page: 'loop-price-fall', first: 'supply-and-collateral', count: 8, name: 'lending', progress: 'lend-progress', label: '0 of 4 done',
       keys: ['teren-lending-learning-v1', 'teren-loop-learning-v1', 'teren-lst-learning-v1'] },
-    yield: { page: 'yield-learn.html#lesson=timing', first: 'yield-learn.html#lesson=split', count: 4, name: 'yield trading', progress: 'yl-progress', label: '0 of 4 done',
+    yield: { page: 'yield-timing', first: 'pt-and-yt', count: 4, name: 'yield trading', progress: 'yl-progress', label: '0 of 4 done',
       keys: ['teren-yield-learning-v1'] },
   };
   const done = { 'degenerator-learning-liquidity-v1': ['swap-impact', 'pool-share'], 'passiko-range-learning-v1': ['range-width'], 'passiko-applied-liquidity-v1': ['fees-over-time'],
@@ -47,7 +47,7 @@ export async function checkProgressReset({ evaluate, navigate, reload, base, cal
         const loaded = nextEvent('Page.loadEventFired');
         await evaluate(`${part(topic, 'yes')}.click()`);
         await loaded;
-        assert.equal(await evaluate('location.pathname.split("/").pop() + location.hash'), own.first, topic + ': the topic starts again on its first lesson');
+        assert.equal(await evaluate('location.pathname.slice(1) + location.hash'), own.first, topic + ': the topic starts again on its first lesson');
         for (const key of own.keys) assert.equal(await completed(key), 0, topic + ': ' + key + ' has no finished lesson');
         const after = await dump();
         // The bookmark follows the lesson now open. Everything else outside the topic is byte for byte the same.

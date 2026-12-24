@@ -19,7 +19,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   const gapBar = () => evaluate("document.querySelector('#fee-gap .scene-token-fill').style.width");
   const shownParts = "['#fee-amount', '#fee-invite', '#fee-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=fee-break-even'); await reset();
+  await navigate(base + 'break-even-fees'); await reset();
   assert.equal(await evaluate("Boolean(document.querySelector('.benchmark-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"),
@@ -84,7 +84,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   assert.match(await text('learn-applications-feedback'), /The gap comes from where ETH’s price ended, and that is the same in both pools\. Trading adds fees\. It does not widen the gap\.$/);
   // The recorded case shows fees a pool did pay: it follows the feedback on any answer.
   assert.deepEqual(await evaluate("(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))"),
-    [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
+    [true, 'See the fees one recorded range earned →', 'where-fees-go', 'learn-applications-feedback']);
   await choose('learn-application', 'rate'); await click('learn-check');
   assert.match(await text('learn-applications-feedback'), /The 0\.3% is taken from every dollar traded, so ten times the volume pays ten times the fees\. Your share stays the same, so you earn ten times as much\.$/);
   await choose('learn-application', 'earned'); await click('learn-check');
@@ -124,7 +124,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=fee-break-even');
+      await navigate(base + 'break-even-fees');
       const box = selector => `(r => [r.top, r.bottom])(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`;
       const arrive = await evaluate(`({ figure: ${box('.benchmark-figure')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth })`);
       assert.ok(arrive.fits && arrive.question[0] - arrive.figure[1] < 120, 'The question sits right under the figure: ' + JSON.stringify(arrive));

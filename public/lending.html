@@ -38,7 +38,7 @@
     <header class="topbar">
       <a class="brand" href="./" aria-label="Teren home"><img class="brand-logo" src="assets/teren-logo.svg" width="145" height="40" alt=""></a>
       <nav class="topic-nav" aria-label="DeFi topic"><a id="topic-liquidity" href="liquidity.html#experiment">Liquidity</a><span class="topic-current" aria-current="true">Lending</span><a id="topic-yield" href="yield.html">Yield trading</a></nav>
-      <nav class="site-nav" aria-label="Lending modes"><div class="product-nav"><a id="lending-nav-learn" href="#learn">Learn</a><a id="lending-nav-experiment" href="#experiment" aria-current="page">Experiment</a></div></nav>
+      <nav class="site-nav" aria-label="Lending modes"><div class="product-nav"><a id="lending-nav-learn" href="lending-learn.html">Learn</a><a id="lending-nav-experiment" href="#experiment" aria-current="page">Experiment</a></div></nav>
     </header>
     <main id="main-content" tabindex="-1">
     <section id="app-startup" class="notice app-startup" data-state="loading" aria-labelledby="app-startup-title">
@@ -55,12 +55,12 @@
       <section class="intro lending-intro">
         <div>
           <p id="lending-evidence" class="eyebrow evidence-badge">AAVE V3-STYLE · HYPOTHETICAL</p>
-          <div class="lending-title-row"><h1 id="lending-page-title" tabindex="-1">Lending lab</h1><a id="lending-start" class="button secondary" href="#learn" aria-label="Learn about lending">Learn →</a></div>
+          <div class="lending-title-row"><h1 id="lending-page-title" tabindex="-1">Lending lab</h1><a id="lending-start" class="button secondary" href="lending-learn.html" aria-label="Learn about lending">Learn →</a></div>
           <p id="lending-page-subtitle" class="subtitle">Supply ETH, borrow USDC, then change price or time.</p>
         </div>
       </section>
       <div id="lending-route-note" class="notice" role="status" hidden>
-        <p>That lending lesson link could not be opened. <a href="#lesson=supply">Open the first lesson →</a></p>
+        <p>That lending lesson link could not be opened. <a href="supply-and-collateral">Open the first lesson →</a></p>
       </div>
       <nav id="lending-tools" class="lending-tools" aria-label="Lending experiments">
         <a id="lending-tool-loan" href="#experiment" aria-current="page" aria-label="Single loan"><span class="lending-tool-long">Single loan</span><span class="lending-tool-short" aria-hidden="true">Loan</span></a>
@@ -492,7 +492,7 @@
                 </div>
               </details>
               <p id="loop-rate-summary" class="fine-print"></p>
-              <a href="#loop-lesson=build" class="loop-learn-link">Learn borrowing loops →</a>
+              <a href="borrowing-loop" class="loop-learn-link">Learn borrowing loops →</a>
             </div>
           </div>
           <div class="loop-analysis">
@@ -818,7 +818,7 @@
 </div>
               <p class="lst-inline-result steady-line"><span id="lst-discount-result"></span></p>
               <p id="lst-oracle-summary" class="lst-inline-result"></p>
-              <a class="learn-explore" href="#lst-lesson=discount">Explore a market discount step by step →</a>
+              <a class="learn-explore" href="wsteth-discount">Explore a market discount step by step →</a>
               <p id="lst-preview-warning" class="lst-comparison-warning lst-mobile-warning" hidden></p>
               <div class="lst-fields"><div class="scenario-field">
   <label for="lst-stakingAPY">Staking yield <span>% APY</span></label>
@@ -955,108 +955,6 @@
       <div id="experiments-comparison-controls" class="experiment-comparison-controls" hidden><p id="experiments-selection">Select two or three experiments to compare.</p><button id="experiments-compare" class="button secondary" type="button" disabled>Compare selected</button><button id="experiments-clear-selection" class="text-button" type="button" hidden>Clear selection</button></div>
       <section id="experiments-comparison" class="experiment-comparison" aria-labelledby="experiments-comparison-title" tabindex="-1" hidden><div class="experiment-comparison-heading"><h3 id="experiments-comparison-title">Compare saved experiments</h3><button id="experiments-close-comparison" class="text-button" type="button">Close comparison</button></div><p id="experiments-comparison-context" class="experiment-comparison-context"></p><p id="experiments-comparison-scope" class="fine-print">Each holding benchmark keeps that experiment’s own starting tokens. Assumed fee income and any entered costs are included; fees remain separate USD cash. Incentives and trading paths are excluded. Values use USDC = $1.</p><div id="experiments-comparison-cards" class="experiment-comparison-cards"></div></section>
     </details>
-      <section id="lending-learn" hidden aria-label="Lending lessons">
-        <div class="learn-start">
-        <div class="learn-meta"><span id="lend-meta-label">Four lessons · Open any lesson</span><span id="lend-storage" role="status">Progress saves in this browser.</span>
-        </div>
-        </div>
-        <div class="learn-workspace">
-          <aside class="learn-sidebar">
-            <details id="lend-course" class="card learn-course" open>
-              <summary><span id="lend-current-lesson" class="learn-course-lesson">LESSON 1 OF 4</span><span>All lessons</span><span class="learn-course-current"><span id="lend-current-chapter">Essentials</span><strong id="lend-progress">0 of 4 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
-              <div class="learn-course-note"><span id="lend-done">0 of 4 done</span></div>
-              <nav class="lending-chapters" aria-label="Lending chapters"><a id="lend-chapter-essentials" href="#lesson=supply">1 · Lending essentials</a><a id="lend-chapter-loops" href="#loop-lesson=build">2 · Borrowing loops</a><a id="lend-chapter-lst" href="#lst-lesson=discount">Optional · wstETH discounts</a></nav>
-              <nav aria-label="Lending lessons">
-                <ol id="lend-lesson-list" class="lending-lesson-list">
-                </ol>
-              </nav>
-              <a id="lend-own-question" class="learn-sidebar-link" href="#experiment">Have your own question? Open Experiment →</a>
-              <div class="learn-reset" data-progress-reset="lending">
-                <button type="button" class="learn-text-button learn-reset-open" data-reset-open>Reset progress</button>
-                <div class="learn-reset-confirm" data-reset-confirm role="group" aria-label="Reset lesson progress" hidden>
-                  <p data-reset-copy></p>
-                  <button type="button" class="button secondary" data-reset-yes>Clear progress</button>
-                  <button type="button" class="learn-text-button" data-reset-no>Cancel</button>
-                </div>
-                <p class="fine-print" data-reset-note role="status" hidden></p>
-              </div>
-            </details>
-            <p class="learn-independence">Lesson examples stay separate from your working loan.</p>
-          </aside>
-          <article class="learn-lesson lending-lesson" aria-labelledby="lend-title">
-            <div class="learn-lesson-heading">
-              <p id="lend-number" class="eyebrow"></p>
-              <span class="small-badge">Hypothetical example</span>
-              <p id="lend-kind" class="learn-kind">Hypothetical example</p>
-            </div>
-            <h2 id="lend-title" tabindex="-1"></h2>
-            <p id="lend-intro" class="learn-reading"></p>
-            <!-- Every lending lesson has a figure. The setup sits above it; the
-                 lesson moves the prediction into the figure and the button under it. -->
-            <section id="lend-visual" class="card learn-flow-card" aria-labelledby="lend-flow-title">
-              <h3 id="lend-flow-title">Follow the money</h3>
-              <p id="lend-flow-instruction" class="loop-flow-instruction">Take one action, then look at what changed.</p>
-              <div id="lend-setup" class="learn-setup"></div>
-              <div id="lend-money-flow" class="loop-money-flow"></div>
-              <fieldset id="lend-prediction-field" class="learn-fieldset">
-                <legend id="lend-question"></legend>
-                <div id="lend-prediction-choices" class="learn-choices">
-                </div>
-              </fieldset>
-              <button id="lend-reveal" class="button primary" type="button">See what happens ↑</button>
-            </section>
-            <section id="lend-observe" class="card learn-results" aria-labelledby="lend-observe-title" hidden>
-              <h3 id="lend-observe-title" tabindex="-1"></h3>
-              <p id="lend-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
-              <p id="lend-takeaway" class="learn-takeaway"></p>
-              <p id="lend-explanation" class="learn-reading"></p>
-              <aside class="learn-pitfall" aria-label="Common pitfall"><strong>Watch for this</strong>
-                <p id="lend-pitfall"></p>
-              </aside>
-              <a id="lend-explore" class="learn-explore" href="#experiment" target="_blank" rel="noopener noreferrer">Open the lesson setup in the lab ↗</a>
-              <p id="lend-explore-note" class="fine-print">Opens the lesson’s starting balances and conditions in a separate tab.</p>
-              <details id="lend-deeper" class="applied-deeper">
-                <summary>Go deeper: mechanics and sources</summary>
-                <div id="lend-deeper-copy">
-                </div>
-                <ul id="lend-sources">
-                </ul>
-              </details>
-            </section>
-            <section id="lend-assessment" class="card learn-assessment" aria-labelledby="lend-check-title" hidden>
-              <p class="eyebrow">CHECK YOUR UNDERSTANDING</p>
-              <h3 id="lend-check-title">Apply the idea</h3>
-              <form id="lend-form" novalidate>
-                <div class="learn-application-setup">
-                  <p id="lend-application-label" class="eyebrow"></p>
-                  <p id="lend-application-context"></p>
-                  <section id="lend-application-evidence" class="learn-question-evidence" hidden></section>
-                </div>
-                <fieldset class="learn-fieldset">
-                  <legend id="lend-application-question"></legend>
-                  <div id="lend-application-choices" class="learn-choices">
-                  </div>
-                </fieldset>
-                <section id="lend-answer-evidence" class="learn-question-evidence" hidden></section>
-                <details id="lend-hint" class="learn-hint">
-                  <summary>Need a hint?</summary>
-                  <p id="lend-hint-text"></p>
-                </details>
-                <button id="lend-check" class="button primary" type="submit">Check answer →</button>
-              </form>
-              <div id="lend-feedback" class="learn-feedback learn-pass" tabindex="-1" aria-labelledby="lend-feedback-title" hidden>
-                <div role="status"><strong id="lend-feedback-title"></strong>
-                  <p id="lend-feedback-copy"></p>
-                </div>
-                <div id="lst-lesson-followup" hidden></div>
-                <div id="lend-continue" class="learn-continue" hidden><a id="lend-next" class="button primary" href="#experiment">Continue →</a>
-                  <button id="lend-retry" class="learn-text-button" type="button">Try this lesson again ↻</button>
-                </div>
-              </div>
-            </section>
-          </article>
-        </div>
-      </section>
       </div>
     <footer class="site-footer">
         <p>Teren · Look closely.</p>

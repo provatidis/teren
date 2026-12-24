@@ -20,7 +20,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   const shortcut = label => evaluate(`Array.from(document.querySelectorAll('.boundary-scene .scene-shortcut')).find(button => button.textContent === ${JSON.stringify(label)}).click()`);
   const shownParts = "['#boundary-price', '#boundary-invite', '#boundary-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=range-boundaries'); await reset();
+  await navigate(base + 'concentrated-liquidity'); await reset();
   assert.equal(await evaluate("Boolean(document.querySelector('.boundary-figure').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING)"), true, 'The figure comes before its question.');
   assert.deepEqual(await evaluate(shownParts), [], 'Before the outcome there is one thing to do: answer or skip the question.');
   assert.deepEqual(await evaluate("[document.getElementById('learn-input-width'), document.getElementById('learn-controls')]"), [null, null], 'The question no longer has a width editor of its own.');
@@ -90,7 +90,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   assert.equal(await evaluate("document.getElementById('learn-feedback').hidden"), true, 'A wrong answer is answered under the answer, with no second box.');
   // The recorded case follows the feedback on any answer, and waits again while the answer changes.
   const record = "(link => [link.checkVisibility(), link.textContent, link.getAttribute('href'), link.previousElementSibling.id])(document.getElementById('learn-record'))";
-  assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
+  assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', 'where-fees-go', 'learn-applications-feedback']);
   assert.match(await text('learn-applications-feedback'), /The end fixes which tokens your claim holds[\s\S]*the up-and-down path had more of it\.$/);
   await choose('learn-application', 'direct');
   assert.equal(await evaluate("document.getElementById('learn-record').checkVisibility()"), false);
@@ -107,7 +107,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
   assert.deepEqual([await text('learn-explore-question'), await text('learn-explore'), await text('learn-explore-note')],
     ['What happens past the edge?', 'Open this range in the range lab ↗', 'Move the price past each edge there, and see where your range runs out of a token. It opens in a new tab.']);
   // Lessons 5 and 6 end on "you need a record", and the finished lesson still links to one.
-  assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', '#applied=fees-over-time', 'learn-applications-feedback']);
+  assert.deepEqual(await evaluate(record), [true, 'See the fees one recorded range earned →', 'where-fees-go', 'learn-applications-feedback']);
   await reload();
   assert.equal(await text('learn-feedback-title'), 'Lesson 6 done.');
   assert.deepEqual([await evaluate("document.getElementById('boundary-price').value"), await text('boundary-where'), await evaluate("document.querySelector('input[name=learn-prediction]:checked').value")],
@@ -154,7 +154,7 @@ export async function checkRangeLesson({ evaluate, click, fill, text, navigate, 
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=range-boundaries');
+      await navigate(base + 'concentrated-liquidity');
       const box = selector => `(r => [r.top, r.bottom])(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`;
       const arrive = await evaluate(`({ figure: ${box('.boundary-figure')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth,
         labels: Array.from(document.querySelectorAll('.boundary-figure .scene-range-bound-label, .boundary-figure .scene-token-heading > span, #boundary-where'), part => part.scrollWidth <= part.clientWidth + 1 && part.getBoundingClientRect().right <= document.querySelector('.boundary-figure').getBoundingClientRect().right + 1) })`);

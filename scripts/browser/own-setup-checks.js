@@ -1,3 +1,4 @@
+import { follow as leave } from './follow.js';
 import assert from 'node:assert/strict';
 
 // What the reader types is what the lab uses, and what they set up is still there when
@@ -100,7 +101,7 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     await navigate(base); await follow('#home-experiment');
     assert.equal(await value('loan-borrow'), '3000');
     await fill('loan-borrow', '4000');
-    await evaluate("document.getElementById('lending-nav-learn').click()"); await evaluate("new Promise(resolve => { addEventListener('hashchange', () => requestAnimationFrame(resolve), { once: true }); history.back(); })");
+    await leave(evaluate, "document.getElementById('lending-nav-learn').click()"); assert.equal(await evaluate('location.pathname'), '/supply-and-collateral'); await leave(evaluate, 'history.back()');
     assert.equal(await value('loan-borrow'), '4000', 'Back from Learn keeps the edited loan.');
     await reload(); assert.equal(await value('loan-borrow'), '4000', 'A reload keeps the edited loan.');
     await click('loan-reset'); await reload(); assert.equal(await value('loan-borrow'), '5000', 'A reset holds after a reload.');

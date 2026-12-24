@@ -1,3 +1,5 @@
+import { follow } from './follow.js';
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 // The three range-choice lessons: one case each, one prediction and one question.
@@ -10,7 +12,7 @@ const LESSONS = [
     outcome: /In pool A: \$12, against \$6 in pool B\. Twelve times the trading at a sixth of the fee/, note: /“In pool B” would be true if pool B saw more than a sixth of pool A’s trading\. On this day it saw a twelfth\.$/,
     wrongFeedback: /your share falls from 0\.1% to 0\.05% and the same swaps pay you \$6\.$/, rightFeedback: /Less: \$6\. The pool collects the same \$12,000, now split over twice the liquidity/,
     done: 'You traced what a claim earns to the trading, the fee and its share, and saw two of them change.', next: 'Next: When ETH leaves your range →' },
-  { id: 'range-management', number: 3, title: 'What happens after a range exit?', otherPrediction: 'stays', prediction: 'with-eth', wrong: 'cost-only', right: 'far-ahead',
+  { id: 'range-management', number: 3, title: 'ETH fell out of my range. Do I keep losing?', otherPrediction: 'stays', prediction: 'with-eth', wrong: 'cost-only', right: 'far-ahead',
     outcome: /It falls as fast as ETH: from \$4,113\.47 to \$3,599\.29, the same 12\.5%\. Below your range the claim is 2\.5709 ETH and nothing else\./, note: /“It stays where it was” would be true above your range, where the claim holds only USDC\.$/,
     wrongFeedback: /They end at \$3,667\.48 and \$5,000\.00\.$/, rightFeedback: /By far more: \$5,000\.00 against \$3,667\.48\..*At \$1,200 it would have ended about \$74 ahead\.$/,
     done: 'You saw a claim outside its range keep moving with what it holds, and what moving the range gave up on this path.', next: 'Next: Two real liquidity positions →' },
@@ -28,7 +30,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
   await evaluate(`localStorage.removeItem('${KEY}')`);
   for (const lesson of LESSONS) {
     const { id } = lesson, ranges = id !== 'fee-tiers';
-    await navigate(base + 'learn.html#manage=' + id);
+    await navigate(base + lessonAddress('learn.html#manage=' + id));
     assert.equal(await evaluate("document.getElementById('learn-essential').hidden&&document.getElementById('learn-applied').hidden&&!document.getElementById('learn-management').hidden"), true);
     assert.equal(await evaluate("document.querySelectorAll('[data-lesson-id][aria-current=step],[data-applied-id][aria-current=step]').length"), 0);
     assert.equal(await evaluate("document.querySelector('[data-management-id=" + id + "]').getAttribute('aria-current')"), 'step');
@@ -197,7 +199,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     await evaluate("document.querySelector('[data-management-id=" + id + "]').click()");
     assert.equal(await belowTopbar('manage-title'), true);
   }
-  assert.equal(await text('manage-progress-count'), '3 of 3 done'); assert.equal(await evaluate("document.getElementById('manage-next').hash"), '#applied=fees-over-time');
+  assert.equal(await text('manage-progress-count'), '3 of 3 done'); assert.equal(await evaluate("document.getElementById('manage-next').getAttribute('href')"), 'where-fees-go');
   assert.equal(await evaluate("[...document.querySelectorAll('[data-management-id] .learn-step-state')].map(state=>state.textContent).join('|')"), 'Done|Done|Done');
   assert.equal(await evaluate('JSON.stringify(' + JSON.stringify(keys) + '.map(key=>localStorage.getItem(key)))'), before, 'Range lessons preserve all older progress and saved work.');
 
@@ -214,7 +216,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
     progress.drafts['fee-tiers']={variant:1,prediction:'active-volume',reason:'active-swaps',application:'smaller-share',revealed:true,choiceSeed:7,questionRevisions:{prediction:2,reason:2,application:4}};
     localStorage.setItem('${KEY}',JSON.stringify(progress));})()`);
   for (const id of ['range-width', 'fee-tiers']) {
-    await navigate(base + 'learn.html#manage=' + id);
+    await navigate(base + lessonAddress('learn.html#manage=' + id));
     assert.equal(await evaluate("document.querySelectorAll('#learn-management input:checked').length"), 0, id);
     assert.equal(await hidden('manage-observe') && await hidden('manage-assessment'), true, id);
     assert.equal(await text('manage-prediction-feedback'), '', id);
@@ -226,7 +228,7 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
   assert.equal(await text('manage-feedback-title'), 'Lesson 2 done.');
 
   // A full or blocked store leaves the lesson usable and the saved copy alone.
-  await navigate(base + 'learn.html#manage=range-management');
+  await navigate(base + 'out-of-range');
   const stored = await evaluate(`localStorage.getItem('${KEY}')`);
   await evaluate("Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError')}");
   await choose('manage-prediction', 'with-eth'); await evaluate("document.querySelector('#manage-scene .scene-prediction-show').click()");
@@ -247,7 +249,7 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
     await evaluate(`localStorage.removeItem('${KEY}')`);
-    await navigate(base + 'learn.html#manage=range-width');
+    await navigate(base + 'range-width');
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false);
     await noOverflow('lesson 1 before the outcome at ' + width);
     await evaluate("document.querySelector('input[name=manage-prediction][value=narrow]').click()"); await reveal();
@@ -263,7 +265,7 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     assert.equal(await fits('#manage-answer-evidence'), true);
     await noOverflow('lesson 1 answer at ' + width);
 
-    await evaluate("document.querySelector('#learn-course > summary').click()"); await evaluate("document.querySelector('[data-management-id=fee-tiers]').click()");
+    await evaluate("document.querySelector('#learn-course > summary').click()"); await follow(evaluate, "document.querySelector('[data-management-id=fee-tiers]').click()");
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false); assert.equal(await text('manage-title'), 'Does a higher fee pay you more?');
     assert.equal(await evaluate("document.getElementById('manage-title').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom"), true);
     await reveal();
@@ -280,7 +282,7 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     assert.equal(await text('manage-feedback-title'), 'Lesson 2 done.');
     await noOverflow('lesson 2 at ' + width);
 
-    await navigate(base + 'learn.html#manage=range-management');
+    await navigate(base + 'out-of-range');
     await reveal();
     assert.equal(await fits('#manage-scene .scene-range-figure') && await fits('#manage-takeaway'), true);
     await answer('cost-only');
@@ -293,9 +295,9 @@ export async function checkMobileManagementLearning({ evaluate, click, text, nav
     await noOverflow('lesson 3 at ' + width);
 
     await evaluate("document.querySelector('#learn-course > summary').click()");
-    await evaluate("document.querySelector('[data-applied-id=fees-over-time]').click()");
+    await follow(evaluate, "document.querySelector('[data-applied-id=fees-over-time]').click()");
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-applied').hidden"), true);
-    await evaluate("document.querySelector('.learn-entry-links a[href=\"#lesson=swap-impact\"]').click()");
+    await follow(evaluate, "document.querySelector('.learn-entry-links a[href=\"price-impact\"]').click()");
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-essential').hidden"), true);
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await navigate(base + 'liquidity.html');

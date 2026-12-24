@@ -32,9 +32,9 @@ export async function checkEntry({ navigate, evaluate, text, fill, click, nextEv
   assert.deepEqual(await evaluate("['scenario-future','scenario-fees','cl-future'].map(id=>document.getElementById(id).value)"), ['3570', '172', '2400']);
   assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
   await click('cl-reset'); await click('lab-full-tab'); await click('scenario-reset');
-  for (const route of ['learn.html#lesson=pool-share', 'learn.html#manage=fee-tiers', 'learn.html#applied=fees-over-time', 'lending.html#lesson=conditions', 'lending.html#loop-lesson=unwind']) {
+  for (const route of ['pool-share', 'fee-tiers', 'where-fees-go', 'health-factor', 'unwind-a-loop']) {
     await navigate(base + route);
-    if (route.includes('#applied=')) await wait(evaluate, "document.getElementById('learn-applied').getAttribute('aria-busy')==='false' && document.getElementById('applied-source').textContent.startsWith('Uniswap v3 position #')");
+    if (route === 'where-fees-go') await wait(evaluate, "document.getElementById('learn-applied').getAttribute('aria-busy')==='false' && document.getElementById('applied-source').textContent.startsWith('Uniswap v3 position #')");
     const progress = await evaluate("Object.keys(localStorage).filter(k=>/learning|progress|liquidity/.test(k)).sort().map(k=>[k,localStorage.getItem(k)])");
     await navigate(base);
     assert.equal(await evaluate("document.getElementById('home-continue').getAttribute('href')"), route);

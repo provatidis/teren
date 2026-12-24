@@ -83,7 +83,7 @@ export async function checkLoanInterest({ evaluate, click, fill, text, navigate,
     await navigate(base + 'lending.html' + loanHash(old));
     assert.equal(await value('loan-interestMode'), 'simple');
     assert.equal(await text('loan-debt-value'), '$5,250.00');
-    await navigate(base + 'lending.html#lesson=conditions');
+    await navigate(base + 'health-factor');
     const lessonLink = await evaluate("document.getElementById('lend-explore').href");
     assert.match(lessonLink, /collateral-loan-v1/);
     await navigate(lessonLink);

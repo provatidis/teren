@@ -42,7 +42,7 @@ The optional wstETH walkthrough covers debt repaid, collateral removed and the l
 
 ## Correlated-asset looping and LSTs
 
-The first wstETH/WETH experiment shipped in 1.39.0: build the balances, separate staking and collateral lending growth from WETH borrow costs, stress sale/oracle prices, and inspect a hypothetical atomic exit. The optional [wstETH discount lesson](https://teren.sh/lending.html#lst-lesson=discount) shipped in 1.56.0 and opens directly from that lab.
+The first wstETH/WETH experiment shipped in 1.39.0: build the balances, separate staking and collateral lending growth from WETH borrow costs, stress sale/oracle prices, and inspect a hypothetical atomic exit. The optional [wstETH discount lesson](https://teren.sh/wsteth-discount) shipped in 1.56.0 and opens directly from that lab.
 
 Release 1.49.0 adds two exact exposure targets under shared conditions, with the main setup’s break-even borrow APR beside its rate controls.
 

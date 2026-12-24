@@ -1,12 +1,13 @@
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 
 // A lesson finished in another tab stays finished when this tab saves its own lesson.
 // The other tab is played by writing to storage directly: a page does not hear about its
 // own writes, so this page is as unaware as a tab that was opened earlier.
 const CHAPTERS = [
-  { route: 'learn.html#lesson=pool-share', key: 'degenerator-learning-liquidity-v1', other: 'swap-impact', reveal: 'learn-reveal', count: "document.querySelector('.learn-sidebar').textContent", done: /1 of 7 done/ },
-  { route: 'lending.html#lesson=borrow', key: 'teren-lending-learning-v1', other: 'supply', reveal: 'lend-reveal', count: "document.getElementById('lend-progress').textContent", done: /^1 of 4 done/ },
-  { route: 'lending.html#loop-lesson=stress', key: 'teren-loop-learning-v1', other: 'build', reveal: 'lend-reveal', count: "document.getElementById('lend-progress').textContent", done: /^1 of 3 done/ },
+  { route: 'pool-share', key: 'degenerator-learning-liquidity-v1', other: 'swap-impact', reveal: 'learn-reveal', count: "document.querySelector('.learn-sidebar').textContent", done: /1 of 7 done/ },
+  { route: 'borrowing', key: 'teren-lending-learning-v1', other: 'supply', reveal: 'lend-reveal', count: "document.getElementById('lend-progress').textContent", done: /^1 of 4 done/ },
+  { route: 'loop-price-fall', key: 'teren-loop-learning-v1', other: 'build', reveal: 'lend-reveal', count: "document.getElementById('lend-progress').textContent", done: /^1 of 3 done/ },
 ];
 
 export async function checkOtherTabProgress({ evaluate, navigate, click, base }) {
@@ -35,13 +36,13 @@ export async function checkOtherTabProgress({ evaluate, navigate, click, base })
 // count of finished lessons stayed right, so the check above passed while the work was lost.
 // These checks look at the work itself.
 const OPENED = [
-  { name: 'the liquidity essentials', file: 'learn.html', from: '#lesson=pool-share', to: '#lesson=token-balances', key: 'degenerator-learning-liquidity-v1', id: 'token-balances', prefix: 'learn' },
-  { name: 'the range choices', file: 'learn.html', from: '#manage=range-width', to: '#manage=fee-tiers', key: 'passiko-range-learning-v1', id: 'fee-tiers', prefix: 'manage' },
-  { name: 'the recorded cases', file: 'learn.html', from: '#applied=claim-tokens', to: '#applied=fees-over-time', key: 'passiko-applied-liquidity-v1', id: 'fees-over-time', prefix: 'applied' },
-  { name: 'the lending essentials', file: 'lending.html', from: '#lesson=supply', to: '#lesson=borrow', key: 'teren-lending-learning-v1', id: 'borrow', prefix: 'lend' },
-  { name: 'the borrowing loops', file: 'lending.html', from: '#loop-lesson=build', to: '#loop-lesson=stress', key: 'teren-loop-learning-v1', id: 'stress', prefix: 'lend' },
-  { name: 'the wstETH lesson', file: 'lending.html', from: '#lesson=supply', to: '#lst-lesson=discount', key: 'teren-lst-learning-v1', id: 'discount', prefix: 'lend' },
-  { name: 'the yield lessons', file: 'yield-learn.html', from: '#lesson=split', to: '#lesson=buyers', key: 'teren-yield-learning-v1', id: 'buyers', prefix: 'yl' },
+  { name: 'the liquidity essentials', from: 'pool-share', to: 'pool-balances', key: 'degenerator-learning-liquidity-v1', id: 'token-balances', prefix: 'learn' },
+  { name: 'the range choices', from: 'range-width', to: 'fee-tiers', key: 'passiko-range-learning-v1', id: 'fee-tiers', prefix: 'manage' },
+  { name: 'the recorded cases', from: 'what-a-position-holds', to: 'where-fees-go', key: 'passiko-applied-liquidity-v1', id: 'fees-over-time', prefix: 'applied' },
+  { name: 'the lending essentials', from: 'supply-and-collateral', to: 'borrowing', key: 'teren-lending-learning-v1', id: 'borrow', prefix: 'lend' },
+  { name: 'the borrowing loops', from: 'borrowing-loop', to: 'loop-price-fall', key: 'teren-loop-learning-v1', id: 'stress', prefix: 'lend' },
+  { name: 'the wstETH lesson', from: 'supply-and-collateral', to: 'wsteth-discount', key: 'teren-lst-learning-v1', id: 'discount', prefix: 'lend' },
+  { name: 'the yield lessons', from: 'pt-and-yt', to: 'why-buy-pt-or-yt', key: 'teren-yield-learning-v1', id: 'buyers', prefix: 'yl' },
 ];
 
 export async function checkOtherTabOpening({ evaluate, navigate, click, fill, base }) {
@@ -52,14 +53,14 @@ export async function checkOtherTabOpening({ evaluate, navigate, click, fill, ba
   };
   const stored = (key, id) => evaluate(`JSON.stringify(JSON.parse(localStorage.getItem(${JSON.stringify(key)}) ?? '{}').drafts?.[${JSON.stringify(id)}] ?? null)`);
   // The lesson's link in the page's own menu: the reader stays in the tab they had open.
-  const openFromMenu = to => evaluate(`document.querySelector('a[href="${to}"]').click()`);
+  const openFromMenu = to => follow(evaluate, `document.querySelector('a[href="${to}"]').click()`);
   await navigate(base + 'learn.html'); await settle();
   const before = await evaluate('JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])');
   try {
     // The reported sequence, with its own numbers.
     const key = OPENED[0].key, shown = "JSON.stringify([document.getElementById('liquidity-task-price').value, Number(document.getElementById('liquidity-task-fees').value).toFixed(2), document.querySelector('input[name=\"learn-application\"]:checked')?.value ?? '', document.getElementById('learn-share').hidden, document.getElementById('learn-share-url').value])";
     await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
-    await navigate(base + 'learn.html#lesson=final-challenge'); await settle();
+    await navigate(base + 'liquidity-challenge'); await settle();
     await fill('liquidity-task-price', '1040'); await click('liquidity-task-match'); await settle();
     await evaluate("document.querySelector('input[name=\"learn-application\"][value=\"ahead\"]').click()");
     await click('learn-check'); await settle();
@@ -69,29 +70,29 @@ export async function checkOtherTabOpening({ evaluate, navigate, click, fill, ba
     assert.equal(JSON.parse(draft).taskChecked, true);
     // A tab opened before that, on another lesson. It has never seen the example.
     await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
-    await navigate(base + 'learn.html#lesson=pool-share'); await settle();
+    await navigate(base + 'pool-share'); await settle();
     await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(saved)})`);
-    await openFromMenu('#lesson=final-challenge');
+    await openFromMenu('liquidity-challenge');
     await until("document.getElementById('learn-lesson-number').textContent === 'LESSON 7 OF 7'", 'the final challenge'); await settle();
     assert.equal(await evaluate(shown), built, 'The older tab opens the price, fees, answer and share link the other tab left.');
     assert.equal(await stored(key, 'final-challenge'), draft, 'Opening the challenge leaves the saved example as it was.');
     assert.match(await evaluate("document.querySelector('.learn-sidebar').textContent"), /1 of 7 done/);
-    await navigate(base + 'learn.html#lesson=final-challenge'); await settle();
+    await navigate(base + 'liquidity-challenge'); await settle();
     assert.equal(await evaluate(shown), built, 'It is still there after a reload.');
 
     // The same in every chapter, with an answer given in the page.
-    for (const { name, file, from, to, key, id, prefix } of OPENED) {
+    for (const { name, from, to, key, id, prefix } of OPENED) {
       const radio = `[...document.querySelectorAll('input[name="${prefix}-prediction"]')].find(input => input.checkVisibility() && !input.disabled)`;
       const picked = `document.querySelector('input[name="${prefix}-prediction"]:checked')?.value ?? ''`;
       await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
-      await navigate(base + file + to); await settle();
+      await navigate(base + to); await settle();
       await until(`Boolean(${radio})`, name + ': a prediction to pick');
       await evaluate(`${radio}.click()`); await settle();
       await click(prefix + '-reveal'); await settle();
       const answer = await evaluate(picked), made = await stored(key, id), text = await evaluate(`localStorage.getItem(${JSON.stringify(key)})`);
       assert.ok(answer && JSON.parse(made).prediction === answer, name + ': the answer is saved.');
       await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
-      await navigate(base + file + from); await settle();
+      await navigate(base + from); await settle();
       await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(text)})`);
       await openFromMenu(to);
       await until(`${picked} === ${JSON.stringify(answer)}`, name + ': the answer the other tab gave');

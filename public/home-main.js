@@ -2,6 +2,7 @@ import { readExperimentLocation } from './data/experiment-location.js';
 import { isLiquidityEntry } from './lib/entry-links.js';
 import { readLearningLocation } from './data/learning-location.js';
 import { nextLearningStep, readLearningOverview, topicProgress } from './data/learning-overview.js';
+import { lessonAddress } from './lib/lesson-pages.js';
 import { initPageAccess } from './ui/page-access.js';
 
 function openSharedLink() {
@@ -23,7 +24,7 @@ if (!openSharedLink()) {
     const link = document.getElementById('home-continue');
     link.hidden = !step;
     if (step) {
-      link.href = step.route;
+      link.href = lessonAddress(step.route);
       document.getElementById('home-continue-label').textContent = step.resumed ? 'Continue learning' : 'Next lesson';
       document.getElementById('home-continue-title').textContent = step.title;
     }
@@ -55,7 +56,7 @@ if (!openSharedLink()) {
       // The lesson button follows the learner: start, continue or review.
       const link = row.closest('.home-topic').querySelector('.home-learn-link');
       link.dataset.startLabel ??= link.getAttribute('aria-label');
-      link.href = continuing ? next.route : first.route;
+      link.href = lessonAddress(continuing ? next.route : first.route);
       link.querySelector('.home-learn-label').textContent = continuing ? 'Continue learning' : done ? 'Review the lessons' : 'Learn step by step';
       link.setAttribute('aria-label', continuing ? 'Continue ' + label.toLowerCase() + ' lessons: ' + next.title
         : done ? 'Review the ' + label.toLowerCase() + ' lessons' : link.dataset.startLabel);

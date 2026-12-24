@@ -1,5 +1,6 @@
 import { liquidityModel } from '../models/liquidity-models.js';
 import { linkedLab } from '../lib/link-router.js';
+import { lessonAt } from '../lib/lesson-pages.js';
 import { readLiquidityDraft } from '../data/liquidity-draft.js';
 import { readLearnReturn, saveLearnReturn, clearLearnReturn } from '../data/learn-return-drafts.js';
 
@@ -19,12 +20,9 @@ export function initLearnReturn({ fullRangeLab, rangeLab, navigation }) {
   document.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
-    const url = new URL(link.href), learn = new URL('learn.html', location.href);
-    const home = new URL('./', location.href);
-    const lending = new URL('lending.html', location.href);
-    const yieldLab = new URL('yield.html', location.href);
-    const yieldInspect = new URL('yield-inspect.html', location.href);
-    if (url.origin !== learn.origin || ![learn.pathname, lending.pathname, yieldLab.pathname, yieldInspect.pathname, home.pathname, home.pathname + 'index.html'].includes(url.pathname)) return;
+    const url = new URL(link.href), home = new URL('./', location.href);
+    const pages = ['', 'index.html', 'learn.html', 'lending.html', 'yield.html', 'yield-inspect.html'].map(page => home.pathname + page);
+    if (url.origin !== home.origin || !(pages.includes(url.pathname) || lessonAt(url.pathname))) return;
     // Back restores the lesson from its history entry. Entering the lab afresh
     // should open the reader's last personal setup, in the lab where they left it.
     const selected = navigation.getSelectedLab() === 'range' ? 'cl-range-v2' : 'cp50-v2';

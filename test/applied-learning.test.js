@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { APPLIED_IDS, appliedLessonFromHash, checkAppliedUnderstanding, currentAppliedId } from '../public/lib/applied-lessons.js';
+import { APPLIED_IDS, checkAppliedUnderstanding, currentAppliedId } from '../public/lib/applied-lessons.js';
 import { APPLIED_CHAPTER, APPLIED_SUBTITLE, APPLIED_LESSONS, appliedLesson } from '../public/learning/applied-liquidity.js';
 import { validatePositionPeriod } from '../public/data/position-period.js';
 import { periodPointView, periodIntervalView } from '../public/lib/period-presentation.js';
@@ -11,6 +11,7 @@ import { rangeFromHash } from '../public/lib/range-links.js';
 import { calculateRange } from '../public/models/cl-range-v1.js';
 import { REPLAY_CASES, replayHash, replayCaseFromHash, replayCheckFromHash, isReplayHash } from '../public/data/replay-cases.js';
 import { workspaceFromHash } from '../public/lib/workspace-links.js';
+import { lessonFromLink } from '../public/lib/lesson-pages.js';
 import { isLiquidityEntry } from '../public/lib/entry-links.js';
 import { readArrival, labPrompt } from '../public/lib/lesson-arrival.js';
 import { fmt, usd } from '../public/lib/format.js';
@@ -27,7 +28,7 @@ test('the chapter has three lessons, each with one prediction, one question afte
   assert.equal(APPLIED_SUBTITLE, 'Two real positions in a Uniswap pool, read from Ethereum: where the fees went, what one held, and how it did against holding.');
   assert.deepEqual(APPLIED_LESSONS.map(item => item.id), APPLIED_IDS);
   assert.deepEqual(APPLIED_LESSONS.map(item => item.short), ['Where the fees go', 'What the claim holds', 'Compare with holding']);
-  assert.deepEqual([fees, tokens, holding].map(lesson => lesson.title), ['Where do the fees go?', 'What does this claim hold?', 'Did this claim beat holding?']);
+  assert.deepEqual([fees, tokens, holding].map(lesson => lesson.title), ['Where do the fees go?', 'What does a real position hold?', 'Did a real position beat holding?']);
   assert.deepEqual(APPLIED_LESSONS.map(item => item.caseId), ['in-range', 'range-return', 'range-return']);
   for (const lesson of [fees, tokens, holding]) {
     for (const key of ['reasoning', 'reasons', 'reasonFinding', 'takeaway', 'explanation', 'adds']) assert.equal(lesson[key], undefined, lesson.id + ' ' + key);
@@ -40,9 +41,10 @@ test('the chapter has three lessons, each with one prediction, one question afte
     assert.equal(checkAppliedUnderstanding(lesson, lesson.application.correct).passed, true);
     for (const [value] of lesson.application.choices) assert.equal(checkAppliedUnderstanding(lesson, value).passed, value === lesson.application.correct);
     assert.equal(checkAppliedUnderstanding(lesson, '').passed, false);
-    // The site's own words: a claim and its checks, not a position's principal at checkpoints.
+    // The site's own words: a claim and its checks, not a position's principal at checkpoints. The title
+    // speaks to a reader who has only seen its link, and the opening says which position the claim is.
     const { sources, source, answer, record, ...text } = lesson;
-    assert.doesNotMatch(JSON.stringify({ ...text, intro: '' }), /\bpositions?\b|principal|shortfall|checkpoint|\bLP\b|collectable|\bactive\b/i, lesson.id);
+    assert.doesNotMatch(JSON.stringify({ ...text, title: '', intro: '' }), /\bpositions?\b|principal|shortfall|checkpoint|\bLP\b|collectable|\bactive\b/i, lesson.id);
     assert.match(source, /^Uniswap v3 position #\d+ · Ethereum WETH\/USDC 0\.30% · \d+ checks over \d+h \d+m · blocks \d+–\d+$/);
   }
 });
@@ -280,10 +282,11 @@ test('a lesson opens only on the record its words describe', () => {
 });
 
 test('recorded-case routes are explicit, and lesson 2’s old address opens the lesson that replaced it', () => {
-  for (const id of APPLIED_IDS) assert.equal(appliedLessonFromHash('#applied=' + id), id);
+  const opens = hash => lessonFromLink('learn.html', hash);
+  for (const id of APPLIED_IDS) assert.equal(opens('#applied=' + id), 'learn.html#applied=' + id);
   assert.deepEqual(APPLIED_IDS, ['fees-over-time', 'claim-tokens', 'period-vs-holding']);
-  assert.equal(appliedLessonFromHash('#applied=between-samples'), 'claim-tokens'); assert.equal(currentAppliedId('between-samples'), 'claim-tokens'); assert.equal(currentAppliedId('fees-over-time'), 'fees-over-time');
-  for (const hash of ['', '#lesson=range-boundaries', '#applied=unknown', '#applied=fees-over-time&applied=claim-tokens', '#applied=fees-over-time&lesson=swap-impact', '#applied=toString']) assert.equal(appliedLessonFromHash(hash), null);
+  assert.equal(opens('#applied=between-samples'), 'learn.html#applied=claim-tokens'); assert.equal(currentAppliedId('between-samples'), 'claim-tokens'); assert.equal(currentAppliedId('fees-over-time'), 'fees-over-time');
+  for (const hash of ['', '#applied=unknown', '#applied=fees-over-time&applied=claim-tokens', '#applied=fees-over-time&lesson=swap-impact', '#applied=toString']) assert.equal(opens(hash), null);
 });
 
 test('progress has its own key, keeps finished lessons finished and drops answers to the old questions', () => {
@@ -346,7 +349,7 @@ test('the page has one layout for the chapter: no numbered parts, no second ques
   assert.match(html, /Two real positions: fees, tokens, then holding\. Open any lesson\./);
   assert.doesNotMatch(html, /fees, time and range exits|applied chapter|verified history|Open any exercise/i);
   // The essentials point at the chapter by its name.
-  assert.match(html, new RegExp('<a href="#applied=fees-over-time">' + APPLIED_CHAPTER + ' →</a>'));
+  assert.match(html, new RegExp('<a href="where-fees-go">' + APPLIED_CHAPTER + ' →</a>'));
 });
 
 test('the guide describes the two later chapters as the page has them', async () => {

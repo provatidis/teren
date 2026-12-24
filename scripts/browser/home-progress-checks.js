@@ -26,9 +26,9 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
     let view = await home();
     assert.equal(view.next, null);
     assert.deepEqual(view.topics.map(topic => [topic.shown, topic.button, topic.href, topic.label]), [
-      [false, 'Learn step by step', 'learn.html#lesson=swap-impact', 'Learn liquidity step by step'],
-      [false, 'Learn step by step', 'lending.html#lesson=supply', 'Learn lending step by step'],
-      [false, 'Learn step by step', 'yield-learn.html#lesson=split', 'Learn yield trading step by step'],
+      [false, 'Learn step by step', 'price-impact', 'Learn liquidity step by step'],
+      [false, 'Learn step by step', 'supply-and-collateral', 'Learn lending step by step'],
+      [false, 'Learn step by step', 'pt-and-yt', 'Learn yield trading step by step'],
     ], 'A first visit keeps the plain rows.');
 
     // One finished lesson: every topic shows its count, and the finished bookmark points forward.
@@ -36,11 +36,11 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
     const saved = await evaluate(`${JSON.stringify(keys)}.map(key => localStorage.getItem(key))`);
     await navigate(base);
     view = await home();
-    assert.deepEqual(view.next, ['Next lesson', 'Providing liquidity', 'learn.html#lesson=pool-share']);
+    assert.deepEqual(view.next, ['Next lesson', 'Providing liquidity', 'pool-share']);
     assert.deepEqual(view.topics.map(topic => [topic.shown, topic.count, topic.hint, topic.button, topic.href]), [
-      [true, '1 of 13', 'Next: Providing liquidity', 'Continue learning', 'learn.html#lesson=pool-share'],
-      [true, '0 of 8', '', 'Learn step by step', 'lending.html#lesson=supply'],
-      [true, '0 of 4', '', 'Learn step by step', 'yield-learn.html#lesson=split'],
+      [true, '1 of 13', 'Next: Providing liquidity', 'Continue learning', 'pool-share'],
+      [true, '0 of 8', '', 'Learn step by step', 'supply-and-collateral'],
+      [true, '0 of 4', '', 'Learn step by step', 'pt-and-yt'],
     ]);
     assert.deepEqual(view.topics[0].meter, [1, 13, 'Liquidity: 1 of 13 lessons done']);
     assert.equal(view.topics[0].label, 'Continue liquidity lessons: Providing liquidity');
@@ -49,18 +49,18 @@ export async function checkHomeProgress({ evaluate, navigate, base, call }) {
     // An unfinished bookmark resumes in place, whatever else is done.
     await save({ 'degenerator-learning-liquidity-v1': record(['swap-impact']), 'teren-learning-location-v1': 'lending.html#loop-lesson=unwind' });
     await navigate(base);
-    assert.deepEqual((await home()).next, ['Continue learning', 'Getting out of a loop', 'lending.html#loop-lesson=unwind']);
+    assert.deepEqual((await home()).next, ['Continue learning', 'Getting out of a loop', 'unwind-a-loop']);
 
     // A finished topic offers a review; its bookmark leads to the next unfinished lesson elsewhere.
     await save({ 'teren-yield-learning-v1': record(['split', 'buyers', 'timing', 'exit']), 'teren-lending-learning-v1': record(['supply']),
       'teren-learning-location-v1': 'yield-learn.html#lesson=exit' });
     await navigate(base);
     view = await home();
-    assert.deepEqual(view.next, ['Next lesson', 'Swaps & price impact', 'learn.html#lesson=swap-impact']);
+    assert.deepEqual(view.next, ['Next lesson', 'Swaps & price impact', 'price-impact']);
     assert.deepEqual(view.topics.map(topic => [topic.count, topic.hint, topic.button, topic.href]), [
-      ['0 of 13', '', 'Learn step by step', 'learn.html#lesson=swap-impact'],
-      ['1 of 8', 'Next: Borrow without counting it as profit', 'Continue learning', 'lending.html#lesson=borrow'],
-      ['All 4 lessons done', '', 'Review the lessons', 'yield-learn.html#lesson=split'],
+      ['0 of 13', '', 'Learn step by step', 'price-impact'],
+      ['1 of 8', 'Next: Borrow without counting it as profit', 'Continue learning', 'borrowing'],
+      ['All 4 lessons done', '', 'Review the lessons', 'pt-and-yt'],
     ]);
     assert.equal(view.topics[2].label, 'Review the yield trading lessons');
     assert.deepEqual(view.topics[2].meter, [4, 4, 'Yield trading: all 4 lessons done']);

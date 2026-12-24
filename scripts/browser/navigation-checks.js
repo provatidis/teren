@@ -65,7 +65,7 @@ export async function checkMobileNavigation({evaluate,click,navigate,base,call})
    const header=await headerVisible(evaluate);assert.ok(header.bottom<=70,'Scrolled mobile navigation is compact.');assert.equal(await evaluate("getComputedStyle(document.querySelector('.lab-switch')).position"),'static');
    await click('nav-inspect');await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));
    await click('nav-experiment');await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));
-   await navigate(base+'learn.html#lesson=range-boundaries');await targetClear(evaluate,'learn-lesson-title');
+   await navigate(base+'concentrated-liquidity');await targetClear(evaluate,'learn-lesson-title');
    await evaluate("document.querySelector('#learn-course > summary').click()");await targetClear(evaluate,'learn-course');
  }
  await navigate(base + 'liquidity.html#experiment');

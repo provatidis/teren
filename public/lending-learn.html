@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org; base-uri 'none'; object-src 'none'; form-action 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101c27">
+    <meta name="description" content="Supply, borrow, change conditions and compare responses.">
+    <title>Lending lessons · Teren</title>
+    <meta name="application-name" content="Teren">
+    <meta name="apple-mobile-web-app-title" content="Teren">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://teren.sh/lending-learn.html">
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+    <link rel="manifest" href="site.webmanifest">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Teren">
+    <meta property="og:title" content="Lending lessons · Teren">
+    <meta property="og:description" content="Supply, borrow, change conditions and compare responses.">
+    <meta property="og:url" content="https://teren.sh/lending-learn.html">
+    <meta property="og:image" content="https://teren.sh/assets/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Teren. Liquidity, lending and yield lessons and experiments, with a hypothetical range comparison.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Lending lessons · Teren">
+    <meta name="twitter:description" content="Supply, borrow, change conditions and compare responses.">
+    <meta name="twitter:image" content="https://teren.sh/assets/social-preview.png">
+    <meta name="twitter:image:alt" content="Teren. Liquidity, lending and yield lessons and experiments, with a hypothetical range comparison.">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="lending-learn-entry.js"></script>
+  </head>
+  <body class="lending-page" data-lending-view="learn">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Teren home"><img class="brand-logo" src="assets/teren-logo.svg" width="145" height="40" alt=""></a>
+      <nav class="topic-nav" aria-label="DeFi topic"><a href="learn.html">Liquidity</a><span class="topic-current" aria-current="true">Lending</span><a href="yield-learn.html">Yield trading</a></nav>
+      <nav class="site-nav" aria-label="Lending modes"><div class="product-nav"><a href="lending-learn.html" aria-current="page">Learn</a><a id="lending-nav-experiment" href="lending.html#experiment">Experiment</a></div></nav>
+    </header>
+    <main id="main-content" tabindex="-1">
+    <section id="app-startup" class="notice app-startup" data-state="loading" aria-labelledby="app-startup-title">
+      <h1 id="app-startup-title">Opening this page…</h1>
+      <p id="app-startup-message" role="status">The interactive tools aren’t ready yet. If this message stays here, reload the page.</p>
+      <button id="app-reload" class="button secondary" type="button" hidden>Reload page</button>
+      <noscript><div class="notice"><p>JavaScript is needed for the interactive lessons and progress. Enable it to predict, run and check your experiments. <a href="lending.html#experiment">Open Experiment →</a></p></div></noscript>
+    </section>
+    <div id="app-content" inert>
+      <section class="intro lending-intro">
+        <div>
+          <p id="lending-evidence" class="eyebrow evidence-badge">LEARN BY DOING · LENDING</p>
+          <div class="lending-title-row"><h1 id="lending-page-title">Lending essentials</h1></div>
+          <p id="lending-page-subtitle" class="subtitle">Supply, borrow, change conditions and compare responses.</p>
+        </div>
+      </section>
+      <section id="lending-learn" aria-label="Lending lessons">
+        <div class="learn-start">
+        <div class="learn-meta"><span id="lend-meta-label">Four lessons · Open any lesson</span><span id="lend-storage" role="status">Progress saves in this browser.</span>
+        </div>
+        </div>
+        <div class="learn-workspace">
+          <aside class="learn-sidebar">
+            <details id="lend-course" class="card learn-course" open>
+              <summary><span id="lend-current-lesson" class="learn-course-lesson">LESSON 1 OF 4</span><span>All lessons</span><span class="learn-course-current"><span id="lend-current-chapter">Essentials</span><strong id="lend-progress">0 of 4 done</strong></span><span class="learn-course-chevron">⌄</span></summary>
+              <div class="learn-course-note"><span id="lend-done">0 of 4 done</span></div>
+              <nav class="lending-chapters" aria-label="Lending chapters"><a id="lend-chapter-essentials" href="supply-and-collateral">1 · Lending essentials</a><a id="lend-chapter-loops" href="borrowing-loop">2 · Borrowing loops</a><a id="lend-chapter-lst" href="wsteth-discount">Optional · wstETH discounts</a></nav>
+              <nav aria-label="Lending lessons">
+                <ol id="lend-lesson-list" class="lending-lesson-list">
+                </ol>
+              </nav>
+              <a id="lend-own-question" class="learn-sidebar-link" href="lending.html#experiment">Have your own question? Open Experiment →</a>
+              <div class="learn-reset" data-progress-reset="lending">
+                <button type="button" class="learn-text-button learn-reset-open" data-reset-open>Reset progress</button>
+                <div class="learn-reset-confirm" data-reset-confirm role="group" aria-label="Reset lesson progress" hidden>
+                  <p data-reset-copy></p>
+                  <button type="button" class="button secondary" data-reset-yes>Clear progress</button>
+                  <button type="button" class="learn-text-button" data-reset-no>Cancel</button>
+                </div>
+                <p class="fine-print" data-reset-note role="status" hidden></p>
+              </div>
+            </details>
+            <p class="learn-independence">Lesson examples stay separate from your working loan.</p>
+          </aside>
+          <article class="learn-lesson lending-lesson" aria-labelledby="lend-title">
+            <div class="learn-lesson-heading">
+              <p id="lend-number" class="eyebrow"></p>
+              <span class="small-badge">Hypothetical example</span>
+              <p id="lend-kind" class="learn-kind">Hypothetical example</p>
+            </div>
+            <h2 id="lend-title" tabindex="-1"></h2>
+            <p id="lend-intro" class="learn-reading"></p>
+            <!-- Every lending lesson has a figure. The setup sits above it; the
+                 lesson moves the prediction into the figure and the button under it. -->
+            <section id="lend-visual" class="card learn-flow-card" aria-labelledby="lend-flow-title">
+              <h3 id="lend-flow-title">Follow the money</h3>
+              <p id="lend-flow-instruction" class="loop-flow-instruction">Take one action, then look at what changed.</p>
+              <div id="lend-setup" class="learn-setup"></div>
+              <div id="lend-money-flow" class="loop-money-flow"></div>
+              <fieldset id="lend-prediction-field" class="learn-fieldset">
+                <legend id="lend-question"></legend>
+                <div id="lend-prediction-choices" class="learn-choices">
+                </div>
+              </fieldset>
+              <button id="lend-reveal" class="button primary" type="button">See what happens ↑</button>
+            </section>
+            <section id="lend-observe" class="card learn-results" aria-labelledby="lend-observe-title" hidden>
+              <h3 id="lend-observe-title" tabindex="-1"></h3>
+              <p id="lend-prediction-feedback" class="learn-prediction-feedback" role="status"></p>
+              <p id="lend-takeaway" class="learn-takeaway"></p>
+              <p id="lend-explanation" class="learn-reading"></p>
+              <aside class="learn-pitfall" aria-label="Common pitfall"><strong>Watch for this</strong>
+                <p id="lend-pitfall"></p>
+              </aside>
+              <a id="lend-explore" class="learn-explore" href="lending.html#experiment" target="_blank" rel="noopener noreferrer">Open the lesson setup in the lab ↗</a>
+              <p id="lend-explore-note" class="fine-print">Opens the lesson’s starting balances and conditions in a separate tab.</p>
+              <details id="lend-deeper" class="applied-deeper">
+                <summary>Go deeper: mechanics and sources</summary>
+                <div id="lend-deeper-copy">
+                </div>
+                <ul id="lend-sources">
+                </ul>
+              </details>
+            </section>
+            <section id="lend-assessment" class="card learn-assessment" aria-labelledby="lend-check-title" hidden>
+              <p class="eyebrow">CHECK YOUR UNDERSTANDING</p>
+              <h3 id="lend-check-title">Apply the idea</h3>
+              <form id="lend-form" novalidate>
+                <div class="learn-application-setup">
+                  <p id="lend-application-label" class="eyebrow"></p>
+                  <p id="lend-application-context"></p>
+                  <section id="lend-application-evidence" class="learn-question-evidence" hidden></section>
+                </div>
+                <fieldset class="learn-fieldset">
+                  <legend id="lend-application-question"></legend>
+                  <div id="lend-application-choices" class="learn-choices">
+                  </div>
+                </fieldset>
+                <section id="lend-answer-evidence" class="learn-question-evidence" hidden></section>
+                <details id="lend-hint" class="learn-hint">
+                  <summary>Need a hint?</summary>
+                  <p id="lend-hint-text"></p>
+                </details>
+                <button id="lend-check" class="button primary" type="submit">Check answer →</button>
+              </form>
+              <div id="lend-feedback" class="learn-feedback learn-pass" tabindex="-1" aria-labelledby="lend-feedback-title" hidden>
+                <div role="status"><strong id="lend-feedback-title"></strong>
+                  <p id="lend-feedback-copy"></p>
+                </div>
+                <div id="lst-lesson-followup" hidden></div>
+                <div id="lend-continue" class="learn-continue" hidden><a id="lend-next" class="button primary" href="lending.html#experiment">Continue →</a>
+                  <button id="lend-retry" class="learn-text-button" type="button">Try this lesson again ↻</button>
+                </div>
+              </div>
+            </section>
+          </article>
+        </div>
+      </section>
+      </div>
+    <footer class="site-footer">
+        <p>Teren · Look closely.</p>
+        <nav aria-label="Project information"><a href="methods.html" target="_blank" rel="noopener noreferrer">Methods ↗</a><a href="https://github.com/provatidis/teren" target="_blank" rel="noopener noreferrer">Source ↗</a><a href="about.html" target="_blank" rel="noopener noreferrer">About ↗</a><a href="mailto:hello@teren.sh?subject=Teren%20feedback">Email feedback</a><a href="https://github.com/provatidis/teren/issues/new?title=Feedback%3A%20&amp;body=Topic%20or%20page%3A%0A%0AWhat%20felt%20unclear%20or%20unexpected%3F%0A%0AWhat%20were%20you%20trying%20to%20understand%3F%0A" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
+        </nav>
+      </footer>
+    </main>
+  </body>
+</html>
