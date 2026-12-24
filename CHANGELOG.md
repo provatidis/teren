@@ -1,5 +1,14 @@
 # Release history
 
+## 1.72.59 · 2026-12-24
+
+Four small faults found by reading the live site again after 1.72.58. No sentence, model, calculation, saved setup or shared link changed.
+
+- **Inspect no longer suggests a position.** The number filled in under **Import a Uniswap v3 position** was a real one, and its owner has emptied it since: **Fetch position** answered with $0.00 and nothing to explore. The field now starts empty, and pressing the button without a number says what to enter. The three recorded examples are unchanged.
+- **The swap sandbox’s totals stand beside the swap on a computer.** The four totals, the amounts and the button take 662px together instead of 959px, so all of them fit a 1440 × 790 window. The reserves and the curve follow under the totals. A phone keeps its order.
+- **Nothing under a slider moves in five more lessons.** The lines below it changed length as you dragged and pushed the text by up to 54px on a phone: in “Prices, interest and time”, “Repay or add collateral”, the loop’s price and time, and the two yield lessons with a slider.
+- **The Full range and Price range switch scrolls away with the page on a computer.** Held under the header, it covered the edge of the results. The setup beside them gains 56px.
+
 ## 1.72.58 · 2026-12-24
 
 The three lending labs and both liquidity labs show what a control changes beside it, on phones and computers. No model, calculation, saved setup or shared link changed, and no visible sentence was added.

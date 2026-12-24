@@ -8,7 +8,7 @@ import { downloadBlob } from '../lib/download.js';
 
 export function initPositionSnapshots({ rangeLab, positionFees }) {
   const $ = id => document.getElementById(id);
-  let current = null, view = null, scenario = null, busy = false, pendingLoad = Promise.resolve();
+  let current = null, view = null, scenario = null, busy = false, asked = false, pendingLoad = Promise.resolve();
   const setupMedia = matchMedia('(max-width: 750px)');
   function syncSetup() {
     if (!setupMedia.matches || !current) $('position-setup').open = true;
@@ -21,7 +21,8 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   }
   function controls() {
     let valid = true, message = '';
-    try { requestedPositionId(); } catch (error) { valid = false; message = error.message; }
+    // The field starts empty. That is a mistake only once the reader has typed in it or asked for a position.
+    if (asked || $('position-id').value) try { requestedPositionId(); } catch (error) { valid = false; message = error.message; }
     $('position-id').setAttribute('aria-invalid', String(!valid));
     $('position-id-error').textContent = message;
     $('position-id-error').hidden = valid;
@@ -116,6 +117,7 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   $('position-form').addEventListener('submit', event => {
     event.preventDefault();
     if (busy) return;
+    asked = true;
     let tokenId;
     try { tokenId = requestedPositionId(); }
     catch { controls(); $('position-id').focus(); return; }
@@ -123,7 +125,7 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
     clearExampleLink();
     load(() => fetchPositionSnapshot(tokenId, { onProgress: message => { $('position-status').textContent = message; } }), 'live');
   });
-  $('position-id').addEventListener('input', controls);
+  $('position-id').addEventListener('input', () => { asked = true; controls(); });
   const recordedFiles = { inside: 'uniswap-v3-mainnet-in-range.json', outside: 'uniswap-v3-mainnet-37.json', fees: 'uniswap-v3-mainnet-fees.json' };
   async function loadRecordedExample(kind) {
     if (!Object.hasOwn(recordedFiles, kind)) throw new Error('Choose a supported recorded example.');

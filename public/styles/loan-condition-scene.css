@@ -18,8 +18,6 @@
 .condition-scene .scene-price-heading { min-height: 1.7em; }
 /* The longest amount keeps its place beside its label in a wide font too, so the slider under it stays put. */
 @media (max-width: 340px) { .condition-heading { font-size: 13px; } }
-/* The line under the slider is empty away from the question. Its row stays, so nothing below moves. */
-.condition-scene .scene-question-scope { min-height: 1.7em; }
 .condition-scene .scene-price-control { margin: 12px 0 0; }
 .condition-scene .scene-prediction { margin: 12px 0; }
 @media (max-width: 750px) {

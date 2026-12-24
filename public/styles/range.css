@@ -124,8 +124,6 @@
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto;  } }
 .lab-group { display: flow-root;  }
-.lab-group .scenario-section { scroll-margin-top: 84px;  }
-.lab-switch { position: sticky;  top: 12px;  z-index: 20;  box-shadow: 0 8px 24px #0003;  }
 .cl-setup-summary { display: none;  }
 .cl-close-setup { display: none;  }
 .cl-link-status, .cl-origin { margin: 0 0 18px;  }

@@ -99,7 +99,7 @@
 .chip-button:disabled{color:var(--muted); border-color:var(--border); opacity:.7}
 .scenario-metrics .chip-button{display:block; margin-top:10px}
 #scenario-match-status{display:block; margin-top:8px}
-.scenario-controls .lab-prompt{scroll-margin-top:calc(var(--lab-tabs-height, 0px) + var(--lab-feedback-height, 0px) + 20px)}
+.scenario-controls .lab-prompt{scroll-margin-top:calc(var(--lab-feedback-height, 0px) + 20px)}
 @media(max-width:750px){.scenario-metrics>div:last-child{grid-column:1 / -1}}
 #scenario-match-status:empty{display:none}
 @media(max-width:359px){.quick-invested{display:none}}

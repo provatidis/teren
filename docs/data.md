@@ -32,7 +32,7 @@ The integer quote formula follows the [Uniswap v2 periphery library](https://git
 
 ## Uniswap v3 position snapshots
 
-The snapshot source switch opens either the existing Uniswap v2 pool or a Uniswap v3 position. Enter a position NFT ID for an **Ethereum mainnet WETH/USDC** position in the canonical NonfungiblePositionManager. Supported fee tiers are 0.01%, 0.05%, 0.3% and 1%; other token pairs and chains receive an explicit unsupported message.
+The snapshot source switch opens either the existing Uniswap v2 pool or a Uniswap v3 position. The field starts empty: any position named there can be changed or emptied by its owner. Enter a position NFT ID for an **Ethereum mainnet WETH/USDC** position in the canonical NonfungiblePositionManager. Supported fee tiers are 0.01%, 0.05%, 0.3% and 1%; other token pairs and chains receive an explicit unsupported message.
 
 The adapter reads a finalized block, verifies the position manager’s factory, asks that factory for the position’s pool, and checks the pool’s factory, token order, fee tier, tick spacing and token decimals. Every contract read uses the captured block number; its number, hash and timestamp are checked again before acceptance. NFT IDs remain decimal strings, including IDs larger than JavaScript’s exact integer range.
 

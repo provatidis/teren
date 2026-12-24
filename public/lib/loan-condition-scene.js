@@ -1,4 +1,4 @@
-import { sceneNode as node, createSceneExplorer } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence } from './lesson-scene.js';
 import { loanConditionFrame } from './loan-condition-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd } from './format.js';
@@ -57,16 +57,16 @@ export function createLoanConditionScene(input, prediction) {
     button.id = 'condition-mode-' + mode; button.addEventListener('click', () => select(mode));
     modes.append(button); buttons[mode] = button;
   }
+  const consequence = (mode, value) => mode === 'time'
+    ? value === 0 ? 'The loan has just started. No interest has been added yet.'
+      : 'Debt grows while the supplied ETH and its price stay unchanged. The health factor falls.'
+    : value === input.start ? 'This is the one-year result again. Move the price to compare the same token balances.'
+      : 'The same ETH is worth ' + (value < input.start ? 'less' : 'more') + '. Debt stays unchanged, so the health factor ' + (value < input.start ? 'falls.' : 'rises.');
   function show(mode, value) {
     const frame = loanConditionFrame(input, mode, value);
     figure.show(frame);
     element.dataset.mode = mode;
-    const direction = value < input.start ? 'less' : value > input.start ? 'more' : 'the same';
-    copy.textContent = mode === 'time'
-      ? value === 0 ? 'The loan has just started. No interest has been added yet.'
-        : 'Debt grows while the supplied ETH and its price stay unchanged. The health factor falls.'
-      : value === input.start ? 'This is the one-year result again. Move the price to compare the same token balances.'
-        : 'The same ETH is worth ' + direction + '. Debt stays unchanged, so the health factor ' + (value < input.start ? 'falls.' : 'rises.');
+    copy.textContent = consequence(mode, value);
     return 'Health factor ' + healthLabel(frame.result.end.healthFactor) + '. ' + loanStatus(frame.result.end) + '.';
   }
   const time = createSceneExplorer({
@@ -77,6 +77,7 @@ export function createLoanConditionScene(input, prediction) {
     shortcuts: [{ label: 'Start', value: 0 }, { label: 'One year · question', value: input.days }],
     scopeText: days => days === input.days
       ? 'Showing the question: one year at the same ETH price.' : '',
+    steadyScope: true,
     onChange: value => show('time', value),
   });
   const price = createSceneExplorer({
@@ -97,7 +98,8 @@ export function createLoanConditionScene(input, prediction) {
     else price.show(input.start);
   }
   element.append(prediction, '\n', figure.element, '\n', modes, '\n', time.element, '\n', price.element,
-  '\n', copy, '\n', node('p', 'Wallet cash stays at ' + fmt(input.borrow, 0) + ' USDC; interest adds to debt. USDC = $1. Rates and the ' + fmt(input.threshold, 0) + '% liquidation threshold stay fixed. Each price is a separate comparison, not a history of this loan.', 'fine-print'));
+  '\n', steadySentence(copy, [...[0, input.days].map(days => consequence('time', days)), ...[.5, 1, 1.5].map(part => consequence('price', input.start * part))], 'scene-say'),
+  '\n', node('p', 'Wallet cash stays at ' + fmt(input.borrow, 0) + ' USDC; interest adds to debt. USDC = $1. Rates and the ' + fmt(input.threshold, 0) + '% liquidation threshold stay fixed. Each price is a separate comparison, not a history of this loan.', 'fine-print'));
   select('time');
   return { element, showQuestion() { select('time'); time.show(input.days); } };
 }

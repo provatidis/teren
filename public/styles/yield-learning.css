@@ -13,12 +13,10 @@
 #yl-scene { margin: 0; }
 #yl-stage-controls { margin: 16px 0 12px; }
 #yl-stage-controls button { flex: 1 1 0; }
-#yl-scene-caption { margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: var(--text); }
+#yl-scene > figcaption { margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: var(--text); }
 #yl-scene-explorer .scene-price-control { margin: 14px 0 0; }
 #yl-scene-explorer .scene-shortcuts:empty { display: none; }
-#yl-scene-explorer .scene-question-scope { margin: 0; }
-/* This line takes one row or two as you drag. Two rows stay reserved, so the page never shifts under the slider. */
-@media (max-width: 1000px) { #yl-scene-explorer .scene-question-scope { min-height: 3.4em; } }
+#yl-scene-explorer .scene-scope { margin: 0; }
 /* With a slider, amounts change width as you drag. In a narrow column, on a phone or
    beside the lesson list on a small tablet, give each label its own line so a wider
    amount never rewraps it and pushes the slider. */

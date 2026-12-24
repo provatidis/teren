@@ -19,6 +19,13 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   await click('source-position-tab');
   assert.equal(await evaluate("document.getElementById('pool-source').hidden"),true);
   assert.equal(await evaluate("document.getElementById('position-lab').hidden"),false);
+  // The field suggests no position: one named here can be emptied by its owner. Asking without a number says what is missing.
+  const field = () => evaluate("(id=>[id.value,id.getAttribute('aria-invalid'),document.getElementById('position-id-error').hidden,document.getElementById('position-fetch').disabled])(document.getElementById('position-id'))");
+  assert.deepEqual(await field(),['','false',true,false]);
+  await click('position-fetch');
+  assert.deepEqual(await field(),['','true',false,true]);
+  assert.equal(await evaluate('document.activeElement.id'),'position-id');
+  assert.equal(await text('position-status'),'','Nothing is looked up without a number.');
   await fill('position-id','0');
   assert.equal(await evaluate("document.getElementById('position-fetch').disabled"),true);
   assert.equal(await evaluate("document.getElementById('position-id-error').hidden"),false);

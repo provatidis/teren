@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
 
-// On a phone, Home and each lab open on the control and its result. The liquidity labs hold one order for
-// every screen. The sandbox and the yield lab keep one copy of every part and move it, so a computer shows
-// theirs in their own places.
+// On a phone, Home and each lab open on the control and its result. The liquidity labs and the sandbox hold one
+// order for every screen. The yield lab keeps one copy of every part and moves it, so a computer shows its own places.
 export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, call, base }) {
   const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
   const settle = () => evaluate('new Promise(resolve => { let left = 8; const step = () => --left ? requestAnimationFrame(step) : resolve(); requestAnimationFrame(step); })');
@@ -169,8 +168,23 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     assert.equal(await words('#scenario-explorer-gap'), 'Level with holding');
     assert.deepEqual(await missing(['#experiment-status', '#scenario-hold-value', '#scenario-lp-value', '#scenario-explorer-gap', '#scenario-price-slider']), []);
 
-    // The parts that do move are the sandbox's and the yield lab's, with the phone's extra lines away. Turning a
-    // phone or narrowing a window moves them, and back again; the liquidity labs keep their order throughout.
+    // The lab switch scrolls away with the page: held in place it covered the edge of the results.
+    for (const route of ['liquidity.html#experiment', 'liquidity.html#range-lab']) {
+      await open(route);
+      assert.equal(await evaluate("(() => { scrollTo({ top: 600, behavior: 'instant' }); const under = document.querySelector('.topbar').getBoundingClientRect().bottom, end = document.querySelector('.lab-switch').getBoundingClientRect().bottom; return end <= under; })()"), true, route);
+    }
+    // The sandbox on a computer: the swap's button and all four totals share the window, and the amounts keep to one line.
+    for (const [width, height] of [[1440, 790], [768, 1024]]) {
+      await phone(width, height); await clear(); await open('liquidity.html#swap-sandbox');
+      await fill('swap-amount', '5'); await click('swap-button'); await settle();
+      await evaluate("document.querySelector('#mechanics-workspace .workspace').scrollIntoView({ block: 'start', behavior: 'instant' })");
+      assert.deepEqual(await missing(['.stats', '#portfolio', '#price', '#liquidity', '#share', '#swap-amount', '#swap-output', '#swap-done', '#swap-button']), [], 'sandbox at ' + width);
+      assert.deepEqual(await evaluate("[...document.querySelectorAll('#mechanics-workspace .stat strong')].map(amount => amount.scrollWidth <= amount.clientWidth && amount.getBoundingClientRect().height < 50)"), [true, true, true, true]);
+      assert.deepEqual([await text('price'), await wide()], ['$1,814.32', false]);
+    }
+
+    // The parts that do move are the yield lab's, with the phone's extra lines away. Turning a phone or
+    // narrowing a window moves them, and back again; the others keep their order throughout.
     const computer = async route => {
       if (route.startsWith('yield')) {
         assert.deepEqual(await order(yieldParts), ['[aria-labelledby=split-title]', '.yield-path', '#split-rates', '#split-try-rate', '#yield-plot-panel', '#split-reading', '#comparison']);
@@ -178,7 +192,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
       } else {
         assert.deepEqual(await order(full), full);
         assert.deepEqual(await order(range), range);
-        assert.deepEqual(await order(['.stats', '.trade-card', '.curve-card']), ['.stats', '.trade-card', '.curve-card']);
+        assert.deepEqual(await order(['.stats', '.trade-card', '.curve-card']), ['.trade-card', '.stats', '.curve-card']);
         assert.equal(await shown('#scenario-setup-summary'), false);
         assert.equal(await shown('#scenario-form'), true);
         assert.equal(await shown('#example-start'), true);
