@@ -103,6 +103,31 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     assert.equal(await evaluate('window.jumped'), true);
     assert.ok(Math.abs(await evaluate('scrollY') - expected) <= 3, (input || 'no input') + ': expected ' + expected + ', got ' + await evaluate('scrollY'));
   }
+  // A recorded lesson reads its record after it has opened. The page is short until then, and Chromium's own return is
+  // turned off here, as Safari's gives up. The page waits for the record, unless the reader has started to scroll.
+  const grown = "document.documentElement.scrollHeight > innerHeight + 700";
+  const until = async (expression, label) => {
+    for (let tries = 0; tries < 200; tries++) { if (await evaluate(expression)) return; await evaluate('new Promise(resolve => setTimeout(resolve, 25))'); }
+    assert.fail('Timed out waiting for ' + label);
+  };
+  for (const [name, meanwhile, expected] of [['a late record', null, 600], ['a second reload before the record', () => reload(), 600],
+    ['a reader who has started to scroll', () => evaluate("document.body.dispatchEvent(new Event('wheel', { bubbles: true }))"), null]]) {
+    await navigate(base + 'where-fees-go'); await until(grown, 'the recorded lesson');
+    await evaluate("history.scrollRestoration = 'manual'; scrollTo(0, 600)"); await settle(evaluate);
+    const late = await call('Page.addScriptToEvaluateOnNewDocument', { source: `history.scrollRestoration = 'manual';
+      { const read = fetch; window.fetch = async (...request) => { await new Promise(resolve => setTimeout(resolve, 1200)); return read(...request); }; }` });
+    await reload(); await settle(evaluate);
+    assert.equal(await evaluate(grown), false, 'The lesson is still short.');
+    if (meanwhile) { await meanwhile(); await settle(evaluate); }
+    // The short page can be a few pixels taller than the screen. The reader stays where they were on it.
+    const place = expected ?? await evaluate('scrollY');
+    assert.ok(expected !== null || place < 100);
+    await until(grown, 'the late record'); await evaluate('new Promise(resolve => setTimeout(resolve, 200))');
+    assert.ok(Math.abs(await evaluate('scrollY') - place) <= 3, name + ': expected ' + place + ', got ' + await evaluate('scrollY'));
+    await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: late.identifier });
+    await evaluate("history.scrollRestoration = 'auto'");
+  }
+  await navigate(base + 'price-impact'); await settle(evaluate);
   await navigate(base + 'price-impact'); await settle(evaluate);
   assert.equal(await evaluate('document.activeElement.id'), 'learn-lesson-title', 'Opening the lesson again lands on its title, not on the saved position.');
   assert.ok(await evaluate("(top => top >= 0 && top < 260)(document.getElementById('learn-lesson-title').getBoundingClientRect().top)"));
