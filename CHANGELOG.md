@@ -1,5 +1,10 @@
 # Release history
 
+## 1.73.11 · 2026-12-24
+
+- **Each message about a Uniswap v3 position now stands under the button it answers.** After “Fetch position”, the progress and any error used to appear below the examples and a note, out of view on phones and on many desktop screens. Messages about an example or a file now stand under those buttons.
+- **A position file that can’t be opened no longer sends you to check your NFT ID.** Its message now ends with “You can also try the recorded example.” No model changed.
+
 ## 1.73.10 · 2026-12-24
 
 - **A provider that fails no longer sends you to check your NFT ID.** After such a failure, Inspect now ends with “You can also try the recorded example.” If the ID could be the cause, it still says “Check the NFT ID or try the recorded example.”

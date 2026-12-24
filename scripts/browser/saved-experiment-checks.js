@@ -56,7 +56,7 @@ export async function checkSavedExperiments({ evaluate, click, fill, text, navig
 
   // Retain exact NFT context while future prices and fee assumptions remain editable.
   await click('source-position-tab');await click('position-example-fees');
-  await waitFor(evaluate,"document.getElementById('position-lab').getAttribute('aria-busy')==='false'&&document.getElementById('position-status').textContent.includes('Position saved')");
+  await waitFor(evaluate,"document.getElementById('position-lab').getAttribute('aria-busy')==='false'&&document.getElementById('position-example-status').textContent.includes('Position saved')");
   await click('position-apply');await fill('cl-future','2800');await fill('cl-fees','20');await fill('cl-full-fees','7');
   await save('cl-save','Recorded range · rally','Principal-only future comparison.');
   const position=(await library()).experiments[0];

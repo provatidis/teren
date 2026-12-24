@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
+import { POSITION_MESSAGE } from './position-checks.js';
 
 // Three panels in Inspect read a record after the page has opened, and bring the reader to them once it is there.
 const visible = id => `document.getElementById('${id}').checkVisibility()`;
 const PANELS = [
   { hash: '#historical-case=one-week', panel: 'historical-case', arrived: visible('period-result'), status: 'period-status', retry: 'period-retry', failed: 'The recorded case could not be opened.' },
   { hash: '#fee-comparison', panel: 'fee-comparison', arrived: visible('comparison-result'), status: 'comparison-status', retry: 'comparison-retry', failed: 'The matched comparison could not be opened.' },
-  { hash: '#example=position-fees', panel: 'position-fees', arrived: "document.getElementById('position-fee-walkthrough').open", status: 'position-status', failed: 'The recorded position could not be loaded.' },
+  { hash: '#example=position-fees', panel: 'position-fees', arrived: "document.getElementById('position-fee-walkthrough').open", status: 'position-example-status', failed: 'The recorded position could not be loaded.' },
 ];
 const DELAYED = `{ const read = fetch; window.fetch = async (...request) => { await new Promise(resolve => setTimeout(resolve, 900)); return read(...request); }; }`;
 
@@ -102,7 +103,7 @@ export async function checkFailedReadings({ evaluate, navigate, call, base }) {
             await navigate(base + `liquidity.html?reading=${width}-${index}-${lab}#${lab}-lab`);
             if (lab === 'position') await evaluate("(field => { field.value = '1382030'; field.dispatchEvent(new Event('input', { bubbles: true })); })(document.getElementById('position-id'))");
             await evaluate(`document.getElementById('${lab}-fetch').click()`);
-            let status; for (let tries = 0; tries < 200; tries++) { status = await evaluate(`(e => [e.textContent, document.getElementById('${lab}-fetch').disabled, document.documentElement.scrollWidth <= innerWidth])(document.getElementById('${lab}-status'))`); if (!status[1]) break; await evaluate('new Promise(resolve => setTimeout(resolve, 25))'); }
+            let status; for (let tries = 0; tries < 200; tries++) { status = await evaluate(`(e => [e.textContent, document.getElementById('${lab}-fetch').disabled, document.documentElement.scrollWidth <= innerWidth])(document.getElementById('${lab === 'position' ? 'position-fetch-status' : 'pool-status'}'))`); if (!status[1]) break; await evaluate('new Promise(resolve => setTimeout(resolve, 25))'); }
             const label = `${lab}, ${name}, ${width}px: ${status[0]}`;
             assert.equal(status[1], false, label + ' The button is back.'); assert.equal(status[2], true, label + ' It fits.');
             if (says.endsWith('.')) assert.equal(status[0], says + (lab === 'position' ? ends : ''), label);
@@ -116,4 +117,57 @@ export async function checkFailedReadings({ evaluate, navigate, call, base }) {
     await evaluate(`(state => { const [local, session] = JSON.parse(state); for (const [store, entries] of [[localStorage, local], [sessionStorage, session]]) { store.clear(); for (const [key, value] of entries) store.setItem(key, value); } })(${JSON.stringify(before)})`);
   }
   console.log('PASS: a live reading that fails sends the reader to the NFT ID only when the ID can be the cause, and always gives the button back');
+}
+
+// Each message in the position panel stands under the button it answers, where the reader is looking. The button is
+// pressed in the middle of the screen, and nothing scrolls after that. (Nearer the bottom, a long message in a wide
+// font starts on the screen and ends below it.)
+const OTHER_FILE = "new File(['{\"kind\":\"notes\"}'], 'notes.json', { type: 'application/json' })";
+const PRESSED = [
+  { name: 'a reading on its way', provider: '(() => new Promise(() => {}))', button: 'position-fetch', place: 'position-fetch-status', says: 'Reading a finalized Ethereum block…', busy: true },
+  { name: 'a reading that fails', button: 'position-fetch', place: 'position-fetch-status', says: 'Could not reach the public data provider. Check your connection or open a saved snapshot.' + RECORDED },
+  { name: 'an example that fails', button: 'position-example-fees', place: 'position-example-status', says: 'The recorded position could not be loaded.' },
+  { name: 'a file of another kind', button: 'position-file', place: 'position-example-status', says: 'This file is not a supported Ethereum Uniswap v3 WETH/USDC position snapshot.' + RECORDED },
+];
+export async function checkPositionMessages({ evaluate, navigate, call, base }) {
+  await navigate(base + 'liquidity.html');
+  const before = await evaluate('JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])');
+  try {
+    for (const [width, height, mobile] of [[390, 844, true], [390, 664, true], [320, 568, true], [1280, 800, false]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      for (const [index, { name, provider = "(() => Promise.reject(new TypeError('Failed to fetch')))", button, place, says, busy = false }] of PRESSED.entries()) {
+        const { identifier } = await call('Page.addScriptToEvaluateOnNewDocument', { source: `{ const read = fetch, reply = ${provider}; window.fetch = (url, options) => { const to = new URL(url, location); return to.origin !== location.origin ? reply() : to.pathname.includes('/examples/') ? Promise.reject(new TypeError('Failed to fetch')) : read(url, options); }; }` });
+        try {
+          await evaluate('localStorage.clear(); sessionStorage.clear()');
+          await navigate(base + `liquidity.html?message=${width}-${height}-${index}#position-lab`);
+          // A message from an earlier press is gone once another button answers.
+          await evaluate(button === 'position-fetch' ? "document.getElementById('position-example').click()" : "(field => { field.value = '37'; field.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('position-fetch').click(); })(document.getElementById('position-id'))");
+          const settle = () => evaluate("new Promise(resolve => { const look = tries => document.getElementById('position-lab').getAttribute('aria-busy') === 'false' || !tries ? resolve() : setTimeout(look, 20, tries - 1); look(100); })");
+          await settle(); assert.match(await evaluate(POSITION_MESSAGE), /^position-(fetch|example)-status: /);
+          const pressed = await evaluate(`new Promise(resolve => {
+            const control = document.getElementById('${button}'), seen = control.closest('label') ?? control;
+            const inView = () => { const { top, bottom } = seen.getBoundingClientRect(); return top > document.querySelector('header').getBoundingClientRect().bottom && bottom <= innerHeight; };
+            seen.scrollIntoView({ block: 'center', behavior: 'instant' });
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              const pressed = { inView: inView(), bottom: (seen.closest('.pool-buttons') ?? seen).getBoundingClientRect().bottom };
+              if (control.type === 'file') { const files = new DataTransfer(); files.items.add(${OTHER_FILE}); control.files = files.files; control.dispatchEvent(new Event('change', { bubbles: true })); }
+              else { document.getElementById('position-id').value = '1382030'; control.click(); }
+              resolve(pressed);
+            }));
+          })`);
+          if (busy) await evaluate('new Promise(resolve => setTimeout(resolve, 100))'); else await settle();
+          const label = `${name} at ${width}x${height}`;
+          assert.equal(await evaluate(POSITION_MESSAGE), place + ': ' + says, label);
+          const { button: rest, top, bottom, header, fits } = await evaluate(`(message => ({ button: (control => control.closest('.pool-buttons') ?? control)(document.getElementById('${button}')).getBoundingClientRect().bottom, top: message.top, bottom: message.bottom, header: document.querySelector('header').getBoundingClientRect().bottom, fits: document.documentElement.scrollWidth <= innerWidth }))(document.getElementById('${place}').getBoundingClientRect())`);
+          assert.equal(pressed.inView, true, label + ': the button is on the screen.'); assert.ok(Math.abs(rest - pressed.bottom) <= 2, `${label}: the button moves from ${pressed.bottom} to ${rest}.`);
+          assert.ok(top >= header && Math.floor(bottom) <= height, `${label}: the message is on the screen, not at ${top}–${bottom}.`);
+          assert.ok(top - rest <= 30, `${label}: the message is ${top - rest}px below its button, or the row of them.`); assert.equal(fits, true, label + ' fits.');
+        } finally { await call('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
+      }
+    }
+  } finally {
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await evaluate(`(state => { const [local, session] = JSON.parse(state); for (const [store, entries] of [[localStorage, local], [sessionStorage, session]]) { store.clear(); for (const [key, value] of entries) store.setItem(key, value); } })(${JSON.stringify(before)})`);
+  }
+  console.log('PASS: every message in the position panel stands on the screen, right under the button it answers, on phones and desktop');
 }
