@@ -1,5 +1,9 @@
 # Release history
 
+## 1.73.4 · 2026-12-24
+
+- **Removed a file nothing uses:** the drawing behind the old share picture, `assets/social-preview.svg`. The picture itself, `assets/social-preview.png`, stays. Nothing on the pages changed.
+
 ## 1.73.3 · 2026-12-24
 
 A link to Home or to a lab shows a new picture. No page, model, title or description changed.
