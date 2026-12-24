@@ -1,5 +1,7 @@
 import { validateMatchedComparison } from '../data/matched-comparison.js';
 import { COMPARISON_MAX_BYTES } from '../data/collection-history.js';
+import { readBundledRecord } from '../data/bundled-record.js';
+import { lateLanding } from '../lib/late-landing.js';
 import { collectionDayView, collectionDayInterval, matchedChartSeries } from '../lib/matched-comparison.js';
 import { positionScenario } from '../data/position-snapshot.js';
 import { usd, signedUSD } from '../lib/format.js';
@@ -147,14 +149,12 @@ export function initMatchedComparison({ rangeLab }) {
     $('comparison-cards').replaceChildren(...elements);
   }
   async function load() {
-    const current = ++revision;
+    const current = ++revision, stillHere = lateLanding();
     $('comparison-status').textContent = 'Opening both recorded positions…'; $('comparison-retry').hidden = true;
     $('comparison-result').hidden = true; $('comparison-export').disabled = true;
     try {
       if (!comparison) {
-        const response = await fetch(new URL('../examples/uniswap-v3-matched-week.json', import.meta.url));
-        if (!response.ok) throw new Error('The matched comparison could not be opened.');
-        const body = await response.text();
+        const body = await readBundledRecord('uniswap-v3-matched-week.json', { failed: 'The matched comparison could not be opened.' });
         if (body.length > COMPARISON_MAX_BYTES) throw new Error('Comparison evidence exceeds the supported size.');
         const parsed = validateMatchedComparison(JSON.parse(body));
         if (current !== revision) return;
@@ -166,7 +166,7 @@ export function initMatchedComparison({ rangeLab }) {
       $('comparison-captured').textContent = '12–19 October 2026 · eight daily checkpoints · checked at capture on ' + comparison.capturedAt.slice(0, 10) + '.';
       $('comparison-providers').textContent = [...new Set(comparison.records.flatMap(({ record }) => [record.points[0].snapshot.provider, record.receiptProvider, ...record.eventQueries.map(query => query.provider)]))].join(' · ');
       $('comparison-result').hidden = false; $('comparison-export').disabled = false;
-      requestAnimationFrame(() => { if (current === revision && location.hash === '#fee-comparison') $('fee-comparison').scrollIntoView({ block: 'start', behavior: 'instant' }); });
+      requestAnimationFrame(() => { if (current === revision && location.hash === '#fee-comparison' && stillHere()) $('fee-comparison').scrollIntoView({ block: 'start', behavior: 'instant' }); });
     } catch (error) {
       if (current !== revision) return;
       $('comparison-status').textContent = error.message; $('comparison-retry').hidden = false;

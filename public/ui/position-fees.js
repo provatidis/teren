@@ -61,10 +61,11 @@ export function initPositionFees() {
   }
   return {
     render,
-    openExample: () => {
+    openExample: stillHere => {
       $('position-fees').open = true;
       if (!$('position-fee-data').hidden) $('position-fee-walkthrough').open = true;
       requestAnimationFrame(() => {
+        if (!stillHere()) return;
         $('position-fees').querySelector('summary').focus({ preventScroll: true });
         $('position-fees').scrollIntoView({ block: 'start', behavior: 'instant' });
       });

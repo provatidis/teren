@@ -1,7 +1,9 @@
 import { validateRecordedCase, recordedPeriod, REPLAY_MAX_BYTES } from '../data/position-history.js';
 import { REPLAY_CASES, replayCaseFromHash, replayCheckFromHash, isReplayHash } from '../data/replay-cases.js';
+import { readBundledRecord } from '../data/bundled-record.js';
 import { positionScenario } from '../data/position-snapshot.js';
 import { periodPointView, periodIntervalView, periodMilestones, periodDuration, periodChartRange } from '../lib/period-presentation.js';
+import { lateLanding } from '../lib/late-landing.js';
 import { usd, signedUSD, fmt } from '../lib/format.js';
 import { feeUSD, feeTokenAmounts } from '../lib/position-fees.js';
 import { formatUnits } from '../models/units.js';
@@ -163,9 +165,7 @@ export function initPositionPeriod({ rangeLab, menu }) {
     if (records.has(item.id)) return records.get(item.id);
     if (!requests.has(item.id)) {
       const request = (async () => {
-        const response = await fetch(new URL('../examples/' + item.file, import.meta.url));
-        if (!response.ok) throw new Error('The recorded case could not be opened.');
-        const body = await response.text(); if (body.length > REPLAY_MAX_BYTES) throw new Error('The recorded case is too large.');
+        const body = await readBundledRecord(item.file, { failed: 'The recorded case could not be opened.' }); if (body.length > REPLAY_MAX_BYTES) throw new Error('The recorded case is too large.');
         const record = validateRecordedCase(JSON.parse(body)), view = recordedPeriod(record);
         if (item.id === 'range-return' && !periodMilestones(view).some(point => point.label === 'Return sample')) throw new Error('The recorded case lacks a sampled exit and return.');
         if (item.daily && (view.points.length !== 8 || record.kind !== 'fixed-position-history')) throw new Error('The daily case lacks its complete recorded week.');
@@ -177,7 +177,7 @@ export function initPositionPeriod({ rangeLab, menu }) {
     return requests.get(item.id);
   }
   async function load(item, invalid = false, check = null) {
-    const currentRevision = ++revision; selected = item; period = null; sourceRecord = null;
+    const currentRevision = ++revision, stillHere = lateLanding(); selected = item; period = null; sourceRecord = null;
     $('period-case').value = item.id; $('period-case-detail').textContent = item.detail;
     $('historical-case').setAttribute('aria-busy', 'true'); $('period-result').hidden = true;
     $('period-export').disabled = true; $('period-apply').disabled = true; $('period-retry').hidden = true;
@@ -207,7 +207,7 @@ export function initPositionPeriod({ rangeLab, menu }) {
       $('period-export').disabled = false; $('period-apply').disabled = false;
       // Loading reveals a much taller panel; resolve deep-link scrolling afterward.
       requestAnimationFrame(() => {
-        if (currentRevision === revision && isReplayHash(location.hash)) menu.land($('historical-case'));
+        if (currentRevision === revision && isReplayHash(location.hash) && stillHere()) menu.land($('historical-case'));
       });
     } catch (error) {
       if (currentRevision !== revision) return;

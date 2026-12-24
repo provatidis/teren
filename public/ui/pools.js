@@ -1,6 +1,7 @@
 import { clearSnapshot } from '../data/snapshot-store.js';
 import { fetchPoolSnapshot } from '../data/uniswap-v2.js';
 import { parseSnapshot, snapshotJSON, snapshotView, readSavedSnapshot, saveSnapshot, SNAPSHOT_KEY, MAX_SNAPSHOT_BYTES } from '../data/snapshot.js';
+import { readBundledRecord } from '../data/bundled-record.js';
 import { LIMITS } from '../models/cp50-v1.js';
 import { LIMITS as RANGE_LIMITS } from '../models/cl-range-v1.js';
 import { fmt, usd } from '../lib/format.js';
@@ -65,11 +66,8 @@ export function initPoolSnapshots({ fullRangeLab, rangeLab }) {
     } finally { busy = false; controls(); }
   }
   $('pool-fetch').addEventListener('click', () => loadSnapshot(() => fetchPoolSnapshot({ onFallback: message => { $('pool-status').textContent = message; } }), 'live'));
-  $('pool-example').addEventListener('click', () => loadSnapshot(async () => {
-    const response = await fetch(new URL('../examples/uniswap-v2-mainnet.json', import.meta.url));
-    if (!response.ok) throw new Error('The recorded example could not be loaded.');
-    return parseSnapshot(await response.text());
-  }, 'example'));
+  $('pool-example').addEventListener('click', () => loadSnapshot(async () =>
+    parseSnapshot(await readBundledRecord('uniswap-v2-mainnet.json', { failed: 'The recorded example could not be loaded.' })), 'example'));
   $('pool-file').addEventListener('change', () => {
     const file = $('pool-file').files[0];
     $('pool-file').value = '';

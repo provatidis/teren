@@ -1,5 +1,14 @@
 # Release history
 
+## 1.73.9 · 2026-12-24
+
+Fixes for slow and failing connections, found by loading every page through one. There is no new wording, and no model changed.
+
+- **Inspect keeps your place.** After a reload, a historical case, the matched week and the position-fees example took you back to where they start. Back could do the same. They now return to where you were. If you scroll before a slow record has arrived, the page also stays with you.
+- **A record that fails to load says so in the site’s own words.** Some labs showed the browser’s message instead, such as “Failed to fetch”. When the recorded position fails to load, the page no longer tells you to check the NFT ID.
+- **A record that never arrives is given up after 15 seconds.** Until now the page went on saying that it was opening.
+- **Methods keeps your place in Chrome.** If you had opened it at one of its sections, a reload took you back to that section.
+
 ## 1.73.8 · 2026-12-24
 
 - **The three recorded lessons return to your place too.** They read their record after they have opened, and are one screen tall until then. On an iPhone, a reload could therefore leave you at the top, and so could Back when the lesson loads again. 1.73.7 did not fix that. The page now waits for the record, unless you have started to scroll. There is no new wording, and no model changed.
