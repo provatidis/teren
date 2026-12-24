@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile, access } from 'node:fs/promises';
 import { resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lessonPages } from './lib/lesson-pages.js';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 function assetPath(specifier) {
@@ -67,12 +68,18 @@ async function checkAsset(source) {
   assert.ok(!relative(root, path).startsWith('..'));
   await access(path);
 }
-for (const document of ['index.html', 'liquidity.html', 'learn.html', 'about.html', 'methods.html', 'lending.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
-  const markup = await readFile(resolve(root, document), 'utf8');
+const documents = new Map();
+for (const document of ['index.html', 'liquidity.html', 'learn.html', 'about.html', 'methods.html', 'lending.html', 'lending-learn.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
+  documents.set(document, await readFile(resolve(root, document), 'utf8'));
+}
+// The lessons' pages are written by the build. They answer without .html, and that is their address.
+const lessons = await lessonPages(new URL('../public/', import.meta.url));
+for (const [document, markup] of lessons) documents.set(document, markup);
+for (const [document, markup] of documents) {
   assert.match(markup, /<title>[^<]*Teren[^<]*<\/title>/, document + ': use the current public name.');
   assert.doesNotMatch(markup, /Passiko|ehipassiko|passiko-logo|download="passiko-/i, document + ': remove the former visible identity.');
   if (document !== '404.html') {
-    const pageURL = new URL(document === 'index.html' ? './' : document, site).href;
+    const pageURL = new URL(document === 'index.html' ? './' : lessons.has(document) ? document.replace('.html', '') : document, site).href;
     assert.ok(markup.includes('<link rel="canonical" href="' + pageURL + '"'), document + ': canonical URLs must use the same site.');
     assert.ok(markup.includes('<meta property="og:url" content="' + pageURL + '"'), document + ': sharing URLs must match the canonical page.');
   }
@@ -141,5 +148,21 @@ const learn = await readFile(resolve(root, 'learn.html'), 'utf8');
 assert.match(learn, /<script type=\"module\" src=\"learn-entry.js\">/);
 assert.match(learn, /id=\"learn-lesson-list\"/);
 assert.match(learn, /href=\"learn.html\" aria-current=\"page\"/);
-assert.match(html, /href=\"learn.html#lesson=swap-impact\"/);
+// A link to a page or a lesson of this site leads somewhere, and lessons are linked at their own addresses.
+for (const [document, markup] of documents) for (const [, href] of markup.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+  const url = new URL(href, site);
+  if (url.origin !== site.origin || !/^https?:$/.test(url.protocol)) continue;
+  const name = url.pathname.slice(site.pathname.length);
+  if (/\.(?!html$)\w+$/.test(name)) await access(resolve(root, name));
+  else assert.ok(name === '' || documents.has(name) || documents.has(name + '.html'), document + ': no page at ' + href);
+  assert.doesNotMatch(href, /#(?:learn$|(?:lesson|loop-lesson|lst-lesson|manage|applied)=)/, document + ': link the lesson at its own address.');
+}
+// The sitemap lists what a search can show: the labs, the information pages and each lesson, not the pages that only lead to a lesson.
+const sitemap = [...(await readFile(resolve(root, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const listed = [...documents.keys()].filter(name => !['404.html', 'learn.html', 'lending-learn.html', 'yield-learn.html'].includes(name));
+assert.deepEqual([...sitemap].sort(), listed.map(name => new URL(name === 'index.html' ? './' : lessons.has(name) ? name.replace('.html', '') : name, site).href).sort());
+for (const name of lessons.keys()) {
+  const picture = await readFile(resolve(root, 'assets/lessons/' + name.replace('.html', '.png')));
+  assert.deepEqual(pngSize(picture), [1200, 630], name + ': a preview picture is 1200 by 630.');
+}
 console.log('PASS: module boundaries, assets, metadata, icon dimensions, manifest scope and accessible entry points');

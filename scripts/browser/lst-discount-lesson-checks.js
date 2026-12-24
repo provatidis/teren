@@ -1,8 +1,9 @@
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 import { readLSTHash } from '../../public/lib/lst-links.js';
 
 export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent }) {
-  const lesson = 'lending.html#lst-lesson=discount';
+  const lesson = 'wsteth-discount';
   const stage = () => evaluate("document.getElementById('lst-lesson-scene').dataset.stage");
   const visible = id => evaluate(`document.getElementById(${JSON.stringify(id)}).checkVisibility()`);
   const link = () => evaluate("document.getElementById('lend-explore').href");
@@ -11,11 +12,6 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
     return Number.parseFloat(amount.textContent.replaceAll(',', ''));
   })`);
   const personal = () => evaluate("[localStorage.getItem('teren-lst-loop-draft-v1'), localStorage.getItem('teren-experiment-location-v1')]");
-  async function follow(id) {
-    const changed = nextEvent('Page.navigatedWithinDocument');
-    await click(id);
-    await changed;
-  }
   async function choose(group, value) {
     await evaluate(`document.querySelector('input[name="lend-${group}"][value="${value}"]').click()`);
   }
@@ -88,8 +84,8 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
       const original = await personal();
       const learn = width < 750 ? 'lending-nav-learn' : 'lending-start';
       assert.equal(await visible(learn), true);
-      await follow(learn);
-      assert.equal(await evaluate('location.hash'), '#lst-lesson=discount');
+      await follow(evaluate, `document.getElementById('${learn}').click()`);
+      assert.equal(await evaluate('location.pathname + location.hash'), '/wsteth-discount');
       assert.equal(await stage(), 'start');
       const [startSale, startDebt, startHealth] = await balances();
       assert.ok(startSale > startDebt && startDebt > 0 && startHealth > 1);
@@ -189,7 +185,7 @@ export async function checkLSTDiscountLesson({ evaluate, click, fill, text, navi
       }
       await navigate(base + lesson);
       assert.equal(await visible('lend-continue'), true, 'Completed advanced lesson restores');
-      await follow('lending-nav-experiment');
+      await follow(evaluate, "document.getElementById('lending-nav-experiment').click()");
       assert.equal(await evaluate("document.getElementById('lst-targetExposure').value"), '2.5');
     }
   } finally {

@@ -35,11 +35,11 @@ export async function checkLearningApplications({ evaluate, click, fill, text, n
 
   const undo = async () => {
     await evaluate("(key => { const saved = JSON.parse(localStorage.getItem(key)); if (!saved) return; saved.completed = saved.completed.filter(id => id !== 'final-challenge'); delete saved.drafts['final-challenge']; localStorage.setItem(key, JSON.stringify(saved)); })('degenerator-learning-liquidity-v1')");
-    await navigate(base + 'learn.html#lesson=final-challenge');
+    await navigate(base + 'liquidity-challenge');
   };
 
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=final-challenge');
+  await navigate(base + 'liquidity-challenge');
   // The message differs once the challenge is done, so start with it undone. Every other lesson keeps
   // its completion, and this walk finishes the challenge again.
   await undo();

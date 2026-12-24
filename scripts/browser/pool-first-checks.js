@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { motionSettled, reduceMotion } from './motion-settled.js';
 import { LESSONS } from '../../public/learning/liquidity-essentials.js';
@@ -17,7 +18,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=swap-impact');
+      await navigate(base + 'price-impact');
       const layout = await evaluate(`({
         route: document.getElementById('learn-route-note').hidden,
         order: Boolean(document.querySelector('.foundation-pool').compareDocumentPosition(document.querySelector('.scene-prediction')) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -57,7 +58,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
 
     // Links from the pilot still open the lesson. Other layout values are not routes.
     await navigate(base + 'learn.html#lesson=swap-impact&layout=play');
-    assert.deepEqual(await evaluate("[document.getElementById('learn-route-note').hidden, document.getElementById('learn-lesson-title').textContent]"), [true, 'Trade size and the price you receive']);
+    assert.deepEqual(await evaluate("[document.getElementById('learn-route-note').hidden, document.getElementById('learn-lesson-title').textContent]"), [true, 'I see a price. Is it the price I get?']);
     await navigate(base + 'learn.html#lesson=swap-impact&layout=classic');
     assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
     await navigate(base + 'learn.html#lesson=pool-share&layout=play');
@@ -66,7 +67,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=pool-share');
+      await navigate(base + 'pool-share');
       const arrive = await evaluate(`({ bars: ${box('.foundation-balances')}, pool: ${box('.foundation-pool')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
       assert.ok(arrive.question[0] - arrive.pool[1] < 120, 'The question sits right under the pool: ' + JSON.stringify(arrive));
       if (width === 390) assert.ok(arrive.bars[0] >= arrive.header && arrive.bars[1] <= arrive.height, 'Arriving from a link shows the pool on the first screen: ' + JSON.stringify(arrive));
@@ -89,7 +90,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     for (const [width, height] of [[390, 844], [320, 640]]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=token-balances');
+      await navigate(base + 'pool-balances');
       const arrive = await evaluate(`({ visible: ['#token-scene-price', '#token-scene-invite', '#token-scene-outcome'].filter(id => document.querySelector(id)?.checkVisibility()),
         figure: ${box('.scene-token-figure')}, question: ${box('.scene-prediction-question')}, header: document.querySelector('.topbar').getBoundingClientRect().bottom, height: innerHeight })`);
       assert.deepEqual(arrive.visible, [], `${width}px: ` + JSON.stringify(arrive));
@@ -124,7 +125,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     // Every liquidity lesson now has this layout: no setup box, no explanation
     // button, and the pitfall in the scene's panel instead of the results.
     for (const id of ['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge']) {
-      await navigate(base + 'learn.html#lesson=' + id);
+      await navigate(base + lessonAddress('learn.html#lesson=' + id));
       await evaluate("document.getElementById('learn-reveal').click()");
       assert.deepEqual(await evaluate(`({ pitfall: document.getElementById('learn-pitfall').closest('#learn-scene .foundation-outcome') !== null && (${shown('#learn-pitfall')}), title: document.getElementById('learn-check-title').textContent })`),
         { pitfall: true, title: 'What does this tell you?' }, id);
@@ -136,7 +137,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     const sizes = [];
     for (const id of ['swap-impact', 'pool-share', 'token-balances', 'loss-vs-profit', 'fee-break-even', 'range-boundaries', 'final-challenge']) {
       await evaluate(`localStorage.removeItem('${progressKey}')`);
-      await navigate(base + 'learn.html#lesson=' + id);
+      await navigate(base + lessonAddress('learn.html#lesson=' + id));
       await evaluate(`document.getElementById(${JSON.stringify(id === 'final-challenge' ? 'liquidity-task-example' : 'learn-reveal')}).click()`);
       if (id === 'pool-share') await evaluate("document.getElementById('foundation-later-show')?.click()");
       const [words, labels, screens] = await evaluate(`(() => {
@@ -151,7 +152,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     for (const width of [390, 360]) {
       await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
       for (const { id, short } of LESSONS) {
-        await navigate(base + 'learn.html#lesson=' + id);
+        await navigate(base + lessonAddress('learn.html#lesson=' + id));
         const head = await evaluate("(row => ({ label: document.getElementById('learn-concept').textContent, height: row.getBoundingClientRect().height, middles: Array.from(row.children, part => (box => (box.top + box.bottom) / 2)(part.getBoundingClientRect())), fits: document.documentElement.scrollWidth <= innerWidth }))(document.querySelector('.learn-lesson-heading'))");
         assert.equal(head.label, short);
         assert.ok(head.fits && head.height < 70 && Math.max(...head.middles) - Math.min(...head.middles) < 2, short + ' keeps the lesson heading on one row at ' + width + 'px: ' + JSON.stringify(head));
@@ -159,7 +160,7 @@ export async function checkPoolFirstLesson({ evaluate, navigate, base, call }) {
     }
     console.log('REPORT: lesson size at 390px with the outcome open (guideline: 350 words, 10 labels, 3 screens): ' + sizes.join('; '));
 
-    await navigate(base + 'learn.html#lesson=swap-impact');
+    await navigate(base + 'price-impact');
     await reduceMotion({ call, evaluate });
     await evaluate("document.getElementById('learn-reveal').click()");
     assert.equal(await evaluate("document.querySelector('.foundation-pool').getAnimations({subtree:true}).length"), 0, 'Reduced motion shows the result at once.');

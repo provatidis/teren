@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { lessonRoute } from '../../public/lib/lesson-pages.js';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 
@@ -127,7 +128,7 @@ export async function checkExperiencedExperiments({ evaluate, click, fill, text,
         topic => ['.home-lab-link', '.home-learn-link'].map(link => topic.querySelector(link).getAttribute('href')))`);
       assert.deepEqual(destinations.map(([lab]) => lab), ['liquidity.html#experiment', 'lending.html#experiment', 'yield.html'], 'Each Home topic opens its lab.');
       // The first lesson on a first visit, or the next unfinished one; home-progress-checks pins both.
-      assert.deepEqual(destinations.map(([, lesson]) => lesson.split('#')[0]), ['learn.html', 'lending.html', 'yield-learn.html'], 'Each Home topic opens one of its own lessons.');
+      assert.deepEqual(destinations.map(([, lesson]) => lessonRoute(lesson)?.split('#')[0]), ['learn.html', 'lending.html', 'yield-learn.html'], 'Each Home topic opens one of its own lessons.');
       const returnLinks = await evaluate("['home-experiment','home-continue'].map(id=>{const link=document.getElementById(id),title=link.querySelector('strong').getBoundingClientRect(),arrow=link.lastElementChild.getBoundingClientRect();return {shown:!link.hidden,titleRight:title.right,titleBottom:title.bottom,arrowLeft:arrow.left,arrowTop:arrow.top}})");
       assert.ok(returnLinks.every(link => link.shown && link.arrowLeft >= link.titleRight + 8 && link.arrowTop < link.titleBottom), 'Return-link arrows stay beside their destinations, including a long lesson title.');
     }

@@ -131,7 +131,7 @@ The four lending foundation lessons use hypothetical cases with fixed simple int
 
 ## wstETH discounts and the lender’s price
 
-In the [optional correlated-loop lesson](https://teren.sh/lending.html#lst-lesson=discount), a borrower starts with 1 wstETH and builds a position of 4 wstETH against 3.75 WETH of debt. The position initially sells for 5 WETH in the model. A 10% market discount takes that value to 4.5 WETH. Under the conversion-rate oracle, the health factor stays at 1.10. The modeled full sale and repayment would leave 0.75 WETH, down from 1.25.
+In the [optional correlated-loop lesson](https://teren.sh/wsteth-discount), a borrower starts with 1 wstETH and builds a position of 4 wstETH against 3.75 WETH of debt. The position initially sells for 5 WETH in the model. A 10% market discount takes that value to 4.5 WETH. Under the conversion-rate oracle, the health factor stays at 1.10. The modeled full sale and repayment would leave 0.75 WETH, down from 1.25.
 
 Since 1.72.11 the lesson asks one prediction and one question, as the lending essentials and the loops do. The intro says what wstETH is and why it has two prices: unwrapping gives stETH, withdrawing ETH through Lido takes time, and a sale now happens at the price a buyer offers. The prediction asks what falls when buyers offer 10% less: the health factor, the WETH kept after selling and repaying, or both. Under the figure the lesson gives the size of the fall, 40% of what would be kept, and the discount that leaves nothing: at 25% a sale brings exactly the debt, and the health factor still reads 1.10. The old “why” question asked for that reason. It repeated the loops chapter, so the lesson now states it.
 
@@ -206,7 +206,7 @@ A prediction makes an expectation explicit. It is visible, ungraded and delibera
 
 ## Liquidity lessons 1 to 7: pool first
 
-[Lesson 1](https://teren.sh/learn.html#lesson=swap-impact) is the reference for how a lesson moves from seeing to doing. Links from its pilot (`&layout=play`) still open it.
+[Lesson 1](https://teren.sh/price-impact) is the reference for how a lesson moves from seeing to doing. Links from its pilot (`&layout=play`) still open it.
 
 1. **See one swap.** The pool comes first, and its labels carry the setup. The question sits under it. Answering or skipping reveals the swap with the pool on screen, and the verdict appears right under it. The question gives what the trade is worth at the starting pool price and asks whether the pool will pay less, the same, or more. The verdict answers, then gives what the pool pays and the average price. It does not call the difference a loss, because that difference is already in the quote.
 2. **Try another size.** The answered question folds to one line with a Change button, the steps reduce to one Replay button, and the slider follows with a prompt to sell more. The comparison under it holds one explanation and the pitfall.
@@ -214,7 +214,7 @@ A prediction makes an expectation explicit. It is visible, ungraded and delibera
 
 The lesson uses one name for each of three different numbers: starting pool price, average price you receive, and pool price after the swap.
 
-[Lesson 2](https://teren.sh/learn.html#lesson=pool-share) follows the same sequence with a deposit.
+[Lesson 2](https://teren.sh/pool-share) follows the same sequence with a deposit.
 
 1. **See one deposit.** The question names the pool and the deposit and asks what share the reader will own: less than the deposit against the pool as it stands, exactly that, or more. For 5 ETH into a pool of 100, that is less than 5%, exactly 5% or more than 5%. The answers show no working, because the working is the answer. The verdict gives it: 5 ETH of the 105 the pool then holds. Until 1.72.4 each answer spelled out its own sum (“my 5 ETH out of the 105 ETH it will hold”), and only one of them matched the question’s “after the deposit”.
 2. **Watch a later trade.** The trade is a separate step beside the pool, because it is the lesson's second idea. Its result compares the share and the claim before and after in three fixed lines.
@@ -223,14 +223,14 @@ The lesson uses one name for each of three different numbers: starting pool pric
 
 Lesson 2 uses two names: share, a percentage of the pool, and claim, the tokens that share is worth at the moment.
 
-[Lesson 3](https://teren.sh/learn.html#lesson=token-balances) applies the sequence to a price move. Its subject is the claim from lesson 2.
+[Lesson 3](https://teren.sh/pool-balances) applies the sequence to a price move. Its subject is the claim from lesson 2.
 
 1. **See one price move.** The claim comes first, as two bars with their starting amounts marked. The question names the move and its condition, that traders bring the pool’s price along with it, and asks whether the claim will hold less, the same, or more ETH. Without the condition, “the same ETH” would be a fair answer. The reveal plays the bars from the starting amounts, and the verdict answers the question before it shows the claim before and after.
 2. **Drag the price.** The slider appears with the outcome and sits directly under the bars, because the bars are what it moves and a hand on the slider covers whatever is below it. The verdict follows the slider. Each bar shows its signed change, so no separate comparison is needed.
 3. **Read why.** One panel names who changes the claim: traders, acting on the gap between the pool’s price and the market’s. It holds the pitfall too.
 4. **Apply it.** The question describes a market price that has moved before anyone has traded with the pool, and asks whether the claim’s tokens have changed. The slider cannot show that state, because every price it shows assumes traders have already closed the gap. The right answer says only what is true of this case, that nothing has moved in or out: deposits and fees change a pool too.
 
-[Lesson 4](https://teren.sh/learn.html#lesson=loss-vs-profit) puts a dollar value on that claim and compares it with two things.
+[Lesson 4](https://teren.sh/impermanent-loss) puts a dollar value on that claim and compares it with two things.
 
 1. **See one price move.** Two bars come first: holding and the claim, on one dollar scale, each with its tokens underneath. A dashed line marks the starting value on both. The question gives holding's value at the new price and asks whether the claim will be worth less, the same, or more. The verdict answers, then gives the claim against holding and against the start.
 2. **Drag the price.** The slider sits under the bars and two fixed lines: the claim against its start, and against holding. The prompt asks for a price where the claim beats holding. Before fees there is none, and finding that out is the point.
@@ -239,21 +239,21 @@ Lesson 2 uses two names: share, a percentage of the pool, and claim, the tokens 
 
 Lesson 4 uses three names: your start, holding, and your claim.
 
-[Lesson 5](https://teren.sh/learn.html#lesson=fee-break-even) adds fees to the same two bars and holds the price still.
+[Lesson 5](https://teren.sh/break-even-fees) adds fees to the same two bars and holds the price still.
 
 1. **See fees arrive.** The bars open at the moved price, with the claim behind holding. The question gives the gap before any fees and a fee amount, and asks where that leaves the claim: still behind by the whole gap, behind by less, or ahead. No answer holds an amount the question did not give, so nothing asks for a sum, and the verdict gives the cents. Which answer is right depends on the variation: in one the fees pass the gap. “Still behind by the whole gap” is the belief that holding earns the fees too. Until 1.72.5 the answers were exact dollar amounts, which invited subtraction on a page that promises none. A claim includes its share of every fee the pool has kept for its providers, so the question has to say that its starting point has none yet. The reveal plays the fees onto the claim as a striped segment, and the verdict says where the claim stands and why holding earns none. Until 1.72.2 the question asked which bar grows, which was a question about the drawing and answered itself.
 2. **Drag the fees.** The slider sits under the bars and a third bar: the gap to holding, filling as fees cover it. On the dollar scale the fees are a sliver, so the gap gets a scale of its own. The thumb settles on the amount that matches holding when it comes close, and a shortcut sets it exactly.
 3. **Name the amount.** One panel calls it the break-even fees, gives it in dollars and as a share of the start, and says the fees here are an amount the reader chooses. Recorded fee evidence stays one disclosure away in the same panel.
 4. **Apply it.** Two pools charge the same fee and hold the same share for the reader, with the claim the same amount behind holding before fees. One sees ten times the trading volume. The reader says what changes: the fees the claim earns, with the gap as it was. The price move sets the fees needed and trading volume sets the fees earned, and each wrong answer lets one stand in for the other. The gap named is each variation's own break-even fees. Until 1.72.2 the question asked what the reader would need before saying a real claim beat holding, with “a record of the fees” as the answer. That asked about evidence where the lesson is about fees, and it was shaped by the link to the recorded case under it. The link stays.
 
-[Lesson 7](https://teren.sh/learn.html#lesson=final-challenge) is the reverse of the others: the reader does the thing first.
+[Lesson 7](https://teren.sh/liquidity-challenge) is the reverse of the others: the reader does the thing first.
 
 1. **Take the challenge.** The same two bars come first, at the starting price with no fees. Under them are two goals, each one line with the amount that decides it: the claim matches holding, and both are below the start. For the second, that amount is the higher of holding and the claim against the start, because fees can keep the claim above the start while holding is below it. After Check, the feedback names the goal that failed and the control that changes it: a lower price when holding is not below the start, the fees otherwise. A price slider and a fee slider follow. The goals tick in place and a message opens below the sliders, so nothing above a slider moves. Until the challenge is done it ends “One question finishes the challenge.” and links to that question, which is almost two phone screens below. It used to say “Solved.”, and a reader who stopped there had no lesson done.
 2. **Ask for a first step.** The lesson’s question follows the challenge and is optional. It asks which price move can leave holding worth less than the start, which has one true answer. Asking which move to “try first” had none. That answer is the same in every variation, so it is listed second, after “A rise in ETH”. Its answer opens under the sliders and leaves the challenge as the reader left it.
 3. **Read why.** Solving the challenge or showing that answer opens one panel: matching holding and making money are two different results. It holds the pitfall too. Solving does not move focus or the page.
 4. **Apply it.** The question takes the reader’s example one step on: ETH climbs back to its starting price, the fees stay, and where does the claim finish against holding? Ahead, by the fees, because the gap to holding closes when the price is back at its start. Until 1.72.38 it asked what the fees had covered, which the message and the panel above it had both just said. The question opens when both goals are first met, and stays while the sliders move on. An answer is judged only while both goals are met. With no fees “Level with it.” is true, and with ETH at or above its start the price cannot climb back, so then Check judges no answer: it goes to the note under the sliders that says which control to change. The answer stays selected, and meeting both goals again brings back the link to the question. Completion needs both goals met and the right answer.
 
-[Lesson 6](https://teren.sh/learn.html#lesson=range-boundaries) gives the claim a price range.
+[Lesson 6](https://teren.sh/concentrated-liquidity) gives the claim a price range.
 
 1. **See the price leave the range.** The figure has a price track with the range as a band and the price as a marker, and under it the claim’s ETH and USDC as two bars. Each bar is full where the claim holds only that token: ETH at the lower end, USDC at the upper end. The question names the move against the range, for example “ETH rises from $2,000.00 to $2,400.00, above your range”, and asks what the claim holds then. The reveal moves the marker across the track. The bars change only while the marker is inside the band, so they stop where it leaves. The three variations end above, below and inside the range.
 2. **Drag the price.** The slider sits under the figure and shares its span of prices. That span is closer than in lesson 3, so the range takes about a third of the track. Two shortcuts jump to the lower and upper end. One line under the track says where the price is: inside, above, below, or at an end.

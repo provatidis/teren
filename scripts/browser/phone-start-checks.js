@@ -32,7 +32,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
 
     // Home, returning: both ways back stay together above the example, whose slider is on the first screen.
     await navigate(base + 'yield.html'); await fill('split-switch', '30');
-    await navigate(base + 'learn.html#lesson=token-balances'); await evaluate("document.querySelector('.learn-lesson input[type=radio]').click()");
+    await navigate(base + 'pool-balances'); await evaluate("document.querySelector('.learn-lesson input[type=radio]').click()");
     await open('');
     assert.deepEqual(await order(['#home-continue', '#home-experiment', '.home-choose', '#home-example']), ['#home-experiment', '#home-continue', '.home-choose', '#home-example']);
     assert.deepEqual(await missing(['#home-experiment', '#home-continue', '#home-example-slider']), []);

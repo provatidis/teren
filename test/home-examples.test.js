@@ -9,6 +9,7 @@ import { scenarioHash } from '../public/lib/scenario-links.js';
 import { loanHash } from '../public/lib/lending-links.js';
 import { splitHash } from '../public/data/split-yield-state.js';
 import { LEARNING_ROUTES } from '../public/lib/entry-links.js';
+import { lessonRoute } from '../public/lib/lesson-pages.js';
 
 const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 const plain = text => text.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
@@ -38,7 +39,7 @@ test('the page carries the first example in full before any script runs', () => 
 test('each question links to the lesson that answers it until its example can run', () => {
   const links = [...html.matchAll(/<a href="([^"]+)" data-example="(\w+)">/g)].map(([, lesson, name]) => [name, lesson]);
   assert.deepEqual(links, Object.entries(HOME_EXAMPLES).map(([name, { lesson }]) => [name, lesson]));
-  for (const [, lesson] of links) assert.ok(LEARNING_ROUTES[lesson], lesson);
+  for (const [, lesson] of links) assert.ok(LEARNING_ROUTES[lessonRoute(lesson)], lesson);
 });
 
 test('every example opens on its surprise, and its button leads to where the surprise ends', () => {
@@ -54,8 +55,8 @@ test('every example opens on its surprise, and its button leads to where the sur
 
 test('a lesson link that starts a course says what the course teaches', () => {
   assert.deepEqual(Object.values(HOME_EXAMPLES).map(({ lesson, lessonText }) => [lesson, lessonText]), [
-    ['learn.html#lesson=loss-vs-profit', 'See the lesson →'], ['lending.html#lesson=conditions', 'See the lesson →'],
-    ['yield-learn.html#lesson=split', 'Learn how yield is split →']]);
+    ['impermanent-loss', 'See the lesson →'], ['health-factor', 'See the lesson →'],
+    ['pt-and-yt', 'Learn how yield is split →']]);
   assert.equal(liquidity.view(liquidity.start).why, 'As ETH rose, traders bought it from the pool. Earning $85.79 in fees would close the gap.');
 });
 

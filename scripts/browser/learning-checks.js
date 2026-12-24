@@ -1,3 +1,5 @@
+import { follow } from './follow.js';
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import assert from 'node:assert/strict';
@@ -7,8 +9,8 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   const sandbox = await evaluate("localStorage.getItem('defi-sandbox-v1')");
   const pool = await evaluate("localStorage.getItem('degenerator-pool-snapshot-v1')");
   const position = await evaluate("localStorage.getItem('degenerator-v3-position-snapshot-v1')");
-  await navigate(base + 'learn.html#lesson=range-boundaries');
-  assert.equal(await text('learn-lesson-title'), 'Token balances at range boundaries');
+  await navigate(base + 'concentrated-liquidity');
+  assert.equal(await text('learn-lesson-title'), 'ETH moved. What does my range hold now?');
   assert.equal(await text('learn-progress-count'), '0 of 7 done');
   assert.equal(await evaluate("document.querySelector('.product-nav a[aria-current=page]').textContent"), 'Learn');
   assert.equal(await evaluate("document.querySelectorAll('[data-lesson-id]').length"), 7);
@@ -17,7 +19,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.equal(await evaluate("(()=>{const sidebar=document.querySelector('.learn-sidebar').getBoundingClientRect(),active=document.querySelector('[data-lesson-id=range-boundaries]').getBoundingClientRect();return active.top>=sidebar.top&&active.bottom<=sidebar.bottom;})()"), true);
   assert.equal(await evaluate("document.querySelectorAll('.learn-path-group').length"), 4);
   await click('learn-resume');
-  assert.equal(await evaluate('location.hash'), '#lesson=range-boundaries');
+  assert.equal(await evaluate('location.pathname + location.hash'), '/concentrated-liquidity');
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), true);
   const choose = (name, value) => evaluate("document.querySelector('input[name=\"" + name + "\"][value=\"" + value + "\"]').click()");
   // One prediction and one question after the figure in every lesson.
@@ -31,7 +33,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
     ['final-challenge','lower-price','ahead','Challenge done.'],
   ];
   for (const [id, prediction, application, done] of cases) {
-    await navigate(base + 'learn.html#lesson=' + id);
+    await navigate(base + lessonAddress('learn.html#lesson=' + id));
     assert.equal(await evaluate("document.querySelectorAll('#learn-controls input[type=range]').length"), 0, 'Only the visual explores amounts, prices and fees.');
     await choose('learn-prediction', id === 'swap-impact' ? 'same' : prediction);
     // Every lesson reveals the outcome from its question; none has a separate explanation button.
@@ -155,7 +157,7 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
   assert.match(await text('learn-variation-label'), /^Variation 2 of 3\./);
   await navigate(base + 'learn.html#lesson=not-a-lesson');
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
-  assert.equal(await text('learn-lesson-title'), 'Can you match holding and still lose dollars?');
+  assert.equal(await text('learn-lesson-title'), 'I matched holding. Can I still be down?');
   const savedLearn = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
   await evaluate("Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError')}");
   await click('learn-variation');
@@ -176,14 +178,14 @@ export async function checkLearning({ evaluate, click, fill, text, navigate, rel
 }
 
 export async function checkMobileLearning({ evaluate, click, fill, text, navigate, base }) {
-  await navigate(base + 'learn.html#lesson=range-boundaries');
+  await navigate(base + 'concentrated-liquidity');
   assert.equal(await evaluate("document.getElementById('learn-course').open"), false);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   await evaluate("document.querySelector('#learn-course summary').click()");
-  await evaluate("document.querySelector('[data-lesson-id=pool-share]').click()");
-  assert.equal(await text('learn-lesson-title'), 'Ownership after a liquidity deposit');
+  await follow(evaluate, "document.querySelector('[data-lesson-id=pool-share]').click()");
+  assert.equal(await text('learn-lesson-title'), 'I added to a pool. How much of it is mine?');
   assert.equal(await evaluate("document.getElementById('learn-course').open"), false);
-  await navigate(base + 'learn.html#lesson=range-boundaries');
+  await navigate(base + 'concentrated-liquidity');
   await evaluate("document.querySelector('input[name=learn-prediction][value=usdc]').click()");
   await click('learn-reveal');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);

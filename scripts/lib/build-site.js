@@ -27,7 +27,8 @@ async function replaceAsync(source, pattern, transform) {
   return source;
 }
 
-export async function buildSite({ sourceRoot, outputRoot, version }) {
+// extraPages: documents written at build time, by file name. They are built like the ones in the source.
+export async function buildSite({ sourceRoot, outputRoot, version, extraPages = new Map() }) {
   sourceRoot = resolve(sourceRoot);
   outputRoot = resolve(outputRoot);
   for (const [parent, child] of [[sourceRoot, outputRoot], [outputRoot, sourceRoot]]) {
@@ -103,8 +104,14 @@ export async function buildSite({ sourceRoot, outputRoot, version }) {
     reached.add(name);
     for (const child of dependencies.get(name) || []) reach(child);
   }
-  for (const name of files.filter(name => name.endsWith('.html'))) {
-    let source = await readFile(resolve(sourceRoot, name), 'utf8');
+  const documents = new Map();
+  for (const name of files.filter(name => name.endsWith('.html'))) documents.set(name, await readFile(resolve(sourceRoot, name), 'utf8'));
+  for (const [name, source] of extraPages) {
+    if (known.has(name)) throw new Error('Two documents share the name ' + name);
+    documents.set(name, source);
+  }
+  for (const [name, document] of documents) {
+    let source = document;
     const entries = [];
     source = await replaceAsync(source, /<(?:script|link)\b[^>]*>/g, async match => {
       const tag = match[0];

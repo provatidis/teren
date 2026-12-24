@@ -60,7 +60,7 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
       assert.equal(await homeLink(), personal);
     }
 
-    await navigate(lab + '#lesson=borrow');
+    await navigate(base + 'borrowing');
     await click('lend-reveal');
     const borrow = await exampleLink('#lend-explore');
     // The maximum-borrowing link opens with the answer's figures.
@@ -72,7 +72,7 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
     await checkIsolated(borrow, 'loan-borrow', '5000', '3300');
     await checkIsolated(maximum, 'loan-borrow', '7500', '6500');
 
-    await navigate(lab + '#loop-lesson=build');
+    await navigate(base + 'borrowing-loop');
     await click('lend-reveal');
     const loop = await exampleLink('#lend-explore');
     assert.equal(readLoopHash(loop.hash).input.rounds, 1);
@@ -80,7 +80,7 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
 
     // Lesson 3 asks about getting out at a lower price. Its link opens that loop on the unwind itself,
     // with the lesson's question above the walkthrough.
-    await navigate(lab + '#loop-lesson=unwind');
+    await navigate(base + 'unwind-a-loop');
     await click('lend-reveal');
     await evaluate("document.querySelector('input[name=lend-application][value=smaller]').click()");
     await click('lend-check');

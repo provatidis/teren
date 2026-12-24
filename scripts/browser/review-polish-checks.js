@@ -1,21 +1,23 @@
+import { lessonRoute } from '../../public/lib/lesson-pages.js';
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 
 export async function checkReviewPolish({ evaluate, click, fill, text, navigate, reload, base, call }) {
   const routes = [
-    ['learn.html#lesson=swap-impact', 'learn-lesson-title'],
-    ['learn.html#manage=range-width', 'manage-title'],
-    ['learn.html#applied=fees-over-time', 'applied-title'],
-    ['lending.html#lesson=conditions', 'lend-title'],
-    ['lending.html#loop-lesson=stress', 'lend-title'],
-    ['yield-learn.html#lesson=buyers', 'yl-title'],
+    ['price-impact', 'learn-lesson-title'],
+    ['range-width', 'manage-title'],
+    ['where-fees-go', 'applied-title'],
+    ['health-factor', 'lend-title'],
+    ['loop-price-fall', 'lend-title'],
+    ['why-buy-pt-or-yt', 'yl-title'],
   ];
-  // A lesson picked from the lesson list, without leaving the page.
+  // A lesson picked from the lesson list.
   const switches = [
-    ['lending.html#lesson=supply', 'lend-title', 'lend-course', '#lend-lesson-list a[data-lending-lesson="borrow"]', 'LESSON 2 OF 4'],
-    ['lending.html#loop-lesson=build', 'lend-title', 'lend-course', '#lend-lesson-list a[data-lending-lesson="stress"]', 'LESSON 2 OF 3'],
-    ['yield-learn.html#lesson=split', 'yl-title', 'yl-course', '#yl-course a[href="#lesson=buyers"]', 'LESSON 2 OF 4'],
+    ['supply-and-collateral', 'lend-title', 'lend-course', '#lend-lesson-list a[data-lending-lesson="borrow"]', 'LESSON 2 OF 4'],
+    ['borrowing-loop', 'lend-title', 'lend-course', '#lend-lesson-list a[data-lending-lesson="stress"]', 'LESSON 2 OF 3'],
+    ['pt-and-yt', 'yl-title', 'yl-course', '#yl-course a[href="why-buy-pt-or-yt"]', 'LESSON 2 OF 4'],
   ];
   // The row that says which lesson this is: beside its title on a wide screen, the one that opens the list on a phone.
   const numberRow = width => width === 1440 ? '.learn-lesson:not([hidden]) .learn-lesson-heading' : '.learn-course > summary';
@@ -39,24 +41,24 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
       // The row above the title says which lesson this is; it opens below the header too.
       const row = await evaluate(`document.querySelector('${numberRow(width)}').getBoundingClientRect().top`);
       assert.ok(row >= entry.header && row < entry.top, route + ' shows its lesson number below the sticky navigation at ' + width + '.');
-      if (width !== 1440 || !route.startsWith('learn.html')) continue;
+      if (width !== 1440 || !lessonRoute(route).startsWith('learn.html')) continue;
       const menu = await evaluate(`(()=>{const item=document.querySelector('.learn-sidebar [aria-current="step"]').getBoundingClientRect(),box=document.querySelector('.learn-sidebar').getBoundingClientRect();return item.top>=box.top&&item.bottom<=box.bottom})()`);
       assert.equal(menu, true, route + ' keeps its entry in view in the lesson menu.');
     }
-    // Picking another lesson inside the page lands the same way as opening its link.
+    // Picking another lesson from the list lands the same way as opening its link.
     for (const [route, id, course, link, number] of switches) {
       await navigate(base + route); await settle(evaluate);
       if (!await evaluate(`document.querySelector('${link}').checkVisibility()`)) await openList(course);
       assert.equal(await evaluate(`document.querySelector('${link}').checkVisibility()`), true, route + ' offers its lesson list at ' + width + '.');
-      await evaluate(`document.querySelector('${link}').click()`);
-      await evaluate(`new Promise((resolve,reject)=>{const end=Date.now()+5000;const poll=()=>{if(document.getElementById('${id}').closest('article').querySelector('.eyebrow').textContent==='${number}')resolve();else if(Date.now()>end)reject(new Error('The picked lesson did not open'));else setTimeout(poll,20)};poll()})`);
+      await follow(evaluate, `document.querySelector('${link}').click()`);
+      assert.equal(await evaluate(`document.getElementById('${id}').closest('article').querySelector('.eyebrow').textContent`), number);
       await settle(evaluate);
       const picked = await landing(id, width);
       assert.equal(picked.active, id, route + ' focuses the picked lesson at ' + width + '.');
       assert.ok(picked.row >= picked.header && picked.row < picked.title, route + ' shows the picked lesson\'s number below the sticky navigation at ' + width + ': row at ' + picked.row + ', header ends at ' + picked.header + '.');
     }
   }
-  await navigate(base + 'learn.html#lesson=swap-impact'); await settle(evaluate);
+  await navigate(base + 'price-impact'); await settle(evaluate);
   await click('learn-reveal');
   const progress = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
   await fill('foundation-amount', '12');
@@ -84,25 +86,25 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     assert.ok(Math.abs(reloadedScroll - target) <= 3, 'Reload keeps the reading position: expected ' + target + ', got ' + reloadedScroll);
     assert.equal(await evaluate("document.getElementById('foundation-amount') ? 'lesson' : 'missing'"), 'lesson');
   }
-  assert.equal(await evaluate("sessionStorage.getItem('teren-reading-position-v1')"), null, 'A restored position is used once.');
-  await navigate(base + 'learn.html#lesson=swap-impact'); await settle(evaluate);
+  assert.doesNotMatch(await evaluate("sessionStorage.getItem('teren-reading-position-v1') ?? ''"), /"\/price-impact"/, 'A restored position is used once.');
+  await navigate(base + 'price-impact'); await settle(evaluate);
   assert.equal(await evaluate('document.activeElement.id'), 'learn-lesson-title', 'Opening the lesson again lands on its title, not on the saved position.');
   assert.ok(await evaluate("(top => top >= 0 && top < 260)(document.getElementById('learn-lesson-title').getBoundingClientRect().top)"));
   assert.equal(await text('learn-lesson-number'), 'LESSON 1 OF 7');
-  await navigate(base + 'learn.html#lesson=final-challenge'); await settle(evaluate);
+  await navigate(base + 'liquidity-challenge'); await settle(evaluate);
   assert.equal(await text('learn-lesson-number'), 'LESSON 7 OF 7');
   // One pattern in every chapter of every topic: "LESSON n OF N" above the lesson, the chapter and progress on the
   // lesson menu, and "<lesson> · <topic> lessons · Teren" on the tab.
   const shown = id => evaluate(`(e => e && e.checkVisibility() ? e.textContent.replace(/\\s+/g, ' ').trim() : null)(document.getElementById('${id}'))`);
   const menu = selector => evaluate(`Array.from(document.querySelectorAll('${selector} > summary span:not(:has(*)):not(.learn-course-chevron), ${selector} > summary strong'), e => e.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')`);
   for (const [route, number, label, title, course, summary] of [
-    ['learn.html#lesson=fee-break-even', 'learn-current-lesson', 'LESSON 5 OF 7', 'Fees & break-even · Liquidity lessons · Teren', '#learn-course', 'LESSON 5 OF 7 | All lessons | Essentials | n of 7 done'],
-    ['learn.html#manage=fee-tiers', 'learn-current-lesson', 'LESSON 2 OF 3', 'Fee tiers and APR · Liquidity lessons · Teren', '#learn-course', 'LESSON 2 OF 3 | All lessons | Range choices | n of 3 done'],
-    ['learn.html#applied=claim-tokens', 'learn-current-lesson', 'LESSON 2 OF 3', 'What the claim holds · Liquidity lessons · Teren', '#learn-course', 'LESSON 2 OF 3 | All lessons | Real positions | n of 3 done'],
-    ['lending.html#lesson=borrow', 'lend-current-lesson', 'LESSON 2 OF 4', 'Borrow without counting it as profit · Lending lessons · Teren', '#lend-course', 'LESSON 2 OF 4 | All lessons | Essentials | n of 4 done'],
-    ['lending.html#loop-lesson=stress', 'lend-current-lesson', 'LESSON 2 OF 3', 'Repeat and change conditions · Lending lessons · Teren', '#lend-course', 'LESSON 2 OF 3 | All lessons | Borrowing loops | n of 3 done'],
-    ['lending.html#lst-lesson=discount', 'lend-current-lesson', 'LESSON 1 OF 1', 'A discount on wstETH · Lending lessons · Teren', '#lend-course', 'LESSON 1 OF 1 | All lessons | wstETH discounts | n of 1 done'],
-    ['yield-learn.html#lesson=buyers', 'yl-current-lesson', 'LESSON 2 OF 4', 'Why buy PT or YT? · Yield trading lessons · Teren', '#yl-course', 'LESSON 2 OF 4 | All lessons | n of 4 done'],
+    ['break-even-fees', 'learn-current-lesson', 'LESSON 5 OF 7', 'Fees & break-even · Liquidity lessons · Teren', '#learn-course', 'LESSON 5 OF 7 | All lessons | Essentials | n of 7 done'],
+    ['fee-tiers', 'learn-current-lesson', 'LESSON 2 OF 3', 'Fee tiers and APR · Liquidity lessons · Teren', '#learn-course', 'LESSON 2 OF 3 | All lessons | Range choices | n of 3 done'],
+    ['what-a-position-holds', 'learn-current-lesson', 'LESSON 2 OF 3', 'What the claim holds · Liquidity lessons · Teren', '#learn-course', 'LESSON 2 OF 3 | All lessons | Real positions | n of 3 done'],
+    ['borrowing', 'lend-current-lesson', 'LESSON 2 OF 4', 'Borrow without counting it as profit · Lending lessons · Teren', '#lend-course', 'LESSON 2 OF 4 | All lessons | Essentials | n of 4 done'],
+    ['loop-price-fall', 'lend-current-lesson', 'LESSON 2 OF 3', 'Repeat and change conditions · Lending lessons · Teren', '#lend-course', 'LESSON 2 OF 3 | All lessons | Borrowing loops | n of 3 done'],
+    ['wsteth-discount', 'lend-current-lesson', 'LESSON 1 OF 1', 'A discount on wstETH · Lending lessons · Teren', '#lend-course', 'LESSON 1 OF 1 | All lessons | wstETH discounts | n of 1 done'],
+    ['why-buy-pt-or-yt', 'yl-current-lesson', 'LESSON 2 OF 4', 'Why buy PT or YT? · Yield trading lessons · Teren', '#yl-course', 'LESSON 2 OF 4 | All lessons | n of 4 done'],
   ]) {
     await navigate(base + route); await settle(evaluate);
     assert.equal(await shown(number), label, route);

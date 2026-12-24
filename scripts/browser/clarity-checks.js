@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 export async function checkProjectInformation({ evaluate, navigate, base }) {
@@ -10,7 +11,7 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
     assert.ok(links[4].href.startsWith('https://github.com/provatidis/teren/issues/new?'));
   }
   for (const [id, protocol] of [['swap-impact','v2'],['pool-share','v2'],['range-boundaries','v3']]) {
-    await navigate(base+'learn.html#lesson='+id);
+    await navigate(base+lessonAddress('learn.html#lesson='+id));
     // The lesson names its protocol in the note about its example.
     const model=await evaluate("document.querySelector('#learn-essential .learn-about-example p').textContent");
     assert.match(model,new RegExp('Uniswap '+protocol+'-style'));
@@ -24,11 +25,11 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
   }
   assert.match(await evaluate('document.body.textContent'), /A file that passes these checks is not proof of what was on Ethereum/);
   assert.match(await evaluate('document.body.textContent'), /It does not test that range against the record/);
-  await navigate(base + 'learn.html#lesson=swap-impact');
+  await navigate(base + 'price-impact');
   await navigate(base + 'liquidity.html');
   assert.match(await evaluate("document.getElementById('lab-full-tab').textContent"),/v2-style/);
   assert.match(await evaluate("document.getElementById('lab-range-tab').textContent"),/v3-style/);
-  await navigate(base+'learn.html#lesson=swap-impact');
+  await navigate(base+'price-impact');
   const levels = await evaluate("Array.from(document.querySelectorAll('h1,h2,h3')).filter(e=>e.getClientRects().length).map(e=>Number(e.tagName.slice(1)))");
   for (let index = 1; index < levels.length; index++) assert.ok(levels[index] <= levels[index - 1] + 1, 'Visible headings do not skip a level.');
   await navigate(base + 'liquidity.html');

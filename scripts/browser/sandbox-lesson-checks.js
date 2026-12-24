@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 // Lessons 1 and 2 hand a task to the swap sandbox. The link lands beside the
@@ -9,9 +10,9 @@ export async function checkSandboxLessons({ evaluate, click, fill, text, navigat
   const onScreen = ids => evaluate(`(() => { const under = document.querySelector('.topbar').getBoundingClientRect().bottom;
     return ${JSON.stringify(ids)}.filter(id => { const box = document.getElementById(id).getBoundingClientRect(); return !(box.top >= under - 1 && box.bottom <= innerHeight + 1); }); })()`);
   const lessonLink = async lesson => {
-    await navigate(base + 'learn.html#lesson=' + lesson);
+    await navigate(base + lessonAddress('learn.html#lesson=' + lesson));
     await evaluate("localStorage.removeItem('degenerator-learning-liquidity-v1')");
-    await navigate(base + 'learn.html#lesson=' + lesson);
+    await navigate(base + lessonAddress('learn.html#lesson=' + lesson));
     await click('learn-reveal');
     return evaluate("(link => [link.getAttribute('href'), link.target])(document.getElementById('learn-explore'))");
   };

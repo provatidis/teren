@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { motionSettled } from './motion-settled.js';
 
@@ -5,10 +6,10 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
   const choose = (prefix, group, value) => evaluate(`document.querySelector('input[name="${prefix}-${group}"][value="${value}"]').click()`);
   const cases = [
     // Every chapter asks one question after the figure. The reason columns stay empty.
-    ['learn.html#lesson=swap-impact', 'learn', 'same', 'less', null, 'deeper', null, 'learn-applications', 'learn-reveal'],
-    ['learn.html#manage=fee-tiers', 'manage', 'pool-b', 'pool-a', null, 'less', null, 'manage-applications', 'manage-reveal'],
-    ['learn.html#applied=period-vs-holding', 'applied', 'same', 'less', null, 'catches', null, 'applied-applications', 'applied-reveal'],
-    ['lending.html#lesson=conditions', 'lend', 'higher', 'lower', null, 'backing-faster', null, 'lend-application-choices', 'lend-reveal'],
+    ['price-impact', 'learn', 'same', 'less', null, 'deeper', null, 'learn-applications', 'learn-reveal'],
+    ['fee-tiers', 'manage', 'pool-b', 'pool-a', null, 'less', null, 'manage-applications', 'manage-reveal'],
+    ['position-vs-holding', 'applied', 'same', 'less', null, 'catches', null, 'applied-applications', 'applied-reveal'],
+    ['health-factor', 'lend', 'higher', 'lower', null, 'backing-faster', null, 'lend-application-choices', 'lend-reveal'],
   ];
   const ready = () => evaluate(`new Promise(resolve => {
     const check = () => document.getElementById('learn-applied')?.getAttribute('aria-busy') === 'true' ? setTimeout(check, 25) : resolve(); check();
@@ -63,7 +64,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       assert.equal(await text(prefix + '-feedback-title'), done);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     }
-    await navigate(base + 'learn.html#lesson=range-boundaries');
+    await navigate(base + 'concentrated-liquidity');
     await resetVariation('learn');
     await evaluate("document.querySelector('.scene-prediction-show').click()");
     assert.equal(await text('boundary-eth'), '0.0000 ETH');
@@ -98,7 +99,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       await reload(); await ready();
       assert.equal(await guidesFit(), true, 'Narrow and wide boundary labels remain on screen.');
     }
-    await navigate(base + 'learn.html#manage=range-width');
+    await navigate(base + 'range-width');
     // The slider and the boundary shortcuts come with the outcome. A later width finds it already shown.
     if (!await evaluate("document.getElementById('range-scene-price').checkVisibility()")) {
       assert.equal(await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').disabled"), true);
@@ -111,7 +112,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
     await evaluate("document.querySelector('button[aria-label=\"Narrow upper boundary: $2,100.00\"]').click()");
     assert.equal(await evaluate("document.getElementById('range-scene-price').value"), '2100');
     assert.equal(await text('range-scene-narrow'), 'At boundary');
-    await navigate(base + 'learn.html#applied=claim-tokens'); await ready();
+    await navigate(base + 'what-a-position-holds'); await ready();
     assert.equal(await guidesFit(), true, 'The recorded claim’s range uses the same correctly labelled scale.');
     // ETH is just under the upper end: the marker sits inside the band, close to its right edge.
     assert.equal(await evaluate(`(() => {
@@ -121,7 +122,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
     })()`), true);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     for (const lesson of ['build', 'unwind']) {
-      const route = base + 'lending.html#loop-lesson=' + lesson;
+      const route = base + lessonAddress('lending.html#loop-lesson=' + lesson);
       await navigate(route); await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
       const balances = () => evaluate(`['supplied', 'debt', 'wallet', 'selected'].map(id => document.getElementById('loop-flow-' + id).textContent)`);
       const outcome = await balances();
@@ -143,7 +144,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       assert.match(await text('lend-observe-title'), lesson === 'build' ? /After borrowing, buying and supplying/ : /At the first repayment/);
       await reload();
       assert.deepEqual(await balances(), outcome, 'Reload restores the same diagram as the revealed explanation.');
-      await navigate(base + 'lending.html#lesson=supply'); await navigate(route);
+      await navigate(base + 'supply-and-collateral'); await navigate(route);
       assert.deepEqual(await balances(), outcome, 'Returning to a revealed lesson restores its outcome.');
       assert.equal(await evaluate("document.getElementById('lend-explore').href"), handoff);
     }

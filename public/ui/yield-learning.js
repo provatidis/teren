@@ -9,9 +9,12 @@ import { renderLessonSetup } from '../lib/lesson-setup.js';
 import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { createPredictionPrompt, markPredictionRevealed, focusSceneOutcome, sceneNode } from '../lib/lesson-scene.js';
 import { createYieldLessonScene } from '../lib/yield-lesson-scene.js';
+import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
+import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 
 const el = id => document.getElementById('yl-' + id);
-const route = id => '#lesson=' + id;
+const CHAPTER = 'yield-learn.html#lesson=';
+const address = id => lessonAddress(CHAPTER + id);
 
 export function initYieldLearning() {
   const progress = readYieldProgress(YIELD_LESSONS);
@@ -23,7 +26,7 @@ export function initYieldLearning() {
   const links = YIELD_LESSONS.map((entry, index) => {
     const row = sceneNode('li');
     const link = sceneNode('a');
-    link.href = route(entry.id);
+    link.href = address(entry.id);
     const labels = sceneNode('span', undefined, 'learn-step-copy');
     const state = sceneNode('span', '', 'learn-step-state');
     labels.append(sceneNode('strong', entry.short), ' ', state);
@@ -95,7 +98,7 @@ export function initYieldLearning() {
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
     draft = progress.drafts[entry.id] || freshYieldDraft(entry);
-    saveLearningLocation('yield-learn.html' + route(entry.id));
+    saveLearningLocation(CHAPTER + entry.id);
     const index = YIELD_LESSONS.indexOf(entry);
     document.title = entry.short + ' · Yield trading lessons · Teren';
     for (const id of ['number', 'current-lesson']) el(id).textContent = 'LESSON ' + (index + 1) + ' OF ' + links.length;
@@ -117,7 +120,7 @@ export function initYieldLearning() {
     el('explore-note').hidden = !entry.experimentNote;
     const next = YIELD_LESSONS[index + 1];
     // The course ends in the reader's own lab, on the early-sale comparison, where their changes are saved.
-    el('next').href = next ? route(next.id) : 'yield.html#early-exit';
+    el('next').href = next ? address(next.id) : 'yield.html#early-exit';
     el('next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own exit →';
     // The last lesson also leads to the recorded month, where the same three choices met a real rate change.
     el('case').hidden = Boolean(next);
@@ -154,26 +157,8 @@ export function initYieldLearning() {
     updateNavigation();
   }
 
-  function fromLocation() {
-    const requested = YIELD_LESSONS.find(entry => location.hash === route(entry.id));
-    el('route-note').hidden = !location.hash || Boolean(requested);
-    activate(requested || YIELD_LESSONS[0]);
-  }
   function focusLesson() { showLessonTitle(el('title')); }
-  function followLesson(event) {
-    const link = event.target.closest('a');
-    if (!link || event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-    const entry = YIELD_LESSONS.find(item => link.getAttribute('href') === route(item.id));
-    if (!entry) return;
-    event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    if (lesson !== entry) activate(entry);
-    el('route-note').hidden = true;
-    focusLesson();
-  }
 
-  menu.addEventListener('click', followLesson);
-  el('next').addEventListener('click', followLesson);
   el('form').addEventListener('submit', event => {
     event.preventDefault();
     if (!draft.revealed) return;
@@ -189,8 +174,14 @@ export function initYieldLearning() {
     activate(lesson);
     focusLesson();
   });
-  window.addEventListener('hashchange', fromLocation);
   initLessonStart(el('course'));
-  fromLocation();
-  if (location.hash === route(lesson.id)) focusInitialLesson('yl-title');
+  activate(YIELD_LESSONS.find(entry => entry.id === pageLesson(CHAPTER)));
+  // An older link that names no lesson leads to the first one with its fragment.
+  el('route-note').hidden = !location.hash;
+  keepLessonCurrent(YIELD_LEARNING_KEY, lesson.id, () => {
+    takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
+    updateNavigation();
+  });
+  stayOnLesson(focusLesson);
+  focusInitialLesson('yl-title');
 }

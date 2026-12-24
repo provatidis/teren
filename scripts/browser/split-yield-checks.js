@@ -88,7 +88,7 @@ export async function checkSplitYield({ evaluate, click, fill, text, navigate, r
       source: 'delete URLSearchParams.prototype.size;',
     });
     try {
-      await navigate(base + 'yield-learn.html#lesson=exit');
+      await navigate(base + 'sell-yield-early');
       await click('yl-reveal');
       await navigate(await evaluate("document.getElementById('yl-explore').href"));
       assert.ok(await visible('split-exit-results'), 'The lesson opens its actual early-sale example.');

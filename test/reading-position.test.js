@@ -6,7 +6,7 @@ function memoryStorage() {
   const data = new Map();
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key), size: () => data.size };
 }
-const lesson = '/learn.html#lesson=swap-impact';
+const lesson = '/price-impact';
 
 test('a reading position is kept for one address and restored once', () => {
   const storage = memoryStorage(), get = () => storage;
@@ -22,13 +22,23 @@ test('a reading position is kept for one address and restored once', () => {
   assert.equal(takeReadingPosition(lesson, get), 2500);
 });
 
-test('a position saved for another address is not used, and is cleared', () => {
-  for (const other of ['/learn.html#lesson=pool-share', '/learn.html', '/liquidity.html#lesson=swap-impact', '/learn.html?x=1#lesson=swap-impact']) {
+test('a position saved for another address is not used, and waits for its own page', () => {
+  for (const other of ['/pool-share', '/', '/price-impact.html', '/price-impact?x=1', '/price-impact#lesson=unknown']) {
     const storage = memoryStorage(), get = () => storage;
     saveReadingPosition(other, 900, get);
     assert.equal(takeReadingPosition(lesson, get), null, other);
+    assert.equal(takeReadingPosition(other, get), 900, 'A step further back still finds it.');
     assert.equal(storage.size(), 0);
   }
+});
+
+test('the last eight pages keep their places, the oldest going first', () => {
+  const storage = memoryStorage(), get = () => storage, pages = Array.from({ length: 10 }, (_, index) => '/page-' + index);
+  pages.forEach((page, index) => saveReadingPosition(page, index * 100, get));
+  assert.deepEqual(pages.map(page => takeReadingPosition(page, get)), [null, null, 200, 300, 400, 500, 600, 700, 800, 900]);
+  // A page left again moves to the end of the line.
+  pages.slice(0, 8).forEach(page => saveReadingPosition(page, 10, get)); saveReadingPosition(pages[0], 20, get); saveReadingPosition(pages[8], 30, get);
+  assert.deepEqual([takeReadingPosition(pages[0], get), takeReadingPosition(pages[1], get)], [20, null]);
 });
 
 test('values that are not a position are neither saved nor restored', () => {
@@ -37,8 +47,9 @@ test('values that are not a position are neither saved nor restored', () => {
   assert.equal(saveReadingPosition('x'.repeat(3001), 10, get), false);
   assert.equal(saveReadingPosition(undefined, 10, get), false);
   assert.equal(storage.size(), 0);
-  for (const raw of ['{broken', 'null', '[]', '400', JSON.stringify({ version: 2, address: lesson, top: 400 }), JSON.stringify({ version: 1, address: lesson, top: -5 }),
-    JSON.stringify({ version: 1, address: lesson, top: 12.5 }), JSON.stringify({ version: 1, address: lesson, top: '400' }), JSON.stringify({ version: 1, address: lesson })]) {
+  const kept = place => JSON.stringify({ version: 2, places: [place] });
+  for (const raw of ['{broken', 'null', '[]', '400', JSON.stringify({ version: 1, address: lesson, top: 400 }), JSON.stringify({ version: 2, places: {} }), kept(null), kept({ address: lesson, top: -5 }),
+    kept({ address: lesson, top: 12.5 }), kept({ address: lesson, top: '400' }), kept({ address: lesson }), kept({ address: 'x'.repeat(3001), top: 5 })]) {
     storage.setItem(READING_POSITION_KEY, raw);
     assert.equal(takeReadingPosition(lesson, get), null, raw);
     assert.equal(storage.size(), 0, 'A value that cannot be used is cleared.');

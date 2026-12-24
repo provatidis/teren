@@ -35,7 +35,7 @@ const example = parts => ({ lessonText: 'See the lesson →', tryPoint: 'Try ' +
 export const HOME_EXAMPLES = {
   liquidity: example({
     steps: 400, start: 300, point: 200, ends: ['$500', '$8,000'], slider: 'Move the ETH price', shadeAll: true,
-    level: 'Same as holding', kind: 'Uniswap v2-style pool', lesson: 'learn.html#lesson=loss-vs-profit',
+    level: 'Same as holding', kind: 'Uniswap v2-style pool', lesson: 'impermanent-loss',
     shown: n => whole(pool(n).futurePrice),
     // The share of holding the pool is behind by, so a halving and a doubling sit at one height.
     y: n => .04 - pool(n).differencePercent / 21,
@@ -56,7 +56,7 @@ export const HOME_EXAMPLES = {
   }),
   lending: example({
     steps: 140, start: 60, point: 65, ends: ['$600', '$2,000'], slider: 'Move the ETH price', lines: true,
-    kind: 'Aave-style loan', lesson: 'lending.html#lesson=conditions',
+    kind: 'Aave-style loan', lesson: 'health-factor',
     shown: n => whole(loanPrice(n)), y: n => .94 - n / 140 * .88,
     story: n => ['You borrowed $1,000 against 1 ETH at $2,000. ', n === 140 ? 'ETH is still at ' : 'Then ETH fell to '],
     lab: n => 'lending.html#loan=collateral-loan-v2&collateral=1&start=2000&borrow=1000&future=' + loanPrice(n) + '&days=0&supplyAPR=2&borrowAPR=5&maxLTV=75&threshold=80&budget=500&collateralEnabled=true&interestMode=compound',
@@ -74,7 +74,7 @@ export const HOME_EXAMPLES = {
     steps: 240, start: 60, point: EVEN_STEP, ends: ['0%', '24%'], slider: 'Move the interest rate', lines: true,
     kind: 'Pendle-style yield', rate,
     // This topic starts from its first lesson: the second already speaks of PT and YT.
-    lesson: 'yield-learn.html#lesson=split', lessonText: 'Learn how yield is split →', tryPoint: 'Try about ' + EVEN.toFixed(2) + '%',
+    lesson: 'pt-and-yt', lessonText: 'Learn how yield is split →', tryPoint: 'Try about ' + EVEN.toFixed(2) + '%',
     shown: n => n === EVEN_STEP ? EVEN.toFixed(2) + '%' : rate(n).toFixed(1) + '%', y: n => .94 - split(rate(n)).ytFinal / 260,
     story: () => ['You paid $100 for only the interest on 1,000 USDC. ', 'Over the year, the deposit earned '],
     lab: n => 'yield.html?from=home&show=path#yield=pendle-split-v1&ytPrice=0.1&days=365&firstApy=' + rate(n) + '&secondApy=' + rate(n) + '&switchDay=0&budget=100',

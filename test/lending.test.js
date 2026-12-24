@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOAN_DEFAULTS, calculateLoan, validateLoan } from '../public/models/collateral-loan-v1.js';
 import { lendingCase, checkLendingUnderstanding } from '../public/models/lending-lessons.js';
-import { loanHash, readLoanHash, lendingLessonFromHash } from '../public/lib/lending-links.js';
+import { loanHash, readLoanHash } from '../public/lib/lending-links.js';
 import { healthLabel, loanMoney } from '../public/lib/lending-presentation.js';
 import { readLoanDraft, saveLoanDraft, parseLendingProgress, readLendingProgress, saveLendingProgress, LOAN_DRAFT_KEY, LOAN_LEARNING_KEY } from '../public/data/lending-state.js';
 import { LENDING_LESSONS } from '../public/learning/lending-essentials.js';
@@ -129,9 +129,6 @@ test('loan links reject unknown models, duplicates, omitted fields and invalid n
   for (const hash of [valid.replace('collateral-loan-v1', 'collateral-loan-v2'), valid + '&borrow=1', valid + '&rpc=https://example.com', valid.replace('&days=0', ''), valid.replace('days=0', 'days='), valid.replace('borrow=5000', 'borrow=Infinity'), valid.replace('collateralEnabled=true', 'collateralEnabled=1')]) {
     assert.equal(readLoanHash(hash).status, 'invalid');
   }
-  assert.equal(lendingLessonFromHash('#lesson=borrow'), 'borrow');
-  assert.equal(lendingLessonFromHash('#lesson=borrow&extra=1'), null);
-  assert.equal(lendingLessonFromHash('#lesson=pool-share'), null);
 });
 
 test('working loan drafts are scoped, validated and preserve the last valid setup', () => {
@@ -180,7 +177,6 @@ test('lending resumes a known lesson while preserving older progress and explici
   assert.equal(restored.currentLesson, 'conditions');
   assert.equal(restored.drafts.conditions.prediction, 'lower');
   assert.equal(parseLendingProgress({ ...restored, currentLesson: 'unsupported' }).currentLesson, 'supply');
-  assert.equal(lendingLessonFromHash('#lesson=borrow'), 'borrow');
 });
 
 test('the four lessons reproduce their independent numerical reference cases', () => {

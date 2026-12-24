@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { dragRangeToMax } from './touch-range.js';
 
@@ -13,7 +14,7 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
     for (let i = 0; i < 3 && !(await text(prefix + '-variation-label')).includes('1 of 3'); i++) await click(prefix + '-variation');
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'learn.html#lesson=token-balances');
+  await navigate(base + 'pool-balances');
   await resetVariation('learn');
   // Lesson 3 shows the claim first. Before the outcome there is one thing to do: answer or skip.
   const shownParts = "['#token-scene-price', '#token-scene-invite', '#token-scene-outcome'].filter(id => document.querySelector(id)?.checkVisibility())";
@@ -94,7 +95,7 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   await evaluate(`localStorage.setItem('degenerator-learning-liquidity-v1',${JSON.stringify(completedTokens)})`);
 
   // Start this lesson fresh, whatever an earlier check left saved.
-  await navigate(base + 'learn.html#manage=range-width');
+  await navigate(base + 'range-width');
   await evaluate(`(() => { const key='passiko-range-learning-v1', progress=JSON.parse(localStorage.getItem(key)||'null');
     if (progress) { delete progress.drafts['range-width']; localStorage.setItem(key, JSON.stringify(progress)); } })()`);
   await reload();
@@ -134,7 +135,7 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   assert.equal(await text('manage-feedback-title'),'Lesson 1 done.','Current revision answers still restore.');
 
   for (const [id, application, done] of [['build', 'buy-eth', 'Lesson 1 done.'], ['unwind', 'smaller', 'Lesson 3 done.']]) {
-    await navigate(base + 'lending.html#loop-lesson=' + id);
+    await navigate(base + lessonAddress('lending.html#loop-lesson=' + id));
     await click('lend-reveal'); await click('lend-retry');
     assert.equal(await evaluate("document.querySelector('.scene-prediction-question').textContent"), await text('lend-question'));
     assert.equal(await evaluate("document.querySelector('.scene-prediction-question').checkVisibility()"), true);
@@ -164,10 +165,10 @@ export async function checkVisualLessonPilots({ evaluate, click, fill, text, nav
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
     for (let repetition = 0; repetition < 3; repetition++) {
-      for (const [path, id, figure] of [['#lesson=token-balances', 'token-scene-price', '.scene-token-figure'], ['#manage=range-width', 'range-scene-price', '.scene-range-figure']]) {
-        await navigate(base + 'learn.html' + path);
+      for (const [path, id, figure] of [['pool-balances', 'token-scene-price', '.scene-token-figure'], ['range-width', 'range-scene-price', '.scene-range-figure']]) {
+        await navigate(base + path);
         // Each slider appears with its lesson's outcome.
-        if (!await evaluate(`document.getElementById('${id}').checkVisibility()`)) await click(path.endsWith('token-balances') ? 'learn-reveal' : 'manage-reveal');
+        if (!await evaluate(`document.getElementById('${id}').checkVisibility()`)) await click(path === 'pool-balances' ? 'learn-reveal' : 'manage-reveal');
         assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
         assert.ok(await evaluate(`document.getElementById('${id}').getBoundingClientRect().bottom-document.querySelector('${figure}').getBoundingClientRect().top <= innerHeight-document.querySelector('.topbar').getBoundingClientRect().height`), 'The scene and slider must fit together on a phone.');
         await dragRangeToMax({ evaluate, call, fill }, id);

@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 // Lessons 3 to 7 hand a task to the full-range lab or the range lab. Each link
@@ -10,9 +11,9 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
     return ${JSON.stringify(ids)}.filter(id => { const node = document.getElementById(id), box = node.getBoundingClientRect(); return !node.checkVisibility() || !(box.top >= under - 1 && box.bottom <= innerHeight + 1); }); })()`);
   const covered = id => evaluate(`(() => { const note = document.getElementById(${JSON.stringify(id)}).getBoundingClientRect(), summary = document.getElementById('scenario-quick-result').getBoundingClientRect(); return summary.bottom > note.top + 1 && summary.top < note.bottom - 1; })()`);
   const lessonLink = async (lesson, variation = 0, prepare = async () => {}) => {
-    await navigate(base + 'learn.html#lesson=' + lesson);
+    await navigate(base + lessonAddress('learn.html#lesson=' + lesson));
     await evaluate("localStorage.removeItem('degenerator-learning-liquidity-v1')");
-    await navigate(base + 'learn.html#lesson=' + lesson);
+    await navigate(base + lessonAddress('learn.html#lesson=' + lesson));
     for (let i = 0; i < variation; i++) await click('learn-variation');
     await click('learn-reveal'); await prepare();
     return evaluate("document.getElementById('learn-explore').href");

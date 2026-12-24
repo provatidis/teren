@@ -15,7 +15,7 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'lending.html#loop-lesson=stress'); await click('lend-retry');
+  await navigate(base + 'loop-price-fall'); await click('lend-retry');
   const initial = await saved(), drafts = await working();
   const handoff = await evaluate("document.getElementById('lend-explore').href");
   assert.match(handoff, /future=1500&days=0&supplyAPR=0&borrowAPR=0/);
@@ -127,17 +127,17 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   assert.equal(await text('lend-application-label'), 'The same ETH, without the debt');
   await choose('application', 'same'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 2 done.');
-  await navigate(base + 'lending.html#loop-lesson=unwind');
+  await navigate(base + 'unwind-a-loop');
   assert.equal(await text('lend-flow-title'), 'Follow the money');
   assert.equal(await text('lend-flow-instruction'), 'Take one action, then look at what changed.');
-  await navigate(base + 'lending.html#lesson=conditions');
+  await navigate(base + 'health-factor');
   assert.equal(await text('lend-flow-title'), 'Watch the health factor');
   assert.equal(await evaluate("document.querySelector('.stress-scene')===null"), true);
   console.log('PASS: same-capital loop comparison, gain/loss scale, exact boundary, independent interest, optional completion and restored drafts/handoffs');
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
-    await navigate(base + 'lending.html#loop-lesson=stress');
+    await navigate(base + 'loop-price-fall');
     for (const current of ['price', 'time']) {
       await click('stress-mode-' + current);
       const id = 'stress-' + current;

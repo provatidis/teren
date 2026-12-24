@@ -10,7 +10,7 @@ const withdrawal = { title: 'Aave: withdrawing supplied tokens', url: 'https://a
 // What a lesson says before that second question leaves its answer to the reader.
 export const LOOP_LESSONS = [
   {
-    id: 'build', lab: 'outcome', short: 'Build one loop', title: 'More ETH, with more debt beside it',
+    id: 'build', lab: 'outcome', short: 'Build one loop', title: 'I borrowed to buy more ETH. Am I ahead?',
     intro: 'Use a loan to buy more ETH, then supply that ETH to back the loan. Follow one round below. Assets minus debt means the value of what you own after subtracting what you owe.',
     question: 'You borrow 5,000 USDC, buy 2.5 ETH with it and supply that ETH. ETH’s price has not moved. What happens to your assets minus debt?',
     finding: 'It stays the same: $10,000. You now have 7.5 ETH supplied, worth $15,000, and you owe 5,000 USDC.',
@@ -41,7 +41,7 @@ export const LOOP_LESSONS = [
     sources: [borrowing, health],
   },
   {
-    id: 'stress', lab: 'outcome', short: 'Repeat and change conditions', title: 'The same starting money can carry more price exposure',
+    id: 'stress', lab: 'outcome', short: 'Repeat and change conditions', title: 'ETH fell by a quarter. How much did my loop lose?',
     intro: 'Compare a loop with holding the original ETH. Both start with the same money. The loop owns more ETH and owes USDC.',
     question: 'ETH falls by a quarter, to $1,500. Holding 5 ETH loses a quarter of its $10,000. How much of its $10,000 does the loop lose, with 9.375 ETH and 8,750 USDC of debt?',
     finding: 'About half: $4,687.50. Nearly twice the ETH takes nearly twice the loss, and the 8,750 USDC debt does not shrink. Holding loses $2,500.',
@@ -69,7 +69,7 @@ export const LOOP_LESSONS = [
     sources: [borrowing, health],
   },
   {
-    id: 'unwind', lab: 'unwind', short: 'Getting out of a loop', title: 'Collateral is not all available to sell at once',
+    id: 'unwind', lab: 'unwind', short: 'Getting out of a loop', title: 'My ETH could repay the loan. Can I just sell it?',
     intro: 'Your ETH is in the pool and your wallet is empty. The loan has to be repaid in USDC.',
     question: 'Selling about 4.4 ETH would raise enough USDC to repay the whole debt. The loan lets less than that leave: this walkthrough withdraws 3.70 ETH first. After you sell it, what lets you withdraw more?',
     finding: 'Repaying. The sale brings 7,378 USDC, and paying it in cuts the debt to 1,357 USDC. Less debt needs less ETH behind it, so a second withdrawal can follow and clear the rest.',

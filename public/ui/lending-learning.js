@@ -9,9 +9,11 @@ import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { lendingCase, checkLendingUnderstanding } from '../models/lending-lessons.js';
 import { loopCase, checkLoopUnderstanding } from '../models/loop-lessons.js';
 import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS, LOAN_LEARNING_KEY } from '../data/lending-state.js';
-import { readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChapter, LOOP_QUESTION_REVISIONS, LOOP_LEARNING_KEY } from '../data/loop-state.js';
+import { readLoopProgress, saveLoopProgress, saveLendingChapter, LOOP_QUESTION_REVISIONS, LOOP_LEARNING_KEY } from '../data/loop-state.js';
 import { loanHash, lessonLabPath } from '../lib/lending-links.js';
 import { loopHash } from '../lib/loop-links.js';
+import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
+import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { fmt, usd } from '../lib/format.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
 import { createLendingScene } from '../lib/lending-lesson-scenes.js';
@@ -22,7 +24,7 @@ import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-di
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
 import { initLessonStart, showSaving } from '../lib/lesson-start.js';
-import { learningChoices, learningSources, focusLearningFeedback, showLessonTitle, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningSources, focusLearningFeedback, focusInitialLesson, showLessonTitle, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 export function initLendingLearning() {
   const $ = id => document.getElementById(id);
@@ -32,18 +34,21 @@ export function initLendingLearning() {
     essentials: { lessons: LENDING_LESSONS, example: lendingCase, check: checkLendingUnderstanding,
       hash: loanHash, save: saveLendingProgress, progress: readLendingProgress().progress,
       key: LOAN_LEARNING_KEY, read: () => readLendingProgress().progress,
-      route: '#lesson=', name: 'Essentials', experiment: '#experiment', revisions: LENDING_QUESTION_REVISIONS },
+      route: 'lending.html#lesson=', name: 'Essentials', experiment: 'lending.html#experiment',
+      title: 'Lending essentials', subtitle: 'Supply, borrow, change conditions and compare responses.', revisions: LENDING_QUESTION_REVISIONS },
     loops: { lessons: LOOP_LESSONS, example: loopCase, check: checkLoopUnderstanding,
       hash: loopHash, save: saveLoopProgress, progress: readLoopProgress().progress,
       key: LOOP_LEARNING_KEY, read: () => readLoopProgress().progress,
-      route: '#loop-lesson=', name: 'Borrowing loops', experiment: '#loops', revisions: LOOP_QUESTION_REVISIONS },
+      route: 'lending.html#loop-lesson=', name: 'Borrowing loops', experiment: 'lending.html#loops',
+      title: 'Borrowing loops', subtitle: 'Build a loop, change conditions, then explore unwinding.', revisions: LOOP_QUESTION_REVISIONS },
     lst: { lessons: [LST_DISCOUNT_LESSON], example: lstDiscountCase, check: checkLSTDiscountUnderstanding,
       save: saveLSTLessonProgress, progress: readLSTLessonProgress().progress,
       key: LST_LEARNING_KEY, read: () => readLSTLessonProgress().progress,
-      route: '#lst-lesson=', name: 'wstETH discounts', experiment: '#lst-loops', revisions: {} },
+      route: 'lending.html#lst-lesson=', name: 'wstETH discounts', experiment: 'lending.html#lst-loops',
+      title: 'wstETH discounts', subtitle: 'Follow a wstETH market discount through a WETH loan.', revisions: {} },
   };
   for (const each of Object.values(courses)) noteStored(each.progress, each.key);
-  let chapter = 'essentials', course = courses.essentials, progress = course.progress;
+  const chapter = Object.keys(courses).find(name => pageLesson(courses[name].route)), course = courses[chapter], progress = course.progress;
   let lesson, draft, example, lessonScene, loopScene;
   const foundationLesson = () => chapter === 'essentials' && ['supply', 'borrow', 'conditions', 'respond'].includes(lesson?.id);
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
@@ -127,15 +132,10 @@ export function initLendingLearning() {
     else navigation();
   }
   function focusLesson() { showLessonTitle($('lend-title')); }
-  function activate(id, scroll = false, name = 'essentials') {
-    if (!courses[name]) return;
-    if (chapter !== name) {
-      chapter = name; course = courses[name]; progress = course.progress;
-      buildNavigation();
-    }
+  function activate(scroll = false) {
+    const id = pageLesson(course.route);
     lesson = course.lessons.find(item => item.id === id);
-    if (!lesson) return;
-    saveLearningLocation('lending.html' + course.route + id);
+    saveLearningLocation(course.route + id);
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     takeStored(progress, course.key, course.read);
     draft = progress.drafts[id] || fresh();
@@ -150,7 +150,7 @@ export function initLendingLearning() {
     const discount = chapter === 'lst';
     if (discount) renderLSTLiquidationPanel($('lst-lesson-followup'), lesson.liquidation, example.liquidations.withBonus);
     else $('lst-lesson-followup').replaceChildren();
-    $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (name === 'loops' ? 'Three' : 'Four') + ' lessons · Open any lesson';
+    $('lend-meta-label').textContent = discount ? 'Optional advanced lesson' : (chapter === 'loops' ? 'Three' : 'Four') + ' lessons · Open any lesson';
     $('lend-kind').textContent = (discount ? 'Optional advanced lesson · ' : '') + 'Hypothetical example';
     $('lend-own-question').href = course.experiment;
     $('lend-title').textContent = lesson.title;
@@ -205,7 +205,7 @@ export function initLendingLearning() {
       $('lend-explore-note').textContent = 'Opens the lesson’s starting balances and conditions in a separate tab.';
     }
     const next = course.lessons[index + 1];
-    $('lend-next').href = next ? course.route + next.id : chapter === 'essentials' ? '#loop-lesson=build' : course.experiment;
+    $('lend-next').href = next ? lessonAddress(course.route + next.id) : chapter === 'essentials' ? lessonAddress('lending.html#loop-lesson=build') : course.experiment;
     $('lend-next').textContent = next ? 'Next: ' + next.short + ' →' : chapter === 'essentials' ? 'Next: Borrowing loops →' : discount ? 'Try your own wstETH loop →' : 'Try your own loop →';
     // Answers on a less-to-more scale are listed in that order. Others are shuffled.
     const listed = { prediction: lesson.listedPredictions, application: lesson.listedApplications };
@@ -236,7 +236,7 @@ export function initLendingLearning() {
     $('lend-lesson-list').replaceChildren();
     course.lessons.forEach((item, index) => {
     const row = document.createElement('li'), link = document.createElement('a');
-    link.href = course.route + item.id; link.dataset.lendingLesson = item.id;
+    link.href = lessonAddress(course.route + item.id); link.dataset.lendingLesson = item.id;
     const number = document.createElement('span'); number.className = 'learn-step-number'; number.textContent = '0' + (index + 1);
     const copy = document.createElement('span'); copy.className = 'learn-step-copy';
     const title = document.createElement('strong'); title.textContent = item.short;
@@ -258,16 +258,12 @@ export function initLendingLearning() {
   }
   $('lend-reveal').addEventListener('click', () => showResult(!draft.revealed));
   $('lend-form').addEventListener('submit', event => { event.preventDefault(); if (draft?.revealed) check(); });
-  $('lend-retry').addEventListener('click', () => { draft = fresh(); persist(); activate(lesson.id, true, chapter); });
+  $('lend-retry').addEventListener('click', () => { draft = fresh(); persist(); activate(true); });
   initLessonStart($('lend-course'));
-  navigation();
-  return {
-    activate,
-    focusLesson,
-    resumeIn: name => courses[name].progress.currentLesson,
-    resume: () => {
-      const name = readLendingChapter();
-      return { chapter: name, id: courses[name].progress.currentLesson };
-    },
-  };
+  $('lending-page-title').textContent = course.title; $('lending-page-subtitle').textContent = course.subtitle;
+  activate();
+  keepLessonCurrent(course.key, lesson.id, () => { takeStored(progress, course.key, course.read); navigation(); });
+  stayOnLesson(focusLesson);
+  focusInitialLesson('lend-title');
+  return { chapter };
 }

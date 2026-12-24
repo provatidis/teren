@@ -1,5 +1,17 @@
 # Release history
 
+## 1.73.0 · 2026-12-24
+
+Every lesson has a page of its own, with a short address and a preview that shows its question. No model, calculation, answer, saved setup or lab link changed.
+
+- **A link to a lesson shows that lesson.** Until now every lesson link carried the same general title and picture. Each of the 25 now has its own question, a sentence about the example and a picture of it with the answer left open. The figures come from the lesson’s own model or record.
+- **Short addresses,** such as `teren.sh/health-factor`. Older lesson links open the same lesson at its new address, and progress stays.
+- **Lessons are titled with the question they answer.** “A loan can change even when prices stay the same” is now “My ETH covers the debt. Am I safe?”. Three titles were questions already and stay. The short names in the lesson menus and on browser tabs are unchanged.
+- **A lesson’s title, opening and first question stand in the page itself,** so search engines can read them without running it. The sitemap lists the 25 lessons.
+- **Next, the lesson menu and Back move between pages.** Back returns to the place you were reading and shows what you finished since. **Learn** opens the lesson you were last on.
+- **The lending lessons have left the lending lab’s page.** **Experiment** leads from a lesson back to the lab and setup you came from.
+- **“Opening this page…” waits about half a second,** so it no longer flashes on a page that opens faster than that.
+
 ## 1.72.59 · 2026-12-24
 
 Four small faults found by reading the live site again after 1.72.58. No sentence, model, calculation, saved setup or shared link changed.

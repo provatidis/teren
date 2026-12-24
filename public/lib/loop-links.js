@@ -45,7 +45,3 @@ export function readLoopHash(hash) {
   }
   return { status: 'ready', input, comparisonRounds, ...event };
 }
-
-export function loopLessonFromHash(hash) {
-  return /^#loop-lesson=(build|stress|unwind)$/.exec(hash)?.[1] || null;
-}

@@ -1,14 +1,25 @@
-// Where the reader was on this page, kept for this tab only. The browser
-// restores a scroll position by itself, but it does so while the page still
-// shows its short startup placeholder, so a position further down is lost.
-// The page saves the position on the way out and restores it once it has started.
+// Where the reader was on the pages this tab was last on, kept for this tab only.
+// The browser restores a scroll position by itself, but it does so while the page
+// still shows its short startup placeholder, so a position further down is lost.
+// A page saves its position on the way out and restores it once it has started.
+// The last few are kept: a step back can lead past another page that saved its own.
 export const READING_POSITION_KEY = 'teren-reading-position-v1';
-const MAX_ADDRESS = 3000;
+const MAX_ADDRESS = 3000, KEPT = 8;
+
+const usable = place => typeof place?.address === 'string' && place.address.length <= MAX_ADDRESS && Number.isSafeInteger(place.top) && place.top >= 0;
+function read(storage) {
+  try {
+    const saved = JSON.parse(storage.getItem(READING_POSITION_KEY));
+    return saved?.version === 2 && Array.isArray(saved.places) ? saved.places.filter(usable).slice(-KEPT) : [];
+  } catch { return []; }
+}
 
 export function saveReadingPosition(address, top, getStorage = () => globalThis.sessionStorage) {
   try {
-    if (typeof address !== 'string' || address.length > MAX_ADDRESS || !Number.isFinite(top) || top < 0) return false;
-    getStorage().setItem(READING_POSITION_KEY, JSON.stringify({ version: 1, address, top: Math.round(top) }));
+    const place = { address, top: Number.isFinite(top) ? Math.round(top) : null };
+    if (!usable(place)) return false;
+    const storage = getStorage(), others = read(storage).filter(other => other.address !== address);
+    storage.setItem(READING_POSITION_KEY, JSON.stringify({ version: 2, places: [...others, place].slice(-KEPT) }));
     return true;
   } catch { return false; }
 }
@@ -17,11 +28,11 @@ export function saveReadingPosition(address, top, getStorage = () => globalThis.
 // a position is restored once.
 export function takeReadingPosition(address, getStorage = () => globalThis.sessionStorage) {
   try {
-    const storage = getStorage(), text = storage.getItem(READING_POSITION_KEY);
-    if (text === null) return null;
-    storage.removeItem(READING_POSITION_KEY);
-    const saved = JSON.parse(text);
-    if (saved?.version !== 1 || saved.address !== address || !Number.isSafeInteger(saved.top) || saved.top < 0) return null;
-    return saved.top;
+    const storage = getStorage();
+    if (storage.getItem(READING_POSITION_KEY) === null) return null;
+    const places = read(storage), others = places.filter(place => place.address !== address);
+    if (others.length) storage.setItem(READING_POSITION_KEY, JSON.stringify({ version: 2, places: others }));
+    else storage.removeItem(READING_POSITION_KEY);
+    return places.find(place => place.address === address)?.top ?? null;
   } catch { return null; }
 }

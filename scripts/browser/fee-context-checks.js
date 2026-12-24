@@ -90,7 +90,7 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
   await click('cl-reset');
   assert.equal(await evaluate("Array.from(document.querySelectorAll('[id]')).map(x=>x.id).length===new Set(Array.from(document.querySelectorAll('[id]')).map(x=>x.id)).size"), true);
   {
-    await navigate(base + 'learn.html#lesson=fee-break-even');
+    await navigate(base + 'break-even-fees');
     await click('learn-reveal');
     const before = await evaluate("localStorage.getItem('degenerator-learning-liquidity-v1')");
     // Lesson 5's fee context sits in its panel; the verdict is what must not change.
@@ -111,7 +111,7 @@ export async function checkFeeContext({ evaluate, click, fill, text, navigate, b
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
-    await navigate(base + 'learn.html#lesson=fee-break-even');
+    await navigate(base + 'break-even-fees');
     if (!await evaluate("document.getElementById('comparison-fee-context').checkVisibility()")) await click('learn-reveal');
     await open('comparison'); await records('comparison');
     await wait("document.querySelectorAll('#comparison-fee-context .fee-context-record').length===3");

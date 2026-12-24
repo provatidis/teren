@@ -1,3 +1,5 @@
+import { follow } from './follow.js';
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 // The three recorded-case lessons: two real claims, one prediction and one question each.
@@ -9,14 +11,14 @@ const LESSONS = [
     rightFeedback: /Both earn the same\. A claim’s share of a swap’s fee comes from its liquidity.*and pay gas to do it\.$/s,
     done: 'You saw a real claim’s fees wait beside it, in tokens, until someone collects them.', next: 'Next: What the claim holds →',
     links: [['See all the fees waiting at the last check ↗', '#example=position-fees'], ['See when the fees were earned ↗', '#historical-case']] },
-  { id: 'claim-tokens', number: 2, title: 'What does this claim hold?', short: 'What the claim holds', scene: 'The range and the ETH price', position: '#1375047', checks: 17,
+  { id: 'claim-tokens', number: 2, title: 'What does a real position hold?', short: 'What the claim holds', scene: 'The range and the ETH price', position: '#1375047', checks: 17,
     otherPrediction: 'half', prediction: 'usdc', wrong: 'below', right: 'above',
     outcome: /Almost all USDC: 4,982\.69 USDC and 0\.0149 WETH\. The WETH is \$39\.75 of the claim’s \$5,022\.44\./, note: /“About half and half” would be true near \$1,935, far down inside this range\./,
     wrongFeedback: /its range ends \$11\.73 above the price, and it is 99\.2% USDC\.$/,
     rightFeedback: /Above\. A claim holds WETH for the part of its range above the price and USDC for the part below.*the claim buys the WETH back\.$/s,
     done: 'You saw the price’s place in a range set what a real claim holds.', next: 'Next: Compare with holding →',
     links: [['Try an ETH-only range in the lab ↗', 'lab'], ['Inspect the tokens at the first check ↗', '#historical-case=range-return&check=1']] },
-  { id: 'period-vs-holding', number: 3, title: 'Did this claim beat holding?', short: 'Compare with holding', scene: 'The claim against holding', position: '#1375047', checks: 17,
+  { id: 'period-vs-holding', number: 3, title: 'Did a real position beat holding?', short: 'Compare with holding', scene: 'The claim against holding', position: '#1375047', checks: 17,
     otherPrediction: 'same', prediction: 'less', wrong: 'stays', right: 'catches',
     outcome: /Less, by \$0\.75\..*Its fees so far are \$0\.23, all earned in the 4 hours 7 minutes ETH spent inside the range\. With them the claim is \$0\.51 behind\./s, note: /“The same”: close\. It is \$0\.75 on \$5,022\./,
     wrongFeedback: /The claim does stay as it was: 5,022\.53 USDC and \$0\.23 of fees\. Holding does not\..*which is now \$0\.12 ahead\.$/s,
@@ -40,7 +42,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
   await evaluate(`localStorage.removeItem('${KEY}')`);
   for (const lesson of LESSONS) {
     const { id } = lesson, chart = id !== 'claim-tokens';
-    await navigate(base + 'learn.html#applied=' + id); await ready();
+    await navigate(base + lessonAddress('learn.html#applied=' + id)); await ready();
     assert.equal(await evaluate("document.getElementById('learn-essential').hidden&&document.getElementById('learn-management').hidden&&!document.getElementById('learn-applied').hidden"), true);
     assert.equal(await evaluate("document.querySelectorAll('[data-lesson-id][aria-current=step],[data-management-id][aria-current=step]').length"), 0);
     assert.equal(await evaluate("document.querySelector('[data-applied-id=" + id + "]').getAttribute('aria-current')"), 'step');
@@ -237,7 +239,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
 
   // Lesson 2's old address opens the lesson that replaced it, under its new address.
   await navigate(base + 'learn.html#applied=between-samples'); await ready();
-  assert.equal(await evaluate('location.hash'), '#applied=claim-tokens'); assert.equal(await text('applied-title'), 'What does this claim hold?');
+  assert.equal(await evaluate('location.pathname + location.hash'), '/what-a-position-holds'); assert.equal(await text('applied-title'), 'What does a real position hold?');
   assert.equal(await evaluate("document.querySelector('[data-applied-id=claim-tokens]').getAttribute('aria-current')"), 'step');
 
   // Answers saved under the old questions are cleared; finished lessons stay finished, lesson 2 under its new name.
@@ -246,7 +248,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     'between-samples':{prediction:'possible',reason:'returned',application:'edge-placement',revealed:true,checkpoint:8,choiceSeed:5,questionRevisions:{prediction:1,reason:2,application:6}},
     'period-vs-holding':{prediction:'two-values',reason:'price-returned',application:'smaller-lead',revealed:true,checkpoint:16,choiceSeed:9,questionRevisions:{prediction:2,reason:4,application:3}}}}))`);
   for (const id of ['fees-over-time', 'claim-tokens', 'period-vs-holding']) {
-    await navigate(base + 'learn.html#applied=' + id); await ready();
+    await navigate(base + lessonAddress('learn.html#applied=' + id)); await ready();
     assert.equal(await evaluate("document.querySelectorAll('#learn-applied input:checked').length"), 0, id);
     assert.equal(await hidden('applied-observe') && await hidden('applied-assessment'), true, id);
     assert.equal(await text('applied-prediction-feedback'), '', id);
@@ -259,7 +261,7 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
   assert.equal(await text('applied-feedback-title'), 'Lesson 3 done.'); assert.equal(await text('applied-progress-count'), '3 of 3 done');
 
   // A full or blocked store leaves the lesson usable and the saved copy alone.
-  await navigate(base + 'learn.html#applied=fees-over-time'); await ready();
+  await navigate(base + 'where-fees-go'); await ready();
   const stored = await evaluate(`localStorage.getItem('${KEY}')`);
   await evaluate("Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError')}");
   await choose('applied-prediction', 'apart'); await evaluate("document.querySelector('#applied-scene .scene-prediction-show').click()");
@@ -270,10 +272,10 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
   assert.equal(await evaluate("document.getElementById('learn-applied').hidden&&!document.getElementById('learn-essential').hidden"), true);
   assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
 
-  // A record that fails to open says so and offers another try. A slower record never overwrites a newer choice.
+  // A record that fails to open says so and offers another try. A slow one does not hold the reader on its lesson.
   try {
     await call('Fetch.enable', { patterns: [{ urlPattern: '*/examples/uniswap-v3-position-*.json', requestStage: 'Request' }] });
-    const failed = nextEvent('Fetch.requestPaused'), opening = navigate(base + 'learn.html#applied=fees-over-time');
+    const failed = nextEvent('Fetch.requestPaused'), opening = navigate(base + 'where-fees-go');
     const request = await failed;
     await call('Fetch.failRequest', { requestId: request.requestId, errorReason: 'Failed' }); await opening; await ready();
     assert.match(await text('applied-load-status'), /could not be loaded/); assert.equal(await hidden('applied-retry'), false);
@@ -283,18 +285,15 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
     await click('applied-retry'); await ready();
     assert.match(await text('applied-source'), /#1382030/); assert.equal(await hidden('applied-retry'), true); assert.equal(await hidden('applied-activity'), false);
     await call('Fetch.enable', { patterns: [{ urlPattern: '*/examples/uniswap-v3-position-*.json', requestStage: 'Request' }] });
-    const held = nextEvent('Fetch.requestPaused'), loading = navigate(base + 'learn.html#applied=fees-over-time');
-    const pending = await held; await loading;
+    const held = nextEvent('Fetch.requestPaused'), loading = navigate(base + 'where-fees-go');
+    await held; await loading;
     const newer = nextEvent('Fetch.requestPaused');
-    await evaluate("document.querySelector('[data-applied-id=claim-tokens]').click()");
+    await follow(evaluate, "document.querySelector('[data-applied-id=claim-tokens]').click()");
     const next = await newer; await call('Fetch.continueRequest', { requestId: next.requestId }); await ready();
-    assert.match(await text('applied-source'), /#1375047/);
-    await call('Fetch.continueRequest', { requestId: pending.requestId });
-    await evaluate('new Promise(resolve=>setTimeout(resolve,100))');
-    assert.equal(await evaluate('location.hash'), '#applied=claim-tokens'); assert.match(await text('applied-source'), /#1375047/); assert.equal(await text('applied-title'), 'What does this claim hold?');
+    assert.equal(await evaluate('location.pathname'), '/what-a-position-holds'); assert.match(await text('applied-source'), /#1375047/); assert.equal(await text('applied-title'), 'What does a real position hold?');
   } finally { await call('Fetch.disable'); }
   await navigate(base + 'liquidity.html');
-  console.log('PASS: recorded-case chapter, one prediction with its outcome and note, one question with feedback beside the answer, the slider held at the seventh check until the answer, all seventeen checks and the lab links with it, restoration, the old address, retired answers, full storage, record retry and selection races');
+  console.log('PASS: recorded-case chapter, one prediction with its outcome and note, one question with feedback beside the answer, the slider held at the seventh check until the answer, all seventeen checks and the lab links with it, restoration, the old address, retired answers, full storage, record retry and leaving a slow record');
 }
 
 export async function checkMobileAppliedLearning({ evaluate, click, text, navigate, base, call }) {
@@ -306,7 +305,7 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
     await evaluate(`localStorage.removeItem('${KEY}')`);
-    await navigate(base + 'learn.html#applied=fees-over-time'); await ready();
+    await navigate(base + 'where-fees-go'); await ready();
     assert.equal(await evaluate("document.getElementById('learn-course').open"), false);
     assert.equal(await fits('#applied-setup') && await fits('#applied-source') && await fits('#applied-scene .applied-figure'), true);
     await noOverflow('lesson 1 before the outcome at ' + width);
@@ -328,8 +327,8 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     assert.equal(await fits('#applied-answer-evidence'), true);
     await noOverflow('lesson 1 answer at ' + width);
 
-    await evaluate("document.querySelector('#learn-course > summary').click()"); await evaluate("document.querySelector('[data-applied-id=claim-tokens]').click()"); await ready();
-    assert.equal(await evaluate("document.getElementById('learn-course').open"), false); assert.equal(await text('applied-title'), 'What does this claim hold?');
+    await evaluate("document.querySelector('#learn-course > summary').click()"); await follow(evaluate, "document.querySelector('[data-applied-id=claim-tokens]').click()"); await ready();
+    assert.equal(await evaluate("document.getElementById('learn-course').open"), false); assert.equal(await text('applied-title'), 'What does a real position hold?');
     assert.equal(await evaluate("document.getElementById('applied-title').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom"), true);
     assert.equal(await fits('#applied-scene .applied-start-figure'), true);
     // Both ends of the range keep their labels inside the screen.
@@ -344,7 +343,7 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     assert.equal(await fits('#applied-answer-evidence'), true);
     await noOverflow('lesson 2 at ' + width);
 
-    await navigate(base + 'learn.html#applied=period-vs-holding'); await ready();
+    await navigate(base + 'position-vs-holding'); await ready();
     await evaluate("document.querySelector('input[name=applied-prediction][value=less]').click()"); await reveal();
     assert.equal(await fits('#applied-scene .applied-figure') && await fits('#applied-slider') && await fits('#applied-tiles') && await fits('#applied-locked'), true);
     await noOverflow('lesson 3 outcome at ' + width);
@@ -359,9 +358,9 @@ export async function checkMobileAppliedLearning({ evaluate, click, text, naviga
     await noOverflow('lesson 3 at ' + width);
 
     await evaluate("document.querySelector('#learn-course > summary').click()");
-    await evaluate("document.querySelector('[data-management-id=range-width]').click()");
+    await follow(evaluate, "document.querySelector('[data-management-id=range-width]').click()");
     assert.equal(await evaluate("document.getElementById('learn-applied').hidden&&!document.getElementById('learn-management').hidden"), true);
-    await evaluate("document.querySelector('.learn-entry-links a[href=\"#applied=fees-over-time\"]').click()"); await ready();
+    await follow(evaluate, "document.querySelector('.learn-entry-links a[href=\"where-fees-go\"]').click()"); await ready();
     assert.equal(await evaluate("document.getElementById('learn-management').hidden&&!document.getElementById('learn-applied').hidden"), true);
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }); await navigate(base + 'liquidity.html');

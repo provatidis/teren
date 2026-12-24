@@ -1,3 +1,5 @@
+import { follow } from './follow.js';
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -167,7 +169,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   // Each lesson asks one prediction before its figure and one question after it.
   const lessons = [['build', 'more', 'supply-eth', 'buy-eth'], ['stress', 'quarter', 'loop', 'same'], ['unwind', 'hold', 'larger', 'smaller']];
   for (const [index, [id, prediction, wrong, application]] of lessons.entries()) {
-    await navigate(base + 'lending.html#loop-lesson=' + id);
+    await navigate(base + lessonAddress('lending.html#loop-lesson=' + id));
     assert.equal(await evaluate("document.querySelectorAll('#lending-learn input[data-number]').length"), 0);
     assert.equal(await text('lend-number'), 'LESSON ' + (index + 1) + ' OF 3');
     assert.equal(await evaluate("document.getElementById('lend-visual').hidden"), false);
@@ -326,7 +328,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
   }
   await navigate(base + 'lending.html#learn');
   assert.equal(await text('lend-number'), 'LESSON 3 OF 3');
-  await click('lending-nav-experiment');
+  await follow(evaluate, "document.getElementById('lending-nav-experiment').click()");
   assert.equal(await evaluate('location.hash'), '#loops');
   assert.equal(await evaluate("document.getElementById('loop-days').value"), '121');
   assert.equal(await text('loop-reference-label'), 'Supply only', 'The last edited comparison survives visiting an older single loop and Learn.');
@@ -336,13 +338,13 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
 
   await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   try {
-    await navigate(base + 'lending.html#loop-lesson=unwind');
+    await navigate(base + 'unwind-a-loop');
     await moveFlow('Home');
     await click('loop-flow-next');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('#loop-flow-route-supplied .loop-flow-traveller')).animationName"), 'none');
     assert.equal(await evaluate("getComputedStyle(document.getElementById('loop-flow-route-supplied')).visibility"), 'visible');
     assert.match(await text('loop-flow-copy'), /ETH moves to your wallet/);
-    await navigate(base + 'lending.html#loop-lesson=build');
+    await navigate(base + 'borrowing-loop');
     await moveFlow('Home');
     await click('loop-flow-next');
     assert.equal(await evaluate("getComputedStyle(document.querySelector('[data-pocket=wallet]')).animationName"), 'none');
@@ -406,7 +408,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     };
     await call('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
     try {
-      await navigate(base + 'lending.html#loop-lesson=build');
+      await navigate(base + 'borrowing-loop');
       await moveFlow('Home');
       for (let stage = 1; stage <= 3; stage++) {
         await tapNext(); assert.equal(await flowIndex(), String(stage));
@@ -415,7 +417,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $10,000.00');
       await tapNext(); assert.equal(await flowIndex(), '0', 'The final action starts a fresh visual pass.');
       assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
-      await navigate(base + 'lending.html#loop-lesson=unwind');
+      await navigate(base + 'unwind-a-loop');
       await click('lend-retry'); await click('lend-reveal');
       await moveFlow('Home');
       const progressBefore = await text('lend-progress');

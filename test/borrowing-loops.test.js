@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LOOP_DEFAULTS, LOOP_LIMITS, calculateLoop, validateLoop, loopAtPrice } from '../public/models/borrowing-loop-v1.js';
 import { loopCase, checkLoopUnderstanding } from '../public/models/loop-lessons.js';
 import { LOOP_LESSONS } from '../public/learning/borrowing-loops.js';
-import { loopHash, readLoopHash, loopLessonFromHash } from '../public/lib/loop-links.js';
+import { loopHash, readLoopHash } from '../public/lib/loop-links.js';
 import { loopMoney, loopComparison, loopUnwindLabels } from '../public/lib/loop-presentation.js';
 import { LOOP_DRAFT_KEY, LOOP_LEARNING_KEY, readLoopDraft, saveLoopDraft, readLoopProgress, saveLoopProgress, readLendingChapter, saveLendingChapter } from '../public/data/loop-state.js';
 import { LOAN_DRAFT_KEY, LOAN_LEARNING_KEY, parseLendingProgress } from '../public/data/lending-state.js';
@@ -226,9 +226,6 @@ test('strict loop links round trip all assumptions without touching loan routes'
   assert.deepEqual(readLoopHash(valid), { status: 'ready', input: LOOP_DEFAULTS, comparisonRounds: null });
   assert.equal(readLoopHash('#experiment').status, 'none');
   for (const hash of [valid + '&rounds=2', valid + '&rpc=https://example.com', valid.replace('borrowing-loop-v1', 'other'), valid.replace('rounds=1', 'rounds='), valid.replace('&days=0', ''), valid.replace('interestMode=compound', 'interestMode=other')]) assert.equal(readLoopHash(hash).status, 'invalid');
-  assert.equal(loopLessonFromHash('#loop-lesson=build'), 'build');
-  assert.equal(loopLessonFromHash('#loop-lesson=build&extra=1'), null);
-  assert.equal(loopLessonFromHash('#lesson=borrow'), null);
 });
 
 test('loop storage and learning stay independent from existing single-loan drafts and progress', () => {

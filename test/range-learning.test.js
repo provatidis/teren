@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { MANAGEMENT_IDS, managementCase, checkManagementUnderstanding } from '../public/models/range-decisions.js';
 import { MANAGEMENT_LESSONS, managementFigure, managementAnswerEvidence, whoEarnsFees } from '../public/learning/choosing-ranges.js';
-import { managementLessonFromHash } from '../public/lib/management-links.js';
+import { lessonFromLink } from '../public/lib/lesson-pages.js';
 import { MANAGEMENT_KEY, MANAGEMENT_QUESTION_REVISIONS, emptyManagementProgress, freshManagementDraft, parseManagementProgress, readManagementProgress, saveManagementProgress } from '../public/data/management-progress.js';
 import { POOL_PITFALLS } from '../public/learning/pool-pitfalls.js';
 import { LESSONS } from '../public/learning/liquidity-essentials.js';
@@ -204,7 +204,7 @@ test('each lesson asks one prediction and one question, with one right answer an
     assert.doesNotMatch(JSON.stringify({ ...item, sources: [] }), /\bposition|principal|shortfall|eligible|\bactive\b/i, item.id);
   }
   for (const id of ['unknown', null]) assert.throws(() => managementCase(id));
-  assert.deepEqual(MANAGEMENT_LESSONS.map(item => item.title), ['Does a tighter range always win?', 'Does a higher fee pay you more?', 'What happens after a range exit?']);
+  assert.deepEqual(MANAGEMENT_LESSONS.map(item => item.title), ['Does a tighter range always win?', 'Does a higher fee pay you more?', 'ETH fell out of my range. Do I keep losing?']);
 });
 
 test('the six questions read as agreed, and the text states the model’s numbers', () => {
@@ -249,8 +249,8 @@ test('what a lesson says before its question leaves that answer to the reader', 
 });
 
 test('management routes reject duplicates and mixed chapter fragments without hijacking older lessons',()=>{
-  for(const id of MANAGEMENT_IDS)assert.equal(managementLessonFromHash('#manage='+id),id);
-  for(const hash of ['','#lesson=range-boundaries','#applied=fees-over-time','#manage=unknown','#manage=range-width&manage=range-width','#manage=fee-tiers&lesson=pool-share','#manage=range-width&applied=fees-over-time','#manage=range-width&extra=x'])assert.equal(managementLessonFromHash(hash),null);
+  for(const id of MANAGEMENT_IDS)assert.equal(lessonFromLink('learn.html','#manage='+id),'learn.html#manage='+id);
+  for(const hash of ['','#manage=unknown','#manage=range-width&manage=range-width','#manage=fee-tiers&lesson=pool-share','#manage=range-width&applied=fees-over-time','#manage=range-width&extra=x'])assert.equal(lessonFromLink('learn.html',hash),null);
 });
 test('every essential has a plain visible pitfall, and the fee-target question has a clear scope',async()=>{
   // The range choices and the recorded cases keep their cautions in the lesson text and in Go deeper.

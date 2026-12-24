@@ -1,10 +1,12 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
+import { follow } from './follow.js';
 import assert from 'node:assert/strict';
 import { YIELD_LESSONS } from '../../public/learning/yield-lessons.js';
 import { dragRangeToMax } from './touch-range.js';
 
 const progressKey = 'teren-yield-learning-v1';
 const draftKey = 'teren-split-yield-v1';
-const route = id => 'yield-learn.html#lesson=' + id;
+const route = id => lessonAddress('yield-learn.html#lesson=' + id);
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 const visible = (evaluate, id) => evaluate('document.getElementById(' + JSON.stringify(id) + ').checkVisibility()');
 const select = (evaluate, selector) => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
@@ -263,7 +265,7 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
       assert.equal(await visible(evaluate, 'yl-answer-evidence'), Boolean(lesson.answerEvidence), id);
       // Every lesson leads to the next. The last one leads to the reader’s own lab, in the same tab.
       assert.deepEqual(await evaluate("(a => [a.textContent, a.getAttribute('href'), a.target])(document.getElementById('yl-next'))"),
-        id === 'exit' ? ['Try your own exit →', 'yield.html#early-exit', ''] : ['Next: ' + YIELD_LESSONS[completed].short + ' →', '#lesson=' + YIELD_LESSONS[completed].id, '']);
+        id === 'exit' ? ['Try your own exit →', 'yield.html#early-exit', ''] : ['Next: ' + YIELD_LESSONS[completed].short + ' →', route(YIELD_LESSONS[completed].id), '']);
       assert.match(await text('yl-progress'), new RegExp(completed + ' of 4'));
       await reload();
       assert.equal(await visible(evaluate, 'yl-observe'), true);
@@ -289,15 +291,12 @@ export async function checkYieldLearning({ evaluate, click, text, navigate, relo
     // A finished topic offers a review; Home's next lesson lies outside it.
     assert.equal(await evaluate("document.querySelector('.home-progress[data-topic=yield] .home-progress-count').textContent"), 'All 4 lessons done');
     assert.equal(await evaluate("document.querySelector('.home-learn-link[href=\"" + route('split') + "\"] .home-learn-label').textContent"), 'Review the lessons');
-    assert.equal(await evaluate("(link => link.hidden || !link.getAttribute('href').startsWith('yield-learn.html'))(document.getElementById('home-continue'))"), true);
+    assert.equal(await evaluate("(link => link.hidden || !['pt-and-yt', 'why-buy-pt-or-yt', 'yield-timing', 'sell-yield-early'].includes(link.getAttribute('href')))(document.getElementById('home-continue'))"), true);
     assert.equal(await evaluate("document.getElementById('home-experiment').href"), homeExperiment, 'Editing the lesson handoff keeps the independent lab resume.');
     await navigate(base + route('split'));
-    await select(evaluate, "#learn-lesson-list a[href='#lesson=buyers']");
-    await settle(evaluate);
+    await follow(evaluate, `document.querySelector("#learn-lesson-list a[href='why-buy-pt-or-yt']").click()`);
     assert.equal(await text('yl-title'), YIELD_LESSONS[1].title);
-    const back = evaluate("new Promise(resolve => addEventListener('hashchange', () => requestAnimationFrame(resolve), {once:true}))");
-    await evaluate('history.back()');
-    await back;
+    await follow(evaluate, 'history.back()');
     assert.equal(await text('yl-title'), YIELD_LESSONS[0].title);
     console.log('PASS: four yield lessons with one prediction and one question each, outcome and notes, the line under two figures, fixed model handoffs, progress, Home resume and Back');
     for (const width of [390, 320]) await checkPhoneLessons({ evaluate, call, navigate, base, reload, text }, width);

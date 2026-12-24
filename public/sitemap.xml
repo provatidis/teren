@@ -2,11 +2,34 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://teren.sh/</loc></url>
   <url><loc>https://teren.sh/liquidity.html</loc></url>
-  <url><loc>https://teren.sh/learn.html</loc></url>
   <url><loc>https://teren.sh/lending.html</loc></url>
   <url><loc>https://teren.sh/yield.html</loc></url>
-  <url><loc>https://teren.sh/yield-learn.html</loc></url>
   <url><loc>https://teren.sh/yield-inspect.html</loc></url>
   <url><loc>https://teren.sh/about.html</loc></url>
   <url><loc>https://teren.sh/methods.html</loc></url>
+  <url><loc>https://teren.sh/price-impact</loc></url>
+  <url><loc>https://teren.sh/pool-share</loc></url>
+  <url><loc>https://teren.sh/pool-balances</loc></url>
+  <url><loc>https://teren.sh/impermanent-loss</loc></url>
+  <url><loc>https://teren.sh/break-even-fees</loc></url>
+  <url><loc>https://teren.sh/concentrated-liquidity</loc></url>
+  <url><loc>https://teren.sh/liquidity-challenge</loc></url>
+  <url><loc>https://teren.sh/range-width</loc></url>
+  <url><loc>https://teren.sh/fee-tiers</loc></url>
+  <url><loc>https://teren.sh/out-of-range</loc></url>
+  <url><loc>https://teren.sh/where-fees-go</loc></url>
+  <url><loc>https://teren.sh/what-a-position-holds</loc></url>
+  <url><loc>https://teren.sh/position-vs-holding</loc></url>
+  <url><loc>https://teren.sh/supply-and-collateral</loc></url>
+  <url><loc>https://teren.sh/borrowing</loc></url>
+  <url><loc>https://teren.sh/health-factor</loc></url>
+  <url><loc>https://teren.sh/repay-or-add-collateral</loc></url>
+  <url><loc>https://teren.sh/borrowing-loop</loc></url>
+  <url><loc>https://teren.sh/loop-price-fall</loc></url>
+  <url><loc>https://teren.sh/unwind-a-loop</loc></url>
+  <url><loc>https://teren.sh/wsteth-discount</loc></url>
+  <url><loc>https://teren.sh/pt-and-yt</loc></url>
+  <url><loc>https://teren.sh/why-buy-pt-or-yt</loc></url>
+  <url><loc>https://teren.sh/yield-timing</loc></url>
+  <url><loc>https://teren.sh/sell-yield-early</loc></url>
 </urlset>

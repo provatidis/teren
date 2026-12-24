@@ -17,15 +17,17 @@ import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
-import { managementLessonFromHash } from '../lib/management-links.js';
+import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
+import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readProgress, saveProgress, LEARNING_KEY } from '../data/learning-progress.js';
 import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
 import { resultCardBlob } from '../lib/result-card.js';
-import { appliedLessonFromHash } from '../lib/applied-lessons.js';
 import { lessonFinding, predictionNote, lessonPrediction } from '../lib/lesson-narration.js';
+
+const CHAPTER = 'learn.html#lesson=';
 
 export function initLearning() {
   const $ = id => document.getElementById(id);
@@ -34,7 +36,6 @@ export function initLearning() {
   let lessonScene, applicationScene;
   // Lessons 1 to 6 put the figure before the question and reveal the outcome in
   // place. Lesson 7 puts its challenge first and reveals when it is solved.
-  // Links from lesson 1's pilot (&layout=play) still open it.
   // Lessons 1 to 6 ask their prediction in the setup's own numbers.
   const predictionCopy = () => lessonPrediction(lesson, draft.inputs, () => runLesson(lesson.id, draft.inputs, draft.variant).result);
   const pitfallElement = $('learn-pitfall');
@@ -43,6 +44,8 @@ export function initLearning() {
   const progress = restored.progress;
   noteStored(progress, LEARNING_KEY);
   let available = restored.available;
+  // The page holds one lesson. On a page of the other two chapters this one only keeps its part of the menu.
+  const opened = pageLesson(CHAPTER);
   // The challenge's question opens once both goals have been met, and then stays.
   let questionOpen = false;
   let lesson, draft, outcome = null, applicationCopy = null, cardURL = null, generation = 0;
@@ -62,19 +65,19 @@ export function initLearning() {
   }
   function updateProgress() {
     const count = progress.completed.length;
-    if (!managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) learningChapter('Essentials', LESSON_IDS.indexOf(lesson.id) + 1, count, 7);
+    if (opened) learningChapter('Essentials', LESSON_IDS.indexOf(opened) + 1, count, 7);
     $('learn-progress-count').textContent = count + ' of 7 done';
     $('learn-progress').value = count;
     $('learn-progress').setAttribute('aria-label', count + ' of 7 lessons done');
     $('learn-course-status').textContent = count === 7 ? 'All essentials lessons done. Continue with range choices or revisit an experiment.' : 'Swaps and ownership, then comparisons and price ranges.';
     for (const link of document.querySelectorAll('[data-lesson-id]')) {
       const id = link.dataset.lessonId;
-      const active = !managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash) && id === lesson?.id;
+      const active = id === opened;
       link.setAttribute('aria-current', active ? 'step' : 'false');
       link.querySelector('.learn-step-state').textContent = progress.completed.includes(id) ? 'Done' : active ? 'Now exploring' : 'Open lesson';
       link.classList.toggle('learn-step-done', progress.completed.includes(id));
     }
-    if (lesson && !managementLessonFromHash(location.hash) && !appliedLessonFromHash(location.hash)) showMenuEntry(document.querySelector('[data-lesson-id="' + lesson.id + '"]'));
+    if (opened) showMenuEntry(document.querySelector('[data-lesson-id="' + opened + '"]'));
   }
   function clearCard() {
     generation++;
@@ -278,22 +281,18 @@ export function initLearning() {
   function loadLesson() {
     clearUnderstandingFeedback('learn');
     clearCard();
-    const applied = appliedLessonFromHash(location.hash) || managementLessonFromHash(location.hash);
-    $('learn-essential').hidden = Boolean(applied);
-    if (applied) { $('learn-route-note').hidden = true; updateProgress(); return false; }
+    $('learn-essential').hidden = !opened;
+    if (!opened) { updateProgress(); return; }
     $('learn-page-title').textContent = 'Liquidity essentials';
     $('learn-page-subtitle').textContent = 'Explore Uniswap v2-style full-range pools and Uniswap v3-style price ranges with interactive examples.';
-    const params = new URLSearchParams(location.hash.slice(1));
-    const requested = params.get('lesson');
-    const pilotLink = requested === 'swap-impact' && params.getAll('layout').length === 1 && params.get('layout') === 'play';
-    const valid = LESSON_IDS.includes(requested) && params.getAll('lesson').length === 1 && [...params.keys()].every(key => key === 'lesson' || (pilotLink && key === 'layout'));
-    const id = valid ? requested : progress.lastLesson;
+    const id = opened;
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     takeStored(progress, LEARNING_KEY, () => readProgress().progress);
-    $('learn-route-note').hidden = !location.hash || valid;
+    // An older link that names no lesson leads here with its fragment.
+    $('learn-route-note').hidden = !location.hash;
     lesson = LESSONS.find(item => item.id === id);
     $('learn-explore').before(pitfallElement);
-    saveLearningLocation('learn.html#lesson=' + id);
+    saveLearningLocation(CHAPTER + id);
     const index = LESSON_IDS.indexOf(id);
     draft = progress.drafts[id] || { variant: 0, inputs: lessonSetup(id), prediction: '', answer: '', application: '', choiceSeed: newChoiceSeed(), ran: false };
     const revisions = essentialQuestionRevisions(id, draft.variant);
@@ -322,7 +321,6 @@ export function initLearning() {
       if ((id !== 'final-challenge' || draft.taskChecked) && checkLessonUnderstanding(id, draft.inputs, draft.variant, draft.application, draft.task).passed) showCheck(false);
     }
     persist();
-    return true;
   }
   // The example the reader built in the challenge: the lesson's budget and starting
   // price, at the price and fees they chose. This is what the challenge shares.
@@ -358,7 +356,7 @@ export function initLearning() {
       if (!progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
       applicationScene?.finish();
       const index = LESSON_IDS.indexOf(lesson.id);
-      $('learn-next').href = index < 6 ? '#lesson=' + LESSON_IDS[index + 1] : '#manage=range-width';
+      $('learn-next').href = lessonAddress(index < 6 ? CHAPTER + LESSON_IDS[index + 1] : 'learn.html#manage=range-width');
       $('learn-next').textContent = index < 6 ? 'Next: ' + LESSONS[index + 1].short + ' →' : 'Next: Choosing and managing a range →';
     }
     updateProgress();
@@ -428,23 +426,22 @@ export function initLearning() {
       groupList = document.createElement('ol'); group.append(heading, groupList);
       overview.append(group); lastLevel = stage.level;
     }
-    const li = document.createElement('li'); const link = document.createElement('a'); link.href = '#lesson=' + item.id; link.dataset.lessonId = item.id;
+    const li = document.createElement('li'); const link = document.createElement('a'); link.href = lessonAddress(CHAPTER + item.id); link.dataset.lessonId = item.id;
     const number = document.createElement('span'); number.className = 'learn-step-number'; number.textContent = i === 6 ? '★' : String(i + 1).padStart(2, '0');
     const copy = document.createElement('span'); copy.className = 'learn-step-copy';
     const title = document.createElement('strong'); title.textContent = item.short;
     const state = document.createElement('span'); state.className = 'learn-step-state';
     copy.append(title, ' ', state); link.append(number, ' ', copy); li.append(link); groupList.append(li);
   });
-  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash) || managementLessonFromHash(location.hash)) return; showLessonTitle($('learn-lesson-title')); });
-  window.addEventListener('hashchange', () => { if (!loadLesson()) return; showLessonTitle($('learn-lesson-title')); });
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href^="#lesson="]');
-    if (link && link.hash === location.hash && link.hash === '#lesson=' + lesson?.id) {
-      event.preventDefault();
-      showLessonTitle($('learn-lesson-title'));
-    }
-  });
   window.addEventListener('pagehide', () => { if (cardURL) URL.revokeObjectURL(cardURL); });
-  if (loadLesson() && location.hash && $('learn-route-note').hidden) focusInitialLesson('learn-lesson-title');
+  loadLesson();
+  keepLessonCurrent(LEARNING_KEY, opened, () => {
+    takeStored(progress, LEARNING_KEY, () => readProgress().progress);
+    updateProgress();
+  });
+  if (!opened) return;
+  const focusTitle = () => showLessonTitle($('learn-lesson-title'));
+  $('learn-resume').addEventListener('click', focusTitle);
+  stayOnLesson(focusTitle);
+  focusInitialLesson('learn-lesson-title');
 }

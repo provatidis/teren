@@ -15,7 +15,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code });
   };
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
-  await navigate(base + 'lending.html#lesson=conditions');
+  await navigate(base + 'health-factor');
   await click('lend-retry');
   const initial = await saved(), drafts = await working();
   const handoff = await evaluate("document.getElementById('lend-explore').href");
@@ -113,9 +113,9 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   await choose('application', 'backing-faster'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 3 done.');
   assert.deepEqual(await working(), drafts);
-  await navigate(base + 'lending.html#loop-lesson=stress');
+  await navigate(base + 'loop-price-fall');
   assert.equal(await evaluate("document.getElementById('lend-prediction-field').closest('.scene-prediction')===null"), false);
-  await navigate(base + 'lending.html#loop-lesson=build');
+  await navigate(base + 'borrowing-loop');
   assert.equal(await text('lend-flow-title'), 'Follow the money');
   assert.equal(await text('lend-flow-instruction'), 'Take one action, then look at what changed.');
   assert.equal(await evaluate("document.querySelector('.condition-scene')===null"), true);
@@ -123,7 +123,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
 
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
-    await navigate(base + 'lending.html#lesson=conditions');
+    await navigate(base + 'health-factor');
     for (const current of ['time', 'price']) {
       await click('condition-mode-' + current);
       const id = 'condition-' + current;

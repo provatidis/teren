@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 
 // The links from the four yield lessons into the lab: what each says, where it lands,
@@ -48,7 +49,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     // The lesson pages: one link under each figure, one more after lesson 3's checked answer, and the last button.
     const links = {};
     for (const [id, first] of Object.entries(FIRST)) {
-      await navigate(base + 'yield-learn.html#lesson=' + id);
+      await navigate(base + lessonAddress('yield-learn.html#lesson=' + id));
       await click('yl-reveal');
       const link = await evaluate(`(() => { const a = document.getElementById('yl-explore'), note = document.getElementById('yl-explore-note');
         return { href: a.href, text: a.textContent, target: a.target, note: note.hidden ? null : note.textContent, answer: !document.getElementById('yl-answer-evidence').hidden }; })()`);
@@ -224,7 +225,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     assert.deepEqual([await evaluate("document.getElementById('split-switch').value"), (await screen()).prompt, await saved()], ['28', null, own], 'A reload keeps the edited month, brings no question back and saves nothing.');
 
     // "Try your own exit" opens that setup, in the same tab, on the early-sale comparison. What changes there is saved.
-    await navigate(base + 'yield-learn.html#lesson=exit');
+    await navigate(base + 'sell-yield-early');
     assert.equal(await evaluate("document.getElementById('yl-next').checkVisibility()"), true, 'The finished lesson still shows its last button');
     const opened = nextEvent('Page.loadEventFired');
     await click('yl-next');

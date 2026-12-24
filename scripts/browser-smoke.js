@@ -2,6 +2,7 @@ import { checkLPEconomics } from './browser/lp-economics-checks.js';
 import { checkHomeProgress } from './browser/home-progress-checks.js';
 import { checkHomeExamples } from './browser/home-example-checks.js';
 import { checkLessonStart } from './browser/lesson-start-checks.js';
+import { checkLessonPages } from './browser/lesson-pages-checks.js';
 import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
@@ -314,6 +315,11 @@ try {
     await checkLessonStart({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors at the start of the lesson pages');
     if (process.env.BROWSER_CHECKS === 'lesson-start') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lesson-pages') {
+    await checkLessonPages({ evaluate, navigate, reload, click, fill, text, call, nextEvent, base });
+    assert.deepEqual(errors, [], 'No uncaught errors on the way from one lesson page to the next');
+    if (process.env.BROWSER_CHECKS === 'lesson-pages') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'phone-starts') {
     await checkPhoneStarts({ evaluate, navigate, click, fill, text, call, base });

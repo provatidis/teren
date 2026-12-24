@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 // While a lesson's slider is dragged, the slider, its lines and everything under them hold still: from where the
 // lesson opens to both ends of the slider. A drawing above a slider may change inside its own height.
 const SCENES = [
-  ['lending.html#lesson=conditions', 'condition-time', ['condition-time-scope', 'condition-copy']],
-  ['lending.html#lesson=conditions', 'condition-price', ['condition-price-scope', 'condition-copy'], 'condition-mode-price'],
-  ['lending.html#lesson=respond', 'response-budget', ['response-budget-scope', 'response-copy']],
-  ['lending.html#loop-lesson=stress', 'stress-price', ['stress-price-scope', 'stress-copy']],
-  ['lending.html#loop-lesson=stress', 'stress-time', ['stress-time-scope', 'stress-interest', 'stress-copy'], 'stress-mode-time'],
-  ['yield-learn.html#lesson=timing', 'yl-scene-slider', ['yl-scene-slider-scope', 'yl-scene-caption']],
-  ['yield-learn.html#lesson=exit', 'yl-scene-slider', ['yl-scene-slider-scope', 'yl-scene-caption']],
+  ['health-factor', 'condition-time', ['condition-time-scope', 'condition-copy']],
+  ['health-factor', 'condition-price', ['condition-price-scope', 'condition-copy'], 'condition-mode-price'],
+  ['repay-or-add-collateral', 'response-budget', ['response-budget-scope', 'response-copy']],
+  ['loop-price-fall', 'stress-price', ['stress-price-scope', 'stress-copy']],
+  ['loop-price-fall', 'stress-time', ['stress-time-scope', 'stress-interest', 'stress-copy'], 'stress-mode-time'],
+  ['yield-timing', 'yl-scene-slider', ['yl-scene-slider-scope', 'yl-scene-caption']],
+  ['sell-yield-early', 'yl-scene-slider', ['yl-scene-slider-scope', 'yl-scene-caption']],
 ];
 
 export async function checkSteadyLessons({ evaluate, click, navigate, base, call }) {

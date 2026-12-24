@@ -4,7 +4,9 @@ import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed, sceneNode } from '../lib/lesson-scene.js';
 import { createRecordChartScene, createRecordRangeScene } from '../lib/recorded-lesson-scene.js';
 import { APPLIED_CHAPTER, APPLIED_SUBTITLE, APPLIED_LESSONS, appliedLesson } from '../learning/applied-liquidity.js';
-import { APPLIED_IDS, appliedLessonFromHash, checkAppliedUnderstanding } from '../lib/applied-lessons.js';
+import { APPLIED_IDS, checkAppliedUnderstanding } from '../lib/applied-lessons.js';
+import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
+import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft, APPLIED_KEY } from '../data/applied-progress.js';
 import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
@@ -15,19 +17,21 @@ import { learningChoices, learningSources, learningChapter, focusLearningFeedbac
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 import { formatUnits } from '../models/units.js';
 
+const CHAPTER = 'learn.html#applied=';
+
 export function initAppliedLearning() {
   const $ = id => document.getElementById(id), { progress } = readAppliedProgress(), loadRecord = createAppliedRecordLoader();
   noteStored(progress, APPLIED_KEY);
   const field = $('applied-prediction-field'), feedback = $('applied-prediction-feedback'), show = $('applied-reveal');
-  const total = APPLIED_LESSONS.length;
+  const total = APPLIED_LESSONS.length, id = pageLesson(CHAPTER);
   let item, lesson, period, draft, scene, revision = 0;
 
-  function focus(id) { showLessonTitle($(id)); }
+  function focus() { showLessonTitle($('applied-title')); }
   function navigation() {
     $('applied-progress-count').textContent = progress.completed.length + ' of ' + total + ' done';
-    if (appliedLessonFromHash(location.hash)) learningChapter('Real positions', APPLIED_IDS.indexOf(appliedLessonFromHash(location.hash)) + 1, progress.completed.length, total);
+    if (id) learningChapter('Real positions', APPLIED_IDS.indexOf(id) + 1, progress.completed.length, total);
     for (const link of document.querySelectorAll('[data-applied-id]')) {
-      const id = link.dataset.appliedId, active = id === appliedLessonFromHash(location.hash), complete = progress.completed.includes(id);
+      const active = link.dataset.appliedId === id, complete = progress.completed.includes(link.dataset.appliedId);
       link.setAttribute('aria-current', active ? 'step' : 'false'); link.classList.toggle('learn-step-done', complete);
       link.querySelector('.learn-step-state').textContent = complete ? 'Done' : active ? 'Now exploring' : 'Open lesson';
     }
@@ -98,7 +102,7 @@ export function initAppliedLearning() {
     $('applied-feedback-title').textContent = 'Lesson ' + (index + 1) + ' done.';
     $('applied-feedback-copy').textContent = lesson.accomplishment;
     $('applied-continue').hidden = !passed;
-    $('applied-next').href = next ? '#applied=' + next.id : 'liquidity.html#range-lab';
+    $('applied-next').href = next ? lessonAddress(CHAPTER + next.id) : 'liquidity.html#range-lab';
     $('applied-next').textContent = next ? 'Next: ' + next.short + ' →' : 'Try your own range →';
     $('applied-reflection').hidden = !(passed && !next);
     if (passed && !progress.completed.includes(lesson.id)) progress.completed.push(lesson.id);
@@ -150,18 +154,16 @@ export function initAppliedLearning() {
     if (document.activeElement === $('applied-title')) showLessonTitle($('applied-title'));
   }
   async function activate(scroll = false) {
-    const token = ++revision, id = appliedLessonFromHash(location.hash);
+    const token = ++revision;
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     if (id) takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
     $('learn-applied').hidden = !id; navigation(); if (!id) return;
-    // An address from before lesson 2 changed its subject.
-    if (location.hash !== '#applied=' + id) history.replaceState(null, '', '#applied=' + id);
-    saveLearningLocation('learn.html#applied=' + id);
+    saveLearningLocation(CHAPTER + id);
     item = APPLIED_LESSONS.find(entry => entry.id === id); lesson = null; period = null;
     draft = progress.drafts[id] || freshAppliedDraft(id);
     if (!validChoiceSeed(draft.choiceSeed)) draft.choiceSeed = newChoiceSeed();
     $('learn-page-title').textContent = APPLIED_CHAPTER; $('learn-page-subtitle').textContent = APPLIED_SUBTITLE;
-    document.title = item.short + ' · Liquidity lessons · Teren'; $('learn-route-note').hidden = true;
+    document.title = item.short + ' · Liquidity lessons · Teren';
     $('applied-number').textContent = 'LESSON ' + (APPLIED_IDS.indexOf(id) + 1) + ' OF ' + total;
     $('applied-title').textContent = item.title; $('applied-intro').textContent = '';
     $('applied-hint').open = false; $('applied-deeper').open = false;
@@ -169,7 +171,7 @@ export function initAppliedLearning() {
     $('applied-load-status').textContent = 'Opening the recorded case.'; $('applied-retry').hidden = true;
     $('learn-applied').setAttribute('aria-busy', 'true'); persist();
     showMenuEntry(document.querySelector('[data-applied-id="' + id + '"]'));
-    if (scroll) focus('applied-title');
+    if (scroll) focus();
     try {
       const record = await loadRecord(item.caseId);
       if (token !== revision) return;
@@ -182,7 +184,7 @@ export function initAppliedLearning() {
     } finally { if (token === revision) $('learn-applied').setAttribute('aria-busy', 'false'); }
   }
   APPLIED_LESSONS.forEach((entry, index) => {
-    const li = document.createElement('li'), link = document.createElement('a'); link.href = '#applied=' + entry.id; link.dataset.appliedId = entry.id;
+    const li = document.createElement('li'), link = document.createElement('a'); link.href = lessonAddress(CHAPTER + entry.id); link.dataset.appliedId = entry.id;
     const copy = sceneNode('span', undefined, 'learn-step-copy');
     copy.append(sceneNode('strong', entry.short), ' ', sceneNode('span', undefined, 'learn-step-state'));
     link.append(sceneNode('span', String(index + 1).padStart(2, '0'), 'learn-step-number'), ' ', copy); li.append(link); $('applied-lesson-list').append(li);
@@ -190,12 +192,13 @@ export function initAppliedLearning() {
   $('applied-assessment-form').addEventListener('submit', event => { event.preventDefault(); if (lesson && draft?.revealed) check(); });
   $('applied-retry').addEventListener('click', () => activate(true));
   $('applied-fresh').addEventListener('click', () => { draft = freshAppliedDraft(item.id); persist(); activate(true); });
-  $('learn-resume').addEventListener('click', () => { if (appliedLessonFromHash(location.hash)) focus('applied-title'); });
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href^="#applied="]');
-    if (link && link.hash === location.hash && appliedLessonFromHash(link.hash)) { event.preventDefault(); focus('applied-title'); }
+  activate();
+  keepLessonCurrent(APPLIED_KEY, id, () => {
+    takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
+    navigation();
   });
-  window.addEventListener('hashchange', () => activate(true)); activate();
-  if (appliedLessonFromHash(location.hash)) focusInitialLesson('applied-title');
+  if (!id) return;
+  $('learn-resume').addEventListener('click', focus);
+  stayOnLesson(focus);
+  focusInitialLesson('applied-title');
 }

@@ -131,7 +131,7 @@ export const MANAGEMENT_LESSONS = Object.freeze([
     sources: [fees, { title: 'Teren: explore arbitrage and changing fee competition', url: 'liquidity.html#fee-mechanics' }, { title: 'Revert: performance comparisons and omitted gas', url: 'https://docs.revert.finance/revert/open-positions' }],
   },
   {
-    id: 'range-management', short: 'When ETH leaves your range', title: 'What happens after a range exit?',
+    id: 'range-management', short: 'When ETH leaves your range', title: 'ETH fell out of my range. Do I keep losing?',
     intro: `Your range is ${bounds(own)}, and ETH has fallen out of it. See what your claim does out there, and what moving it would change.`,
     sceneTitle: 'Your range and the ETH price',
     setup: {

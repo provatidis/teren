@@ -1,3 +1,4 @@
+import { lessonAddress } from '../lib/lesson-pages.js';
 import { RESET_TOPICS, topicKeys, topicLessons, resetTopicProgress, noteReset, takeResetNote } from '../data/learning-reset.js';
 
 // One quiet control at the foot of a topic's lesson menu. It asks before it
@@ -28,7 +29,7 @@ export function initProgressReset() {
       // Open lessons keep their answers in memory. A reload starts them clean,
       // on the topic's first lesson.
       noteReset(topic);
-      history.replaceState(null, '', first);
+      history.replaceState(null, '', lessonAddress(first));
       location.reload();
     });
     if (cleared === topic) { note.textContent = 'Progress cleared.'; note.hidden = false; }

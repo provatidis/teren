@@ -11,8 +11,8 @@ export const APPLIED_SUBTITLE = 'Two real positions in a Uniswap pool, read from
 // What the side list needs before a record is open.
 export const APPLIED_LESSONS = Object.freeze([
   { id: 'fees-over-time', caseId: 'in-range', record: 'position-1382030', short: 'Where the fees go', title: 'Where do the fees go?' },
-  { id: 'claim-tokens', caseId: 'range-return', record: 'position-1375047', short: 'What the claim holds', title: 'What does this claim hold?' },
-  { id: 'period-vs-holding', caseId: 'range-return', record: 'position-1375047', short: 'Compare with holding', title: 'Did this claim beat holding?' },
+  { id: 'claim-tokens', caseId: 'range-return', record: 'position-1375047', short: 'What the claim holds', title: 'What does a real position hold?' },
+  { id: 'period-vs-holding', caseId: 'range-return', record: 'position-1375047', short: 'Compare with holding', title: 'Did a real position beat holding?' },
 ]);
 
 const ranges = { title: 'Uniswap: active liquidity and ranges', url: 'https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity' };

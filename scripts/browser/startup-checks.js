@@ -52,14 +52,16 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
   try {
     await navigate(base + 'lending.html#experiment');
     await fill('loan-future', '1750');
+    // Leaving the lab is what notes where its lessons lead back to.
+    await navigate(base + 'about.html');
     const saved = await storage();
     for (const [route, entry, dependency = 'lib/format'] of [
       ['lending.html?review=startup#loops', 'lending-main'],
       ['liquidity.html#range-lab', 'main'],
-      ['learn.html#applied=fees-over-time', 'learn-main'],
+      ['where-fees-go', 'learn-main'],
       ['yield.html', 'yield-main'],
       ['yield-inspect.html#results', 'yield-inspect-main', 'data/sdai-case'],
-      ['yield-learn.html#lesson=exit', 'yield-learn-main', 'learning/yield-lessons'],
+      ['sell-yield-early', 'yield-learn-main', 'learning/yield-lessons'],
     ]) {
       for (const pattern of ['*/' + entry + '*.js', '*/' + dependency + '*.js']) {
         await intercept(route, pattern);
@@ -83,10 +85,10 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
     for (const [route, entry] of [
       ['lending.html#lst-loops', 'lending-entry'],
       ['liquidity.html#saved-experiments', 'liquidity-entry'],
-      ['learn.html#applied=fees-over-time', 'lib/app-startup'],
+      ['where-fees-go', 'lib/app-startup'],
       ['yield.html#comparison', 'yield-entry'],
       ['yield-inspect.html#results', 'yield-inspect-entry'],
-      ['yield-learn.html#lesson=split', 'yield-learn-entry'],
+      ['pt-and-yt', 'yield-learn-entry'],
     ]) {
       await intercept(route, '*/' + entry + '*.js');
       assert.equal(await state(), 'loading');
@@ -148,7 +150,7 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
     await waitForFailure();
     assert.equal(await evaluate("document.querySelector('.home-lab-link').checkVisibility()"), true);
     assert.equal(await evaluate("document.querySelector('.home-learn-link').checkVisibility()"), true);
-    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose a')].map(link=>link.getAttribute('href'))"), ['learn.html#lesson=loss-vs-profit', 'lending.html#lesson=conditions', 'yield-learn.html#lesson=split'], 'Without its script each question is a link to its lesson.');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.home-choose a')].map(link=>link.getAttribute('href'))"), ['impermanent-loss', 'health-factor', 'pt-and-yt'], 'Without its script each question is a link to its lesson.');
     await clearFault();
 
     // A failure in the live example alone leaves Home started, its links in place and its slider off.
@@ -171,7 +173,7 @@ export async function checkStartup({ evaluate, click, fill, text, navigate, base
     console.log('PASS: Home keeps its ordinary links; failure notices and reload work at desktop and phone sizes');
 
     await call('Emulation.setScriptExecutionDisabled', { value: true });
-    for (const route of ['liquidity.html#lp-lab', 'learn.html#lesson=swap-impact', 'lending.html#lst-loops', 'yield.html#comparison', 'yield-learn.html#lesson=buyers', 'yield-inspect.html#evidence']) {
+    for (const route of ['liquidity.html#lp-lab', 'price-impact', 'lending.html#lst-loops', 'yield.html#comparison', 'why-buy-pt-or-yt', 'yield-inspect.html#evidence']) {
       const loaded = nextEvent('Page.loadEventFired', { startup: false });
       await call('Page.navigate', { url: base + route });
       await loaded;

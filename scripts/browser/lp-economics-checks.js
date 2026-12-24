@@ -38,7 +38,7 @@ export async function checkLPEconomics({ evaluate, click, fill, text, navigate, 
     await fill('experiment-name', 'APR and costs ' + width); await click('experiment-save-confirm');
     const entry = await evaluate("JSON.parse(localStorage.getItem('degenerator-experiments-v1')).experiments[0]");
     assert.equal(entry.model, 'cp50-v2'); assert.equal(entry.inputs.collectionCost, 10);
-    await navigate(base + 'learn.html#lesson=fee-break-even');
+    await navigate(base + 'break-even-fees');
     // Capture the actual Learn handoff by following its link from the lab.
     await navigate(shared);
     // Wait for the lesson page itself: a timed pause can be cut off by the page load it is waiting for.

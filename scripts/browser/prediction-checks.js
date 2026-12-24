@@ -1,3 +1,4 @@
+import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { LEARNING_ROUTES } from '../../public/lib/entry-links.js';
 import { checkSkippedYieldPrediction } from './yield-learning-checks.js';
@@ -30,7 +31,7 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
       await evaluate(`${JSON.stringify(keys)}.forEach(key => localStorage.removeItem(key))`);
       for (const route of Object.keys(LEARNING_ROUTES)) {
         if (route.startsWith('yield-learn.html')) {
-          await navigate(base + route);
+          await navigate(base + lessonAddress(route));
           await checkSkippedYieldPrediction({ evaluate, call, reload, text });
           continue;
         }
@@ -38,7 +39,7 @@ export async function checkPredictions({ evaluate, click, text, navigate, reload
         const prefix = route.startsWith('lending') ? 'lend' : route.includes('#manage=') ? 'manage' : route.includes('#applied=') ? 'applied' : 'learn';
         const result = prefix === 'learn' ? 'learn-results' : prefix + '-observe';
         const selector = `#${prefix}-prediction-field`;
-        await navigate(base + route); await ready();
+        await navigate(base + lessonAddress(route)); await ready();
         assert.equal(await evaluate(`document.querySelector('${selector} input').checkVisibility()`), true, route + ': choices are visible immediately');
         assert.equal(await evaluate(`document.querySelector('${selector} input:checked') === null`), true);
         // The liquidity lessons have no setup box: the figure above the question carries the setup.

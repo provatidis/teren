@@ -13,7 +13,9 @@ export async function checkSdaiCase({ evaluate, fill, navigate, reload, base, ca
   }
   try {
     await navigate(base);
-    const saved = await evaluate('JSON.stringify([localStorage,sessionStorage])');
+    // Where the reader was on each page is not a draft or a lesson.
+    const stored = () => evaluate("JSON.stringify([localStorage, sessionStorage].map(store => Object.entries(store).filter(([key]) => key !== 'teren-reading-position-v1').sort()))");
+    const saved = await stored();
     const opened = nextEvent('Page.loadEventFired');
     await evaluate("document.querySelector('.home-tool[href=\"yield-inspect.html\"]').click()");
     await opened;
@@ -52,7 +54,7 @@ export async function checkSdaiCase({ evaluate, fill, navigate, reload, base, ca
     assert.equal(Buffer.from(await response.arrayBuffer()).readUInt32LE(0), 0x04034b50);
     assert.ok(files.some(href => href.includes('etherscan.io/tx/')));
     assert.match(await evaluate("document.getElementById('evidence').innerText"), /the redemption returned, in log 142\.[\s\S]*to the smallest unit, in logs 230 to 232\./);
-    assert.equal(await evaluate('JSON.stringify([localStorage,sessionStorage])'), saved, 'Inspecting a case does not replace a draft or lesson.');
+    assert.equal(await stored(), saved, 'Inspecting a case does not replace a draft or lesson.');
 
     await navigate(base + 'liquidity.html#experiment');
     await fill('scenario-future', '3467');
