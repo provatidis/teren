@@ -2,7 +2,6 @@
 export function initPageAccess() {
   // Native anchors and scrollIntoView share the measured sticky-header offset.
   const header = document.querySelector('.topbar');
-  const tabs = document.querySelector('.lab-switch');
   const feedback = [...document.querySelectorAll('.lab-quick-result')];
   function refreshOffsets() {
     // On phones the wordmark scrolls away while primary navigation stays visible.
@@ -14,14 +13,11 @@ export function initPageAccess() {
     const style = getComputedStyle(header);
     const stuckHeight = style.position === 'sticky' ? Math.max(0, bounds.height + Math.min(0, parseFloat(style.top) || 0)) : 0;
     document.documentElement.style.setProperty('--header-stuck-height', stuckHeight + 'px');
-    const tabHeight = tabs && getComputedStyle(tabs).position === 'sticky' ? tabs.getBoundingClientRect().height : 0;
-    document.documentElement.style.setProperty('--lab-tabs-height', tabHeight + 'px');
     document.documentElement.style.setProperty('--lab-feedback-height', Math.max(0, ...feedback.map(node => node.getBoundingClientRect().height)) + 'px');
   }
   refreshOffsets();
   const observer = new ResizeObserver(refreshOffsets);
   observer.observe(header);
-  if (tabs) observer.observe(tabs);
   for (const node of feedback) observer.observe(node);
   let scheduled = false;
   window.addEventListener('scroll', () => {

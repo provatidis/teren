@@ -34,6 +34,7 @@ import { checkLendingScenes } from './browser/lending-scene-checks.js';
 import { checkLoanConditionLesson } from './browser/loan-condition-checks.js';
 import { checkLoanResponseLesson } from './browser/loan-response-checks.js';
 import { checkLoopStressLesson } from './browser/loop-stress-checks.js';
+import { checkSteadyLessons } from './browser/steady-lesson-checks.js';
 import { checkReviewPolish } from './browser/review-polish-checks.js';
 import { checkOwnSetups } from './browser/own-setup-checks.js';
 import { checkComparisonLessons } from './browser/comparison-lesson-checks.js';
@@ -394,6 +395,7 @@ try {
     await checkLoanConditionLesson({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLoanResponseLesson({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLoopStressLesson({ evaluate, click, fill, text, navigate, reload, base, call });
+    await checkSteadyLessons({ evaluate, click, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -959,6 +961,7 @@ try {
   await checkLoanConditionLesson({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLoanResponseLesson({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLoopStressLesson({ evaluate, click, fill, text, navigate, reload, base, call });
+  await checkSteadyLessons({ evaluate, click, navigate, base, call });
   await checkReviewPolish({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkBenchmarkLesson({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkFeeLesson({ evaluate, click, fill, text, navigate, reload, base, call });

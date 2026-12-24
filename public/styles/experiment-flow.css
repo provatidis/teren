@@ -19,8 +19,7 @@
 .experiment-libraries{margin-top:28px}
 .field-error{color:var(--error);font-size:13px;line-height:1.7;margin:8px 0 0}
 .lab-quick-result{display:none}
-#scenario-results{scroll-margin-top:calc(var(--lab-tabs-height) + 24px)}
-#scenario-controls{scroll-margin-top:calc(var(--lab-tabs-height) + 24px)}
+#scenario-results,#scenario-controls{scroll-margin-top:24px}
 #scenario-controls:focus{outline:none}
 #scenario-results:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .mobile-cell-label{display:none}
@@ -43,7 +42,7 @@
  .quick-result-heading .money-figure{white-space:nowrap}
  .quick-result-heading .text-button{color:var(--accent);font-size:12px;flex-shrink:0;padding:0;min-height:44px}
  .lab-quick-result p{font-size:12px;line-height:1.6;color:var(--muted);margin:3px 0 0;overflow-wrap:anywhere}
- .scenario-section .scenario-field input,.scenario-section .scenario-presets button,.scenario-section .cl-range-presets button{scroll-margin-top:calc(var(--lab-tabs-height) + var(--lab-feedback-height,0px) + 36px)}
+ .scenario-section .scenario-field input,.scenario-section .scenario-presets button,.scenario-section .cl-range-presets button{scroll-margin-top:calc(var(--lab-feedback-height,0px) + 36px)}
  .scenario-share-card{padding:22px}
  .scenario-share-card .scenario-actions{gap:10px}
  .comparison-card .table-scroll,.cl-comparisons .table-scroll{overflow:visible;border:0;border-radius:0}

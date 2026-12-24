@@ -1,4 +1,4 @@
-import { sceneNode as node, createSceneExplorer } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence } from './lesson-scene.js';
 import { loopStressFrame, LOOP_STRESS_TIME } from './loop-stress-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd } from './format.js';
@@ -67,20 +67,23 @@ export function createLoopStressScene(input, prediction) {
     button.id = 'stress-mode-' + mode; button.addEventListener('click', () => select(mode));
     modes.append(button); buttons[mode] = button;
   }
+  const interestText = frame => 'Interest added to the loop: ' + fmt(frame.result.supplyInterestTokens, 3) + ' ETH supplied; ' +
+    fmt(frame.result.borrowInterest) + ' USDC debt. Holding earns no supply interest.';
+  const interestRoom = steadySentence(interest, [0, LOOP_STRESS_TIME.days].map(days => interestText(loopStressFrame(input, 'time', days))), 'stress-interest-room');
+  const consequence = (mode, value) => mode === 'price'
+    ? value === input.start ? 'Both still have the same value after debt. The loop holds more ETH, paid for with borrowed USDC.'
+      : value < input.start ? 'The loop loses more value because more ETH is exposed to the fall. Its USDC debt stays unchanged.'
+        : 'The loop gains more value because more ETH is exposed to the rise. Its USDC debt stays unchanged.'
+    : value === 0 ? 'Start again at the original price. No interest has accrued yet.'
+      : 'Only debt grows in this example. The loop’s value after debt and its health factor both fall, even though ETH’s price stays still.';
   function show(mode, value) {
     const frame = loopStressFrame(input, mode, value);
     figure.show(frame); element.dataset.mode = mode;
     assumptions.textContent = mode === 'price' ? 'Price example: no interest or swap costs.'
       : 'Time example: 0% supply APR; 10% borrow APR, continuously compounded. ETH stays at ' + usd(input.start) + '.';
-    interest.hidden = mode !== 'time';
-    interest.textContent = 'Interest added to the loop: ' + fmt(frame.result.supplyInterestTokens, 3) + ' ETH supplied; ' +
-      fmt(frame.result.borrowInterest) + ' USDC debt. Holding earns no supply interest.';
-    copy.textContent = mode === 'price'
-      ? value === input.start ? 'Both still have the same value after debt. The loop holds more ETH, paid for with borrowed USDC.'
-        : value < input.start ? 'The loop loses more value because more ETH is exposed to the fall. Its USDC debt stays unchanged.'
-          : 'The loop gains more value because more ETH is exposed to the rise. Its USDC debt stays unchanged.'
-      : value === 0 ? 'Start again at the original price. No interest has accrued yet.'
-        : 'Only debt grows in this example. The loop’s value after debt and its health factor both fall, even though ETH’s price stays still.';
+    interestRoom.hidden = mode !== 'time';
+    interest.textContent = interestText(frame);
+    copy.textContent = consequence(mode, value);
     return 'Holding: ' + changeText(frame.holding.change) + '. Loop: ' + changeText(frame.loop.change) +
       '. Loop health factor ' + healthLabel(frame.result.end.healthFactor) + '. ' + loanStatus(frame.result.end) + '.';
   }
@@ -95,6 +98,7 @@ export function createLoopStressScene(input, prediction) {
     ],
     scopeText: value => value === input.future ? 'Showing the question: ETH at ' + usd(input.future) + ', with no interest.'
       : 'No interest accrues in this example.',
+    steadyScope: true,
     onChange: value => show('price', value),
   });
   const time = createSceneExplorer({
@@ -115,7 +119,8 @@ export function createLoopStressScene(input, prediction) {
     else time.show(0);
   }
   element.append(prediction, '\n', figure.element, '\n', assumptions, '\n', modes,
-  '\n', price.element, '\n', time.element, '\n', interest, '\n', copy,
+  '\n', price.element, '\n', time.element, '\n', interestRoom,
+  '\n', steadySentence(copy, [...[.5, 1, 1.5].map(part => consequence('price', input.start * part)), ...[0, LOOP_STRESS_TIME.days].map(days => consequence('time', days))], 'scene-say'),
   '\n', node('p', 'Balances are before any liquidation. Each selection is a separate endpoint, not a price history. USDC = $1; the liquidation threshold stays at ' + fmt(input.threshold, 0) + '%. Holding has no debt or loan liquidation boundary.', 'fine-print'));
   select('price');
   return { element, showQuestion() { select('price'); price.show(input.future); } };

@@ -1,4 +1,5 @@
 // Shared controls for lesson scenes. Financial state stays in the existing models.
+import { keepRoom } from './steady-lines.js';
 
 // A revealed or replayed action plays the change from the previous state, slowly
 // enough to follow. Text, values and final widths are written at once; only
@@ -41,6 +42,14 @@ export function sceneNode(tag, copy, className) {
   if (copy !== undefined) element.textContent = copy;
   if (className) element.className = className;
   return element;
+}
+
+// A sentence that changes with the slider, in the room of the longest it can say, so nothing around it moves.
+export function steadySentence(line, texts, className) {
+  const room = sceneNode('div', undefined, 'steady-line ' + className);
+  room.append(line);
+  keepRoom(line, ...new Set(texts));
+  return room;
 }
 
 export function createPredictionPrompt(fieldset, { selected, onShow, disabled = false, feedback, button }) {
@@ -107,7 +116,7 @@ export function createPriceExplorer({ id, min, max, step, start, target, format,
   });
 }
 
-export function createSceneExplorer({ id, min, max, step, start, target, format, shortcuts, onChange, labelText, valueText = format, scopeText }) {
+export function createSceneExplorer({ id, min, max, step, start, target, format, shortcuts, onChange, labelText, valueText = format, scopeText, steadyScope = false }) {
   const element = sceneNode('div', undefined, 'scene-price-control');
   const heading = sceneNode('div', undefined, 'scene-price-heading');
   const label = sceneNode('label', labelText); label.htmlFor = id;
@@ -149,7 +158,9 @@ export function createSceneExplorer({ id, min, max, step, start, target, format,
     status.textContent = announce ? format(selected) + '. ' + description : '';
   }
   slider.addEventListener('input', () => show(Number(slider.value)));
-  element.append(heading, '\n', slider, '\n', links, '\n', scope, '\n', status);
+  // The line under the slider can take more rows at some values. With steadyScope they stay reserved at every value.
+  const under = steadyScope ? steadySentence(scope, [start, target, min, max, ...nearMax].map(scopeText), 'scene-scope') : scope;
+  element.append(heading, '\n', slider, '\n', links, '\n', under, '\n', status);
   return { element, show };
 }
 

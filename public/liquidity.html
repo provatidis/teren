@@ -613,8 +613,8 @@
             <h2>Import a Uniswap v3 position</h2>
             <p class="body-copy">Read a Uniswap v3 WETH/USDC position on Ethereum. See its range, token mix and fee accounting at a recorded block, then test future-price assumptions in the range lab.</p>
             <details id="position-setup" class="position-setup" open><summary id="position-setup-summary" class="position-setup-summary"><span id="position-setup-label">Open a position</span><span id="position-setup-overview"></span></summary><div class="position-setup-body">
-            <form id="position-form" class="position-form">
-              <div class="scenario-field"><label for="position-id">Position NFT ID <span>Ethereum · Uniswap v3</span></label><input id="position-id" type="text" inputmode="numeric" autocomplete="off" maxlength="80" value="1382030" required aria-describedby="position-id-help position-id-error"><p id="position-id-error" class="field-error" aria-live="polite" hidden></p></div>
+            <form id="position-form" class="position-form" novalidate>
+              <div class="scenario-field"><label for="position-id">Position NFT ID <span>Ethereum · Uniswap v3</span></label><input id="position-id" type="text" inputmode="numeric" autocomplete="off" maxlength="80" required aria-describedby="position-id-help position-id-error"><p id="position-id-error" class="field-error" aria-live="polite" hidden></p></div>
               <button id="position-fetch" class="button primary" type="submit">Fetch position <span>→</span></button>
             </form>
             <p id="position-id-help" class="fine-print position-help">Find the NFT ID in your Uniswap position or its NFT page. Enter its number, with or without a leading #. This release supports WETH/USDC positions; no wallet connection is needed.</p>
@@ -708,12 +708,6 @@
     <a class="workspace-back" href="#experiment">← Back to experiments</a>
     <div class="notice"><span class="notice-icon">i</span><p>All experiments use virtual funds. Pool imports read public blockchain data. No wallet connection or transactions. <span id="storage-status" role="status">Your sandbox is saved in this browser. Reset clears the saved session.</span></p></div>
     <div id="swap-sandbox" class="lab-heading sandbox-heading"><div><p class="eyebrow">UNISWAP V2-STYLE · VIRTUAL POOL</p><h2>Swap sandbox</h2><p class="body-copy">Explore pool mechanics with your own virtual balances.</p></div><button class="button secondary" id="reset">↻ Reset sandbox</button></div>
-    <section class="stats" aria-label="Sandbox overview">
-      <article class="stat"><span class="label">Your virtual portfolio</span><strong id="portfolio">$40,000.00</strong><span class="stat-note">Valued at $2,000/ETH, including your LP share</span></article>
-      <article class="stat"><span class="label">Pool price · USDC per ETH</span><strong id="price">$2,000.00</strong><span class="stat-note">Changes with each swap</span></article>
-      <article class="stat"><span class="label">Pool liquidity</span><strong id="liquidity">$400,000.00</strong><span class="stat-note">Valued at the fixed $2,000 reference price</span></article>
-      <article class="stat"><span class="label">Your pool share</span><strong id="share">0.00%</strong><span class="stat-note">Deposit both tokens to receive LP tokens</span></article>
-    </section>
     <div class="workspace">
       <section class="card trade-card">
         <div class="tabs" role="tablist" aria-label="Pool actions">
@@ -740,6 +734,12 @@
           <div class="withdraw-box"><h3>Your liquidity</h3><dl class="quote-details" id="lp-position"><div><dt>Your LP balance</dt><dd id="lp-balance">—</dd></div><div><dt>You could withdraw now</dt><dd id="lp-claim">—</dd></div><div id="lp-deposited-row" hidden><dt>You put in</dt><dd id="lp-deposited">—</dd></div></dl><p id="lp-deposited-note" hidden>This liquidity was added before the sandbox recorded deposits. Withdraw and add it again to see what you put in.</p><div class="withdraw-action"><p>Withdraw all your LP tokens for both assets.</p><button id="withdraw" class="button secondary" disabled>Withdraw</button></div></div>
           <p class="fine-print">In this sandbox, all swap fees stay in the reserves. Real pools may allocate a protocol share. LP tokens represent proportional ownership; this sandbox omits protocol fee minting and on-chain rounding.</p>
         </div>
+      </section>
+      <section class="stats" aria-label="Sandbox overview">
+        <article class="stat"><span class="label">Your virtual portfolio</span><strong id="portfolio">$40,000.00</strong><span class="stat-note">Valued at $2,000/ETH, including your LP share</span></article>
+        <article class="stat"><span class="label">Pool price · USDC per ETH</span><strong id="price">$2,000.00</strong><span class="stat-note">Changes with each swap</span></article>
+        <article class="stat"><span class="label">Pool liquidity</span><strong id="liquidity">$400,000.00</strong><span class="stat-note">Valued at the fixed $2,000 reference price</span></article>
+        <article class="stat"><span class="label">Your pool share</span><strong id="share">0.00%</strong><span class="stat-note">Deposit both tokens to receive LP tokens</span></article>
       </section>
       <section class="card curve-card">
         <div class="card-heading"><div><p class="eyebrow">UNDER THE HOOD</p><h2>Reserves and the swap curve</h2></div><span class="formula">x × y = k</span></div>

@@ -1,5 +1,5 @@
-/* On a phone each lab opens on its results and the control that moves them. The liquidity labs hold
-   that order for every screen; lib/phone-order.js moves the parts of the others on a phone. */
+/* On a phone each lab opens on its results and the control that moves them. The liquidity labs and the
+   sandbox hold that order for every screen; lib/phone-order.js moves the parts of the others on a phone. */
 @media (max-width: 750px) {
   /* The liquidity lab: its name and what kind of numbers it shows, on one line. */
   .liquidity-page #workspace-intro[data-workspace=experiment] { margin-top: -8px; }
@@ -50,8 +50,6 @@
   #swap-sandbox h2 { align-self: center; }
   #swap-sandbox #reset { grid-area: 2 / 2; min-height: 44px; }
   #swap-sandbox .body-copy { grid-column: 1 / -1; margin-top: 8px; }
-  #mechanics-workspace .stats { margin: 0; }
-  #mechanics-workspace .loss-card { grid-row: auto; }
   #mechanics-workspace .trade-card { padding-top: 14px; }
   #swap-panel .section-heading { margin: 14px 0 10px; }
   #sandbox-try-size { margin: 0 0 12px; }

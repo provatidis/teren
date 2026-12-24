@@ -1,5 +1,6 @@
 import { sceneNode, createSceneExplorer } from './lesson-scene.js';
 import { fmt } from './format.js';
+import { keepRoom, longest } from './steady-lines.js';
 
 function claimCard([label, value, role], animate) {
   const card = sceneNode('div', undefined, animate ? 'yl-claim yl-changed' : 'yl-claim');
@@ -89,13 +90,15 @@ export function createYieldLessonScene(scene, controls, drawing, caption, explor
   const announcement = sceneNode('span', '', 'sr-only');
   announcement.setAttribute('role', 'status');
   controls.replaceChildren(...buttons, announcement);
-  caption.style.minHeight = '';
+  // The caption keeps the room of the longest one the slider reaches, so nothing under it moves.
+  const reach = explore ? Array.from({ length: Math.round((explore.max - explore.min) / explore.step) + 1 }, (_, i) => stageAt(explore.min + i * explore.step).caption) : [];
+  keepRoom(caption, ...(explore ? longest([...reach, ...scene.stages.map(stage => stage.caption)]) : []));
   if (explore) {
     // Exploring never changes the question or the saved answers.
     explorer = createSceneExplorer({
       id: 'yl-scene-slider', min: explore.min, max: explore.max, step: explore.step,
       start: explore.values[0], target: explore.values[scene.outcome ?? explore.values.length - 1],
-      format: explore.format, valueText: explore.valueText, scopeText: explore.scope, labelText: explore.label, shortcuts: [],
+      format: explore.format, valueText: explore.valueText, scopeText: explore.scope, labelText: explore.label, shortcuts: [], steadyScope: true,
       onChange(value) {
         // A named case highlights what changed; a drag redraws without the cue.
         render(stageAt(value), explore.values.indexOf(value), played);
@@ -129,9 +132,6 @@ export function createYieldLessonScene(scene, controls, drawing, caption, explor
     if (stage.bars) content.append(drawBars(stage.bars, prior?.bars));
     drawing.replaceChildren(content);
     caption.textContent = stage.caption;
-    // Near the end of the page, a shorter caption would shrink the page and
-    // scroll the slider out from under a dragging thumb. Let it only grow.
-    if (explorer) caption.style.minHeight = caption.getBoundingClientRect().height + 'px';
   }
   function show(index, animate = true) {
     if (!explorer) return render(scene.stages[index], index, animate);

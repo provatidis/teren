@@ -37,6 +37,10 @@
 .scene-figure-title { margin: 0 0 20px; font-size: 16px; font-weight: 600; line-height: 1.5; }
 .scene-consequence { font-size: 16px; line-height: 1.7; margin: 20px 0; }
 .scene-key, .scene-question-scope { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 12px 0; }
+/* A sentence that changes with the slider stands in the room of its longest version. */
+.scene-say { margin: 8px 0 20px; }
+.scene-scope { margin: 8px 0; }
+:is(.scene-say, .scene-scope) > p { margin: 0; }
 .scene-essential-note { border-left: 3px solid var(--accent); padding-left: 14px; font-size: 14px; line-height: 1.8; margin: 18px 0; }
 .scene-jump > summary { cursor: pointer; color: var(--accent); font-size: 14px; line-height: 1.6; min-height: 44px; padding: 12px 0; }
 .scene-prediction { border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); padding: 18px 0; margin: 18px 0; }

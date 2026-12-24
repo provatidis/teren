@@ -1,4 +1,4 @@
-import { sceneNode as node, createSceneExplorer } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence } from './lesson-scene.js';
 import { loanResponseFrame } from './loan-response-state.js';
 import { healthLabel } from './lending-presentation.js';
 import { fmt, usd } from './format.js';
@@ -67,6 +67,11 @@ export function createLoanResponseScene(input, prediction) {
   const element = node('div', undefined, 'lesson-scene response-scene');
   const figure = responseFigure(input);
   const copy = node('p', '', 'scene-consequence'); copy.id = 'response-copy';
+  const consequence = frame => frame.budget === 0
+    ? 'No extra money used yet. Both columns show the original loan.'
+    : frame.repay.debt === 0
+      ? 'Repayment clears the debt; the ' + fmt(input.collateral, 0) + ' ETH stays supplied. There is no loan to liquidate. Adding collateral keeps the debt and buys more ETH.'
+      : 'Repayment shrinks the debt. Adding collateral grows the ETH supply and leaves the debt unchanged. Repayment gives the higher health factor here.';
   const explorer = createSceneExplorer({
     id: 'response-budget', min: 0, max: start.maxBudget, step: 50, start: 0, target: input.budget,
     labelText: 'Budget per choice', format: usd,
@@ -78,19 +83,17 @@ export function createLoanResponseScene(input, prediction) {
     ],
     scopeText: value => value === input.budget
       ? 'Showing the question budget. Both choices start from the same loan.' : '',
+    steadyScope: true,
     onChange(value) {
       const frame = loanResponseFrame(input, value);
       figure.show(frame);
-      copy.textContent = value === 0
-        ? 'No extra money used yet. Both columns show the original loan.'
-        : frame.repay.debt === 0
-          ? 'Repayment clears the debt; the ' + fmt(input.collateral, 0) + ' ETH stays supplied. There is no loan to liquidate. Adding collateral keeps the debt and buys more ETH.'
-          : 'Repayment shrinks the debt. Adding collateral grows the ETH supply and leaves the debt unchanged. Repayment gives the higher health factor here.';
+      copy.textContent = consequence(frame);
       return 'Repay: health factor ' + healthLabel(frame.repay.healthFactor) +
         '. Add collateral: ' + healthLabel(frame.add.healthFactor) + '.';
     },
   });
-  element.append(prediction, '\n', figure.element, '\n', explorer.element, '\n', copy,
+  element.append(prediction, '\n', figure.element, '\n', explorer.element,
+  '\n', steadySentence(copy, [0, input.budget, start.maxBudget].map(budget => consequence(loanResponseFrame(input, budget))), 'scene-say'),
   '\n', node('p', 'The extra budget is fresh USDC ($1 each), separate from the borrowed cash. Each column uses it once. ETH stays supplied in both. The price is fixed; execution is immediate, with no costs or liquidation.', 'fine-print'));
   explorer.show(0);
   return { element, showQuestion() { explorer.show(input.budget); } };
