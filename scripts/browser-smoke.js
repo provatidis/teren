@@ -275,7 +275,7 @@ try {
     await checkLendingArrivals({ evaluate, navigate, reload, fill, click, text, call, base });
     await checkLendingCards({ evaluate, navigate, reload, click, text, call, base });
     await checkOtherTabProgress({ evaluate, navigate, click, base });
-    await checkOtherTabOpening({ evaluate, navigate, click, fill, base });
+    await checkOtherTabOpening({ evaluate, navigate, click, fill, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Lending lesson handoffs or copied links');
     if (process.env.BROWSER_CHECKS === 'lending-links') return;
   }

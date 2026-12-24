@@ -1,4 +1,4 @@
-import { follow } from './follow.js';
+import { follow, left as pageLeft } from './follow.js';
 import assert from 'node:assert/strict';
 
 // A lesson finished in another tab stays finished when this tab saves its own lesson.
@@ -45,11 +45,24 @@ const OPENED = [
   { name: 'the yield lessons', from: 'pt-and-yt', to: 'why-buy-pt-or-yt', key: 'teren-yield-learning-v1', id: 'buyers', prefix: 'yl' },
 ];
 
-export async function checkOtherTabOpening({ evaluate, navigate, click, fill, base }) {
+// iPhone Safari shows a page from memory at its top and goes to the reader's place some 50 ms later.
+const LATE_PLACE = `(() => { let left = 0; addEventListener('pagehide', () => { left = scrollY; });
+  addEventListener('pageshow', event => { if (!event.persisted) return; const top = left; scrollTo(0, 0); setTimeout(() => scrollTo(0, top), 60); }); })()`;
+
+export async function checkOtherTabOpening({ evaluate, navigate, click, fill, call, base }) {
   const settle = () => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
   const until = async (expression, label) => {
     for (let tries = 0; tries < 120; tries++) { if (await evaluate(expression)) return; await evaluate('new Promise(resolve => setTimeout(resolve, 50))'); }
     assert.fail('Timed out waiting for ' + label);
+  };
+  // The page from memory is on its way out while this asks.
+  const loadedAgain = async name => {
+    for (let tries = 0; tries < 300; tries++) {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      try { if (await evaluate("!window.olderPage && document.getElementById('app-startup')?.dataset.state === 'ready'")) return; }
+      catch (error) { if (!pageLeft(error)) throw error; }
+    }
+    assert.fail(name + ': the lesson did not load again.');
   };
   const stored = (key, id) => evaluate(`JSON.stringify(JSON.parse(localStorage.getItem(${JSON.stringify(key)}) ?? '{}').drafts?.[${JSON.stringify(id)}] ?? null)`);
   // The lesson's link in the page's own menu: the reader stays in the tab they had open.
@@ -106,9 +119,23 @@ export async function checkOtherTabOpening({ evaluate, navigate, click, fill, ba
       await follow(evaluate, 'history.back()'); await settle();
       await until(`${picked} === ${JSON.stringify(answer)}`, name + ': the other tab’s answer after Back');
       assert.equal(await stored(key, id), made, name + ': Back leaves the other tab’s answers as they were.');
+      // Taking in the answers loads the lesson again. The reader stays where they were, also when the browser is late to go there.
+      const late = await call('Page.addScriptToEvaluateOnNewDocument', { source: LATE_PLACE });
+      try {
+        await evaluate(`localStorage.removeItem(${JSON.stringify(key)})`);
+        await navigate(base + to); await settle();
+        await evaluate('window.olderPage = true; scrollTo(0, 400)'); await settle();
+        const left = await evaluate('Math.round(scrollY)');
+        assert.ok(left > 100, name + ': the lesson scrolls.');
+        await evaluate(`localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(text)})`);
+        await openFromMenu(from); await settle();
+        await follow(evaluate, 'history.back()'); await loadedAgain(name);
+        await until(`${picked} === ${JSON.stringify(answer)}`, name + ': the other tab’s answer, further down the lesson');
+        await until(`Math.abs(scrollY - ${left}) <= 3`, name + ': the place the reader left, ' + left);
+      } finally { await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: late.identifier }); }
     }
   } finally {
     await evaluate(`(state => { const [local, session] = JSON.parse(state); for (const [store, entries] of [[localStorage, local], [sessionStorage, session]]) { store.clear(); for (const [key, value] of entries) store.setItem(key, value); } })(${JSON.stringify(before)})`);
   }
-  console.log('PASS: an older tab that opens a lesson shows and keeps what another tab did there, also after Back: the final challenge’s price, fees, answer and share link, and an answer in each of the seven chapters');
+  console.log('PASS: an older tab that opens a lesson shows and keeps what another tab did there, also after Back: the final challenge’s price, fees, answer and share link, and an answer and the reader’s place in each of the seven chapters');
 }

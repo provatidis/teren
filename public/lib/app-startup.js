@@ -18,8 +18,28 @@ function restoreReadingPosition() {
   // After the page's own first frames. If the browser already got there, leave it alone.
   settle(2, () => {
     const reachable = Math.min(top, document.documentElement.scrollHeight - innerHeight);
-    if (Math.abs(scrollY - reachable) > 2) scrollTo({ top: reachable, behavior: 'instant' });
+    const arrive = () => scrollTo({ top: reachable, behavior: 'instant' });
+    if (Math.abs(scrollY - reachable) > 2) arrive();
+    if (reachable > 2) stayThere(arrive);
   });
+}
+
+// iPhone Safari can still jump to the top of the page just after that, now and then.
+// The reader's first touch, key or turn of the wheel ends the watch.
+function stayThere(arrive) {
+  const until = performance.now() + 400, inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+  let taken = false;
+  const take = () => { taken = true; };
+  for (const input of inputs) addEventListener(input, take, { once: true, passive: true, capture: true });
+  const watch = () => {
+    if (taken || performance.now() > until) {
+      for (const input of inputs) removeEventListener(input, take, { capture: true });
+      return;
+    }
+    if (scrollY <= 0) arrive();
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
 }
 
 // Safari starts a module while the stylesheet before it is still loading. The page would

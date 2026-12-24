@@ -87,6 +87,22 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     assert.equal(await evaluate("document.getElementById('foundation-amount') ? 'lesson' : 'missing'"), 'lesson');
   }
   assert.doesNotMatch(await evaluate("sessionStorage.getItem('teren-reading-position-v1') ?? ''"), /"\/price-impact"/, 'A restored position is used once.');
+  // iPhone Safari can jump to the top just after the page went to the saved position. The page goes there again,
+  // unless the reader has started to scroll.
+  for (const [input, expected] of [['', 400], ['wheel', 0]]) {
+    await evaluate('scrollTo(0, 400)'); await settle(evaluate);
+    const jump = await call('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { let frames = 0; const watch = () => {
+      if (document.getElementById('app-startup')?.dataset.state === 'ready' && scrollY > 2 && ++frames === 4) {
+        if ('${input}') document.body.dispatchEvent(new Event('${input}', { bubbles: true }));
+        scrollTo(0, 0); window.jumped = true; return;
+      }
+      requestAnimationFrame(watch);
+    }; requestAnimationFrame(watch); })()` });
+    await reload(); await evaluate('new Promise(resolve => setTimeout(resolve, 600))');
+    await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: jump.identifier });
+    assert.equal(await evaluate('window.jumped'), true);
+    assert.ok(Math.abs(await evaluate('scrollY') - expected) <= 3, (input || 'no input') + ': expected ' + expected + ', got ' + await evaluate('scrollY'));
+  }
   await navigate(base + 'price-impact'); await settle(evaluate);
   assert.equal(await evaluate('document.activeElement.id'), 'learn-lesson-title', 'Opening the lesson again lands on its title, not on the saved position.');
   assert.ok(await evaluate("(top => top >= 0 && top < 260)(document.getElementById('learn-lesson-title').getBoundingClientRect().top)"));

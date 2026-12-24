@@ -1,5 +1,14 @@
 # Release history
 
+## 1.73.7 · 2026-12-24
+
+Two fixes for iPhone Safari. There is no new wording, and no model changed.
+
+- **A lesson answered in another tab reopens where you were reading.** After Back, the lesson loads again to take in the other tab’s answers. On an iPhone it could then open at its top. This came with 1.73.5.
+- **A reload keeps your place.** On an iPhone, Safari sometimes jumps to the top of a page just after it has opened. The page now returns to your place, unless you have started to scroll. This is older than 1.73.5.
+
+The fault that erased another tab’s answers, fixed in 1.73.5, was in all seven chapters in Firefox and iPhone Safari, not in six. The fix holds in both.
+
 ## 1.73.6 · 2026-12-24
 
 - **A link to “A month of sDAI” shows its own picture.** It showed Home’s before. The picture gives the recorded Dai Savings Rate, 5% and then 15% from 10 March 2024, and leaves the results of the three choices open. Nothing on the page changed.

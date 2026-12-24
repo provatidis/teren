@@ -52,8 +52,18 @@ export function cameFromLending(referrer = document.referrer, origin = location.
 // saved are the ones it shows, and counting as opened again would save those over the newer ones.
 export function keepLessonCurrent(key, id, reopened, seenText) {
   const answers = text => { try { return JSON.stringify(JSON.parse(text())?.drafts?.[id]); } catch { return null; } };
+  let left = 0;
+  addEventListener('pagehide', () => { left = scrollY; });
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    if (answers(() => localStorage.getItem(key)) !== answers(seenText)) location.reload(); else reopened();
+    if (answers(() => localStorage.getItem(key)) !== answers(seenText)) reloadAt(left); else reopened();
   });
+}
+
+// iPhone Safari shows a page from memory at its top, and goes to the reader's place a moment
+// later. Loading again before that would lose the place.
+function reloadAt(top, limit = performance.now() + 500) {
+  if (Math.abs(scrollY - top) <= 2) location.reload();
+  else if (performance.now() < limit) requestAnimationFrame(() => reloadAt(top, limit));
+  else { scrollTo({ top, behavior: 'instant' }); location.reload(); }
 }
