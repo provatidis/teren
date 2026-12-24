@@ -11,8 +11,9 @@ const word = value => {
 };
 const encoded = (...values) => '0x' + values.map(word).join('');
 
-// The message stands in one of three places. Only one of them speaks at a time.
-export const POSITION_MESSAGE = "(places => places.length === 1 ? places[0].id + ': ' + places[0].textContent : places.length + ' messages')(Array.from(document.querySelectorAll('#position-lab .position-message')).filter(place => place.textContent))";
+// A snapshot panel's message stands in one of three places. Only one of them speaks at a time.
+export const snapshotMessage = panel => `(places => places.length === 1 ? places[0].id + ': ' + places[0].textContent : places.length + ' messages')(Array.from(document.querySelectorAll('#${panel} .pool-status')).filter(place => place.textContent))`;
+const POSITION_MESSAGE = snapshotMessage('position-lab');
 
 export async function checkPositions({ base, call, evaluate, click, fill, text, reload, navigate, downloadFile, profile }) {
   const waitStatus = fragment => evaluate(`new Promise((resolve,reject)=>{const deadline=Date.now()+10000;const check=()=>{if(${POSITION_MESSAGE}.includes(${JSON.stringify(fragment)})&&document.getElementById('position-lab').getAttribute('aria-busy')==='false')resolve();else if(Date.now()>deadline)reject(new Error('Position status timed out: '+${POSITION_MESSAGE}));else setTimeout(check,20)};check()})`);

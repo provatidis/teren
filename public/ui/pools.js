@@ -6,6 +6,7 @@ import { LIMITS } from '../models/cp50-v1.js';
 import { LIMITS as RANGE_LIMITS } from '../models/cl-range-v1.js';
 import { fmt, usd } from '../lib/format.js';
 import { downloadBlob } from '../lib/download.js';
+import { createButtonMessages } from '../lib/button-messages.js';
 
 export function initPoolSnapshots({ fullRangeLab, rangeLab }) {
   const { setStartingPrice } = fullRangeLab;
@@ -50,22 +51,24 @@ export function initPoolSnapshots({ fullRangeLab, rangeLab }) {
     for (const [id, value] of Object.entries(values)) $(id).textContent = value;
     controls();
   }
+  const say = createButtonMessages({ rest: 'pool-status',
+    places: { live: 'pool-fetch-status', example: 'pool-example-status', file: 'pool-example-status' } });
   async function loadSnapshot(loader, evidence) {
     if (busy) return;
     busy = true;
     controls();
-    $('pool-status').textContent = evidence === 'live' ? 'Reading a finalized Ethereum block and checking the pool…' : 'Opening the snapshot…';
+    say(evidence === 'live' ? 'Reading a finalized Ethereum block and checking the pool…' : 'Opening the snapshot…', evidence);
     try {
       const snapshot = await loader();
       display(snapshot, evidence);
       const saved = saveSnapshot(current);
       if (saved) $('pool-clear-saved').hidden = true;
-      $('pool-status').textContent = saved ? 'Snapshot saved in this browser. Apply its price when you are ready.' : 'Snapshot loaded. Browser saving is unavailable; export the file to keep it.';
+      say(saved ? 'Snapshot saved in this browser. Apply its price when you are ready.' : 'Snapshot loaded. Browser saving is unavailable; export the file to keep it.', evidence);
     } catch (error) {
-      $('pool-status').textContent = error.message + (current ? ' Your previous snapshot is still available.' : '');
+      say(error.message + (current ? ' Your previous snapshot is still available.' : ''), evidence, true);
     } finally { busy = false; controls(); }
   }
-  $('pool-fetch').addEventListener('click', () => loadSnapshot(() => fetchPoolSnapshot({ onFallback: message => { $('pool-status').textContent = message; } }), 'live'));
+  $('pool-fetch').addEventListener('click', () => loadSnapshot(() => fetchPoolSnapshot({ onFallback: message => say(message, 'live') }), 'live'));
   $('pool-example').addEventListener('click', () => loadSnapshot(async () =>
     parseSnapshot(await readBundledRecord('uniswap-v2-mainnet.json', { failed: 'The recorded example could not be loaded.' })), 'example'));
   $('pool-file').addEventListener('change', () => {
@@ -84,33 +87,33 @@ export function initPoolSnapshots({ fullRangeLab, rangeLab }) {
     if (!current) return;
     try {
       setStartingPrice(snapshotView(current).ethPrice, 'Starting price from the saved WETH/USDC pool at Ethereum block ' + current.block.number + '. USDC is assumed to be $1; this is a pool reserve ratio, not an external price feed.', { kind: 'pool', snapshot: current });
-      $('pool-status').textContent = 'Snapshot price applied. Future ETH price is set to 2× and assumed fee income to $0. Your virtual swap balances are unchanged.';
-    } catch (error) { $('pool-status').textContent = error.message; }
+      say('Snapshot price applied. Future ETH price is set to 2× and assumed fee income to $0. Your virtual swap balances are unchanged.');
+    } catch (error) { say(error.message, null, true); }
   });
   $('pool-apply-range').addEventListener('click', () => {
     if (!current) return;
     try {
       setRangeStartingPrice(snapshotView(current).ethPrice, 'Starting price from the saved Uniswap v2 WETH/USDC snapshot at Ethereum block ' + current.block.number + '. This seeds a hypothetical range position; the reserve ratio assumes USDC = $1.', { kind: 'pool', snapshot: current });
-      $('pool-status').textContent = 'Snapshot price applied to the range lab with a fresh range and zero assumed fees. Your saved swap sandbox is unchanged.';
-    } catch (error) { $('pool-status').textContent = error.message; }
+      say('Snapshot price applied to the range lab with a fresh range and zero assumed fees. Your saved swap sandbox is unchanged.');
+    } catch (error) { say(error.message, null, true); }
   });
   const restored = readSavedSnapshot();
   if (restored.snapshot) {
     display(restored.snapshot, 'saved');
-    $('pool-status').textContent = 'Restored the last saved snapshot. Fetch a new one to refresh the data.';
+    say('Restored the last saved snapshot. Fetch a new one to refresh the data.');
   } else if (restored.status === 'unavailable') {
-    $('pool-status').textContent = 'Browser storage is unavailable. You can load and export a pool snapshot in this tab.';
+    say('Browser storage is unavailable. You can load and export a pool snapshot in this tab.');
   } else if (restored.status === 'invalid' || restored.status === 'incompatible') {
-    $('pool-status').textContent = restored.status === 'incompatible'
+    say(restored.status === 'incompatible'
       ? 'The saved pool uses an unsupported snapshot version. It has been kept in storage; open a compatible file or explicitly discard it.'
-      : 'The saved pool snapshot is unreadable. It has been kept in storage; open another snapshot or discard this saved copy.';
+      : 'The saved pool snapshot is unreadable. It has been kept in storage; open another snapshot or discard this saved copy.');
     $('pool-clear-saved').hidden = false;
   }
   $('pool-clear-saved').addEventListener('click', () => {
     if (clearSnapshot(SNAPSHOT_KEY)) {
       $('pool-clear-saved').hidden = true;
-      $('pool-status').textContent = 'Unreadable saved pool snapshot discarded. Your other snapshots, lessons and virtual balances are unchanged.';
-    } else $('pool-status').textContent = 'Browser storage is unavailable; the saved pool snapshot could not be discarded.';
+      say('Unreadable saved pool snapshot discarded. Your other snapshots, lessons and virtual balances are unchanged.');
+    } else say('Browser storage is unavailable; the saved pool snapshot could not be discarded.');
   });
   controls();
 }

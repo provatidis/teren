@@ -1,5 +1,10 @@
 # Release history
 
+## 1.73.12 · 2026-12-24
+
+- **Each message about a Uniswap v2 pool snapshot now stands under the button it answers,** as in the v3 panel. It used to appear below a note, out of view on small phones.
+- **An error in that panel is now red.** It had the green of a message that all is well. No wording or model changed.
+
 ## 1.73.11 · 2026-12-24
 
 - **Each message about a Uniswap v3 position now stands under the button it answers.** After “Fetch position”, the progress and any error used to appear below the examples and a note, out of view on phones and on many desktop screens. Messages about an example or a file now stand under those buttons.

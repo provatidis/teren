@@ -2,8 +2,6 @@
 .position-form .scenario-field { margin-bottom: 12px; }
 .position-form .primary { min-height: 46px; font-size: 13px; }
 .position-help { max-width: 430px; }
-.position-setup .position-message { margin: 12px 0; }
-.position-setup .position-message:empty { margin: 0; }
 .position-heading-id { display: block; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; margin: 0 0 8px; }
 .position-block { display: flex; align-items: center; min-height: 44px; font-size: 11px; color: var(--muted); text-decoration: underline; line-height: 1.7; margin: 0 0 10px; }
 .position-value { display: block; font-size: 38px; font-weight: 500; color: var(--accent); letter-spacing: -1px; margin: 8px 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -18,7 +16,6 @@
 .position-current-price { padding-top: 15px; border-top: 1px solid var(--border); margin-top: 17px; font-size: 12px; line-height: 1.7; }
 .position-current-price strong { color: var(--text); }
 .position-apply { margin-top: 22px; min-height: 48px; }
-.position-message[data-error=true] { color: var(--error); }
 /* A jump here rests where its card starts, whichever of the page and the browser scrolls last. */
 #position-lab { scroll-margin-top: 96px; }
 @media (max-width: 750px) {

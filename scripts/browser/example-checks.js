@@ -76,7 +76,7 @@ export async function checkExamples({ evaluate, click, fill, text, navigate, bas
     };
   })()`);
   await click('source-pool-tab'); await click('pool-fetch');
-  await wait("document.getElementById('pool-status').textContent.includes('Snapshot saved') && document.getElementById('pool-lab').getAttribute('aria-busy')==='false'");
+  await wait("document.getElementById('pool-fetch-status').textContent.includes('Snapshot saved') && document.getElementById('pool-lab').getAttribute('aria-busy')==='false'");
   assert.equal(await text('pool-provider'), 'https://eth.drpc.org');
   assert.equal(await evaluate("window.backupRequests.filter(req=>req.provider==='https://eth.drpc.org'&&req.method==='eth_call').length"), 8);
   assert.equal(await evaluate("window.backupRequests.filter(req=>req.provider==='https://eth.drpc.org'&&req.method==='eth_call').every(req=>req.params[1]==='0x'+BigInt(window.examplePoolFixture.block.number).toString(16))"), true);
