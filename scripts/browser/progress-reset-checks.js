@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { lessonRoute } from '../../public/lib/lesson-pages.js';
 
 // Reset progress: one control per topic, at the foot of its lesson menu.
 export async function checkProgressReset({ evaluate, navigate, reload, base, call, nextEvent }) {
@@ -12,7 +13,7 @@ export async function checkProgressReset({ evaluate, navigate, reload, base, cal
   };
   const done = { 'degenerator-learning-liquidity-v1': ['swap-impact', 'pool-share'], 'passiko-range-learning-v1': ['range-width'], 'passiko-applied-liquidity-v1': ['fees-over-time'],
     'teren-lending-learning-v1': ['supply', 'borrow'], 'teren-loop-learning-v1': ['build'], 'teren-lst-learning-v1': ['discount'], 'teren-yield-learning-v1': ['split', 'buyers'] };
-  const bookmark = 'teren-learning-location-v1';
+  const bookmark = 'teren-learning-location-v1', places = 'teren-learning-topics-v1';
   const dump = () => evaluate('Object.fromEntries(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]))');
   const completed = key => evaluate(`(JSON.parse(localStorage.getItem(${JSON.stringify(key)}) || '{"completed":[]}').completed || []).length`);
   const part = (topic, name) => `document.querySelector('[data-progress-reset="${topic}"] [data-reset-${name}]')`;
@@ -51,7 +52,11 @@ export async function checkProgressReset({ evaluate, navigate, reload, base, cal
         for (const key of own.keys) assert.equal(await completed(key), 0, topic + ': ' + key + ' has no finished lesson');
         const after = await dump();
         // The bookmark follows the lesson now open. Everything else outside the topic is byte for byte the same.
-        for (const key of Object.keys(before)) if (!own.keys.includes(key) && key !== bookmark) assert.equal(after[key], before[key], topic + ' reset changed ' + key);
+        for (const key of Object.keys(before)) if (!own.keys.includes(key) && ![bookmark, places].includes(key)) assert.equal(after[key], before[key], topic + ' reset changed ' + key);
+        // So does this topic's own place. The other topics keep theirs.
+        const route = lessonRoute(own.first);
+        assert.equal(after[bookmark], route);
+        assert.deepEqual(JSON.parse(after[places]), { ...JSON.parse(before[places]), [route.split('#')[0]]: route }, topic + ' reset');
         assert.equal(await evaluate(`document.getElementById('${own.progress}').textContent`), own.label);
         assert.equal(await evaluate("[...document.querySelectorAll('details.learn-course .learn-step-done, details.learn-course [data-done=\"true\"]')].length"), 0, topic + ': no lesson is marked done');
         assert.deepEqual(await evaluate(`[${part(topic, 'note')}.hidden, ${part(topic, 'note')}.textContent, ${part(topic, 'note')}.getAttribute('role')]`), [false, 'Progress cleared.', 'status']);

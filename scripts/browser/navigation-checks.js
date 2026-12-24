@@ -13,6 +13,8 @@ async function targetClear(evaluate,id){
  if(['lp-lab','range-lab'].includes(id)){const bottom=await evaluate("document.getElementById('experiment-tools').getBoundingClientRect().bottom");assert.ok(top>=bottom+10,id+' must also clear the menu.');}
 }
 export async function checkNavigation({evaluate,click,fill,navigate,base,nextEvent,call}){
+ // Learn returns to the lesson last opened in this topic, so the way out starts from a known one.
+ await navigate(base + 'break-even-fees');
  await navigate(base + 'liquidity.html#experiment');
  const storage=await evaluate("['defi-sandbox-v1','degenerator-experiments-v1'].map(key=>localStorage.getItem(key))");
  const completed=await evaluate("JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')||'{\"completed\":[]}').completed");

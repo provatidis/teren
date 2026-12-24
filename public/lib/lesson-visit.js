@@ -15,6 +15,9 @@ export function openLesson(page, resume) {
   return new Promise(() => {});
 }
 
+// Whether the address still carries such a link’s fragment. “Skip to content” leaves one of its own.
+export const namedNoLesson = () => !['', '#main-content'].includes(location.hash);
+
 // Read once, by the lesson page that opens.
 export function startsAtTop() {
   try {

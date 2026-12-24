@@ -134,7 +134,15 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
     for (const [lab, own] of [['liquidity.html', 'fee-tiers'], ['yield.html', 'yield-timing'], ['lending.html', 'supply-and-collateral']]) {
       await navigate(base + lab); await mode('Learn'); assert.equal(await address(), at(own), lab);
     }
-    console.log('PASS: Experiment, then Learn, returns to each of the 25 lessons, and each topic keeps its own place');
+    // A link that names no lesson leads to that place too, and says so there in every chapter.
+    for (const [own, link, note] of [['break-even-fees', 'learn.html#lesson=unknown', 'learn'], ['fee-tiers', 'learn.html#lesson=unknown', 'learn'], ['what-a-position-holds', 'learn.html#applied=unknown', 'learn'], ['yield-timing', 'yield-learn.html#lesson=unknown', 'yl']]) {
+      await clear(); await navigate(base + own);
+      await navigate(base + own + '#main-content');
+      assert.equal(await shown(note + '-route-note'), false, own + ': “Skip to content” is not such a link.');
+      await navigate(base + link);
+      assert.deepEqual([await evaluate('location.pathname'), await shown(note + '-route-note')], [at(own), true], own + ' ' + link);
+    }
+    console.log('PASS: Experiment, then Learn, returns to each of the 25 lessons, each topic keeps its own place, and a link that names no lesson says so there');
 
     // A setup in a link survives the way to a lesson and back, whatever a campaign or an app added to the address.
     for (const [page, hash, field, value] of [

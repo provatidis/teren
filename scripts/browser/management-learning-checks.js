@@ -235,8 +235,8 @@ export async function checkManagementLearning({ evaluate, click, text, navigate,
   assert.match(await text('learn-storage'), /Saving is unavailable/);
   assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), stored);
   await navigate(base + 'learn.html#manage=fee-tiers&applied=fees-over-time');
-  assert.equal(await evaluate("document.getElementById('learn-management').hidden&&document.getElementById('learn-applied').hidden&&!document.getElementById('learn-essential').hidden"), true);
-  assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
+  assert.equal(await evaluate("!document.getElementById('learn-management').hidden&&document.getElementById('learn-applied').hidden&&document.getElementById('learn-essential').hidden"), true, 'A link that names no lesson leads to the last one.');
+  assert.equal(await evaluate("document.getElementById('learn-route-note').checkVisibility()"), true);
   await navigate(base + 'liquidity.html');
   console.log('PASS: range-choice chapter, one case per lesson, a prediction with its outcome and note, one question with feedback beside the answer, figures and lab links with the answer, the way back up price by price, restoration, retired answers and independent/full storage');
 }
