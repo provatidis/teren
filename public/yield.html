@@ -163,10 +163,10 @@
           </div>
         </div>
         <div id="split-exit-results" hidden>
-          <div class="yield-strategies" aria-label="Strategy values on the exit day in USDC">
-            <div><h3>Buy PT</h3><p id="exit-pt-action">Sell the principal claim</p><strong id="exit-pt-value">—</strong><span id="exit-pt-change"></span></div>
-            <div><h3>Buy YT</h3><p>Sale plus earned interest</p><strong id="exit-yt-value">—</strong><span id="exit-yt-change"></span></div>
-            <div><h3>Hold the underlying</h3><p>Principal plus interest to date</p><strong id="exit-hold-value">—</strong><span id="exit-hold-change"></span></div>
+          <div id="exit-strategies" class="yield-strategies" aria-label="Strategy values on the exit day in USDC">
+            <div><h3>Buy PT</h3><div class="steady-line"><p id="exit-pt-action">Sell the principal claim</p></div><div class="steady-line strategy-amount"><strong id="exit-pt-value">—</strong></div><div class="steady-line strategy-change"><span id="exit-pt-change"></span></div></div>
+            <div><h3>Buy YT</h3><p>Sale plus earned interest</p><div class="steady-line strategy-amount"><strong id="exit-yt-value">—</strong></div><div class="steady-line strategy-change"><span id="exit-yt-change"></span></div></div>
+            <div><h3>Hold the underlying</h3><p>Principal plus interest to date</p><div class="steady-line strategy-amount"><strong id="exit-hold-value">—</strong></div><div class="steady-line strategy-change"><span id="exit-hold-change"></span></div></div>
           </div>
           <div class="exit-details">
             <section aria-labelledby="exit-yt-title">

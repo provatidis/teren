@@ -1,5 +1,10 @@
 # Release history
 
+## 1.73.13 · 2026-12-24
+
+- **On phones, the three results of “Compare the same budget” now stand right under the exit day slider,** so you can see all of them change while you drag. Two of them used to be below the screen. The market rate now follows them. Each result is one compact row, also under “Hold to maturity”.
+- **Nothing moves while you drag the day or type a rate.** On phones, the results show a dash until the rate is complete. No wording or model changed.
+
 ## 1.73.12 · 2026-12-24
 
 - **Each message about a Uniswap v2 pool snapshot now stands under the button it answers,** as in the v3 panel. It used to appear below a note, out of view on small phones.
