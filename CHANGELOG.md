@@ -1,5 +1,11 @@
 # Release history
 
+## 1.73.6 · 2026-12-24
+
+- **A link to “A month of sDAI” shows its own picture.** It showed Home’s before. The picture gives the recorded Dai Savings Rate, 5% and then 15% from 10 March 2024, and leaves the results of the three choices open. Nothing on the page changed.
+
+An app that has already shown a link to the page may keep the old picture for a while.
+
 ## 1.73.5 · 2026-12-24
 
 Five fixes. The first four are about finding your lesson, answers and setup as you left them. There is no new wording, and no model changed.

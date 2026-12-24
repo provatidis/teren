@@ -1,7 +1,10 @@
-// The pictures that links to Home and the three labs show, in the lesson pictures' frame. Home's is the
+// The pictures that links to Home, the three labs and the sDAI month show, in the lesson pictures' frame. Home's is the
 // example it opens on. A lab's shows what the reader moves and leaves the results open, with no amounts:
 // a link to somebody's own setup shows the lab's picture too, and must not contradict that setup.
+// The sDAI month is a record, so its picture gives the recorded rate and days, and leaves the results open.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { summarizeSdaiCase } from '../../public/data/sdai-case.js';
 import { HOME_EXAMPLES } from '../../public/lib/home-examples.js';
 import { priceAt, SLIDER_STEPS } from '../../public/lib/price-slider.js';
 import { calculateLoan, LOAN_DEFAULTS } from '../../public/models/collateral-loan-v2.js';
@@ -64,6 +67,22 @@ function yieldTrading() {
     alt: 'A slider for the day the rate changes, under a chart of the interest after fees and what it cost.' });
 }
 
+function sdaiMonth() {
+  const record = JSON.parse(readFileSync(new URL('../../public/examples/pendle-sdai-march-2024.json', import.meta.url), 'utf8')), { reads } = record;
+  const { entrySavingsApy, changedSavingsApy } = summarizeSdaiCase(record), time = read => record.block_headers[read.block].timestamp;
+  const start = time(reads.yt_entry_index), change = time(reads.dsr_after_change), end = Number(reads.contract_expiry.result);
+  // The rate is drawn from zero, against the days it applied.
+  const x = (change - start) / (end - start) * 100, [before, after] = [entrySavingsApy, changedSavingsApy].map(rate => 96 - rate / changedSavingsApy * 66);
+  const day = seconds => new Date(seconds * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const year = new Date(end * 1000).getUTCFullYear(), rates = `M0 ${before}H${x}V${after}H100`, choices = ['Buy PT', 'Buy YT', 'Hold sDAI'];
+  return { kind: 'case', corner: 'Pendle · Historical case', title: 'A month of sDAI', css: CASE_CSS,
+    panel: '<div class="plot"><p>Dai Savings Rate</p><div class="ch">' + svg([['gap', rates + 'V100H0Z'], ['mint', rates], ['base', 'M0 100H100']])
+      + `<strong style="left:0;top:${before}%">${entrySavingsApy}%</strong><strong style="left:${x + 2}%;top:${after}%">${changedSavingsApy}%</strong></div>`
+      + `<div class="days"><i style="left:0">${day(start)}</i><i class="mid" style="left:${x}%">${day(change)}</i><i class="end" style="left:100%">${day(end)} ${year}</i></div></div>`
+      + '<div class="asks">' + choices.map(label => `<div><span>${label}</span>${OPEN}</div>`).join('') + '</div>',
+    alt: `The Dai Savings Rate from ${day(start)} to ${day(end)} ${year}: ${entrySavingsApy}%, then ${changedSavingsApy}% from ${day(change)}. The results of ${choices[0]}, ${choices[1]} and ${choices[2]} are left open.` };
+}
+
 const CSS = `
   .pic .plot{display:flex;flex-direction:column;min-width:0;flex:1}
   .pic .plot>p{font-size:2.9cqw;color:#c0cbd3;margin-bottom:1.5cqw;white-space:nowrap}
@@ -99,13 +118,28 @@ const CSS = `
   .pic .stem{position:absolute;bottom:-1.5cqw;width:.17cqw;margin-left:-.08cqw;background:#c0cbd3}
 `;
 
-const picture = (file, { alt, ...card }) => Object.freeze({ file, title: card.title, document: cardDocument({ ...card, css: CSS }),
+const CASE_CSS = `
+  .pic.case h4{font-size:8.6cqw;top:9.2cqw;letter-spacing:-.045em}
+  .pic.case .dr{flex-direction:row;gap:3.6cqw}
+  .pic.case .ch .base{stroke:#8ba3b5;stroke-width:.25cqw}
+  .pic.case .ch strong{position:absolute;font-size:4.4cqw;line-height:1;letter-spacing:-.02em;transform:translateY(-125%)}
+  .pic.case .days{position:relative;height:3cqw;margin-top:1.1cqw;font-size:2.4cqw;color:#c0cbd3}
+  .pic.case .days i{position:absolute;font-style:normal;white-space:nowrap;line-height:1.1}
+  .pic.case .days .mid{transform:translateX(-50%)}
+  .pic.case .days .end{transform:translateX(-100%)}
+  .pic.case .asks{gap:0;align-content:space-evenly}
+  .pic.case .asks div{justify-content:flex-start;gap:2cqw}
+  .pic.case .asks .q{margin-left:auto;height:4.2cqw;font-size:3.1cqw}
+`;
+
+const picture = (file, { alt, css = '', ...card }) => Object.freeze({ file, title: card.title, document: cardDocument({ ...card, css: CSS + css }),
   alt: (card.kind === 'home' ? 'Teren. ' + card.title + ' ' + card.corner : card.corner + '. ' + card.title).replace(/([^.?])$/, '$1.') + ' ' + alt });
 export const SHARE_CARDS = Object.freeze({
   'index.html': picture('social-preview.png', home()),
   'liquidity.html': picture('labs/liquidity.png', liquidity()),
   'lending.html': picture('labs/lending.png', lending()),
   'yield.html': picture('labs/yield.png', yieldTrading()),
+  'yield-inspect.html': picture('sdai-month.png', sdaiMonth()),
 });
 // Pages without a picture of their own show Home's.
 export const shareCard = page => SHARE_CARDS[page] ?? SHARE_CARDS['index.html'];
