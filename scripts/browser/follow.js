@@ -1,6 +1,6 @@
 // Activates something that leads to another page, and waits until that page has started.
 // Back can bring a page out of the browser's memory with the mark it left with still set, so the mark goes then.
-const left = error => /Execution context was destroyed|Cannot find context with specified id|Inspected target navigated or closed/.test(error.message);
+export const left = error => /Execution context was destroyed|Cannot find context with specified id|Inspected target navigated or closed/.test(error.message);
 export async function follow(evaluate, action) {
   await evaluate("window.checkIsLeaving = true; addEventListener('pageshow', event => { if (event.persisted) window.checkIsLeaving = false; }, { once: true })");
   // The page can be gone before it has answered.
