@@ -7,6 +7,7 @@ import { lateLanding } from '../lib/late-landing.js';
 import { formatUnits } from '../models/units.js';
 import { POSITION_STATES, positionPrice, positionPriceLabels, positionTokenAmount } from '../lib/position-presentation.js';
 import { usd, fmt } from '../lib/format.js';
+import { createButtonMessages } from '../lib/button-messages.js';
 import { downloadBlob } from '../lib/download.js';
 
 export function initPositionSnapshots({ rangeLab, positionFees }) {
@@ -90,20 +91,9 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
     if (setupMedia.matches) $('position-setup').open = false;
     controls();
   }
-  // A message stands under the button it answers: Fetch, or the examples and the file. One that answers neither stands
-  // below the setup, and so does every message once the setup has closed over a phone's new position. Only one shows.
-  // When one above the pressed button goes, the page follows, so the button stays under the reader's finger.
-  const PLACES = { live: 'position-fetch-status', example: 'position-example-status', file: 'position-example-status' };
-  function say(message, evidence = null, failed = false) {
-    const place = ($('position-setup').open && PLACES[evidence]) || 'position-status';
-    const above = $(place).previousElementSibling, before = above.getBoundingClientRect().top;
-    for (const id of new Set(['position-status', ...Object.values(PLACES)])) {
-      $(id).textContent = id === place ? message : '';
-      $(id).dataset.error = String(id === place && failed);
-    }
-    const moved = above.getBoundingClientRect().top - before;
-    if (moved) scrollBy({ top: moved, behavior: 'instant' });
-  }
+  // Once the setup has closed over a phone's new position, the places under its buttons are out of sight.
+  const say = createButtonMessages({ rest: 'position-status', inSight: () => $('position-setup').open,
+    places: { live: 'position-fetch-status', example: 'position-example-status', file: 'position-example-status' } });
   function load(loader, evidence) {
     if (busy) return pendingLoad;
     pendingLoad = performLoad(loader, evidence);

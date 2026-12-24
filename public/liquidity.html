@@ -584,11 +584,13 @@
           <p class="eyebrow">POOL SNAPSHOTS</p>
           <h2 id="pool-heading">Import a Uniswap v2 pool snapshot</h2>
           <p class="body-copy">Capture the Ethereum Uniswap v2 WETH/USDC pool at a finalized block, or reopen a saved snapshot.</p>
+          <div class="pool-buttons pool-fetch-row"><button id="pool-fetch" class="button primary" type="button">Fetch latest snapshot</button></div>
+          <p id="pool-fetch-status" class="pool-status button-message" role="status"></p>
           <div class="pool-buttons">
-            <button id="pool-fetch" class="button primary" type="button">Fetch latest snapshot</button>
             <button id="pool-example" class="button secondary" type="button">Load recorded example</button>
             <label class="button secondary file-button" for="pool-file">Open snapshot file<input id="pool-file" type="file" accept=".json,application/json" aria-label="Open snapshot file"></label>
           </div>
+          <p id="pool-example-status" class="pool-status button-message" role="status"></p>
           <p class="fine-print">Fetching live data uses PublicNode, with dRPC as a backup. Saved files open locally. WETH is wrapped ETH; the calculator assumes USDC = $1.</p>
           <p id="pool-status" class="pool-status" role="status"></p><button id="pool-clear-saved" class="button secondary snapshot-recovery" type="button" hidden>Discard unreadable saved pool snapshot</button>
         </div>
@@ -626,14 +628,14 @@
             <form id="position-form" class="position-form" novalidate>
               <div class="scenario-field"><label for="position-id">Position NFT ID <span>Ethereum · Uniswap v3</span></label><input id="position-id" type="text" inputmode="numeric" autocomplete="off" maxlength="80" required aria-describedby="position-id-help position-id-error"><p id="position-id-error" class="field-error" aria-live="polite" hidden></p></div>
               <button id="position-fetch" class="button primary" type="submit">Fetch position <span>→</span></button>
-              <p id="position-fetch-status" class="pool-status position-message" role="status"></p>
+              <p id="position-fetch-status" class="pool-status button-message" role="status"></p>
             </form>
             <p id="position-id-help" class="fine-print position-help">Find the NFT ID in your Uniswap position or its NFT page. Enter its number, with or without a leading #. This release supports WETH/USDC positions; no wallet connection is needed.</p>
             <div class="pool-buttons"><button id="position-example-inside" class="button secondary" type="button">In-range example</button><button id="position-example" class="button secondary" type="button">Out-of-range example</button><button id="position-example-fees" class="button secondary" type="button">With fee accounting</button><label class="button secondary file-button" for="position-file">Open position file<input id="position-file" type="file" accept=".json,application/json" aria-label="Open position file"></label></div>
-            <p id="position-example-status" class="pool-status position-message" role="status"></p>
+            <p id="position-example-status" class="pool-status button-message" role="status"></p>
             <p class="fine-print">Fetching live data uses PublicNode, with dRPC as a backup. Position files open locally. Values assume USDC = $1.</p>
             </div></details>
-            <p id="position-status" class="pool-status position-message" role="status"></p><button id="position-clear-saved" class="button secondary snapshot-recovery" type="button" hidden>Discard unreadable saved position</button>
+            <p id="position-status" class="pool-status" role="status"></p><button id="position-clear-saved" class="button secondary snapshot-recovery" type="button" hidden>Discard unreadable saved position</button>
           </div>
           <div>
             <div id="position-empty" class="pool-empty"><p>No position snapshot loaded.</p><p class="fine-print">Enter an NFT ID or choose a recorded example. Your snapshot keeps the exact ticks, token amounts and block. Loading it leaves your experiments unchanged until you apply it.</p></div>

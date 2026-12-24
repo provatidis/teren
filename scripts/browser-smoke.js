@@ -73,7 +73,7 @@ import { checkPhoneStarts } from './browser/phone-start-checks.js';
 import { checkYieldHandoffs } from './browser/yield-handoff-checks.js';
 import { checkYieldLearning } from './browser/yield-learning-checks.js';
 import { checkStartup } from './browser/startup-checks.js';
-import { checkFailedReadings, checkLateRecords, checkPositionMessages } from './browser/late-record-checks.js';
+import { checkFailedReadings, checkLateRecords, checkSnapshotMessages } from './browser/late-record-checks.js';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -286,10 +286,10 @@ try {
     assert.deepEqual(errors, [], 'No uncaught errors while records arrive late');
     if (process.env.BROWSER_CHECKS === 'late-records') return;
   }
-  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'position-messages') {
-    await checkPositionMessages({ evaluate, navigate, call, base });
-    assert.deepEqual(errors, [], 'No uncaught errors behind the position messages');
-    if (process.env.BROWSER_CHECKS === 'position-messages') return;
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'snapshot-messages') {
+    await checkSnapshotMessages({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors behind the snapshot messages');
+    if (process.env.BROWSER_CHECKS === 'snapshot-messages') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lst-lesson') {
     await checkLSTDiscountLesson({ evaluate, click, fill, text, navigate, reload, base, call, nextEvent });
@@ -618,10 +618,10 @@ try {
   const badFile = join(profile, 'bad-snapshot.json');
   await writeFile(badFile, JSON.stringify({ ...exportedSnapshot, version: 99 }));
   await call('DOM.setFileInputFiles', { nodeId: fileInput.nodeId, files: [badFile] });
-  await evaluate("new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { if (document.getElementById('pool-status').textContent.includes('snapshot version is not supported')) resolve(); else if (Date.now() > deadline) reject(new Error('Invalid file was not rejected')); else setTimeout(check, 50); }; check(); })");
+  await evaluate("new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { if (document.getElementById('pool-example-status').textContent.includes('snapshot version is not supported')) resolve(); else if (Date.now() > deadline) reject(new Error('Invalid file was not rejected')); else setTimeout(check, 50); }; check(); })");
   assert.equal(await text('pool-price'), snapshotPrice);
   await call('DOM.setFileInputFiles', { nodeId: fileInput.nodeId, files: [snapshotPath] });
-  await evaluate("new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { if (document.getElementById('pool-status').textContent.includes('Snapshot saved')) resolve(); else if (Date.now() > deadline) reject(new Error('Saved file did not restore')); else setTimeout(check, 50); }; check(); })");
+  await evaluate("new Promise((resolve, reject) => { const deadline = Date.now() + 10000; const check = () => { if (document.getElementById('pool-example-status').textContent.includes('Snapshot saved')) resolve(); else if (Date.now() > deadline) reject(new Error('Saved file did not restore')); else setTimeout(check, 50); }; check(); })");
   assert.equal(await text('pool-price'), snapshotPrice);
   await click('scenario-reset');
   await fill('scenario-future', '3000');
