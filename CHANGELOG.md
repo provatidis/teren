@@ -1,5 +1,9 @@
 # Release history
 
+## 1.73.8 · 2026-12-24
+
+- **The three recorded lessons return to your place too.** They read their record after they have opened, and are one screen tall until then. On an iPhone, a reload could therefore leave you at the top, and so could Back when the lesson loads again. 1.73.7 did not fix that. The page now waits for the record, unless you have started to scroll. There is no new wording, and no model changed.
+
 ## 1.73.7 · 2026-12-24
 
 Two fixes for iPhone Safari. There is no new wording, and no model changed.

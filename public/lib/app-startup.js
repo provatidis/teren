@@ -12,34 +12,39 @@ const address = () => location.pathname + location.search + location.hash;
 function restoreReadingPosition() {
   const kind = performance.getEntriesByType('navigation')[0]?.type;
   const top = takeReadingPosition(address());
-  addEventListener('pagehide', () => saveReadingPosition(address(), scrollY));
-  if (top === null || !['reload', 'back_forward'].includes(kind)) return;
+  let returning = top !== null && ['reload', 'back_forward'].includes(kind);
+  // Left again before it got there, the page still means the same place.
+  addEventListener('pagehide', () => saveReadingPosition(address(), returning ? top : scrollY));
+  if (!returning) return;
   const settle = (frames, then) => requestAnimationFrame(() => frames > 1 ? settle(frames - 1, then) : then());
-  // After the page's own first frames. If the browser already got there, leave it alone.
-  settle(2, () => {
-    const reachable = Math.min(top, document.documentElement.scrollHeight - innerHeight);
-    const arrive = () => scrollTo({ top: reachable, behavior: 'instant' });
-    if (Math.abs(scrollY - reachable) > 2) arrive();
-    if (reachable > 2) stayThere(arrive);
-  });
+  // After the page's own first frames.
+  settle(2, () => returnTo(top, () => { returning = false; }));
 }
 
-// iPhone Safari can still jump to the top of the page just after that, now and then.
-// The reader's first touch, key or turn of the wheel ends the watch.
-function stayThere(arrive) {
-  const until = performance.now() + 400, inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
-  let taken = false;
+// Two things can come between. A recorded lesson reads its record after it has opened, and is one
+// screen tall until then. And iPhone Safari can jump to the top just after the page got there.
+// So the page goes on until it has stayed at the reader's place for a moment, or cannot reach it.
+// The reader's first touch, key, click or turn of the wheel ends it at once.
+const GROWING = 10000, STAYING = 400, INPUTS = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'];
+function returnTo(top, there) {
+  const opened = performance.now();
+  let at = scrollY, arrived = null, taken = false;
   const take = () => { taken = true; };
-  for (const input of inputs) addEventListener(input, take, { once: true, passive: true, capture: true });
-  const watch = () => {
-    if (taken || performance.now() > until) {
-      for (const input of inputs) removeEventListener(input, take, { capture: true });
-      return;
+  for (const input of INPUTS) addEventListener(input, take, { passive: true, capture: true });
+  const step = () => {
+    const now = performance.now();
+    const reachable = Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+    if (!taken) {
+      // Any other place is one the browser or the page chose since. If the browser already got there, leave it alone.
+      if (Math.abs(scrollY - reachable) > 2 && (scrollY <= 0 || Math.abs(scrollY - at) <= 2)) scrollTo({ top: reachable, behavior: 'instant' });
+      if (Math.abs(scrollY - reachable) <= 2) at = scrollY;
+      if (reachable >= top - 2) { there(); if (document.readyState === 'complete') arrived ??= now; }
+      if (now - opened < GROWING && (arrived === null || now - arrived < STAYING)) { requestAnimationFrame(step); return; }
     }
-    if (scrollY <= 0) arrive();
-    requestAnimationFrame(watch);
+    for (const input of INPUTS) removeEventListener(input, take, { capture: true });
+    there();
   };
-  requestAnimationFrame(watch);
+  step();
 }
 
 // Safari starts a module while the stylesheet before it is still loading. The page would
