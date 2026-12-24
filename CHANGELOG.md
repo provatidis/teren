@@ -1,5 +1,9 @@
 # Release history
 
+## 1.73.15 · 2026-12-25
+
+- **Text keeps its size when you turn an iPhone sideways.** Safari enlarged some lines and not the ones beside them, such as “Capital, ranges and exact price” in Compare widths. Safari’s Page Zoom still works. No wording or model changed.
+
 ## 1.73.14 · 2026-12-25
 
 - **On phones, both results of “Two ranges, one starting basket” now fit on one screen with the price slider.** On small phones the last lines used to stay below it. The results stand right under the price, without boxes. “Choose a range edge or return to the start” and the value of holding follow them.
