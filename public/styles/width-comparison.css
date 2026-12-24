@@ -73,6 +73,8 @@
 #width-share-result label { display: block; margin-bottom: 8px; }
 #width-share-url { width: 100%; }
 @media(min-width:751px) {
+  .width-result .steady-line { display: inline; font-variant-numeric: inherit; }
+  .width-result .steady-line > [aria-hidden] { display: none; }
   #width-results > .width-bands-figure svg { max-width: 560px; margin: 0; }
 }
 @media(min-width:1001px) {
@@ -105,31 +107,36 @@
   .width-setup-fields { grid-template-columns: 1fr; gap: 16px; }
   .width-settings { gap: 14px; }
   #width-setup-label { display: block; margin-left: 0; }
-  .width-holding { font-size: 13px; }
-  .width-cards { gap: 0 8px; }
-  .width-result { padding: 12px 10px; }
-  .width-result h3 { font-size: 18px; }
-  .width-result-bounds, .width-result-state { font-size: 13px; line-height: 1.5; }
-  .width-result-bounds { min-height: 3em; }
-  .width-result .width-mix { margin: 8px 0; }
-  .width-result .width-token-key { display: grid; gap: 2px; margin: 0; }
+  .width-holding { margin: 14px 0 4px; font-size: 13px; }
+  /* No boxes: each label and pair of prices then fits its line. The line above each range is drawn as in the figure. */
+  .width-cards { gap: 0 10px; margin-top: 10px; }
+  .width-result, .width-result[data-range=b] { padding: 8px 0 0; border: 0; border-top: 2px solid var(--accent); border-radius: 0; }
+  .width-result[data-range=b] { border-top: 2px dashed var(--text); }
+  .width-result h3 { margin: 0; font-size: 17px; line-height: 1.4; }
+  .width-result-bounds, .width-result-state { font-size: 13px; line-height: 1.45; }
+  .width-result .width-mix { height: 14px; margin: 7px 0 5px; }
+  .width-result .width-token-key { display: grid; gap: 0; margin: 0; line-height: 1.5; }
   .width-result .width-token-key > span { gap: 5px; }
-  .width-result dl > div { display: block; padding: 9px 0; }
-  .width-result dt { font-size: 13px; }
-  .width-result dd { margin: 3px 0 0; font-size: 19px; }
-  .width-result dd.fine-print { font-size: 12px; text-align: left; }
+  .width-result dl { margin: 8px 0 12px; }
+  .width-result dl > div { display: block; padding: 6px 0; }
+  .width-result dt { font-size: 13px; line-height: 1.4; }
+  .width-result dd { margin: 0; font-size: 18px; line-height: 1.35; }
+  .width-result dd.fine-print { margin: 0; font-size: 12px; line-height: 1.4; text-align: left; }
   .width-result dd:not(.fine-print), .width-result .width-token-key > span > span { white-space: normal; overflow-wrap: anywhere; }
   .width-result > button { padding: 10px 8px; font-size: 13px; }
-  .width-current { font-size: 17px; min-height: 3.2em; margin-bottom: 0; }
+  .width-current { font-size: 16px; min-height: 0; margin-bottom: 0; }
   .width-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .width-shortcuts button:first-child { grid-column: 1 / -1; }
 }
 @media(max-width:374px) {
-  .width-result { padding: 10px 6px; }
+  .width-result dl > div { padding: 4px 0; }
   .width-result .width-token-key { font-size: 12px; letter-spacing: -.01em; }
   .width-result .width-token-key > span { gap: 4px; }
   .width-result .allocation-swatch { width: 9px; height: 9px; }
-  .width-result dd { font-size: 16px; }
+  .width-result dd { font-size: 17px; }
+}
+@media(max-width:389px) {
+  .width-current { font-size: 15px; }
 }
 @media(max-width:360px) {
   .width-comparison { padding: 16px; }

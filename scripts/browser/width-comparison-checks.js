@@ -6,14 +6,14 @@ import { dragRangeToMax } from './touch-range.js';
 
 const settle = evaluate => evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
 
-// The slider and both ranges' results fit on one screen, their rows stay level, and the inputs open where there is room.
+// The slider and both ranges' results fit on one screen, their rows stay level and still, and the inputs open where there is room.
 async function checkSharedScreen({ evaluate, navigate, call, base }) {
   const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
   const open = async () => { await navigate(base + 'about.html'); await navigate(base + 'liquidity.html' + widthHash(DEFAULT_WIDTHS)); await settle(evaluate); };
   const inputs = () => evaluate("(box=>({open:box.open,named:box.querySelector('summary').checkVisibility()}))(document.getElementById('width-inputs'))");
   // A wider font needs a phone as much larger to show the same words.
   const wider = await fontWidth(evaluate);
-  for (const [plainWidth, plainHeight, plainLanding] of [[375, 667, 640], [402, 730, 640], [768, 1024, 700], [1024, 768, 560], [1440, 790, 560]]) {
+  for (const [plainWidth, plainHeight, plainLanding] of [[360, 640, 640], [375, 667, 640], [390, 664, 640], [402, 730, 640], [768, 1024, 700], [1024, 768, 560], [1440, 790, 560]]) {
     const [width, height, landing] = plainWidth < 1000 ? [plainWidth, plainHeight, plainLanding].map(value => Math.ceil(value * wider)) : [plainWidth, plainHeight, plainLanding];
     await size(width, height); await open();
     const at = width + 'x' + height + ': ';
@@ -24,20 +24,45 @@ async function checkSharedScreen({ evaluate, navigate, call, base }) {
     const seen = await evaluate(`(() => {
       const slider = document.getElementById('width-price-slider'), box = element => element.getBoundingClientRect();
       const row = (range, index) => document.querySelector('.width-result[data-range=' + range + '] dl > div:nth-child(' + index + ')');
-      const places = new Set(); let uneven = 0, reach = 0;
+      const places = new Set(), last = innerWidth <= 750 ? 3 : 2; let uneven = 0, reach = 0;
       for (let step = 0; step <= 40; step++) {
         slider.value = step * 25; slider.dispatchEvent(new Event('input', { bubbles: true }));
         places.add(Math.round(box(slider).top));
         for (const index of [1, 2, 3]) uneven = Math.max(uneven, Math.abs(box(row('a', index)).top - box(row('b', index)).top));
-        reach = Math.max(reach, box(row('b', 2)).bottom - box(slider).top);
+        reach = Math.max(reach, box(row('b', last)).bottom - box(slider).top);
       }
       return { places: places.size, uneven, reach, room: innerHeight - box(document.querySelector('.topbar')).bottom };
     })()`);
     assert.ok(landed <= landing, at + 'the slider lands at ' + landed);
     assert.equal(seen.places, 1, at + 'the slider moved while it was dragged');
     assert.ok(seen.uneven < 1, at + 'the two results are ' + seen.uneven + 'px out of line');
-    assert.ok(seen.reach <= seen.room, at + 'from the slider to both changes takes ' + seen.reach + 'px of ' + seen.room);
+    assert.ok(seen.reach <= seen.room, at + 'from the slider to the last result takes ' + seen.reach + 'px of ' + seen.room);
   }
+  // On a phone no line of the results moves while the price does, also with a large or a small capital.
+  for (const plainWidth of [320, 390]) {
+    await size(Math.ceil(plainWidth * wider), 700); await open();
+    const moved = await evaluate(`(() => {
+      const $ = id => document.getElementById(id), slider = $('width-price-slider'), moved = [];
+      const set = (field, value) => { field.value = value; field.dispatchEvent(new Event('input', { bubbles: true })); };
+      const lines = () => [...document.querySelectorAll('.width-result :is(h3, p, dt, dd, button), #width-current')].map(line => Math.round(line.getBoundingClientRect().top - slider.getBoundingClientRect().top)).join();
+      for (const [capital, a, b] of [[5000, 20, 100], [5000, 1, 200], [100, 20, 100], [1000000, 20, 100]]) {
+        set($('width-capital'), capital); set($('width-a'), a); set($('width-b'), b); set(slider, 500);
+        const first = lines();
+        for (let step = 0; step <= 1000; step += 20) { set(slider, step); if (lines() !== first) moved.push([capital, a, b, step]); }
+      }
+      return moved.slice(0, 6);
+    })()`);
+    assert.deepEqual(moved, [], plainWidth + 'px: a line of the results moved while the price was dragged');
+    await evaluate("document.getElementById('width-reset').click()");
+  }
+  // The range edges and the holding value follow the results on a phone, and go back beside the slider on a wider screen.
+  const order = () => evaluate("[...document.querySelectorAll('#width-price-slider, .width-edges, #width-holding, #width-cards, #width-takeaway')].map(part => part.id || 'edges').join(' ')");
+  const PHONE = 'width-price-slider width-cards width-holding edges width-takeaway', WIDE = 'width-price-slider edges width-holding width-cards width-takeaway';
+  await size(402, 730); await open(); assert.equal(await order(), PHONE);
+  await size(1100, 800); await settle(evaluate); assert.equal(await order(), WIDE);
+  await size(402, 730); await settle(evaluate); assert.equal(await order(), PHONE);
+  await evaluate("document.getElementById('width-fees-view').click()"); await size(1100, 800); await settle(evaluate);
+  await evaluate("document.getElementById('width-balances-view').click()"); assert.equal(await order(), WIDE);
   // Turning the screen opens or closes the inputs, but never closes them under someone typing or over a wrong entry.
   await size(402, 730); await open();
   await size(1100, 800); await settle(evaluate); assert.equal((await inputs()).open, true, 'Inputs open on a computer.');
