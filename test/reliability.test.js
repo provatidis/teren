@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { RpcError, createRpcClient } from '../public/data/rpc.js';
+import { RpcError, createRpcClient, providerFailed } from '../public/data/rpc.js';
 import { requestSnapshot } from '../public/data/snapshot-request.js';
+import { finalizedBlock } from '../public/data/block.js';
 import { clearSnapshot, readSnapshot, SnapshotVersionError } from '../public/data/snapshot-store.js';
 import { parseSnapshot, snapshotJSON, validateSnapshot, SNAPSHOT_KEY } from '../public/data/snapshot.js';
 import { parsePositionSnapshot, positionSnapshotJSON, validatePositionSnapshot, positionSnapshotView, POSITION_SNAPSHOT_KEY } from '../public/data/position-snapshot.js';
@@ -94,6 +95,18 @@ test('HTTP and JSON-RPC limits retain typed retry information while malformed re
   await assert.rejects(limited('eth_chainId'), error => error.code === -32005 && error.category === 'rate-limit' && error.retryable);
   const bad = createRpcClient({ fetchImpl: async () => ({ ok: true, text: async () => '{' }) });
   await assert.rejects(bad('eth_chainId'), error => error instanceof RpcError && !error.retryable);
+});
+
+test('a failed provider is told apart from a contract that refused the ID', async () => {
+  const failure = answer => createRpcClient({ fetchImpl: async (_, request) => answer(request), timeoutMs: 5 })('eth_chainId').then(() => assert.fail('It should fail.'), error => error);
+  for (const answer of [async () => { throw new TypeError('Failed to fetch'); }, request => reply(request, {}, 429), request => reply(request, {}, 500), async () => ({ ok: true, text: async () => '<!doctype html>' }),
+    request => reply(request, { error: { code: -32000, message: 'header not found' } }), (request) => new Promise((_, reject) => request.signal.addEventListener('abort', () => reject(request.signal.reason)))]) {
+    assert.equal(providerFailed(await failure(answer)), true);
+  }
+  assert.equal(providerFailed(await failure(request => reply(request, { error: { code: 3, message: 'execution reverted: Invalid token ID' } }))), false);
+  assert.equal(providerFailed(new Error('This position uses an unsupported fee tier.')), false);
+  await assert.rejects(finalizedBlock(async method => method === 'eth_chainId' ? '0x2105' : null), providerFailed);
+  await assert.rejects(finalizedBlock(async method => method === 'eth_chainId' ? '0x1' : null), providerFailed);
 });
 
 test('contract Error(string) is decoded without confusing generic reverts with missing NFTs', async () => {

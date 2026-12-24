@@ -73,7 +73,7 @@ import { checkPhoneStarts } from './browser/phone-start-checks.js';
 import { checkYieldHandoffs } from './browser/yield-handoff-checks.js';
 import { checkYieldLearning } from './browser/yield-learning-checks.js';
 import { checkStartup } from './browser/startup-checks.js';
-import { checkLateRecords } from './browser/late-record-checks.js';
+import { checkFailedReadings, checkLateRecords } from './browser/late-record-checks.js';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -282,6 +282,7 @@ try {
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'late-records') {
     await checkLateRecords({ evaluate, navigate, reload, call, base });
+    await checkFailedReadings({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors while records arrive late');
     if (process.env.BROWSER_CHECKS === 'late-records') return;
   }

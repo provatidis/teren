@@ -1,5 +1,10 @@
 # Release history
 
+## 1.73.10 · 2026-12-24
+
+- **A provider that fails no longer sends you to check your NFT ID.** After such a failure, Inspect now ends with “You can also try the recorded example.” If the ID could be the cause, it still says “Check the NFT ID or try the recorded example.”
+- **“The data provider returned invalid JSON.”** now reads “The public data provider sent an answer that could not be read.” The pool reading uses the same sentence. No model changed.
+
 ## 1.73.9 · 2026-12-24
 
 Fixes for slow and failing connections, found by loading every page through one. There is no new wording, and no model changed.

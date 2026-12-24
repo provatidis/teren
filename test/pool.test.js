@@ -116,7 +116,7 @@ test('RPC client sends only read methods and validates response IDs and provider
   await assert.rejects(rpc('eth_sendTransaction'), /read-only/);
   await assert.rejects(createRpcClient({ fetchImpl: async () => reply({ jsonrpc: '2.0', id: 9, result: '0x1' }) })('eth_chainId'), /invalid/);
   await assert.rejects(createRpcClient({ fetchImpl: async () => reply({}, 429) })('eth_chainId'), /busy/);
-  await assert.rejects(createRpcClient({ fetchImpl: async () => ({ ok: true, text: async () => 'x' }) })('eth_chainId'), /invalid JSON/);
+  await assert.rejects(createRpcClient({ fetchImpl: async () => ({ ok: true, text: async () => 'x' }) })('eth_chainId'), /^RpcError: The public data provider sent an answer that could not be read\.$/);
   await assert.rejects(createRpcClient({ fetchImpl: async () => { throw new TypeError('network'); } })('eth_chainId'), /Could not reach/);
 });
 

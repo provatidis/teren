@@ -75,3 +75,45 @@ export async function checkLateRecords({ evaluate, navigate, reload, call, base 
   }
   console.log('PASS: a late record brings its reader to it, unless they have gone on or a reload is taking them back, and a failure to read it is told in the site’s own words');
 }
+
+// Live readings that fail. Nothing leaves the computer: the page answers every request to a provider itself.
+const answer = body => `(request => Promise.resolve(new Response(JSON.stringify({ jsonrpc: '2.0', id: request.id, ...${body} }))))`;
+const block = "{ number: '0x18f5a4d', hash: '0x' + 'a'.repeat(64), timestamp: '0x68f5a4d0' }";
+const UNREAD = 'The public data provider sent an answer that could not be read.', BUSY = 'The public data provider is busy (rate limit). Try again later or open a saved snapshot.';
+const RECORDED = ' You can also try the recorded example.', ID = ' Check the NFT ID or try the recorded example.';
+const READINGS = [
+  { name: 'a page in place of the data', reply: "(() => Promise.resolve(new Response('<!doctype html><title>Sign in</title>')))", says: UNREAD, ends: RECORDED },
+  { name: 'no connection', reply: "(() => Promise.reject(new TypeError('Failed to fetch')))", says: 'Could not reach the public data provider. Check your connection or open a saved snapshot.', ends: RECORDED },
+  { name: 'a busy provider', reply: "(() => Promise.resolve(new Response('', { status: 429 })))", says: BUSY, ends: RECORDED },
+  { name: 'another chain', reply: answer(`{ result: request.method === 'eth_chainId' ? '0x2105' : ${block} }`), says: 'The provider is not on the supported Ethereum chain.', ends: RECORDED, position: true },
+  { name: 'an ID that does not exist', reply: answer(`(request.method === 'eth_chainId' ? { result: '0x1' } : request.method === 'eth_getBlockByNumber' ? { result: ${block} } : { error: { code: 3, message: 'execution reverted: Invalid token ID' } })`), says: 'Position #1382030 does not exist', ends: ID, position: true },
+];
+
+export async function checkFailedReadings({ evaluate, navigate, call, base }) {
+  const before = await evaluate('JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)])');
+  try {
+    for (const [width, height, mobile] of [[390, 844, true], [1280, 800, false]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+      for (const [index, { name, reply, says, ends, position }] of READINGS.entries()) {
+        const { identifier } = await call('Page.addScriptToEvaluateOnNewDocument', { source: `{ const read = fetch, reply = ${reply}; window.fetch = (url, options) => new URL(url, location).origin === location.origin ? read(url, options) : reply(JSON.parse(options.body)); }` });
+        try {
+          for (const lab of position ? ['position'] : ['position', 'pool']) {
+            await evaluate('localStorage.clear(); sessionStorage.clear()');
+            await navigate(base + `liquidity.html?reading=${width}-${index}-${lab}#${lab}-lab`);
+            if (lab === 'position') await evaluate("(field => { field.value = '1382030'; field.dispatchEvent(new Event('input', { bubbles: true })); })(document.getElementById('position-id'))");
+            await evaluate(`document.getElementById('${lab}-fetch').click()`);
+            let status; for (let tries = 0; tries < 200; tries++) { status = await evaluate(`(e => [e.textContent, document.getElementById('${lab}-fetch').disabled, document.documentElement.scrollWidth <= innerWidth])(document.getElementById('${lab}-status'))`); if (!status[1]) break; await evaluate('new Promise(resolve => setTimeout(resolve, 25))'); }
+            const label = `${lab}, ${name}, ${width}px: ${status[0]}`;
+            assert.equal(status[1], false, label + ' The button is back.'); assert.equal(status[2], true, label + ' It fits.');
+            if (says.endsWith('.')) assert.equal(status[0], says + (lab === 'position' ? ends : ''), label);
+            else assert.ok(status[0].startsWith(says) && status[0].endsWith(ends), label);
+          }
+        } finally { await call('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
+      }
+    }
+  } finally {
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    await evaluate(`(state => { const [local, session] = JSON.parse(state); for (const [store, entries] of [[localStorage, local], [sessionStorage, session]]) { store.clear(); for (const [key, value] of entries) store.setItem(key, value); } })(${JSON.stringify(before)})`);
+  }
+  console.log('PASS: a live reading that fails sends the reader to the NFT ID only when the ID can be the cause, and always gives the button back');
+}
