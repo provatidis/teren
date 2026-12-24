@@ -18,9 +18,14 @@
   .tool-more[aria-expanded=true] + .tool-list { display: grid; }
   .tool-menu .tool-list :is(a, a[href="#example-library"], a:last-child) { margin: 0; padding-inline: 14px; }
 }
-/* From about 805px down the buttons give up their side padding as the window narrows, so the row also fits in a wide font. */
-@media (max-width: 900px) {
-  .tool-menu a, .tool-more { padding-inline: clamp(7.5px, 10vw - 67.6px, 13px); }
+/* The buttons' side space gives way before the row does, so a wide font also fits. */
+@media (min-width: 751px) {
+  .tool-menu > a { min-width: 0; padding-inline: 3px; }
+  .tool-menu > a::before, .tool-menu > a::after { content: ''; width: 15px; }
+}
+@media (min-width: 751px) and (max-width: 900px) {
+  .tool-more { padding-inline: 13px; }
+  .tool-menu > a::before, .tool-menu > a::after { width: 10px; }
 }
 /* A phone has room for the two labs. Compare widths and Pool mechanics join the list, and More is marked while one is open. */
 @media (max-width: 750px) {
@@ -35,7 +40,7 @@
   .tool-menu .tool-list .tool-narrow { display: flex; }
   .tool-menu:has(.tool-narrow[aria-current]) .tool-more { color: var(--text); background: var(--highlight); border-color: var(--accent); }
 }
-@media (max-width: 362px) {
+@media (max-width: 374px) {
   #experiment-tools > a { padding-inline: 8px; }
-  #inspect-tools a { padding-inline: 8px; font-size: 12.5px; }
+  #inspect-tools a { padding-inline: 6px; font-size: 12.5px; }
 }

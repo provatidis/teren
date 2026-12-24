@@ -72,7 +72,7 @@ export async function checkToolMenu({ evaluate, navigate, call, click, fill, tex
       await size(width, 800);
       for (const hash of ['#experiment', '#compare-widths', '#inspect']) {
         await navigate(base + 'liquidity.html' + hash); await settle();
-        const items = await evaluate(`${seen}.map(item => { const box = item.getBoundingClientRect(), row = item.closest('.tool-menu').getBoundingClientRect(); return { name: item.innerText, top: Math.round(box.top), height: Math.round(box.height), cut: item.scrollWidth > item.clientWidth + 1 || box.right > (innerWidth > 900 ? innerWidth : row.right + 1) || box.left < 0 }; })`);
+        const items = await evaluate(`${seen}.map(item => { const box = item.getBoundingClientRect(), row = item.closest('.tool-menu').getBoundingClientRect(); return { name: item.innerText, top: Math.round(box.top), height: Math.round(box.height), cut: item.scrollWidth > item.clientWidth + 1 || box.right > row.right + (innerWidth > 1140 ? 11 : 1) || box.left < 0 }; })`);
         assert.deepEqual([new Set(items.map(item => item.top)).size, items.filter(item => item.cut || item.height < 44).length, await evaluate('document.documentElement.scrollWidth <= innerWidth')], [1, 0, true], hash + ' at ' + width + ': ' + JSON.stringify(items));
       }
     }
