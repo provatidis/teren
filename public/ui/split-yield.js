@@ -71,6 +71,8 @@ export function initSplitYield() {
   phoneOrder([
     [$('split-title').parentElement, document.querySelector('.yield-path')],
     [$('split-reading'), $('split-try-rate')],
+    // The exit day, what each strategy is then worth, and the market's rate.
+    [$('exit-strategies'), $('split-exit-day').parentElement],
   ]);
   const exitDay = $('split-exit-day');
   const exitApy = $('split-exit-apy');
@@ -141,6 +143,8 @@ export function initSplitYield() {
     $('split-comparison-results').hidden = invalid || selling;
     $('split-exit-results').hidden = invalid || !selling;
     $('split-comparison-error').hidden = !invalid;
+    // On a phone the three amounts stand above the rate. They stay there while it is being typed.
+    if (selling && invalid) for (const id of ['pt', 'yt', 'hold']) { setText('exit-' + id + '-value', '—'); setText('exit-' + id + '-change', ''); }
     $('split-share').disabled = invalid;
     if (marketInvalid) {
       for (const id of ['split-pt-cost', 'split-yt-cost', 'split-basis-cost', 'split-switch-value', 'split-rates']) setText(id, '—');

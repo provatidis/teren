@@ -1,18 +1,40 @@
 import { splitAtMaturity } from '../models/split-yield-v1.js';
 import { splitAtExit } from '../models/split-yield-exit-v1.js';
 import { fmt, formatTokenQuantity, shownDifference } from './format.js';
+import { keepRoom } from './steady-lines.js';
 
 const cash = amount => fmt(amount) + ' USDC';
 const element = id => document.getElementById(id);
 const setText = (id, text) => { element(id).textContent = text; };
 
+const EVEN = 'Even with the starting budget';
+function changeText(value, budget) {
+  const change = shownDifference(value, budget);
+  return Math.abs(change) < 0.005 ? EVEN : (change > 0 ? 'Gain of ' : 'Loss of ') + cash(Math.abs(change));
+}
 function showStrategy(prefix, value, budget) {
   setText(prefix + '-value', cash(value));
-  const change = shownDifference(value, budget);
   const node = element(prefix + '-change');
-  const tied = Math.abs(change) < 0.005;
-  node.dataset.direction = tied ? 'flat' : change > 0 ? 'gain' : 'loss';
-  node.textContent = tied ? 'Even with the starting budget' : (change > 0 ? 'Gain of ' : 'Loss of ') + cash(Math.abs(change));
+  node.textContent = changeText(value, budget);
+  node.dataset.direction = { E: 'flat', G: 'gain', L: 'loss' }[node.textContent[0]];
+}
+// Each line keeps the room of the longest it says on any exit day, so nothing moves while the day is dragged.
+let kept = '';
+function keepExitRoom(input, exitApy) {
+  const setup = JSON.stringify([input, exitApy]);
+  if (setup === kept) return;
+  kept = setup;
+  const days = Array.from({ length: input.days + 1 }, (_, exitDay) => splitAtExit(input, { exitDay, exitApy }));
+  for (const [id, key] of [['pt', 'ptSale'], ['yt', 'ytTotal'], ['hold', 'holdValue']]) {
+    // The largest amount, gain and loss have the most digits.
+    const values = days.map(day => day[key]), most = Math.max(...values), line = element('exit-' + id + '-change');
+    const even = values.some(value => Math.abs(value - input.budget) < 0.01 && changeText(value, input.budget) === EVEN);
+    const changes = [most, Math.min(...values)].map(value => changeText(value, input.budget)).filter(text => text !== EVEN);
+    keepRoom(element('exit-' + id + '-value'), cash(most));
+    keepRoom(line, ...changes, ...(even ? [EVEN] : []));
+    for (const copy of line.parentElement.querySelectorAll('[aria-hidden]')) copy.dataset.direction = copy.textContent === EVEN ? 'flat' : '';
+  }
+  keepRoom(element('exit-pt-action'), 'Sell the principal claim', 'Redeem the principal');
 }
 
 export function showMaturity(input) {
@@ -50,6 +72,7 @@ function rateLabel(apy, digits) {
 
 export function showExit(input, exit) {
   const result = splitAtExit(input, exit);
+  keepExitRoom(input, exit.exitApy);
   showStrategy('exit-pt', result.ptSale, input.budget);
   showStrategy('exit-yt', result.ytTotal, input.budget);
   showStrategy('exit-hold', result.holdValue, input.budget);

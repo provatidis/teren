@@ -122,15 +122,26 @@
 .exit-prices th:first-child { padding-left: 0; text-align: left; }
 .exit-prices tbody th { font-weight: 400; }
 .exit-reading { margin: 18px 0 0; padding-left: 12px; border-left: 3px solid var(--accent); font-size: 15px; }
+@media (min-width: 781px) {
+  .yield-strategies .steady-line { display: block; font-variant-numeric: normal; }
+  .yield-strategies .steady-line > [aria-hidden] { display: none; }
+}
 @media (max-width: 780px) {
   .yield-workbench, .exit-controls, .exit-details { grid-template-columns: minmax(0, 1fr); }
   .yield-intro, .yield-comparison-head { align-items: flex-start; flex-direction: column; }
   .yield-panel { padding: 17px; }
-  .yield-strategies { grid-template-columns: 1fr; gap: 8px; }
-  .yield-strategies > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 8px; }
-  .yield-strategies p { grid-column: 1; margin: 3px 0 0; }
-  .yield-strategies strong { grid-column: 2; grid-row: 1; text-align: right; }
-  .yield-strategies span { grid-column: 2; grid-row: 2; text-align: right; }
+  /* One row for each strategy, so all three are in sight with the slider above them. */
+  .yield-strategies { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; margin: 14px 0 0; }
+  .yield-strategies > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; padding: 9px 0; background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; }
+  .yield-strategies h3 { align-self: center; font-size: 15px; }
+  .yield-strategies strong { font-size: 18px; white-space: nowrap; }
+  .yield-strategies p, .yield-strategies span { margin: 0; line-height: 1.45; }
+  .yield-strategies span { white-space: nowrap; }
+  .yield-strategies > div > p, .yield-strategies > div > .steady-line { grid-column: 1; }
+  .yield-strategies > div > strong, .yield-strategies > div > .strategy-amount { grid-column: 2; grid-row: 1; text-align: right; }
+  .yield-strategies > div > span, .yield-strategies > div > .strategy-change { grid-column: 2; grid-row: 2; text-align: right; }
+  /* "Even with the starting budget" wraps instead of widening the column. */
+  .yield-strategies [data-direction=flat] { white-space: normal; contain: inline-size; }
 }
 @media (max-width: 750px) {
   .yield-page main { padding: 24px 20px; }
@@ -146,6 +157,10 @@
   .yield-path-controls { margin: 0; }
   .yield-path-controls .yield-reading { margin-top: 8px; }
   #yield-plot-panel { margin-top: 14px; }
+  .exit-controls { margin-top: 14px; padding: 12px 0 16px; gap: 0; }
+  .exit-controls > #exit-strategies { margin-bottom: 4px; }
+  .exit-controls > #exit-strategies + div { padding-top: 12px; border-top: 1px solid var(--border); }
+  .exit-details { padding-top: 16px; border-top: 0; }
 }
 @media (max-width: 390px) {
   .yield-panel { padding: 14px; }
@@ -155,7 +170,4 @@
 }
 @media (max-width: 360px) {
   .yield-branches h3 { line-height: 1.35; }
-  .yield-strategies > div { display: block; }
-  .yield-strategies strong, .yield-strategies span { text-align: left; }
-  .yield-strategies strong { margin-top: 6px; }
 }

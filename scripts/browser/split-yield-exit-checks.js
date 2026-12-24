@@ -102,5 +102,43 @@ export async function checkSplitExitOnPhone({ evaluate, call, click, fill, value
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
   await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
   assert.equal(await value('split-exit-day'), '89');
+  await checkResultsBesideExitDay({ evaluate, call }, width);
   await click('split-mode-maturity');
+}
+
+// On a phone the three results follow the slider, within one screen of it, and nothing moves while the day changes.
+async function checkResultsBesideExitDay({ evaluate, call }, width) {
+  const size = (width, height, mobile = true) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+  await size(width, width < 375 ? 568 : 844);
+  const seen = await evaluate(`(() => {
+    const $ = id => document.getElementById(id), box = id => $(id).getBoundingClientRect();
+    const set = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event('input', { bubbles: true })); };
+    const keys = ['pt', 'yt', 'hold'], start = ['split-budget', 'split-exit-apy', 'split-exit-day'].map(id => [id, $(id).value]);
+    const places = () => [...keys.flatMap(key => ['exit-' + key + '-value', 'exit-' + key + '-change']), 'split-exit-apy'].map(id => Math.round(box(id).top - box('split-exit-day').top));
+    const moved = [], cut = [];
+    for (const [budget, rate] of [[1000, 10], [1000, 0], [1000, 60], [1, 10], [250000, 15], [10000000, 10]]) {
+      set('split-budget', budget); set('split-exit-apy', rate); set('split-exit-day', 0);
+      const first = places().join();
+      for (let day = 0; day <= Number($('split-exit-day').max); day++) {
+        set('split-exit-day', day);
+        if (places().join() !== first) moved.push([budget, rate, day]);
+        if ($('exit-strategies').scrollWidth > $('exit-strategies').clientWidth || document.documentElement.scrollWidth > innerWidth) cut.push([budget, rate, day]);
+      }
+    }
+    for (const [id, value] of start) set(id, value);
+    const top = box('split-exit-day').top, last = box('exit-hold-change').bottom, rate = box('split-exit-apy').top;
+    const header = Math.max(0, ...[...document.querySelectorAll('header, nav')].filter(part => ['sticky', 'fixed'].includes(getComputedStyle(part).position)).map(part => part.offsetHeight));
+    set('split-exit-apy', '');
+    const typing = { text: keys.map(key => $('exit-' + key + '-value').textContent).join(' '), moved: Math.round(box('split-exit-apy').top - rate) };
+    set('split-exit-apy', start[1][1]);
+    return { moved: moved.slice(0, 5), cut: cut.slice(0, 5), reach: Math.round(last - top), room: innerHeight - header, below: rate > last, typing };
+  })()`);
+  const report = width + 'px: ' + JSON.stringify(seen);
+  assert.deepEqual(seen.moved, [], 'The results and the rate stay still while the exit day changes. ' + report);
+  assert.deepEqual(seen.cut, [], 'Every amount fits its row. ' + report);
+  assert.ok(seen.reach < seen.room && seen.below, 'All three results fit on one screen with the slider, above the market rate. ' + report);
+  assert.deepEqual(seen.typing, { text: '— — —', moved: 0 }, 'The results keep their place while a rate is typed. ' + report);
+  await size(1280, 800, false);
+  assert.ok(await evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(document.getElementById('exit-strategies').getBoundingClientRect().top > document.getElementById('split-exit-apy').getBoundingClientRect().bottom))))"), 'A wide screen keeps the results under the slider and the market rate.');
+  await size(width, 844);
 }
