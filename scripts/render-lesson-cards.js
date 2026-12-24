@@ -1,4 +1,4 @@
-// Maintainer tool: draws the pictures that links to the lessons, Home and the labs show, with Chromium,
+// Maintainer tool: draws the pictures that links to the lessons, Home, the labs and the sDAI month show, with Chromium,
 // and commits them as PNGs. Run it after the words or a figure in a picture change:
 //   CHROMIUM_BIN=/path/to/chrome node scripts/render-lesson-cards.js
 // A picture is drawn only when its document changed. test/lesson-pages.test.js and test/share-card.test.js notice one that is out of date.
@@ -54,7 +54,7 @@ try {
         const box = node.getBoundingClientRect();
         if (box.width && (box.left < panel.left - 1 || box.right > panel.right + 1 || box.top < panel.top - 1 || box.bottom > panel.bottom + 1)) problems.push('outside its panel: ' + node.textContent);
       }
-      const words = [...document.querySelectorAll('.dr span, .dr strong, .dr small, .dr p')].map(node => [node.textContent, text(node)]);
+      const words = [...document.querySelectorAll('.dr span, .dr strong, .dr small, .dr p, .days i')].map(node => [node.textContent, text(node)]);
       words.forEach(([name, a], index) => { for (const [other, b] of words.slice(index + 1)) if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 3 && b.top < a.bottom - 3) problems.push(name + ' covers ' + other); });
       for (const label of document.querySelectorAll('.ch small')) for (const line of document.querySelectorAll('.ch .mint')) {
         const box = text(label), screen = line.getScreenCTM(), length = line.getTotalLength();
