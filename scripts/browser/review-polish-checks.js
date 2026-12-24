@@ -111,7 +111,7 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     assert.fail('Timed out waiting for ' + label);
   };
   for (const [name, meanwhile, expected] of [['a late record', null, 600], ['a second reload before the record', () => reload(), 600],
-    ['a reader who has started to scroll', () => evaluate("document.body.dispatchEvent(new Event('wheel', { bubbles: true }))"), 0]]) {
+    ['a reader who has started to scroll', () => evaluate("document.body.dispatchEvent(new Event('wheel', { bubbles: true }))"), null]]) {
     await navigate(base + 'where-fees-go'); await until(grown, 'the recorded lesson');
     await evaluate("history.scrollRestoration = 'manual'; scrollTo(0, 600)"); await settle(evaluate);
     const late = await call('Page.addScriptToEvaluateOnNewDocument', { source: `history.scrollRestoration = 'manual';
@@ -119,8 +119,11 @@ export async function checkReviewPolish({ evaluate, click, fill, text, navigate,
     await reload(); await settle(evaluate);
     assert.equal(await evaluate(grown), false, 'The lesson is still short.');
     if (meanwhile) { await meanwhile(); await settle(evaluate); }
+    // The short page can be a few pixels taller than the screen. The reader stays where they were on it.
+    const place = expected ?? await evaluate('scrollY');
+    assert.ok(expected !== null || place < 100);
     await until(grown, 'the late record'); await evaluate('new Promise(resolve => setTimeout(resolve, 200))');
-    assert.ok(Math.abs(await evaluate('scrollY') - expected) <= 3, name + ': expected ' + expected + ', got ' + await evaluate('scrollY'));
+    assert.ok(Math.abs(await evaluate('scrollY') - place) <= 3, name + ': expected ' + place + ', got ' + await evaluate('scrollY'));
     await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: late.identifier });
     await evaluate("history.scrollRestoration = 'auto'");
   }
