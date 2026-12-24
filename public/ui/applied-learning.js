@@ -10,6 +10,7 @@ import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readAppliedProgress, saveAppliedProgress, freshAppliedDraft, APPLIED_KEY } from '../data/applied-progress.js';
 import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { createAppliedRecordLoader } from '../data/applied-records.js';
+import { lateLanding } from '../lib/late-landing.js';
 import { periodPointView } from '../lib/period-presentation.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { showSaving } from '../lib/lesson-start.js';
@@ -24,7 +25,7 @@ export function initAppliedLearning() {
   noteStored(progress, APPLIED_KEY);
   const field = $('applied-prediction-field'), feedback = $('applied-prediction-feedback'), show = $('applied-reveal');
   const total = APPLIED_LESSONS.length, id = pageLesson(CHAPTER);
-  let item, lesson, period, draft, scene, revision = 0;
+  let item, lesson, period, draft, scene, stillHere, revision = 0;
 
   function focus() { showLessonTitle($('applied-title')); }
   function navigation() {
@@ -151,10 +152,10 @@ export function initAppliedLearning() {
     }
     persist();
     // The record arrives after the page has settled. A lesson opened at its heading stays at its heading.
-    if (document.activeElement === $('applied-title')) showLessonTitle($('applied-title'));
+    if (document.activeElement === $('applied-title') && stillHere()) showLessonTitle($('applied-title'));
   }
   async function activate(scroll = false) {
-    const token = ++revision;
+    const token = ++revision; stillHere = lateLanding();
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     if (id) takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
     $('learn-applied').hidden = !id; navigation(); if (!id) return;

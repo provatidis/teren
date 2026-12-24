@@ -324,15 +324,15 @@ test('bundled record loading shares requests, validates evidence and retries a f
   let count = 0;
   const loader = createAppliedRecordLoader(async url => {
     count++; assert.ok(url.pathname.endsWith('/examples/uniswap-v3-position-period.json'));
-    return { ok: true, json: async () => raw[0] };
+    return { ok: true, text: async () => JSON.stringify(raw[0]) };
   });
   const [a, b] = await Promise.all([loader('in-range'), loader('in-range')]);
   assert.equal(count, 1); assert.deepEqual(a, baseline); assert.equal(a, b);
   await assert.rejects(loader('unknown'), /bundled historical/);
   let attempt = 0;
-  const retry = createAppliedRecordLoader(async () => ++attempt === 1 ? { ok: false } : { ok: true, json: async () => raw[1] });
+  const retry = createAppliedRecordLoader(async () => ++attempt === 1 ? { ok: false } : { ok: true, text: async () => JSON.stringify(raw[1]) });
   await assert.rejects(retry('range-return'), /Try again/); assert.deepEqual(await retry('range-return'), returning);
-  const bad = createAppliedRecordLoader(async () => ({ ok: true, json: async () => ({ ...raw[0], validation: {} }) }));
+  const bad = createAppliedRecordLoader(async () => ({ ok: true, text: async () => JSON.stringify({ ...raw[0], validation: {} }) }));
   await assert.rejects(bad('in-range'), /summary differs/);
 });
 

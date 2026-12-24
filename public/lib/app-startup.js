@@ -9,6 +9,9 @@ import { saveReadingPosition, takeReadingPosition } from '../data/reading-positi
 // page also saves the position on the way out and, on a reload or a step
 // through history, returns to it once the real page is in place.
 const address = () => location.pathname + location.search + location.hash;
+let returned = false;
+// Whether this page was loaded again and has taken its reader back to where they were.
+export const returnedToPlace = () => returned;
 function restoreReadingPosition() {
   const kind = performance.getEntriesByType('navigation')[0]?.type;
   const top = takeReadingPosition(address());
@@ -16,6 +19,7 @@ function restoreReadingPosition() {
   // Left again before it got there, the page still means the same place.
   addEventListener('pagehide', () => saveReadingPosition(address(), returning ? top : scrollY));
   if (!returning) return;
+  returned = true;
   const settle = (frames, then) => requestAnimationFrame(() => frames > 1 ? settle(frames - 1, then) : then());
   // After the page's own first frames.
   settle(2, () => returnTo(top, () => { returning = false; }));
@@ -28,12 +32,15 @@ function restoreReadingPosition() {
 const GROWING = 10000, STAYING = 400, INPUTS = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'click'];
 function returnTo(top, there) {
   const opened = performance.now();
-  let at = scrollY, arrived = null, taken = false;
+  let at = scrollY, height = 0, arrived = null, taken = false;
   const take = () => { taken = true; };
   for (const input of INPUTS) addEventListener(input, take, { passive: true, capture: true });
   const step = () => {
     const now = performance.now();
-    const reachable = Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+    const { scrollHeight } = document.documentElement;
+    const reachable = Math.max(0, Math.min(top, scrollHeight - innerHeight));
+    // As a page grows, the browser moves it a little to keep the words in view where they are.
+    if (scrollHeight !== height) { height = scrollHeight; at = scrollY; }
     if (!taken) {
       // Any other place is one the browser or the page chose since. If the browser already got there, leave it alone.
       if (Math.abs(scrollY - reachable) > 2 && (scrollY <= 0 || Math.abs(scrollY - at) <= 2)) scrollTo({ top: reachable, behavior: 'instant' });

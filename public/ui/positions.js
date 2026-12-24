@@ -1,6 +1,8 @@
 import { clearSnapshot } from '../data/snapshot-store.js';
 import { fetchPositionSnapshot } from '../data/uniswap-v3.js';
 import { positionId, parsePositionSnapshot, positionSnapshotJSON, positionSnapshotView, positionScenario, readSavedPosition, savePositionSnapshot, POSITION_SNAPSHOT_KEY, MAX_SNAPSHOT_BYTES } from '../data/position-snapshot.js';
+import { readBundledRecord } from '../data/bundled-record.js';
+import { lateLanding } from '../lib/late-landing.js';
 import { formatUnits } from '../models/units.js';
 import { POSITION_STATES, positionPrice, positionPriceLabels, positionTokenAmount } from '../lib/position-presentation.js';
 import { usd, fmt } from '../lib/format.js';
@@ -107,7 +109,7 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
       return true;
     } catch (error) {
       $('position-status').dataset.error = 'true';
-      $('position-status').textContent = error.message + (current ? ' Your previous position is still available.' : ' Check the NFT ID or try the recorded example.');
+      $('position-status').textContent = error.message + (current ? ' Your previous position is still available.' : evidence === 'example' ? '' : ' Check the NFT ID or try the recorded example.');
       return false;
     } finally { busy = false; controls(); }
   }
@@ -129,13 +131,10 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   const recordedFiles = { inside: 'uniswap-v3-mainnet-in-range.json', outside: 'uniswap-v3-mainnet-37.json', fees: 'uniswap-v3-mainnet-fees.json' };
   async function loadRecordedExample(kind) {
     if (!Object.hasOwn(recordedFiles, kind)) throw new Error('Choose a supported recorded example.');
+    const stillHere = lateLanding();
     if (busy) await pendingLoad;
-    const loaded = await load(async () => {
-      const response = await fetch(new URL('../examples/' + recordedFiles[kind], import.meta.url));
-      if (!response.ok) throw new Error('The recorded position could not be loaded.');
-      return parsePositionSnapshot(await response.text());
-    }, 'example');
-    if (loaded && kind === 'fees' && view?.fees) positionFees.openExample();
+    const loaded = await load(async () => parsePositionSnapshot(await readBundledRecord(recordedFiles[kind], { failed: 'The recorded position could not be loaded.' })), 'example');
+    if (loaded && kind === 'fees' && view?.fees) positionFees.openExample(stillHere);
   }
   $('position-example').addEventListener('click', () => { clearExampleLink(); loadRecordedExample('outside'); });
   $('position-example-fees').addEventListener('click', () => { clearExampleLink(); loadRecordedExample('fees'); });

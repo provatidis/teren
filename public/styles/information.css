@@ -1,3 +1,5 @@
+/* With the header in place, Chrome's own correction of a scrolled page takes a reload back to the linked section. */
+html:has(.information-page){overflow-anchor:none}
 .information-page{max-width:960px}
 .information-page .intro{margin-bottom:28px}
 .information-content{max-width:740px}

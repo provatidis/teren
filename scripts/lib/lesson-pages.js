@@ -17,7 +17,7 @@ import { LESSON_HEADS } from './lesson-heads.js';
 import { lessonCardAlt } from './lesson-card.js';
 
 const SITE = 'https://teren.sh/';
-const loadRecord = createAppliedRecordLoader(async url => ({ ok: true, json: async () => JSON.parse(await readFile(url, 'utf8')) }));
+const loadRecord = createAppliedRecordLoader(async url => ({ ok: true, text: () => readFile(url, 'utf8') }));
 const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Each chapter's lessons in order, and where its page shows one. The liquidity chapters share a document.
