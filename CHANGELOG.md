@@ -1,5 +1,9 @@
 # Release history
 
+## 1.73.1 · 2026-12-24
+
+- **Learn follows you after Back.** Going back from one lesson to another left **Learn** and Home’s **Continue learning** pointing at the lesson you had just left. They now lead to the one you went back to. The same goes for **Learn** in the loop lab. No text, model or saved answer changed.
+
 ## 1.73.0 · 2026-12-24
 
 Every lesson has a page of its own, with a short address and a preview that shows its question. No model, calculation, answer, saved setup or lab link changed.

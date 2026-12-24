@@ -43,9 +43,10 @@ export function cameFromLending(referrer = document.referrer, origin = location.
   return /\/lending(?:-learn)?(?:\.html)?$/.test(from.pathname) || Boolean(lessonRoute(lessonAt(from.pathname))?.startsWith('lending.html'));
 }
 
-// Back can show a lesson exactly as it was left. Its menu then takes in what was done since,
-// and a lesson that was worked on again elsewhere opens afresh.
-export function keepLessonCurrent(key, id, refresh) {
+// Back can show a lesson exactly as it was left. It then counts as opened again: its menu takes
+// in what was done since, and Learn and Home lead to it. A lesson that was worked on again
+// elsewhere opens afresh.
+export function keepLessonCurrent(key, id, reopened) {
   const stored = () => {
     try { return JSON.stringify(JSON.parse(localStorage.getItem(key))?.drafts?.[id]); } catch { return null; }
   };
@@ -53,6 +54,6 @@ export function keepLessonCurrent(key, id, refresh) {
   addEventListener('pagehide', () => { left = stored(); });
   addEventListener('pageshow', event => {
     if (!event.persisted) return;
-    if (stored() !== left) location.reload(); else refresh();
+    if (stored() !== left) location.reload(); else reopened();
   });
 }

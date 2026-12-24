@@ -262,7 +262,10 @@ export function initLendingLearning() {
   initLessonStart($('lend-course'));
   $('lending-page-title').textContent = course.title; $('lending-page-subtitle').textContent = course.subtitle;
   activate();
-  keepLessonCurrent(course.key, lesson.id, () => { takeStored(progress, course.key, course.read); navigation(); });
+  keepLessonCurrent(course.key, lesson.id, () => {
+    takeStored(progress, course.key, course.read);
+    saveLearningLocation(course.route + lesson.id); persist();
+  });
   stayOnLesson(focusLesson);
   focusInitialLesson('lend-title');
   return { chapter };

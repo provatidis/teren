@@ -437,6 +437,7 @@ export function initLearning() {
   loadLesson();
   keepLessonCurrent(LEARNING_KEY, opened, () => {
     takeStored(progress, LEARNING_KEY, () => readProgress().progress);
+    if (opened) { saveLearningLocation(CHAPTER + opened); persist(); }
     updateProgress();
   });
   if (!opened) return;

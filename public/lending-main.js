@@ -69,6 +69,8 @@ window.addEventListener('hashchange', () => {
   if (lesson || location.hash === '#learn') location.replace(lesson ? lessonAddress(lesson) : 'lending-learn.html');
   else route(true);
 });
+// Back can show this page as it was left, with another loop lesson opened since.
+window.addEventListener('pageshow', event => { if (event.persisted) document.getElementById('lending-nav-learn').href = LABS[open].learn(); });
 // A lesson's Experiment leads back here, to this lab and the setup its address names.
 window.addEventListener('pagehide', () => saveLendingReturn(open, location.search, location.hash));
 document.addEventListener('click', event => {

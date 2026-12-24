@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { LEARNING_ROUTES } from '../../public/lib/entry-links.js';
-import { lessonAddress } from '../../public/lib/lesson-pages.js';
+import { lessonAddress, lessonRoute } from '../../public/lib/lesson-pages.js';
 import { follow } from './follow.js';
 
 // Every lesson has a page of its own. What a link to it shows, and what stands in the page before
@@ -20,6 +20,7 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
   const at = path => new URL(path, base).pathname;
   const clear = () => evaluate('localStorage.clear(); sessionStorage.clear()');
   const shown = id => evaluate(`document.getElementById('${id}').checkVisibility()`);
+  const step = to => follow(evaluate, `(link => { link.href = '${to}'; document.body.append(link); link.click(); })(document.createElement('a'))`);
   await navigate(base);
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   try {
@@ -87,6 +88,32 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
     }
     console.log('PASS: Next, Back, Learn and the menu between lesson pages at 1280 and 390px, with answers, place and finished lessons kept');
 
+    // A lesson that Back brings out of the browser's memory is the one last opened again, as one that loads afresh is.
+    let kept = 0;
+    for (const [first, second, learn] of [
+      ['pool-share', 'fee-tiers', 'pool-share'], ['range-width', 'pool-share', null], ['where-fees-go', 'pool-share', null],
+      ['borrowing', 'loop-price-fall', 'borrowing'], ['loop-price-fall', 'health-factor', 'loop-price-fall'], ['wsteth-discount', 'borrowing', 'wsteth-discount'], ['yield-timing', 'pt-and-yt', null],
+    ]) {
+      const bookmark = () => evaluate("localStorage.getItem('teren-learning-location-v1')");
+      await clear(); await navigate(base + first); await evaluate('window.checkKept = true');
+      assert.equal(await bookmark(), lessonRoute(first));
+      await step(second);
+      assert.equal(await bookmark(), lessonRoute(second));
+      await follow(evaluate, 'history.back()'); await settle();
+      assert.deepEqual([await address(), await bookmark()], [at(first), lessonRoute(first)], 'Home continues with the lesson Back led to.');
+      if (await evaluate('window.checkKept === true')) kept++;
+      if (learn) { await follow(evaluate, "document.querySelector('.site-nav a').click()"); assert.equal(await address(), at(learn), 'Learn leads to the lesson Back led to.'); }
+    }
+    // The loop lab's Learn follows the loop lesson last opened. Say another was opened since; a longer way
+    // back is no use here, as Chrome keeps 50 pages of history and first drops those nobody clicked in.
+    await clear(); await navigate(base + 'lending.html#loops');
+    await follow(evaluate, "document.getElementById('lending-nav-learn').click()");
+    await evaluate("localStorage.setItem('teren-loop-learning-v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('teren-loop-learning-v1')), currentLesson: 'stress' }))");
+    await follow(evaluate, 'history.back()'); await settle();
+    assert.equal(await address(), at('lending.html') + '#loops');
+    assert.equal(await evaluate("document.getElementById('lending-nav-learn').getAttribute('href')"), 'loop-price-fall');
+    console.log('PASS: Learn and Home lead to the lesson Back returned to, in all seven chapters (' + kept + ' of 7 out of the browser’s memory)');
+
     // From a lab to its lessons and back to the same setup, also by way of another lesson and a reload.
     for (const [lab, panel, field, value, first, second] of [
       ['lending.html#experiment', 'lending-experiment', 'loan-borrow', '4200', 'supply-and-collateral', 'borrowing'],
@@ -101,7 +128,7 @@ export async function checkLessonPages({ evaluate, navigate, reload, click, fill
       await reload(); await experiment();
       assert.deepEqual([await shown(panel), await now()], [true, value], lab + ' returns with its setup');
       // Come from elsewhere, and the lesson leads to its own chapter's lab.
-      await navigate(base); await follow(evaluate, "(link => { link.href = '" + first + "'; document.body.append(link); link.click(); })(document.createElement('a'))");
+      await navigate(base); await step(first);
       const href = await evaluate("document.getElementById('lending-nav-experiment').getAttribute('href')");
       assert.equal(href, lab, 'Without a lab to go back to');
       await experiment();
