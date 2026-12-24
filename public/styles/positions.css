@@ -1,6 +1,3 @@
-.source-tabs { display: flex; gap: 6px; margin: 0 0 25px; padding: 5px; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; width: fit-content; max-width: 100%; }
-.source-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 7px; background: none; color: var(--muted); font-size: 12px; font-weight: 600; }
-.source-tabs button[aria-selected=true] { background: var(--accent); color: var(--accent-ink); }
 .position-form { margin-top: 22px; max-width: 430px; }
 .position-form .scenario-field { margin-bottom: 12px; }
 .position-form .primary { min-height: 46px; font-size: 13px; }
@@ -20,11 +17,10 @@
 .position-current-price strong { color: var(--text); }
 .position-apply { margin-top: 22px; min-height: 48px; }
 #position-status[data-error=true] { color: var(--error); }
-/* Its two tabs sit above it, so a jump here rests where the card starts, whichever of the page and the browser scrolls last. */
-#position-lab { scroll-margin-top: 107px; }
+/* A jump here rests where its card starts, whichever of the page and the browser scrolls last. */
+#position-lab { scroll-margin-top: 96px; }
 @media (max-width: 750px) {
-  .source-tabs { width: 100%; margin-bottom: 24px; }
-  .source-tabs button { flex: 1 1 auto; padding: 10px; font-size: 11px; }
+  #position-lab { scroll-margin-top: 27px; }
   .position-value { font-size: 34px; }
   .position-range { padding: 15px; }
   .position-token-grid strong { font-size: 14px; }

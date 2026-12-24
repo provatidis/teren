@@ -52,7 +52,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   const exported = JSON.parse(await readFile(exportedPath,'utf8'));
   assert.deepEqual(exported,recorded);
   await click('position-apply');
-  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"),'true');
+  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"),'page');
   assert.equal(await evaluate("Number(document.getElementById('cl-future').value)"),await evaluate("Number(document.getElementById('cl-start').value)"));
   assert.equal(await text('cl-value'),'$24.92');
   assert.equal(await text('cl-il'),'0.00%');
@@ -65,15 +65,16 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   await fill('cl-lower','3900');
   assert.equal(await evaluate("document.getElementById('cl-origin').hidden"),true,'Editing imported bounds clears provenance.');
   await navigate(base + 'liquidity.html#position-lab');
-  assert.equal(await evaluate("document.getElementById('source-position-tab').getAttribute('aria-selected')"),'true');
+  assert.equal(await evaluate("document.getElementById('source-position-tab').getAttribute('aria-current')"),'page');
   assert.match(await text('position-evidence'),/not been rechecked/);
   assert.equal(await text('position-principal'),'$24.92');
+  await evaluate("document.getElementById('source-pool-tab').focus()");
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  assert.equal(await evaluate("document.getElementById('source-pool-tab').getAttribute('aria-current')"),'page');
   await evaluate("document.getElementById('source-position-tab').focus()");
-  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Home',code:'Home'});
-  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Home',code:'Home'});
-  assert.equal(await evaluate("document.getElementById('source-pool-tab').getAttribute('aria-selected')"),'true');
-  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight'});
-  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight'});
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   assert.equal(await evaluate('document.activeElement.id'),'source-position-tab');
 
   async function loadFile(path) {

@@ -1,12 +1,7 @@
 /* Focus the page on one task while keeping controllers and drafts alive. */
-.workspace-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid var(--border)}
-.workspace-links a,.workspace-back{color:var(--muted);font-size:14px;line-height:1.7;min-height:44px;display:inline-flex;align-items:center}
-.workspace-links a:hover,.workspace-back:hover{color:var(--accent)}
-.workspace-back{margin-bottom:20px}
-.workspace-tools-toggle{display:none}
 #workspace-title:focus{outline:none}
 #inspect-workspace .pool-section{margin-top:0}
-@media(max-width:750px){.workspace-links{gap:4px 20px}.topbar{height:auto;min-height:70px;flex-direction:column;align-items:flex-start;gap:12px;padding:16px 20px}.topbar .site-nav{display:flex;width:100%}.topbar .product-nav{gap:10px;width:100%}.topbar .product-nav a{flex:1;text-align:center}}
+@media(max-width:750px){.topbar{height:auto;min-height:70px;flex-direction:column;align-items:flex-start;gap:12px;padding:16px 20px}.topbar .site-nav{display:flex;width:100%}.topbar .product-nav{gap:10px;width:100%}.topbar .product-nav a{flex:1;text-align:center}}
 @media(max-width:360px){.topbar{padding:0 12px}.product-nav{gap:10px}.product-nav a{font-size:13px}}
 
 /* Keep primary navigation available; lesson sidebars and a lab's setup sit below it. */
@@ -15,27 +10,20 @@ html{scroll-padding-top:calc(var(--header-stuck-height, var(--header-height)) + 
 .topbar{position:sticky;top:0;z-index:30;background:var(--bg)}
 @media(min-width:751px){.learn-sidebar{top:calc(var(--header-height) + 24px);max-height:calc(100dvh - var(--header-height) - 48px);overflow-y:auto}}
 /* On a wide screen a lab's setup stays beside the results it drives, below the header.
-   The liquidity labs' switch scrolls away: held over the setup it covered the results' edge. Where the setup is taller than the window it scrolls on its own. */
+   Where the setup is taller than the window it scrolls on its own. */
 @media(min-width:751px){:is(.scenario-layout,.cl-layout,.loan-layout,.loop-layout)>:first-child{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;max-height:calc(100dvh - var(--header-height) - 40px);overflow-y:auto}}
 @media(max-width:360px){.topbar{padding:12px}}
 
 @media(max-width:750px){
-  .workspace-tools{margin:0 0 18px;border-bottom:1px solid var(--border)}
-  .workspace-tools-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:8px 0;border:0;background:transparent;color:var(--text);font:inherit;font-size:14px;text-align:left}
-  .workspace-tools-toggle>span:last-child{font-size:18px;color:var(--muted)}
-  .workspace-tools-toggle[aria-expanded=true]>span:last-child{transform:rotate(180deg)}
-  .workspace-tools-toggle[aria-expanded=false]+.workspace-links{display:none}
-  .workspace-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:0;padding:8px 0 12px;border:0}
-  .workspace-links a{line-height:1.4}
   main{padding-top:22px}
   .intro{gap:12px;margin-bottom:16px}
   .intro h1{margin-bottom:8px}
 }
 
-/* Landing on a liquidity lab shows its switch above it. A phone has no room for that, and leaves no strip of it. */
-.lab-group .scenario-section{scroll-margin-top:80px}
+/* Landing on a liquidity lab shows the menu above it. A phone has no room for that, and leaves no strip of it. */
+.lab-group .scenario-section{scroll-margin-top:68px}
 #cl-results,.scenario-section :is(input,select,button,summary){scroll-margin-top:24px}
-@media(max-width:750px){.lab-group .scenario-section{scroll-margin-top:8px}}
+@media(max-width:750px){.lab-group .scenario-section{scroll-margin-top:4px}}
 
 /* Scroll the wordmark out of the way without changing the document's height. */
 @media(max-width:750px){

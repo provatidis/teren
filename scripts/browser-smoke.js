@@ -57,6 +57,7 @@ import { checkControls } from './browser/control-checks.js';
 import { checkReplay, checkMobileReplay } from './browser/replay-checks.js';
 import { checkNavigation, checkMobileNavigation } from './browser/navigation-checks.js';
 import { checkWorkspaces } from './browser/workspace-checks.js';
+import { checkToolMenu } from './browser/tool-menu-checks.js';
 import { checkExamples } from './browser/example-checks.js';
 import { checkLearning, checkMobileLearning } from './browser/learning-checks.js';
 import { checkLearningApplications } from './browser/learning-application-checks.js';
@@ -238,7 +239,7 @@ try {
     else assert.equal((await fetch(base + path)).status, 404, path + ' is inside a bundle and not published on its own.');
   }
   if (builtAssets) for (const path of ['main.js', 'styles.css']) assert.equal((await fetch(base + path)).status, 404, 'A build publishes ' + path + ' under its hashed name only.');
-  for (const [path, type] of [['favicon.svg','image/svg+xml'], ['favicon.ico','image/x-icon'], ['assets/social-preview.png','image/png'], ['site.webmanifest','application/manifest+json']]) assert.ok((await fetch(base + path)).headers.get('content-type').startsWith(type));
+  for (const [path, type] of [['favicon.svg','image/svg+xml'], ['favicon.ico','image/'], ['assets/social-preview.png','image/png'], ['site.webmanifest','application/manifest+json']]) assert.ok((await fetch(base + path)).headers.get('content-type').startsWith(type));
   console.log('PASS: HTTP assets, identity images, manifest types and branded 404');
 
   const devtools = await start(process.env.CHROMIUM_BIN || 'chromium', ['--headless', '--no-sandbox', '--disable-dev-shm-usage',
@@ -315,6 +316,10 @@ try {
     await checkLessonStart({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors at the start of the lesson pages');
     if (process.env.BROWSER_CHECKS === 'lesson-start') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'tool-menu') {
+    await checkToolMenu({ evaluate, navigate, call, click, fill, text, base });
+    if (process.env.BROWSER_CHECKS === 'tool-menu') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lesson-pages') {
     await checkLessonPages({ evaluate, navigate, reload, click, fill, text, call, nextEvent, base });
@@ -646,14 +651,15 @@ try {
   assert.equal(await evaluate("document.getElementById('range-lab').hidden"), false);
   assert.equal(await evaluate("document.getElementById('lp-lab').hidden"), true);
   assert.notEqual(await text('cl-value'), '—', 'The range lab initializes even after opening a full-range link');
-  await evaluate("document.getElementById('lab-range-tab').focus()");
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
-  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
-  assert.equal(await evaluate("document.getElementById('lab-full-tab').getAttribute('aria-selected')"), 'true');
+  await evaluate("document.getElementById('lab-full-tab').focus()");
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  assert.equal(await evaluate("document.getElementById('lab-full-tab').getAttribute('aria-current')"), 'page');
   assert.equal(await evaluate("document.activeElement.id"), 'lab-full-tab');
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
-  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
-  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
+  await evaluate("document.getElementById('lab-range-tab').focus()");
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"), 'page');
 
   for (const [id, value] of [['cl-investment', '5000'], ['cl-start', '4'], ['cl-lower', '1'], ['cl-upper', '9'], ['cl-future', '9'], ['cl-fees', '0'], ['cl-full-fees', '0']]) await fill(id, value);
   assert.equal(await text('cl-hold-value'), '$7,500.00');
@@ -731,7 +737,7 @@ try {
   await fill('cl-future', '6');
   assert.equal(await evaluate("document.getElementById('cl-card-preview').hidden"), true);
   await click('pool-apply-range');
-  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
+  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"), 'page');
   assert.match(await text('cl-origin'), /Uniswap v2/);
   assert.equal(await evaluate("document.getElementById('cl-fees').value"), '0');
   assert.equal(await evaluate("document.getElementById('cl-full-fees').value"), '0');

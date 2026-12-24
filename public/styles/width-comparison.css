@@ -86,6 +86,8 @@
   .width-comparison:not(.width-show-fees) .width-setup-fields { grid-template-columns: 1fr; gap: 12px; }
   .width-comparison:not(.width-show-fees) .width-settings { gap: 14px; margin-top: 0; }
 }
+/* A full window has room for the introduction on one line beside the two views. */
+@media (min-width: 1141px) { .width-comparison > #width-intro { max-width: calc(100% - 300px); } }
 @media(min-width:1001px) and (max-width:1199px) {
   .width-comparison:not(.width-show-fees) .width-columns { grid-template-columns: 270px minmax(0, 1fr); }
   .width-cards { gap: 0 16px; }

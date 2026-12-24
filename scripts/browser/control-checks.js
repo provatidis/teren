@@ -139,7 +139,7 @@ export async function checkControls({ evaluate, navigate, call, base }) {
       await open(page);
       const [before, top, header] = await evaluate(`(() => {
         const target = document.getElementById('${id}'), top = target.getBoundingClientRect().top;
-        const bottoms = [...document.querySelectorAll('main :is(.card, .button, .workspace-tools, .lab-switch, .notice, a, summary)')]
+        const bottoms = [...document.querySelectorAll('main :is(.card, .button, .tool-menu, .notice, a, summary)')]
           .filter(node => node.checkVisibility() && !target.contains(node) && !node.contains(target) && getComputedStyle(node).position !== 'sticky' && !node.closest('[class*=quick-result]'))
           .map(node => node.getBoundingClientRect().bottom).filter(bottom => bottom <= top + 1);
         return [Math.max(...bottoms), top, document.querySelector('.topbar').getBoundingClientRect().bottom].map(Math.round);

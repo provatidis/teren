@@ -51,17 +51,28 @@
     <section id="workspace-intro" class="intro">
       <div><p id="workspace-eyebrow" class="eyebrow evidence-badge">HYPOTHETICAL MODELS</p><h1 id="workspace-title" tabindex="-1">Liquidity lab</h1><p id="workspace-subtitle" class="subtitle">Change price, range or fees. Compare with holding.</p></div><div id="experiment-entry" class="intro-actions intro-range-link"><a id="example-start" class="button primary" href="#lp-lab"><span>Try an example</span><span aria-hidden="true">→</span></a><a href="price-impact">Start learning →</a></div>
     </section>
-    <div id="workspace-tools" class="workspace-tools">
-      <button id="workspace-tools-toggle" class="workspace-tools-toggle" type="button" aria-expanded="false" aria-controls="workspace-tool-links"><span id="workspace-tools-label">Explore experiment tools</span><span aria-hidden="true">⌄</span></button>
-    <nav id="workspace-tool-links" class="workspace-links" aria-label="Experiment tools"><a href="#lp-lab" data-workspaces="experiment">Full-range lab</a><a href="#range-lab" data-workspaces="experiment width">Range lab</a><a href="#compare-widths" data-workspaces="experiment width">Compare widths</a><a href="#example-library" data-workspaces="experiment">Examples</a><a href="#saved-experiments" data-workspaces="experiment">Saved experiments</a><a href="#pool-lab" data-workspaces="inspect" hidden>Uniswap v2 pool</a><a href="#position-lab" data-workspaces="inspect" hidden>Uniswap v3 position</a><a href="#historical-case" data-workspaces="experiment inspect replay width">Historical cases</a><a href="#swap-sandbox" data-workspaces="experiment mechanics">Pool mechanics</a><a href="#experiment" data-workspaces="inspect mechanics replay width" hidden>Back to experiments</a></nav>
-    </div>
+    <nav id="experiment-tools" class="tool-menu" aria-label="Experiment tools">
+      <a id="lab-full-tab" href="#lp-lab" data-tool="full" aria-current="page"><span class="tool-long">Full range · v2-style</span><span class="tool-short">Full range <small>v2-style</small></span></a>
+      <a id="lab-range-tab" href="#range-lab" data-tool="range"><span class="tool-long">Price range · v3-style</span><span class="tool-short">Price range <small>v3-style</small></span></a>
+      <a class="tool-wide" href="#compare-widths" data-tool="width">Compare widths</a>
+      <a class="tool-wide" href="#swap-sandbox" data-tool="mechanics">Pool mechanics</a>
+      <button id="more-tools-toggle" class="tool-more" type="button" aria-expanded="false" aria-controls="more-tools">More <span aria-hidden="true">⌄</span></button>
+      <div id="more-tools" class="tool-list">
+        <a class="tool-narrow" href="#compare-widths" data-tool="width">Compare widths</a>
+        <a class="tool-narrow" href="#swap-sandbox" data-tool="mechanics">Pool mechanics</a>
+        <a href="#example-library">Examples</a>
+        <a href="#saved-experiments">Saved experiments</a>
+        <a href="#historical-case" data-tool="replay">Historical cases</a>
+      </div>
+    </nav>
+    <nav id="inspect-tools" class="tool-menu" aria-label="Inspect tools" hidden>
+      <a id="source-pool-tab" href="#pool-lab" data-tool="pool"><span class="tool-long">Uniswap v2 pool</span><span class="tool-short">v2 pool</span></a>
+      <a id="source-position-tab" href="#position-lab" data-tool="position"><span class="tool-long">Uniswap v3 position</span><span class="tool-short">v3 position</span></a>
+      <a href="#historical-case" data-tool="replay">Historical cases</a>
+    </nav>
     <div id="experiment-workspace" class="app-workspace">
     <div id="liquidity-labs" class="lab-group">
-    <div class="lab-switch" role="tablist" aria-label="Liquidity experiments">
-      <button id="lab-full-tab" type="button" role="tab" aria-selected="true" aria-controls="lp-lab" tabindex="0">Full range · v2-style</button>
-      <button id="lab-range-tab" type="button" role="tab" aria-selected="false" aria-controls="range-lab" tabindex="-1">Price range · v3-style</button>
-    </div>
-    <section id="lp-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-full-tab">
+    <section id="lp-lab" class="scenario-section" aria-labelledby="scenario-heading">
       <div class="lab-heading"><div><h2 id="scenario-heading">Provide liquidity, or hold?</h2></div><span class="small-badge">Uniswap v2-style · Full range</span></div>
       <p id="experiment-status" class="fine-print" role="status"></p>
       <div id="scenario-lesson-prompt" class="learn-note lab-prompt from-lesson" hidden><span>✦</span><p><strong id="scenario-lesson-prompt-label"></strong> <span id="scenario-lesson-prompt-copy"></span></p></div>
@@ -172,9 +183,9 @@
       <div id="scenario-comparison-card" class="card comparison-card"><div class="card-heading"><div><h3>Compare outcomes</h3><p class="body-copy">Select a price to explore it. Investment, duration, assumed fees and costs stay the same in every row.</p></div></div><p class="fine-print table-scroll-hint">Swipe or scroll sideways to see every column.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Scenario comparison table"><table role="table" class="scenario-table"><caption class="sr-only">Holding and position outcomes under different future ETH prices, with the same assumed fees and costs</caption><thead><tr role="row"><th scope="col">Future ETH price</th><th scope="col">Holding</th><th scope="col">Your position after fees &amp; costs</th><th scope="col">Difference vs holding</th><th scope="col">Impermanent loss before fees</th></tr></thead><tbody id="scenario-comparisons"></tbody></table></div><p class="fine-print">Values are hypothetical outcomes, not probabilities or recommendations.</p></div>
       <details class="model-details"><summary>How this model works</summary><div><p>This Uniswap v2-style full-range model starts with 50% ETH and 50% USDC by dollar value. USDC stays at $1. Ideal, frictionless arbitrage brings the pool price to the future market price.</p><p>For an initial investment V and price ratio r = future price / starting price, holding is worth V × (1 + r) / 2. The LP assets are worth V × √r before fee income. Initial ETH = V / (2 × starting price); after rebalancing, LP ETH = initial ETH / √r and LP USDC = initial USDC × √r.</p><p>Fee income is either a total cash assumption or starting capital × assumed average fee APR × days / 365. It is added as separate USD cash at the end. Fee income and costs are held fixed across the comparison; fee income does not compound, and is not inferred from market prices or trading volume. Assumed LP costs are subtracted as separate USD expenses. Incentives, depegging and concentrated liquidity are excluded. It shows endpoints, not a trading path.</p><p>Teren calculation revision: cp50-v2. This identifies the calculation revision, not the Uniswap protocol version. Shared links and CSV exports include the assumptions and model version so another person can reproduce the calculation.</p></div></details>
     </section>
-    <section id="range-lab" class="scenario-section" role="tabpanel" aria-labelledby="lab-range-tab" hidden>
+    <section id="range-lab" class="scenario-section" aria-labelledby="range-heading" hidden>
       <div class="lab-heading">
-        <div><h2>Test a liquidity price range</h2><p class="body-copy">Choose price bounds and compare your claim’s tokens and value at different ETH prices.</p></div>
+        <div><h2 id="range-heading">Test a liquidity price range</h2><p class="body-copy">Choose price bounds and compare your claim’s tokens and value at different ETH prices.</p></div>
         <span class="small-badge">Uniswap v3-style · Price range</span>
       </div>
       <p id="cl-link-status" class="fine-print cl-link-status" role="status" hidden></p>
@@ -567,8 +578,7 @@
     </div>
     <div id="inspect-workspace" class="app-workspace" hidden>
     <section id="pool-lab" class="pool-section card" aria-label="Research snapshots">
-      <div class="source-tabs" role="tablist" aria-label="Snapshot sources"><button id="source-pool-tab" type="button" role="tab" aria-selected="true" aria-controls="pool-source" tabindex="0">Uniswap v2 pool</button><button id="source-position-tab" type="button" role="tab" aria-selected="false" aria-controls="position-lab" tabindex="-1">Uniswap v3 position</button></div>
-      <div id="pool-source" role="tabpanel" aria-labelledby="source-pool-tab">
+      <div id="pool-source">
       <div class="pool-layout">
         <div>
           <p class="eyebrow">POOL SNAPSHOTS</p>
@@ -606,7 +616,7 @@
       </dl><p class="fine-print">The recorded 1 WETH quote is checked using exact integer arithmetic against the Uniswap v2 router at the same block. It describes that snapshot, not an executable live trade. Fee income in the lab remains your own assumption.</p></details>
       </div>
 
-      <div id="position-lab" role="tabpanel" aria-labelledby="source-position-tab" hidden>
+      <div id="position-lab" hidden>
         <div class="pool-layout">
           <div>
             <p class="eyebrow">POSITION SNAPSHOTS</p>
@@ -705,8 +715,6 @@
     </section>
     </div>
     <div id="mechanics-workspace" class="app-workspace" hidden>
-    <a class="workspace-back" href="#experiment">← Back to experiments</a>
-    <div class="notice"><span class="notice-icon">i</span><p>All experiments use virtual funds. Pool imports read public blockchain data. No wallet connection or transactions. <span id="storage-status" role="status">Your sandbox is saved in this browser. Reset clears the saved session.</span></p></div>
     <div id="swap-sandbox" class="lab-heading sandbox-heading"><div><p class="eyebrow">UNISWAP V2-STYLE · VIRTUAL POOL</p><h2>Swap sandbox</h2><p class="body-copy">Explore pool mechanics with your own virtual balances.</p></div><button class="button secondary" id="reset">↻ Reset sandbox</button></div>
     <div class="workspace">
       <section class="card trade-card">
@@ -750,6 +758,7 @@
       <section class="card loss-card"><div class="card-heading"><div><p class="eyebrow">WHAT IF?</p><h2>Explore impermanent loss</h2></div><span class="small-badge">50 / 50 pool</span></div><p class="body-copy">When ETH’s market price changes, a rebalanced pool can be worth less than simply holding the original tokens.</p><div class="loss-result"><div><span class="label">ETH price change</span><strong id="price-change">+100%</strong></div><div><span class="label">Return vs. holding</span><strong id="loss">−5.72%</strong></div></div><label class="sr-only" for="price-ratio">ETH price relative to its starting price</label><input type="range" id="price-ratio" min="0.25" max="4" step="0.05" value="2"><div class="range-labels"><span>0.25×</span><span>Slide to explore</span><span>4×</span></div><p class="fine-print">An independent scenario assuming arbitrage, equal starting token values, and no fees. 1× means an unchanged price. It does not change your sandbox pool.</p></section>
       <section class="card activity-card"><div class="card-heading"><div><p class="eyebrow">YOUR EXPERIMENTS</p><h2>Activity</h2></div><span class="small-badge" id="activity-count">0 actions</span></div><ol id="activity" aria-live="polite"><li class="empty-activity"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="2"/></svg><p>No actions yet.<br><span class="muted">Make a swap or add some liquidity.</span></p></li></ol></section>
     </div>
+    <div id="sandbox-note" class="notice"><span class="notice-icon">i</span><p>All experiments use virtual funds. Pool imports read public blockchain data. No wallet connection or transactions. <span id="storage-status" role="status">Your sandbox is saved in this browser. Reset clears the saved session.</span></p></div>
     </div>
     <div id="replay-workspace" class="app-workspace" hidden>
       <section id="historical-case" class="card period-card" aria-labelledby="period-title" aria-busy="false">

@@ -76,7 +76,17 @@ export function initExamples({ positionSnapshots, snapshotNavigation, restoreSce
     if (example.recorded) requestRecorded(example.recorded);
     if (starting) startAtInputs();
   }
+  function openLibrary() {
+    library.open = true;
+    requestAnimationFrame(() => {
+      library.querySelector('summary').focus({ preventScroll: true });
+      library.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
   selectLevel(1);
+  for (const link of document.querySelectorAll('a[href="#example-library"]')) link.addEventListener('click', openLibrary);
+  window.addEventListener('hashchange', () => { if (location.hash === '#example-library') openLibrary(); });
   window.addEventListener('hashchange', restoreLocation);
   restoreLocation();
+  if (location.hash === '#example-library') openLibrary();
 }

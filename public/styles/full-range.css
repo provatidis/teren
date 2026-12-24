@@ -61,7 +61,8 @@
 .model-details summary{cursor:pointer; color:var(--text); font-weight:500}
 .model-details p:last-child{margin-bottom:0}
 .scenario-invalid{padding:35px 0}
-.sandbox-heading{scroll-margin-top:8px}
+.sandbox-heading{scroll-margin-top:4px}
+.workspace+.notice{margin-top:24px}
 @media(max-width:1000px){.scenario-layout{grid-template-columns:290px minmax(0,1fr); gap:18px}
 .scenario-totals{grid-template-columns:1fr}
 .scenario-metrics{grid-template-columns:1fr 1fr}

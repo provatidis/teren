@@ -1,10 +1,9 @@
 import { liquidityModel, isRangeModel } from '../models/liquidity-models.js';
-import { bindTablist } from '../lib/tablist.js';
 
-export function initLabNavigation({ activate = () => {} } = {}) {
+export function initLabNavigation({ menu, activate = () => {} }) {
   const labs = {
-    full: { tab: document.getElementById('lab-full-tab'), panel: document.getElementById('lp-lab'), model: 'cp50-v1' },
-    range: { tab: document.getElementById('lab-range-tab'), panel: document.getElementById('range-lab'), model: 'cl-range-v1' },
+    full: { panel: document.getElementById('lp-lab'), model: 'cp50-v1' },
+    range: { panel: document.getElementById('range-lab'), model: 'cl-range-v1' },
   };
 
   let selectedLab = 'full';
@@ -22,7 +21,8 @@ export function initLabNavigation({ activate = () => {} } = {}) {
     if (!Object.hasOwn(labs, mode)) throw new Error('Choose a supported liquidity lab.');
     if (reveal) activate();
     selectedLab = mode;
-    tabs.select(mode);
+    for (const [key, lab] of Object.entries(labs)) lab.panel.hidden = key !== mode;
+    menu.mark({ lab: mode });
     if (updateURL) {
       const model = new URLSearchParams(location.hash.replace(/^#/, '')).get('scenario');
       if (liquidityModel(model)?.family !== mode) history.replaceState(null, '', location.pathname + location.search + '#' + labs[mode].panel.id);
@@ -36,10 +36,7 @@ export function initLabNavigation({ activate = () => {} } = {}) {
     }
   }
 
-  const tabs = bindTablist({
-    tabs: Object.entries(labs).map(([key, lab]) => ({ key, button: lab.tab, panel: lab.panel })),
-    onSelect: mode => selectLab(mode, { scroll: true, immediate: true }),
-  });
+  for (const mode of Object.keys(labs)) menu.swap(mode, 'experiment', () => selectLab(mode));
   function fromLocation(initial = false) {
     const params = new URLSearchParams(location.hash.replace(/^#/, ''));
     if (params.has('scenario')) {

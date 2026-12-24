@@ -1,10 +1,6 @@
 /* Liquidity-lab navigation and concentrated-range experiments */
 .intro-range-link { display: inline-flex;  align-items: center;  gap: 10px;  font-size: 12px;  }
 .intro-range-link span { color: var(--accent);  }
-.lab-switch { display: inline-flex;  gap: 6px;  padding: 5px;  margin: 0 0 24px;  border: 1px solid var(--border);  border-radius: 12px;  background: var(--surface);  max-width: 100%;  }
-.lab-switch button { display: inline-flex;  align-items: center;  gap: 9px;  min-height: 44px;  padding: 11px 18px;  border: 0;  border-radius: 8px;  background: transparent;  color: var(--muted);  font-size: 13px;  font-weight: 600;  }
-.lab-switch button[aria-selected=true] { background: var(--accent);  color: var(--accent-ink);  }
-.lab-switch .new-label { font-size: 9px;  font-weight: 600;  letter-spacing: .7px;  border: 1px solid var(--border-strong);  border-radius: 4px;  padding: 3px 5px;  color: currentColor;  }
 .cl-layout { display: grid;  grid-template-columns: 320px minmax(0, 1fr);  gap: 24px;  align-items: start;  }
 .cl-controls h3 { font-size: 18px;  font-weight: 600;  }
 .cl-controls > .body-copy { margin: 10px 0 22px;  }
@@ -101,9 +97,6 @@
 .site-nav { gap: 14px;  }
 }
 @media (max-width: 750px) {
-  .lab-switch { display: flex;  width: 100%;  margin-bottom: 24px;  }
-.lab-switch button { flex: 1;  justify-content: center;  padding: 10px 8px;  font-size: 11px;  gap: 6px;  }
-.lab-switch .new-label { font-size: 8px;  padding: 2px 4px;  }
 .cl-layout { grid-template-columns: 1fr;  gap: 18px;  }
 .cl-totals { gap: 10px;  }
 .cl-total { padding: 14px 12px;  }

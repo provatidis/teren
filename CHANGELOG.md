@@ -1,5 +1,17 @@
 # Release history
 
+## 1.73.2 · 2026-12-24
+
+The liquidity lab has one menu instead of two. No model, calculation, saved setup or shared link changed.
+
+- **One row of tools, with the open one marked,** in the lending lab’s style. Two menus stood one above the other: “Full-range lab” and “Range lab” in the first opened the same labs as the tabs under it, and nothing in the first showed where you were. The lab now starts 77px higher on a computer and 79px higher on a phone.
+- **The menu stays in view after a choice,** and stands above every tool, Pool mechanics included. “Back to experiments” is no longer needed.
+- **More** holds what doesn’t fit: on a phone everything but the two labs, in a narrow window Examples, Saved experiments and Historical cases. It opens over the page.
+- **Inspect has the same single row:** Uniswap v2 pool, Uniswap v3 position and Historical cases.
+- **Examples opens.** The link led to a closed box at the end of the page.
+- **The sandbox’s note stands under the sandbox.** If the browser can’t save, it stands above.
+- **Full range and Price range are links,** as in the lending lab. From the keyboard they are reached with Tab instead of the arrow keys.
+
 ## 1.73.1 · 2026-12-24
 
 - **Learn follows you after Back.** Going back from one lesson to another left **Learn** and Home’s **Continue learning** pointing at the lesson you had just left. They now lead to the one you went back to. The same goes for **Learn** in the loop lab. No text, model or saved answer changed.

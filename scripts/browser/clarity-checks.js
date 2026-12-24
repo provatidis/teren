@@ -40,18 +40,18 @@ export async function checkMobileTools({ evaluate, click, navigate, base, call }
   for (const width of [390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
     await navigate(base + 'liquidity.html#experiment');
-    assert.equal(await evaluate("document.getElementById('workspace-tools-toggle').getAttribute('aria-expanded')"), 'false');
-    assert.equal(await evaluate("document.querySelector('.workspace-links').getClientRects().length"), 0);
-    await click('workspace-tools-toggle');
-    assert.equal(await evaluate("document.getElementById('workspace-tools-toggle').getAttribute('aria-expanded')"), 'true');
-    assert.equal(await evaluate("Array.from(document.querySelectorAll('.workspace-links a')).filter(a=>a.getClientRects().length).length"), 7);
-    await evaluate("document.querySelector('.workspace-links a[href=\"#range-lab\"]').click()");
-    assert.equal(await evaluate("document.getElementById('workspace-tools-toggle').getAttribute('aria-expanded')"), 'false');
-    assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
+    const shown = () => evaluate("[...document.querySelectorAll('.tool-menu a')].filter(a => a.checkVisibility()).map(a => a.innerText.replace(/\\s+/g, ' ').trim())");
+    const expanded = () => evaluate("document.getElementById('more-tools-toggle').getAttribute('aria-expanded')");
+    assert.equal(await expanded(), 'false');
+    assert.deepEqual(await shown(), ['Full range v2-style', 'Price range v3-style']);
+    await click('more-tools-toggle');
+    assert.equal(await expanded(), 'true');
+    assert.deepEqual(await shown(), ['Full range v2-style', 'Price range v3-style', 'Compare widths', 'Pool mechanics', 'Examples', 'Saved experiments', 'Historical cases']);
+    await click('lab-range-tab');
+    assert.equal(await expanded(), 'false');
+    assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"), 'page');
     await click('nav-inspect');
-    assert.equal(await evaluate("document.getElementById('workspace-tools-label').textContent"), 'Explore inspect tools');
-    await click('workspace-tools-toggle');
-    assert.equal(await evaluate("Array.from(document.querySelectorAll('.workspace-links a')).filter(a=>a.getClientRects().length).length"), 4);
+    assert.deepEqual(await shown(), ['v2 pool', 'v3 position', 'Historical cases']);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
     for (const page of ['about.html', 'methods.html']) {
       await navigate(base + page);

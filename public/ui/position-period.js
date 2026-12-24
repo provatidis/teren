@@ -7,7 +7,7 @@ import { feeUSD, feeTokenAmounts } from '../lib/position-fees.js';
 import { formatUnits } from '../models/units.js';
 import { downloadBlob } from '../lib/download.js';
 
-export function initPositionPeriod({ rangeLab }) {
+export function initPositionPeriod({ rangeLab, menu }) {
   const $ = id => document.getElementById(id);
   const records = new Map(), requests = new Map(), checkpoints = new Map();
   let period = null, sourceRecord = null, selected = REPLAY_CASES[0], index = 0, revision = 0;
@@ -207,7 +207,7 @@ export function initPositionPeriod({ rangeLab }) {
       $('period-export').disabled = false; $('period-apply').disabled = false;
       // Loading reveals a much taller panel; resolve deep-link scrolling afterward.
       requestAnimationFrame(() => {
-        if (currentRevision === revision && isReplayHash(location.hash)) $('historical-case').scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (currentRevision === revision && isReplayHash(location.hash)) menu.land($('historical-case'));
       });
     } catch (error) {
       if (currentRevision !== revision) return;
