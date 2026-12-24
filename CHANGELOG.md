@@ -1,5 +1,11 @@
 # Release history
 
+## 1.73.14 · 2026-12-25
+
+- **On phones, both results of “Two ranges, one starting basket” now fit on one screen with the price slider.** On small phones the last lines used to stay below it. The results stand right under the price, without boxes. “Choose a range edge or return to the start” and the value of holding follow them.
+- **Nothing moves while you drag the price.** Rows could shift by up to 48px on a phone when an amount got longer.
+- “Both results below exclude fees.” now reads “Both results exclude fees.” No model changed.
+
 ## 1.73.13 · 2026-12-24
 
 - **On phones, the three results of “Compare the same budget” now stand right under the exit day slider,** so you can see all of them change while you drag. Two of them used to be below the screen. The market rate now follows them. Each result is one compact row, also under “Hold to maturity”.

@@ -11,6 +11,8 @@ import { assetAmounts, priceFromStart, rangePriceLabels, STATE_COPY } from '../l
 import { compactUSD, fmt, signedUSD, usd, formatTokenQuantity } from '../lib/format.js';
 import { feesPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
+import { phoneOrder } from '../lib/phone-order.js';
+import { keepRoom } from '../lib/steady-lines.js';
 
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -18,6 +20,14 @@ const node = (tag, text, className) => {
   if (className) element.className = className;
   return element;
 };
+
+const roomy = (line, tag) => {
+  const room = node(tag, undefined, 'steady-line');
+  room.append(line);
+  return room;
+};
+const ethText = range => formatTokenQuantity(range.pooled.eth, 5) + ' ETH';
+const usdcText = range => formatTokenQuantity(range.pooled.usdc, 2, 2) + ' USDC';
 
 export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
   const $ = id => document.getElementById(id);
@@ -54,12 +64,12 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       const tokens = node('p', undefined, 'width-token-key');
       for (const token of ['eth', 'usdc']) {
         const label = node('span'), swatch = node('i', undefined, 'allocation-swatch allocation-swatch-' + token);
-        swatch.setAttribute('aria-hidden', 'true'); refs[token] = node('span'); label.append(swatch, refs[token]); tokens.append(label);
+        swatch.setAttribute('aria-hidden', 'true'); refs[token] = node('span'); label.append(swatch, roomy(refs[token], 'span')); tokens.append(label);
       }
       const metrics = node('dl');
       for (const [key, label] of [['principal', 'Principal now'], ['change', 'Change from the start'], ['fees', 'Fees to match holding']]) {
-        const row = node('div'); refs[key] = node('dd'); row.append(node('dt', label), refs[key]);
-        if (key === 'fees') { refs.feeNote = node('dd', '', 'fine-print'); row.append(refs.feeNote); }
+        const row = node('div'); refs[key] = node('span'); const amount = node('dd'); amount.append(roomy(refs[key], 'span')); row.append(node('dt', label), amount);
+        if (key === 'fees') { refs.feeNote = node('span', ''); const note = node('dd', undefined, 'fine-print'); note.append(roomy(refs.feeNote, 'span')); row.append(note); }
         metrics.append(row);
       }
       const apply = node('button', 'Open ' + id.toUpperCase() + ' in range lab →', 'button secondary'); apply.type = 'button'; apply.dataset.widthApply = id;
@@ -120,6 +130,24 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
     $('width-gap-title').textContent = 'At ETH ' + usd(current.futurePrice) + ', principal minus holding: A ' + signedUSD(current.ranges[0].difference)
       + '; B ' + signedUSD(current.ranges[1].difference) + '. Each point is a separate hypothetical endpoint before fees.';
   }
+  // Each line keeps the room of what it says at the ends of the slider, where it is longest.
+  let kept = '';
+  const noteText = range => fmt(100 * range.breakEvenFees / current.investment, 2) + '% of starting capital';
+  function keepRooms() {
+    const fees = Boolean(feeFlow.getState()?.enabled);
+    const setup = JSON.stringify([fees, current.investment, current.initialPrice, current.widthA, current.widthB, domain]);
+    if (setup === kept) return;
+    kept = setup;
+    const ends = [domain.low, domain.high].map(futurePrice => calculateWidthComparison({ ...current, futurePrice }));
+    if (!fees) keepRoom($('width-current'), ...ends.map(end => priceFromStart(end.futurePrice, current.initialPrice)));
+    current.ranges.forEach((range, index) => {
+      const refs = references.get(range.id), at = ends.map(end => end.ranges[index]), room = (line, texts) => keepRoom(line, ...new Set(texts));
+      const shown = (value, signed) => { const probe = node('span'); moneyMetric(probe, value, signed); return probe.textContent; };
+      room(refs.eth, at.map(ethText)); room(refs.usdc, at.map(usdcText));
+      room(refs.principal, at.map(end => shown(end.lpValue))); room(refs.change, at.map(end => shown(end.lpValue - current.investment, true)));
+      room(refs.fees, at.map(end => shown(end.breakEvenFees))); room(refs.feeNote, at.map(noteText));
+    });
+  }
   function render({ persist = false, updateDomain = true } = {}) {
     const input = read(), invalidFields = validateFields(input);
     const invalidStart = invalidFields.some(key => key === 'investment' || key === 'initialPrice');
@@ -142,6 +170,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       $('width-inputs-overview').textContent = 'A ' + fmt(current.widthA, 2) + '% · B ' + fmt(current.widthB, 2) + '% · ' + usd(current.investment) + ' each';
       $('width-starting-tokens').textContent = 'Both start with ' + assetAmounts(current.initial) + '.';
       $('width-current').textContent = priceFromStart(current.futurePrice, current.initialPrice);
+      keepRooms();
       const slider = $('width-price-slider');
       slider.value = 1000 * (current.futurePrice - domain.low) / (domain.high - domain.low);
       slider.setAttribute('aria-valuetext', $('width-current').textContent);
@@ -154,18 +183,18 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
         const share = Math.min(100, Math.max(0, range.finalEthPercent));
         refs.ethBar.style.width = share + '%';
         refs.mix.setAttribute('aria-label', 'Current principal value: ' + fmt(share, 1) + '% ETH and ' + fmt(100 - share, 1) + '% USDC');
-        refs.eth.textContent = formatTokenQuantity(range.pooled.eth, 5) + ' ETH';
-        refs.usdc.textContent = formatTokenQuantity(range.pooled.usdc, 2, 2) + ' USDC';
+        refs.eth.textContent = ethText(range);
+        refs.usdc.textContent = usdcText(range);
         moneyMetric(refs.principal, range.lpValue);
         moneyMetric(refs.change, range.lpValue - current.investment, true);
         moneyMetric(refs.fees, range.breakEvenFees);
-        refs.feeNote.textContent = fmt(100 * range.breakEvenFees / current.investment, 2) + '% of starting capital';
+        refs.feeNote.textContent = noteText(range);
       }
       for (const button of $('width-price-shortcuts').children) {
         button.dataset.price = shortcuts[button.dataset.widthPrice];
         button.setAttribute('aria-pressed', String(current.futurePrice === shortcuts[button.dataset.widthPrice]));
       }
-      $('width-holding').textContent = 'Holding the shared starting tokens: ' + usd(current.holdValue) + '. Both results below exclude fees.';
+      $('width-holding').textContent = 'Holding the shared starting tokens: ' + usd(current.holdValue) + '. Both results exclude fees.';
       const [a, b] = current.ranges;
       const gap = Math.abs(a.breakEvenFees - b.breakEvenFees);
       $('width-takeaway').textContent = current.widthA === current.widthB
@@ -247,6 +276,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
     }
   }
   feeFlow.restore(saved.flow || null);
+  phoneOrder([[$('width-holding'), $('width-cards')]]);
   makeCards(); fill(saved.inputs || DEFAULT_WIDTHS); render();
   window.addEventListener('hashchange', () => { leaveLesson(); restore(); }); restore();
   // Arriving from Fee tiers and APR: the batch settings open, the prompt sits above them, and the page lands there.

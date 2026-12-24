@@ -1,4 +1,5 @@
 import { keepRoom, showAmount } from '../lib/steady-lines.js';
+import { onPhone } from '../lib/phone-order.js';
 import { readNumber } from '../lib/number-field.js';
 import { calculateFeeFlow, DEFAULT_FEE_FLOW, MAX_FEE_BATCHES, validateFeeFlow } from '../models/range-fee-flow-v2.js';
 import { calculateWidthComparison, centeredBounds, WIDTH_LIMITS } from '../models/range-width.js';
@@ -154,6 +155,15 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
     const inputs = $('width-inputs');
     if (!state.enabled && (besideSlider.matches || comparison && !inputs.contains(document.activeElement))) showInputs();
   });
+  // Token balances, on a phone: the range edges follow the results, so both ranges stand right under the slider.
+  function placeEdges() {
+    const edges = $('width-price-shortcuts').parentElement, focused = document.activeElement;
+    if (state.enabled) $('fee-flow-prices').prepend(edges);
+    else if (onPhone.matches) $('width-takeaway').before(edges);
+    else $('width-price-slider').parentElement.append(edges);
+    if (edges.contains(focused)) focused.focus({ preventScroll: true });
+  }
+  onPhone.addEventListener('change', placeEdges);
   function render(domain) {
     if (shownMode !== state.enabled) {
       shownMode = state.enabled;
@@ -164,10 +174,9 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
         : 'Start with the same 50/50 basket by value. Move the price and watch each range exchange ETH and USDC.';
       showInputs();
       const bands = $('width-bands').closest('figure'), controls = $('width-price-slider').parentElement;
-      const edges = $('width-price-shortcuts').parentElement;
-      if (state.enabled) { $('fee-flow-market').append(bands, controls); $('fee-flow-prices').prepend(edges); }
+      placeEdges();
+      if (state.enabled) $('fee-flow-market').append(bands, controls);
       else {
-        controls.append(edges);
         $('width-results').insertBefore(bands, $('width-principal-view'));
         $('width-results').insertBefore(controls, $('width-principal-view'));
       }
