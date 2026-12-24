@@ -239,7 +239,7 @@ try {
     else assert.equal((await fetch(base + path)).status, 404, path + ' is inside a bundle and not published on its own.');
   }
   if (builtAssets) for (const path of ['main.js', 'styles.css']) assert.equal((await fetch(base + path)).status, 404, 'A build publishes ' + path + ' under its hashed name only.');
-  for (const [path, type] of [['favicon.svg','image/svg+xml'], ['favicon.ico','image/'], ['assets/social-preview.png','image/png'], ['site.webmanifest','application/manifest+json']]) assert.ok((await fetch(base + path)).headers.get('content-type').startsWith(type));
+  for (const [path, type] of [['favicon.svg','image/svg+xml'], ['favicon.ico','image/'], ['assets/social-preview.png','image/png'], ['assets/labs/liquidity.png','image/png'], ['site.webmanifest','application/manifest+json']]) assert.ok((await fetch(base + path)).headers.get('content-type').startsWith(type));
   console.log('PASS: HTTP assets, identity images, manifest types and branded 404');
 
   const devtools = await start(process.env.CHROMIUM_BIN || 'chromium', ['--headless', '--no-sandbox', '--disable-dev-shm-usage',

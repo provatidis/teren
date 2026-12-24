@@ -6,7 +6,7 @@ import { lessonRoute } from '../../public/lib/lesson-pages.js';
 import { LESSON_HEADS, TOPICS } from './lesson-heads.js';
 
 const logo = readFileSync(new URL('../../public/assets/teren-logo.svg', import.meta.url), 'utf8').match(/<g fill[\s\S]*<\/g>/)[0];
-const OPEN = '<b class="q">?</b>';
+export const OPEN = '<b class="q">?</b>';
 const usd = (value, cents) => '$' + value.toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
 
 const rows = list => `<div class="rows r${list.length}">` + list.map(row => row.ask
@@ -89,12 +89,13 @@ const CSS = `
   .pic .asks div{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;white-space:nowrap}
 `;
 
-// The whole document to photograph.
+// The whole document to photograph. The labs' and Home's pictures in share-card.js use the same frame.
+export const cardDocument = ({ title, corner, panel, kind = '', css = '' }) => '<!doctype html><html lang="en"><meta charset="utf-8"><title>' + title + '</title><style>' + CSS + css + '</style>'
+  + '<div class="pic' + (kind && ' ' + kind) + '"><div class="top"><svg class="lg" viewBox="0 0 420 116" aria-hidden="true">' + logo + '</svg><span>' + corner + '</span></div>'
+  + '<h4>' + title + '</h4><div class="dr">' + panel + '</div></div></html>';
 export function lessonCard(address) {
   const { title, picture } = LESSON_HEADS[address];
-  return '<!doctype html><html lang="en"><meta charset="utf-8"><title>' + title + '</title><style>' + CSS + '</style>'
-    + '<div class="pic"><div class="top"><svg class="lg" viewBox="0 0 420 116" aria-hidden="true">' + logo + '</svg><span>' + lessonTopic(address) + ' lesson</span></div>'
-    + '<h4>' + title + '</h4><div class="dr"><p>' + picture.caption + '</p>' + drawing(picture) + '</div></div></html>';
+  return cardDocument({ title, corner: lessonTopic(address) + ' lesson', panel: '<p>' + picture.caption + '</p>' + drawing(picture) });
 }
 
 // What the picture says, for readers who hear it: its words and the figures it opens with.
@@ -104,4 +105,5 @@ export function lessonCardAlt(address) {
 }
 
 // A committed picture is current while its document hashes to what it was drawn from.
-export const lessonCardHash = address => createHash('sha256').update(lessonCard(address)).digest('hex').slice(0, 16);
+export const cardHash = card => createHash('sha256').update(card).digest('hex').slice(0, 16);
+export const lessonCardHash = address => cardHash(lessonCard(address));

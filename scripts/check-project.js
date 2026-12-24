@@ -161,8 +161,10 @@ for (const [document, markup] of documents) for (const [, href] of markup.matchA
 const sitemap = [...(await readFile(resolve(root, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const listed = [...documents.keys()].filter(name => !['404.html', 'learn.html', 'lending-learn.html', 'yield-learn.html'].includes(name));
 assert.deepEqual([...sitemap].sort(), listed.map(name => new URL(name === 'index.html' ? './' : lessons.has(name) ? name.replace('.html', '') : name, site).href).sort());
-for (const name of lessons.keys()) {
-  const picture = await readFile(resolve(root, 'assets/lessons/' + name.replace('.html', '.png')));
-  assert.deepEqual(pngSize(picture), [1200, 630], name + ': a preview picture is 1200 by 630.');
+for (const [document, markup] of documents) {
+  if (document === '404.html') continue;
+  const picture = new URL(markup.match(/<meta property="og:image" content="([^"]+)"/)[1]);
+  assert.equal(picture.origin, site.origin, document);
+  assert.deepEqual(pngSize(await readFile(resolve(root, picture.pathname.slice(site.pathname.length)))), [1200, 630], document + ': a preview picture is 1200 by 630.');
 }
 console.log('PASS: module boundaries, assets, metadata, icon dimensions, manifest scope and accessible entry points');

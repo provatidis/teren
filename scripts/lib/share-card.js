@@ -1,0 +1,111 @@
+// The pictures that links to Home and the three labs show, in the lesson pictures' frame. Home's is the
+// example it opens on. A lab's shows what the reader moves and leaves the results open, with no amounts:
+// a link to somebody's own setup shows the lab's picture too, and must not contradict that setup.
+import assert from 'node:assert/strict';
+import { HOME_EXAMPLES } from '../../public/lib/home-examples.js';
+import { priceAt, SLIDER_STEPS } from '../../public/lib/price-slider.js';
+import { calculateLoan, LOAN_DEFAULTS } from '../../public/models/collateral-loan-v2.js';
+import { calculateScenario, DEFAULT_SCENARIO, LIMITS } from '../../public/models/cp50-v2.js';
+import { DEPOSIT, grossYieldAt, splitDeposit, SPLIT_DEFAULTS, YT_FEE } from '../../public/models/split-yield-v1.js';
+import { cardDocument, OPEN } from './lesson-card.js';
+
+// Charts are drawn in percent of their box, with room above the highest line and below the lowest.
+const line = points => 'M' + points.map(([x, y]) => x.toFixed(2) + ' ' + y.toFixed(2)).join(' L');
+const height = (value, low, high) => 95 - (value - low) / (high - low) * 90;
+const svg = paths => '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + paths.map(([kind, d]) => `<path class="${kind}" d="${d}"/>`).join('') + '</svg>';
+const level = y => `M0 ${y}L100 ${y}`;
+const tag = (words, x, y, kind) => `<small class="${kind}" style="left:${x}%;top:${y}%">${words}</small>`;
+const plot = (caption, chart, at) => `<div class="plot">${caption ? `<p>${caption}</p>` : ''}<div class="ch">${chart}</div><div class="sl"><b style="left:${at}%"></b></div></div>`;
+
+function home() {
+  const example = HOME_EXAMPLES.liquidity, { start, steps, point, y } = example, { headline } = example.view(start), paths = example.paths();
+  // The picture's shorter words stand for these amounts, so the example must still use them.
+  assert.equal(example.view(point).headline, 'Same price. Same $1,000.'); assert.equal(example.shown(point), '$2,000');
+  assert.match(headline, /^Up \$\d+, yet \$\d+ behind holding\.$/); assert.match(example.view(start).values[1][0], /before fees/);
+  const at = start / steps * 100, spot = `style="left:${at}%;top:${100 * y(start)}%"`;
+  const chart = svg([['gap', paths.area], ['dash', paths.line], ['mint', paths.curve]]) + `<b class="stem" ${spot}></b><b class="ring" ${spot}></b>` + tag(example.level, 0, 100 * y(point), 'up');
+  const setup = ['$1,000 in a pool, before fees.', `ETH rose from ${example.shown(point)} to ${example.shown(start)}.`];
+  return { kind: 'home', corner: 'DeFi lessons and experiments', title: 'Look closely.',
+    panel: `<div class="say"><strong>${headline.replace(', yet', ',<br>yet')}</strong><p>${setup.join('<br>')}</p></div>` + plot('', chart, at),
+    alt: `$1,000 in a pool, before fees, as ETH rose from ${example.shown(point)} to ${example.shown(start)}: ${headline.replace('Up', 'up')}` };
+}
+
+const lab = ({ caption, chart, at, results, ...words }) => ({ ...words, kind: 'lab',
+  panel: plot(caption, chart, at) + `<div class="asks a${results.length}">` + results.map(([label, key]) => `<div>${key ? `<u class="${key}"></u>` : ''}<span>${label}</span>${OPEN}</div>`).join('') + '</div>' });
+
+function liquidity() {
+  const [low, high] = [-SLIDER_STEPS, SLIDER_STEPS].map(step => priceAt(step, DEFAULT_SCENARIO.initialPrice, LIMITS.futurePrice));
+  const results = Array.from({ length: 81 }, (_, i) => calculateScenario({ ...DEFAULT_SCENARIO, futurePrice: low + (high - low) * i / 80 }));
+  const least = Math.min(...results.map(result => result.lpValue)), most = Math.max(...results.map(result => result.holdValue));
+  const [hold, pool] = ['holdValue', 'lpValue'].map(key => results.map((result, i) => [i / 80 * 100, height(result[key], least, most)]));
+  return lab({ corner: 'Liquidity lab', title: 'Change price, range or fees. Compare with holding.', caption: 'Move the ETH price',
+    chart: svg([['gap', line([...hold, ...pool.toReversed()]) + 'Z'], ['dash', line(hold)], ['mint', line(pool)]]), at: (DEFAULT_SCENARIO.futurePrice - low) / (high - low) * 100,
+    results: [['Holding', 'key dashed'], ['Your position', 'key']],
+    alt: 'A slider for the ETH price, under a chart of holding and your position.' });
+}
+
+function lending() {
+  // The lab's slider runs from a quarter of the starting price to one and three quarters of it.
+  const [low, high] = [LOAN_DEFAULTS.start * .25, LOAN_DEFAULTS.start * 1.75], x = price => (price - low) / (high - low) * 100;
+  const health = future => calculateLoan({ ...LOAN_DEFAULTS, future }).end.healthFactor, y = factor => height(factor, 0, health(high));
+  const boundary = x(calculateLoan(LOAN_DEFAULTS).end.boundaryPrice);
+  return lab({ corner: 'Lending lab', title: 'Supply ETH, borrow USDC, then change price or time.', caption: 'Move the ETH price',
+    chart: svg([['risk', `M0 0H${boundary}V100H0Z`], ['dash', level(y(1))], ['mint', line([[0, y(health(low))], [100, y(health(high))]])]]) + tag('Liquidation boundary', 100, y(1), 'down'), at: x(LOAN_DEFAULTS.future),
+    results: [['Health factor', 'key'], ['Assets minus debt']],
+    alt: 'A slider for the ETH price, under a chart of the health factor and the liquidation boundary.' });
+}
+
+function yieldTrading() {
+  const { days, switchDay } = SPLIT_DEFAULTS, cost = splitDeposit(SPLIT_DEFAULTS).ytCost, y = amount => height(amount, 0, cost * 1.3);
+  const interest = Array.from({ length: days + 1 }, (_, day) => [day / days * 100, y(DEPOSIT * grossYieldAt(SPLIT_DEFAULTS, day) * (1 - YT_FEE))]);
+  return lab({ corner: 'Yield trading lab', title: 'How much would you pay today for future interest?', caption: 'Move the day the rate changes',
+    chart: svg([['dash', level(y(cost))], ['mint', line(interest)]]) + tag('What it cost', 100, y(cost), 'up end') + tag('Interest after fees', 100, 79, 'own'), at: switchDay / days * 100,
+    results: [['Buy PT'], ['Buy YT'], ['Hold']],
+    alt: 'A slider for the day the rate changes, under a chart of the interest after fees and what it cost.' });
+}
+
+const CSS = `
+  .pic .plot{display:flex;flex-direction:column;min-width:0;flex:1}
+  .pic .plot>p{font-size:2.9cqw;color:#c0cbd3;margin-bottom:1.5cqw;white-space:nowrap}
+  .pic .ch{position:relative;flex:1;min-height:0}
+  .pic .ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .pic .ch path{fill:none;vector-effect:non-scaling-stroke}
+  .pic .ch .mint{stroke:#b3d7c8;stroke-width:.42cqw}
+  .pic .ch .dash{stroke:#f6f4ee;stroke-width:.25cqw;stroke-dasharray:.9cqw .6cqw}
+  .pic .ch .gap{fill:#35686a}
+  .pic .ch .risk{fill:#e5bd85;opacity:.22}
+  .pic .ch small{position:absolute;font-size:2.4cqw;line-height:1;color:#c0cbd3;white-space:nowrap}
+  .pic .ch small.up{transform:translateY(-135%)}
+  .pic .ch small.up.end{transform:translate(-100%,-135%)}
+  .pic .ch small.down{transform:translate(-100%,45%)}
+  .pic .ch small.own{transform:translateX(-100%);color:#b3d7c8}
+  .pic .sl{position:relative;height:3.4cqw;margin-top:.7cqw}
+  .pic .sl::before{content:"";position:absolute;left:0;right:0;top:calc(50% - .3cqw);height:.6cqw;border-radius:1cqw;background:#8ba3b5}
+  .pic .sl b{position:absolute;top:0;width:3.4cqw;height:3.4cqw;margin-left:-1.7cqw;border-radius:50%;background:#12302a;border:.42cqw solid #f6f4ee}
+  .pic.lab .dr{flex-direction:row;gap:3.6cqw}
+  .pic.lab .asks{gap:0;align-content:space-evenly}
+  .pic.lab .asks div{justify-content:flex-start}
+  .pic.lab .asks .q{margin-left:auto}
+  .pic.lab .asks.a3 .q{height:4.2cqw;font-size:3.1cqw}
+  .pic .key{width:2.6cqw;border-top:.42cqw solid #b3d7c8;text-decoration:none}
+  .pic .key.dashed{border-top:.3cqw dashed #f6f4ee}
+  .pic.home h4{font-size:8.6cqw;top:9.2cqw;letter-spacing:-.045em}
+  .pic.home .dr{flex-direction:row;gap:3.5cqw;align-items:stretch;padding-top:3cqw}
+  .pic.home .say{display:flex;flex-direction:column;justify-content:center;gap:1.2cqw}
+  .pic.home .say strong{font-size:4.1cqw;line-height:1.12;letter-spacing:-.02em;white-space:nowrap}
+  .pic.home .say p{font-size:2.7cqw;color:#c0cbd3;white-space:nowrap}
+  .pic.home .ch{margin-top:2.4cqw}
+  .pic .ring{position:absolute;width:2.2cqw;height:2.2cqw;margin:-1.1cqw;border-radius:50%;background:#b3d7c8;border:.4cqw solid #101c27;outline:.25cqw solid #b3d7c8}
+  .pic .stem{position:absolute;bottom:-1.5cqw;width:.17cqw;margin-left:-.08cqw;background:#c0cbd3}
+`;
+
+const picture = (file, { alt, ...card }) => Object.freeze({ file, title: card.title, document: cardDocument({ ...card, css: CSS }),
+  alt: (card.kind === 'home' ? 'Teren. ' + card.title + ' ' + card.corner : card.corner + '. ' + card.title).replace(/([^.?])$/, '$1.') + ' ' + alt });
+export const SHARE_CARDS = Object.freeze({
+  'index.html': picture('social-preview.png', home()),
+  'liquidity.html': picture('labs/liquidity.png', liquidity()),
+  'lending.html': picture('labs/lending.png', lending()),
+  'yield.html': picture('labs/yield.png', yieldTrading()),
+});
+// Pages without a picture of their own show Home's.
+export const shareCard = page => SHARE_CARDS[page] ?? SHARE_CARDS['index.html'];
