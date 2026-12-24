@@ -1,5 +1,6 @@
 import { clearSnapshot } from '../data/snapshot-store.js';
 import { fetchPositionSnapshot } from '../data/uniswap-v3.js';
+import { providerFailed } from '../data/rpc.js';
 import { positionId, parsePositionSnapshot, positionSnapshotJSON, positionSnapshotView, positionScenario, readSavedPosition, savePositionSnapshot, POSITION_SNAPSHOT_KEY, MAX_SNAPSHOT_BYTES } from '../data/position-snapshot.js';
 import { readBundledRecord } from '../data/bundled-record.js';
 import { lateLanding } from '../lib/late-landing.js';
@@ -109,7 +110,8 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
       return true;
     } catch (error) {
       $('position-status').dataset.error = 'true';
-      $('position-status').textContent = error.message + (current ? ' Your previous position is still available.' : evidence === 'example' ? '' : ' Check the NFT ID or try the recorded example.');
+      $('position-status').textContent = error.message + (current ? ' Your previous position is still available.' : evidence === 'example' ? ''
+        : providerFailed(error) ? ' You can also try the recorded example.' : ' Check the NFT ID or try the recorded example.');
       return false;
     } finally { busy = false; controls(); }
   }

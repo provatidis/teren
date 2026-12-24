@@ -9,6 +9,8 @@ export class RpcError extends Error {
     Object.assign(this, { category, retryable, code, revertReason });
   }
 }
+// Whether the reading failed at the provider. A revert is the contract's own answer, usually about the ID that was asked for.
+export const providerFailed = error => error instanceof RpcError && error.category !== 'revert';
 function revertReason(error) {
   const encoded = typeof error.data === 'string' ? error.data : error.data?.data;
   if (typeof encoded === 'string' && /^0x08c379a0[0-9a-fA-F]+$/.test(encoded) && encoded.length <= 4096) {
@@ -46,7 +48,7 @@ export function createRpcClient({ endpoint = RPC_URL, fetchImpl = globalThis.fet
       const text = await response.text();
       if (text.length > 1000000) throw new RpcError('The data provider returned an oversized response.');
       let data;
-      try { data = JSON.parse(text); } catch { throw new RpcError('The data provider returned invalid JSON.'); }
+      try { data = JSON.parse(text); } catch { throw new RpcError('The public data provider sent an answer that could not be read.'); }
       if (data?.jsonrpc !== '2.0' || data.id !== id) throw new RpcError('The data provider returned an invalid RPC response.');
       if (data.error) {
         const reason = revertReason(data.error);
