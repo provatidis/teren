@@ -195,7 +195,7 @@ export function initAppliedLearning() {
   activate();
   keepLessonCurrent(APPLIED_KEY, id, () => {
     takeStored(progress, APPLIED_KEY, () => readAppliedProgress().progress);
-    navigation();
+    if (id) { saveLearningLocation(CHAPTER + id); persist(); } else navigation();
   });
   if (!id) return;
   $('learn-resume').addEventListener('click', focus);

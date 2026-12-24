@@ -160,7 +160,7 @@ export function initManagementLearning() {
   activate();
   keepLessonCurrent(MANAGEMENT_KEY, id, () => {
     takeStored(progress, MANAGEMENT_KEY, () => readManagementProgress().progress);
-    navigation();
+    if (id) { saveLearningLocation(CHAPTER + id); persist(); } else navigation();
   });
   if (!id) return;
   $('learn-resume').addEventListener('click', focus);

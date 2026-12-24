@@ -180,7 +180,7 @@ export function initYieldLearning() {
   el('route-note').hidden = !location.hash;
   keepLessonCurrent(YIELD_LEARNING_KEY, lesson.id, () => {
     takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
-    updateNavigation();
+    saveLearningLocation(CHAPTER + lesson.id); save();
   });
   stayOnLesson(focusLesson);
   focusInitialLesson('yl-title');

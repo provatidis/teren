@@ -10,7 +10,8 @@ const types = {
   '.zip': 'application/zip', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain',
 };
 const headers = {
-  'Cache-Control': 'no-store',
+  // Every file is asked for again, but Back may show a page from memory, as on the published site.
+  'Cache-Control': 'no-cache',
   'X-Content-Type-Options': 'nosniff',
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org; object-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
