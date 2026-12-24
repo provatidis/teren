@@ -90,6 +90,16 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
     if (setupMedia.matches) $('position-setup').open = false;
     controls();
   }
+  // A message stands under the button it answers: Fetch, or the examples and the file. One that answers neither stands
+  // below the setup, and so does every message once the setup has closed over a phone's new position. Only one shows.
+  const PLACES = { live: 'position-fetch-status', example: 'position-example-status', file: 'position-example-status' };
+  function say(message, evidence = null, failed = false) {
+    const place = ($('position-setup').open && PLACES[evidence]) || 'position-status';
+    for (const id of new Set(['position-status', ...Object.values(PLACES)])) {
+      $(id).textContent = id === place ? message : '';
+      $(id).dataset.error = String(id === place && failed);
+    }
+  }
   function load(loader, evidence) {
     if (busy) return pendingLoad;
     pendingLoad = performLoad(loader, evidence);
@@ -97,21 +107,19 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   }
   async function performLoad(loader, evidence) {
     busy = true; controls();
-    $('position-status').dataset.error = 'false';
-    $('position-status').textContent = evidence === 'live' ? 'Reading your position…' : 'Opening the position snapshot…';
+    say(evidence === 'live' ? 'Reading your position…' : 'Opening the position snapshot…', evidence);
     try {
       display(await loader(), evidence);
       if (setupMedia.matches) $('position-result').focus({ preventScroll: true });
       const saved = savePositionSnapshot(current);
       if (saved) $('position-clear-saved').hidden = true;
-      $('position-status').textContent = saved
+      say(saved
         ? 'Position saved in this browser. Explore it in the range lab when you’re ready.'
-        : 'Position loaded. Browser saving is unavailable; export the file to keep it.';
+        : 'Position loaded. Browser saving is unavailable; export the file to keep it.', evidence);
       return true;
     } catch (error) {
-      $('position-status').dataset.error = 'true';
-      $('position-status').textContent = error.message + (current ? ' Your previous position is still available.' : evidence === 'example' ? ''
-        : providerFailed(error) ? ' You can also try the recorded example.' : ' Check the NFT ID or try the recorded example.');
+      say(error.message + (current ? ' Your previous position is still available.' : evidence === 'example' ? ''
+        : evidence === 'file' || providerFailed(error) ? ' You can also try the recorded example.' : ' Check the NFT ID or try the recorded example.'), evidence, true);
       return false;
     } finally { busy = false; controls(); }
   }
@@ -127,7 +135,7 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
     catch { controls(); $('position-id').focus(); return; }
     $('position-id').value = tokenId;
     clearExampleLink();
-    load(() => fetchPositionSnapshot(tokenId, { onProgress: message => { $('position-status').textContent = message; } }), 'live');
+    load(() => fetchPositionSnapshot(tokenId, { onProgress: message => say(message, 'live') }), 'live');
   });
   $('position-id').addEventListener('input', () => { asked = true; controls(); });
   const recordedFiles = { inside: 'uniswap-v3-mainnet-in-range.json', outside: 'uniswap-v3-mainnet-37.json', fees: 'uniswap-v3-mainnet-fees.json' };
@@ -154,22 +162,22 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   $('position-apply').addEventListener('click', () => {
     if (!scenario) return;
     rangeLab.setScenario(scenario, 'Experiment starts from Uniswap v3 position #' + current.tokenId + ' at Ethereum block ' + current.block.number + '. It compares the recorded principal and range, leaves already collectable tokens outside both strategies, assumes USDC = $1 and uses the continuous lab model for future prices. Past deposits and fee history are not reconstructed.', { kind: 'position', snapshot: current });
-    $('position-status').textContent = 'Position applied to the range lab. Move the future price to explore its next outcome.';
+    say('Position applied to the range lab. Move the future price to explore its next outcome.');
   });
   const saved = readSavedPosition();
-  if (saved.snapshot) { display(saved.snapshot, 'saved'); $('position-status').textContent = 'Restored the last saved position. Fetch again to refresh its chain data.'; }
-  else if (saved.status === 'unavailable') $('position-status').textContent = 'Browser storage is unavailable. You can load and export a position in this tab.';
+  if (saved.snapshot) { display(saved.snapshot, 'saved'); say('Restored the last saved position. Fetch again to refresh its chain data.'); }
+  else if (saved.status === 'unavailable') say('Browser storage is unavailable. You can load and export a position in this tab.');
   else if (saved.status === 'invalid' || saved.status === 'incompatible') {
-    $('position-status').textContent = saved.status === 'incompatible'
+    say(saved.status === 'incompatible'
       ? 'The saved position uses an unsupported snapshot version. It has been kept in storage; open a compatible file or explicitly discard it.'
-      : 'The saved position is unreadable. It has been kept in storage; open another snapshot or discard this saved copy.';
+      : 'The saved position is unreadable. It has been kept in storage; open another snapshot or discard this saved copy.');
     $('position-clear-saved').hidden = false;
   }
   $('position-clear-saved').addEventListener('click', () => {
     if (clearSnapshot(POSITION_SNAPSHOT_KEY)) {
       $('position-clear-saved').hidden = true;
-      $('position-status').textContent = 'Unreadable saved position discarded. Your other snapshots, lessons and virtual balances are unchanged.';
-    } else $('position-status').textContent = 'Browser storage is unavailable; the saved position could not be discarded.';
+      say('Unreadable saved position discarded. Your other snapshots, lessons and virtual balances are unchanged.');
+    } else say('Browser storage is unavailable; the saved position could not be discarded.');
   });
   controls();
   return { loadRecordedExample };

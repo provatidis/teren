@@ -11,8 +11,11 @@ const word = value => {
 };
 const encoded = (...values) => '0x' + values.map(word).join('');
 
+// The message stands in one of three places. Only one of them speaks at a time.
+export const POSITION_MESSAGE = "(places => places.length === 1 ? places[0].id + ': ' + places[0].textContent : places.length + ' messages')(Array.from(document.querySelectorAll('#position-lab .position-message')).filter(place => place.textContent))";
+
 export async function checkPositions({ base, call, evaluate, click, fill, text, reload, navigate, downloadFile, profile }) {
-  const waitStatus = fragment => evaluate(`new Promise((resolve,reject)=>{const deadline=Date.now()+10000;const check=()=>{if(document.getElementById('position-status').textContent.includes(${JSON.stringify(fragment)})&&document.getElementById('position-lab').getAttribute('aria-busy')==='false')resolve();else if(Date.now()>deadline)reject(new Error('Position status timed out: '+document.getElementById('position-status').textContent));else setTimeout(check,20)};check()})`);
+  const waitStatus = fragment => evaluate(`new Promise((resolve,reject)=>{const deadline=Date.now()+10000;const check=()=>{if(${POSITION_MESSAGE}.includes(${JSON.stringify(fragment)})&&document.getElementById('position-lab').getAttribute('aria-busy')==='false')resolve();else if(Date.now()>deadline)reject(new Error('Position status timed out: '+${POSITION_MESSAGE}));else setTimeout(check,20)};check()})`);
   const inputState = () => evaluate("['cl-investment','cl-start','cl-future','cl-lower','cl-upper','cl-fees','cl-full-fees'].map(id=>document.getElementById(id).value)");
   const priorInputs = await inputState();
   const priorWallet = await text('portfolio');
@@ -25,7 +28,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   await click('position-fetch');
   assert.deepEqual(await field(),['','true',false,true]);
   assert.equal(await evaluate('document.activeElement.id'),'position-id');
-  assert.equal(await text('position-status'),'','Nothing is looked up without a number.');
+  assert.equal(await evaluate(POSITION_MESSAGE),'0 messages','Nothing is looked up without a number.');
   await fill('position-id','0');
   assert.equal(await evaluate("document.getElementById('position-fetch').disabled"),true);
   assert.equal(await evaluate("document.getElementById('position-id-error').hidden"),false);
@@ -86,7 +89,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   await writeFile(badPath,JSON.stringify({...recorded,principal:{...recorded.principal,amount1Raw:'1'}}));
   await loadFile(badPath); await waitStatus('does not match');
   assert.equal(await text('position-principal'),'$24.92');
-  assert.match(await text('position-status'),/previous position/);
+  assert.match(await evaluate(POSITION_MESSAGE),/^position-example-status: .*previous position/);
   const closedPath = join(profile,'closed-position.json');
   await writeFile(closedPath,JSON.stringify({...recorded,position:{...recorded.position,liquidity:'0',tokensOwed0:'123'},principal:{amount0Raw:'0',amount1Raw:'0'}}));
   await loadFile(closedPath); await waitStatus('Position saved');
@@ -113,7 +116,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   const position = encoded(0,0,recorded.tokens[0].address,recorded.tokens[1].address,recorded.position.fee,recorded.position.tickLower,recorded.position.tickUpper,recorded.position.liquidity,0,0,0,0);
   await evaluate(`(()=>{const original=window.fetch;window.restorePositionFetch=()=>{window.fetch=original};window.positionRequests=[];window.positionRpcMode='valid';window.fetch=async(url,options)=>{if(String(url)!==${JSON.stringify(recorded.provider)})return original(url,options);const request=JSON.parse(options.body);window.positionRequests.push(request);let result;const data=request.params?.[0]?.data;if(request.method==='eth_chainId')result='0x1';else if(request.method==='eth_getBlockByNumber')result=${JSON.stringify(block)};else if(data.startsWith('0x99fbab88'))result=window.positionRpcMode==='invalid'?'0x':${JSON.stringify(position)};else if(data.startsWith('0x1698ee82'))result=${JSON.stringify(encoded(recorded.poolAddress))};else if(data.startsWith('0xf30dba93'))result=${JSON.stringify(encoded(recorded.position.liquidity,0,0,0,0,0,0,1))};else if(data==='0x313ce567')result=request.params[0].to===${JSON.stringify(recorded.tokens[0].address)}?${JSON.stringify(encoded(6))}:${JSON.stringify(encoded(18))};else result=${JSON.stringify(responses)}[data];return new Response(JSON.stringify({jsonrpc:'2.0',id:request.id,result}),{status:200,headers:{'Content-Type':'application/json'}})}})()`);
   const preservedPosition = await text('position-heading-id');
-  const preservedStatus = await text('position-status');
+  const preservedStatus = await evaluate(POSITION_MESSAGE);
   for (const invalid of ['', '0', '-1', '1.5', 'abc', '##37', (1n << 256n).toString()]) {
     await fill('position-id', invalid);
     assert.equal(await evaluate("document.getElementById('position-id').getAttribute('aria-invalid')"), 'true');
@@ -122,7 +125,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
     await evaluate("document.getElementById('position-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))");
     assert.equal(await evaluate('window.positionRequests.length'), 0, 'Invalid IDs never make RPC requests.');
     assert.equal(await text('position-heading-id'), preservedPosition);
-    assert.equal(await text('position-status'), preservedStatus);
+    assert.equal(await evaluate(POSITION_MESSAGE), preservedStatus);
     assert.equal(await evaluate("document.getElementById('position-export').disabled || document.getElementById('position-apply').disabled"), false, 'The loaded snapshot remains usable.');
   }
   for (const valid of ['37', '#37', '  # 37  ']) {
@@ -134,6 +137,7 @@ export async function checkPositions({ base, call, evaluate, click, fill, text, 
   }
   const largeId = ((1n<<256n)-1n).toString();
   await fill('position-id','#' + largeId); await click('position-fetch'); await waitStatus('Position saved');
+  assert.match(await evaluate(POSITION_MESSAGE), /^position-fetch-status: Position saved/);
   assert.equal(await text('position-heading-id'),'Position #'+largeId);
   assert.equal(await evaluate("document.getElementById('position-id').value"), largeId);
   assert.match(await text('position-evidence'),/checked against the contracts/);
@@ -166,6 +170,7 @@ export async function checkMobilePositions({evaluate,click,fill,text}) {
   await click('position-example');
   await evaluate("new Promise((resolve,reject)=>{const deadline=Date.now()+10000;const check=()=>{if(document.getElementById('position-lab').getAttribute('aria-busy')==='false'&&!document.getElementById('position-setup').open)resolve();else if(Date.now()>deadline)reject(new Error('Mobile position setup did not close'));else setTimeout(check,20)};check()})");
   assert.equal(await evaluate('document.activeElement.id'),'position-result');
+  assert.match(await evaluate(POSITION_MESSAGE), /^position-status: Position saved/, 'The setup has closed, so the message stands below it.');
   assert.equal(await text('position-state'),'Below range');
   assert.equal(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true);
   const wallet=await text('portfolio');
