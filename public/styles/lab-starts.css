@@ -1,14 +1,14 @@
 /* On a computer both liquidity labs open on their results and the slider, beside the setup.
    The page holds the parts in one order for every screen; phone-starts.css is a phone's spacing. */
 @media (min-width: 751px) {
-  /* The lab's name, what kind of numbers it shows and the two ways on, in one band. */
-  #workspace-intro[data-workspace=experiment] { margin: -14px 0 12px; }
-  #workspace-intro[data-workspace=experiment] > div:first-child { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; }
-  #workspace-intro[data-workspace=experiment] h1 { grid-area: 1 / 1; margin: 0; line-height: 52px; }
-  #workspace-intro[data-workspace=experiment] .eyebrow { grid-area: 1 / 2; justify-self: start; margin: 0; }
-  #workspace-intro[data-workspace=experiment] .subtitle { grid-column: 1 / -1; margin: 0; }
-  #workspace-intro[data-workspace=experiment] #experiment-entry { flex-direction: row-reverse; align-items: center; gap: 20px; }
-  #workspace-intro[data-workspace=experiment] + .workspace-tools .workspace-links { margin: 0 0 14px; padding: 0 0 6px; }
+  /* A tool's name, what kind of numbers it shows and the lab's two ways on, in one band. It is as tall for every
+     tool, so the menu below it stays in place. */
+  #workspace-intro { margin: -14px 0 12px; min-height: 78px; }
+  #workspace-intro > div:first-child { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; }
+  #workspace-intro h1 { grid-area: 1 / 1; margin: 0; line-height: 52px; }
+  #workspace-intro .eyebrow { grid-area: 1 / 2; justify-self: start; margin: 0; }
+  #workspace-intro .subtitle { grid-column: 1 / -1; margin: 0; }
+  #workspace-intro #experiment-entry { flex-direction: row-reverse; align-items: center; gap: 20px; }
 
   #lp-lab, #range-lab { padding-top: 0; }
   #lp-lab .lab-heading, #range-lab .lab-heading { margin-top: 0; margin-bottom: 12px; }

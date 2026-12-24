@@ -5,7 +5,7 @@ const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFram
 export async function checkExperimentFlow({ evaluate, click, fill, text, navigate, base, call }) {
   await navigate(base + 'liquidity.html#experiment');
   await click('nav-inspect');
-  assert.deepEqual(await evaluate("[...document.querySelectorAll('.workspace-links a')].filter(a=>!a.hidden).map(a=>a.textContent)"), ['Uniswap v2 pool', 'Uniswap v3 position', 'Historical cases', 'Back to experiments']);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.tool-menu a')].filter(a=>a.checkVisibility()).map(a=>a.innerText)"), ['Uniswap v2 pool', 'Uniswap v3 position', 'Historical cases']);
   await click('nav-experiment');
   await click('example-start'); await settle(evaluate);
   assert.equal(await text('scenario-lp-value'), '$5,000.00');

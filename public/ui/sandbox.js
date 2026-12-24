@@ -39,6 +39,8 @@ export function initSandbox({ arrival } = {}) {
   const emptyActivity = $('activity').firstElementChild.cloneNode(true);
 
   function storageNotice(status) {
+    // The note stands under the sandbox. Once it has news, such as a browser that can’t save, it stands above.
+    if (['unavailable', 'invalid', 'synced'].includes(status)) $('swap-sandbox').before($('sandbox-note'));
     $('storage-status').textContent = status === 'unavailable'
       ? 'Browser storage is unavailable. Changes may not survive refresh; Reset may not clear a previous saved session.'
       : status === 'invalid'

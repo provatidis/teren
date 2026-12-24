@@ -73,7 +73,7 @@ export async function checkReplay({ evaluate, click, fill, text, navigate, base,
   assert.equal(exported.points.length, 17); assert.deepEqual(exported.validation.earnedRaw, ['274940','65624095827826']);
   await click('period-apply'); assert.match(await text('cl-origin'), /1375047.*26085000/);
   assert.equal(await evaluate("document.getElementById('cl-fees').value"), '0');
-  await evaluate("document.querySelector('.workspace-links a[href=\"#historical-case\"]').click()"); await ready(evaluate, '1382030');
+  await evaluate("document.querySelector('.tool-menu:not([hidden]) a[href=\"#historical-case\"]').click()"); await ready(evaluate, '1382030');
   assert.equal(await text('period-fees'), '$2.36');
   await choose(evaluate, 'range-return'); await ready(evaluate, '1375047');
   assert.match(await text('period-current'), /Checkpoint 9 of 17/, 'Each case keeps its selected checkpoint in the current document.');
@@ -92,7 +92,7 @@ export async function checkReplay({ evaluate, click, fill, text, navigate, base,
   // Failed data loads hide old results, disable handoffs and allow an actual retry.
   await navigate(base + 'liquidity.html');
   await evaluate("(()=>{const original=window.fetch;let failed=false;window.restoreReplayFetch=()=>window.fetch=original;window.fetch=(url,options)=>{if(!failed&&String(url).endsWith('/uniswap-v3-position-range-return.json')){failed=true;return Promise.resolve({ok:false,status:503})}return original(url,options)}})()");
-  await evaluate("document.querySelector('.workspace-links a[href=\"#historical-case\"]').click()"); await ready(evaluate, '1382030');
+  await evaluate("document.querySelector('.tool-menu:not([hidden]) a[href=\"#historical-case\"]').click()"); await ready(evaluate, '1382030');
   await choose(evaluate, 'range-return'); await wait(evaluate, "!document.getElementById('period-retry').hidden");
   assert.equal(await evaluate("document.getElementById('period-result').hidden && document.getElementById('period-export').disabled && document.getElementById('period-apply').disabled"), true);
   await click('period-retry'); await ready(evaluate, '1375047'); await evaluate('window.restoreReplayFetch()');

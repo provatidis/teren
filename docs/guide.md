@@ -57,7 +57,7 @@ Choose **Liquidity**, **Lending** or **Yield trading** in the topic switch. Each
 | Lending | [Collateralized-loan lab](https://teren.sh/lending.html#experiment) | [Supply, borrow, change conditions and respond](https://teren.sh/lending-learn.html) | — |
 | Yield trading | [Yield trading lab](https://teren.sh/yield.html) | [From one deposit to an early sale](https://teren.sh/yield-learn.html) | [March 2024 sDAI market](https://teren.sh/yield-inspect.html) |
 
-The top navigation stays visible while scrolling. Within Liquidity, the tool links follow the current workspace: calculator tools in Experiment, snapshot sources in Inspect, and a return to experiments from recorded history or Pool mechanics. Historical cases belong to Inspect and remain directly accessible from Experiment. Existing tool and shared-scenario links still open their targets directly.
+The top navigation stays visible while scrolling. Within Liquidity, the tool links follow the current workspace: calculator tools in Experiment, and snapshot sources and historical cases in Inspect. Historical cases remain directly accessible from Experiment. Existing tool and shared-scenario links still open their targets directly.
 
 Switching workspaces or calculator tabs preserves their current inputs. If you open **Learn** or **Saved experiments** from a lending lab, the top **Experiment** link returns to that loan, ETH loop or LST loop. The Experiment link inside a lending lesson opens its example in a separate tab. You can edit it there and still use **Continue experimenting** on Home to return to your own setup. Use **Save experiment** to keep the lesson variation, or copy its link to share it. Copied Lending links keep the scenario in the URL fragment and omit referral tags and other query parameters.
 
@@ -139,7 +139,7 @@ The build and unwind lessons open with **Follow the money**. See the starting ba
 
 ## Starting and comparing an experiment
 
-On a computer, **Try an example** opens the unchanged-price, zero-fee baseline directly at its inputs and **Start learning** opens the first lesson. On a phone, **Examples** in the tools menu and the **Learn** tab lead to the same places. **Examples** opens any stage. The example and saved libraries sit after the working labs so they do not delay editing. **Try a quick change** is an optional, unnumbered set of shortcuts; the ordered library remains the progression.
+On a computer, **Try an example** opens the unchanged-price, zero-fee baseline directly at its inputs and **Start learning** opens the first lesson. On a phone, **Examples** under **More** and the **Learn** tab lead to the same places. **Examples** opens any stage. The example and saved libraries sit after the working labs so they do not delay editing. **Try a quick change** is an optional, unnumbered set of shortcuts; the ordered library remains the progression.
 
 Each lab opens on its results and the control that moves them. In both liquidity labs the two results come first, then how far your position is from holding, the price slider and the ETH and USDC it moves. Impermanent loss and the fees needed to match holding follow. The full-range lab also names the fees and costs in your position there. On a computer the setup is open beside them. On a phone **Edit prices, fees & costs** opens it, as **Edit range, fees & costs** does in the range lab. The swap sandbox shows the swap first, with the pool’s totals beside it on a computer and under it on a phone. On a phone the yield lab shows the slider and its result before the two tokens in full. A setup with a field to correct opens by itself.
 
@@ -287,7 +287,7 @@ Progress is saved under `passiko-applied-liquidity-v1`, apart from the essential
 
 The footer provides [Methods](https://teren.sh/methods.html), [About](https://teren.sh/about.html) and the project source. Methods has one section for each experiment, saying what it works out, assumes and leaves out, and one for each kind of record, saying what was read, how it was checked and what it can’t show. The contents at the top link to each. A ↗ marks a link that opens a separate tab; → marks a same-tab destination. **Email feedback** opens a message to hello@teren.sh without a GitHub account. **Report an issue** opens a prefilled GitHub issue for visitors who prefer it.
 
-On mobile, use **Explore experiment tools** or **Explore inspect tools** to reveal the secondary destinations. Primary Experiment, Learn and Inspect navigation stays visible. Practical lesson situations change the supplied facts and may change the correct follow-up; hints remain available and no calculation is required.
+The liquidity lab has one menu, with the open tool marked. On a phone or in a narrow window **More** holds the tools that don’t fit. Primary Experiment, Learn and Inspect navigation stays visible. Practical lesson situations change the supplied facts and may change the correct follow-up; hints remain available and no calculation is required.
 
 ## Which Uniswap version am I exploring?
 

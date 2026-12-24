@@ -30,9 +30,8 @@ test('no page or label uses a name that was replaced, or a capital V for a Unisw
   }
   const lab = await file('liquidity.html');
   for (const id of ['source-pool-tab', 'source-position-tab']) {
-    const label = plain(new RegExp('<button id="' + id + '"[^>]*>[^<]*</button>').exec(lab)[0]);
+    const label = plain(new RegExp('<a id="' + id + '"[^>]*><span class="tool-long">([^<]*)</span>').exec(lab)[1]);
     assert.equal(label, id === 'source-pool-tab' ? 'Uniswap v2 pool' : 'Uniswap v3 position');
-    assert.ok(lab.includes('hidden>' + label + '</a>'), 'The menu link to it says the same.');
   }
 });
 

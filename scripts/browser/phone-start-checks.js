@@ -168,10 +168,10 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     assert.equal(await words('#scenario-explorer-gap'), 'Level with holding');
     assert.deepEqual(await missing(['#experiment-status', '#scenario-hold-value', '#scenario-lp-value', '#scenario-explorer-gap', '#scenario-price-slider']), []);
 
-    // The lab switch scrolls away with the page: held in place it covered the edge of the results.
+    // The menu scrolls away with the page: held in place it covered the edge of the results.
     for (const route of ['liquidity.html#experiment', 'liquidity.html#range-lab']) {
       await open(route);
-      assert.equal(await evaluate("(() => { scrollTo({ top: 600, behavior: 'instant' }); const under = document.querySelector('.topbar').getBoundingClientRect().bottom, end = document.querySelector('.lab-switch').getBoundingClientRect().bottom; return end <= under; })()"), true, route);
+      assert.equal(await evaluate("(() => { scrollTo({ top: 600, behavior: 'instant' }); const under = document.querySelector('.topbar').getBoundingClientRect().bottom, end = document.getElementById('experiment-tools').getBoundingClientRect().bottom; return end <= under; })()"), true, route);
     }
     // The sandbox on a computer: the swap's button and all four totals share the window, and the amounts keep to one line.
     for (const [width, height] of [[1440, 790], [768, 1024]]) {

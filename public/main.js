@@ -4,6 +4,7 @@ import { initMatchedComparison } from './ui/matched-comparison.js';
 import { initRangeFeeFlow } from './ui/range-fee-flow.js';
 import { initFeeMechanics } from './ui/fee-mechanics.js';
 import { initWidthComparison } from './ui/width-comparison.js';
+import { initWorkspaceMenu } from './ui/workspace-menu.js';
 import { initWorkspaces } from './ui/workspaces.js';
 import { initPositionFees } from './ui/position-fees.js';
 import { initExamples } from './ui/examples.js';
@@ -25,9 +26,10 @@ const arrival = initLessonArrival();
 initNumberFields();
 const pageAccess = initPageAccess();
 initMotion();
-const workspaces = initWorkspaces();
-const navigation = initLabNavigation({ activate: () => { workspaces.select('experiment'); pageAccess.refreshOffsets(); } });
-const snapshots = initSnapshotNavigation({ activate: () => workspaces.select('inspect') });
+const menu = initWorkspaceMenu();
+const workspaces = initWorkspaces({ menu });
+const navigation = initLabNavigation({ menu, activate: () => { workspaces.select('experiment'); pageAccess.refreshOffsets(); } });
+const snapshots = initSnapshotNavigation({ menu, activate: () => workspaces.select('inspect') });
 initSandbox({ arrival });
 const fullRangeLab = initFullRangeLab({ navigation, arrival });
 const rangeLab = initRangeLab({ navigation, arrival });
@@ -42,7 +44,7 @@ initExamples({
   restoreScenario: () => { fullRangeLab.restoreLocation(); rangeLab.restoreLocation(); navigation.restoreLocation(); },
 });
 initSavedExperiments({ labs: { 'cp50-v1': fullRangeLab, 'cp50-v2': fullRangeLab, 'cl-range-v1': rangeLab, 'cl-range-v2': rangeLab } });
-initPositionPeriod({ rangeLab });
+initPositionPeriod({ rangeLab, menu });
 initMatchedComparison({ rangeLab });
 let widthComparison;
 const feeFlow = initRangeFeeFlow({ rangeLab,

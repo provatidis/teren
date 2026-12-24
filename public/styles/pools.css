@@ -1,5 +1,6 @@
 /* Pool research and guided experiments */
-.pool-section { margin-bottom: 38px;  scroll-margin-top: 4px;  }
+/* Landing on a snapshot source shows the menu above it, as the labs do. A phone has no room for that. */
+.pool-section { margin-bottom: 38px;  scroll-margin-top: 68px;  }
 .pool-layout { display: grid;  grid-template-columns: 1fr 1fr;  gap: 36px;  }
 .pool-layout h2 { max-width: 410px;  line-height: 1.3;  }
 .pool-layout .body-copy { line-height: 1.8;  }
@@ -37,7 +38,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .experiment-card { padding: 16px;  } }
 @media (max-width: 750px) {
   .pool-layout { grid-template-columns: 1fr;  gap: 22px;  }
-.pool-section { margin-bottom: 28px;  }
+.pool-section { margin-bottom: 28px;  scroll-margin-top: 4px;  }
 .pool-empty { min-height: 130px;  }
 .guided-experiments { grid-template-columns: 1fr;  }
 .snapshot-details dl { grid-template-columns: 1fr;  gap: 5px;  }

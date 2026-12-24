@@ -30,7 +30,7 @@ export async function checkEntry({ navigate, evaluate, text, fill, click, nextEv
   loaded = nextEvent('Page.loadEventFired');
   await evaluate("document.querySelector('.home-lab-link[href^=\"liquidity.html\"]').click()"); await loaded;
   assert.deepEqual(await evaluate("['scenario-future','scenario-fees','cl-future'].map(id=>document.getElementById(id).value)"), ['3570', '172', '2400']);
-  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
+  assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"), 'page');
   await click('cl-reset'); await click('lab-full-tab'); await click('scenario-reset');
   for (const route of ['pool-share', 'fee-tiers', 'where-fees-go', 'health-factor', 'unwind-a-loop']) {
     await navigate(base + route);

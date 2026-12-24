@@ -72,7 +72,7 @@ export async function checkLPEconomics({ evaluate, click, fill, text, navigate, 
     assert.match(await text('cl-full-note'), /\$50.00.*\$50.00/);
     await click('cl-share'); const rangeURL = await value('cl-share-url');
     assert.match(rangeURL, /scenario=cl-range-v2/); await navigate(rangeURL);
-    assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"), 'true');
+    assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"), 'page');
     assert.equal(await value('cl-fee-apr'), '12'); assert.equal(await value('cl-closing-cost'), '30');
     await click('cl-match-fees'); assert.match(await text('cl-verdict'), /differ by less than half a cent/);
     await fill('cl-closing-cost', '100000');

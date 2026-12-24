@@ -38,7 +38,7 @@ The [March 2024 sDAI case](https://teren.sh/yield-inspect.html) uses its own his
 
 ## Concentrated-liquidity range lab
 
-Switch between **Full range · v2-style** and **Price range · v3-style** without resetting either setup. The lab switch stays available while exploring a calculator. On mobile, budget/range inputs collapse into an editable summary; results and the price explorer remain visible, with sharing controls alongside the results. The range lab chooses lower/upper ETH prices, computes the required starting token mix for a fixed investment, and compares:
+Switch between **Full range · v2-style** and **Price range · v3-style** without resetting either setup. The menu that switches them stands above every tool. On mobile, budget/range inputs collapse into an editable summary; results and the price explorer remain visible, with sharing controls alongside the results. The range lab chooses lower/upper ETH prices, computes the required starting token mix for a fixed investment, and compares:
 
 - Holding those exact starting range tokens.
 - A separate full-range 50/50 LP position funded with the same budget.

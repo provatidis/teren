@@ -10,7 +10,7 @@ async function targetClear(evaluate,id){
  await settle(evaluate);const header=await headerVisible(evaluate);
  const top=await evaluate('document.getElementById('+JSON.stringify(id)+').getBoundingClientRect().top');
  assert.ok(top>=header.bottom+10,id+' must clear the sticky header ('+top+' vs '+header.bottom+').');
- if(['lp-lab','range-lab'].includes(id)){const bottom=await evaluate("document.querySelector('.lab-switch').getBoundingClientRect().bottom");assert.ok(top>=bottom+10,id+' must also clear the lab tabs.');}
+ if(['lp-lab','range-lab'].includes(id)){const bottom=await evaluate("document.getElementById('experiment-tools').getBoundingClientRect().bottom");assert.ok(top>=bottom+10,id+' must also clear the menu.');}
 }
 export async function checkNavigation({evaluate,click,fill,navigate,base,nextEvent,call}){
  await navigate(base + 'liquidity.html#experiment');
@@ -19,10 +19,9 @@ export async function checkNavigation({evaluate,click,fill,navigate,base,nextEve
  await click('nav-inspect');await settle(evaluate);assert.equal(await evaluate('location.hash'),'#inspect');assert.ok(await evaluate('scrollY<=1'));
  await evaluate('scrollTo(0,document.body.scrollHeight)');await click('nav-inspect');await settle(evaluate);assert.ok(await evaluate('scrollY<=1'),'Clicking the active primary link returns to its introduction.');
  await click('nav-experiment');
- await evaluate("document.querySelector('.workspace-links a[href=\"#lp-lab\"]').click()");await targetClear(evaluate,'lp-lab');
- const tabs=await evaluate("document.querySelector('.lab-switch').getBoundingClientRect().top");const header=await headerVisible(evaluate);assert.ok(tabs>=header.bottom+10,'Lab tabs sit below primary navigation.');
- await evaluate("document.getElementById('lab-full-tab').focus()");
- await call('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight'});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight'});
+ await evaluate("document.querySelector('#experiment-tools a[href=\"#lp-lab\"]').click()");await targetClear(evaluate,'lp-lab');
+ const menu=await evaluate("document.getElementById('experiment-tools').getBoundingClientRect().top");const header=await headerVisible(evaluate);assert.ok(menu>=header.bottom+10,'The menu sits below primary navigation.');
+ await evaluate("document.getElementById('lab-range-tab').focus()");await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
  await targetClear(evaluate,'range-lab');assert.equal(await evaluate('document.activeElement.id'),'lab-range-tab');
  await evaluate("if(!document.querySelector('.cl-fee-details').open)document.querySelector('.cl-fee-details>summary').click()");
  await fill('cl-future','2400');await fill('cl-fees','25');await click('lab-full-tab');await fill('scenario-future','3570');await fill('scenario-fees','172');await click('lab-range-tab');
@@ -30,7 +29,7 @@ export async function checkNavigation({evaluate,click,fill,navigate,base,nextEve
  assert.equal(await textHeading(evaluate), 'Liquidity essentials');
  await click('learn-resume');await targetClear(evaluate,'learn-lesson-title');
  const returned=nextEvent('Page.loadEventFired');await evaluate("document.querySelector('.product-nav a[href=\"liquidity.html#experiment\"]').click()");await returned;
- await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-selected')"),'true');
+ await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));assert.equal(await evaluate("document.getElementById('lab-range-tab').getAttribute('aria-current')"),'page');
  assert.deepEqual(await evaluate("['scenario-future','scenario-fees','cl-future','cl-fees'].map(id=>document.getElementById(id).value)"),['3570','172','2400','25']);
  assert.deepEqual(await evaluate("['defi-sandbox-v1','degenerator-experiments-v1'].map(key=>localStorage.getItem(key))"),storage);
  assert.deepEqual(await evaluate("JSON.parse(localStorage.getItem('degenerator-learning-liquidity-v1')).completed"),completed);
@@ -52,7 +51,7 @@ export async function checkNavigation({evaluate,click,fill,navigate,base,nextEve
    await navigate(base + 'liquidity.html#'+id);await targetClear(evaluate,id);
  }
  await navigate(base + 'liquidity.html#lp-lab');await click('scenario-reset');await click('lab-range-tab');await click('cl-reset');await click('lab-full-tab');
- console.log('PASS: primary navigation, sticky offsets, keyboard tabs, Learn-return drafts, explicit scenario precedence, browser history and deep links');
+ console.log('PASS: primary navigation, sticky offsets, the menu from the keyboard, Learn-return drafts, explicit scenario precedence, browser history and deep links');
 }
 async function textHeading(evaluate) {
  assert.equal(await evaluate("document.getElementById('learn-page-title').checkVisibility()"), true);
@@ -62,12 +61,12 @@ export async function checkMobileNavigation({evaluate,click,navigate,base,call})
  for(const [width,height] of [[390,844],[320,740]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});
    await navigate(base + 'liquidity.html#range-lab');await targetClear(evaluate,'range-lab');
-   const header=await headerVisible(evaluate);assert.ok(header.bottom<=70,'Scrolled mobile navigation is compact.');assert.equal(await evaluate("getComputedStyle(document.querySelector('.lab-switch')).position"),'static');
+   const header=await headerVisible(evaluate);assert.ok(header.bottom<=70,'Scrolled mobile navigation is compact.');assert.ok(!['sticky','fixed'].includes(await evaluate("getComputedStyle(document.getElementById('experiment-tools')).position")),'The lab menu scrolls away.');
    await click('nav-inspect');await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));
    await click('nav-experiment');await settle(evaluate);assert.ok(await evaluate('scrollY<=1'));
    await navigate(base+'concentrated-liquidity');await targetClear(evaluate,'learn-lesson-title');
    await evaluate("document.querySelector('#learn-course > summary').click()");await targetClear(evaluate,'learn-course');
  }
  await navigate(base + 'liquidity.html#experiment');
- console.log('PASS: 390px/320px primary navigation, measured header offsets, lab tabs, lesson headings and topic list');
+ console.log('PASS: 390px/320px primary navigation, measured header offsets, the lab menu, lesson headings and topic list');
 }

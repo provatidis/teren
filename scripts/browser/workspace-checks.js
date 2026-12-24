@@ -8,13 +8,13 @@ export async function checkWorkspaces({evaluate,click,fill,text,navigate,base,do
   await fill('scenario-future','3100'); await fill('scenario-fees','75');
   assert.equal(await visible('experiment-workspace'),true);assert.equal(await visible('inspect-workspace'),false);assert.equal(await visible('mechanics-workspace'),false);
   await click('nav-inspect');assert.equal(await visible('inspect-workspace'),true);assert.equal(await visible('experiment-workspace'),false);
-  assert.equal(await evaluate("document.getElementById('source-position-tab').getAttribute('aria-selected')"),'true');
+  assert.equal(await evaluate("document.getElementById('source-position-tab').getAttribute('aria-current')"),'page');
   assert.equal(await evaluate("document.getElementById('nav-inspect').getAttribute('aria-current')"),'page');
   await click('nav-experiment');assert.equal(await visible('experiment-workspace'),true);
   assert.equal(await evaluate("document.getElementById('scenario-future').value"),'3100');assert.equal(await evaluate("document.getElementById('scenario-fees').value"),'75');
-  await evaluate("document.querySelector('.workspace-links a[href=\"#swap-sandbox\"]').click()");
+  await evaluate("document.querySelector('#experiment-tools a[href=\"#swap-sandbox\"]').click()");
   assert.equal(await visible('mechanics-workspace'),true);assert.equal(await visible('experiment-workspace'),false);
-  await evaluate("document.querySelector('.workspace-back').click()");assert.equal(await visible('experiment-workspace'),true);
+  await click('lab-full-tab');assert.equal(await visible('experiment-workspace'),true);
   assert.equal(await evaluate("document.getElementById('scenario-future').value"),'3100');
   assert.deepEqual(await evaluate("['defi-sandbox-v1','degenerator-learning-liquidity-v1','degenerator-experiments-v1'].map(key=>localStorage.getItem(key))"),stored);
   await navigate(base + 'liquidity.html#example=position-fees');
