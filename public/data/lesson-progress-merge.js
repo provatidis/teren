@@ -28,6 +28,7 @@ const storedText = (key, getStorage) => { try { return getStorage().getItem(key)
 export function noteStored(progress, key, getStorage = () => globalThis.localStorage) {
   seen.set(progress, storedText(key, getStorage));
 }
+export const seenText = progress => seen.get(progress) ?? null;
 export function takeStored(progress, key, read, getStorage = () => globalThis.localStorage) {
   const text = storedText(key, getStorage);
   if (seen.has(progress) && text === seen.get(progress)) return false;

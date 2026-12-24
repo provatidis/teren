@@ -84,7 +84,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     }
 
     // The list holds what left the page, and closes on the way to a lesson.
-    await open('learn.html'); await tap('#learn-course summary');
+    await open('break-even-fees'); await tap('#learn-course summary');
     assert.deepEqual((await seen('#learn-course')).slice(0, 9), ['LESSON 5 OF 7', 'All lessons', '⌄', 'Essentials', 'Range choices', 'Real positions', SAVES, 'Liquidity essentials', '0 of 7 done']);
     assert.ok(await evaluate("[...document.querySelectorAll('.learn-entry-links a')].every((a, i, all) => a.getBoundingClientRect().height >= 44 && a.getBoundingClientRect().top === all[0].getBoundingClientRect().top)"), 'The three chapters share one row of touch targets.');
     await go('.learn-entry-links a[href="where-fees-go"]'); await landed('learn-course', 'applied-title', 'Real positions, from the list');
@@ -95,7 +95,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     await go('#lend-chapter-loops'); await landed('lend-course', 'lend-title', 'Borrowing loops, from the list');
     await tap('#lend-course summary');
     assert.equal((await seen('#lend-course'))[3], '0 of 3 done');
-    await open('yield-learn.html'); await tap('#yl-course summary');
+    await open('pt-and-yt'); await tap('#yl-course summary');
     assert.deepEqual((await seen('#yl-course')).slice(0, 5), ['LESSON 1 OF 4', 'All lessons', '⌄', '0 of 4 done', SAVES]);
 
     // A link that opens no lesson still says so above the row.

@@ -5,7 +5,7 @@ import { LENDING_LESSONS } from '../learning/lending-essentials.js';
 import { LOOP_LESSONS } from '../learning/borrowing-loops.js';
 import { LST_DISCOUNT_LESSON, lstDiscountCase, checkLSTDiscountUnderstanding } from '../learning/lst-discount-lesson.js';
 import { readLSTLessonProgress, saveLSTLessonProgress, LST_LEARNING_KEY } from '../data/lst-lesson-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { lendingCase, checkLendingUnderstanding } from '../models/lending-lessons.js';
 import { loopCase, checkLoopUnderstanding } from '../models/loop-lessons.js';
 import { readLendingProgress, saveLendingProgress, LENDING_QUESTION_REVISIONS, LOAN_LEARNING_KEY } from '../data/lending-state.js';
@@ -265,7 +265,7 @@ export function initLendingLearning() {
   keepLessonCurrent(course.key, lesson.id, () => {
     takeStored(progress, course.key, course.read);
     saveLearningLocation(course.route + lesson.id); persist();
-  });
+  }, () => seenText(progress));
   stayOnLesson(focusLesson);
   focusInitialLesson('lend-title');
   return { chapter };

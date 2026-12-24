@@ -269,8 +269,8 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
   assert.equal(await hidden('applied-observe'), false);
   assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), stored);
   await navigate(base + 'learn.html#applied=invalid');
-  assert.equal(await evaluate("document.getElementById('learn-applied').hidden&&!document.getElementById('learn-essential').hidden"), true);
-  assert.equal(await evaluate("document.getElementById('learn-route-note').hidden"), false);
+  assert.equal(await evaluate("document.getElementById('learn-essential').hidden&&!document.getElementById('learn-applied').hidden"), true, 'A link that names no lesson leads to the last one.');
+  assert.equal(await evaluate("document.getElementById('learn-route-note').checkVisibility()"), true);
 
   // A record that fails to open says so and offers another try. A slow one does not hold the reader on its lesson.
   try {

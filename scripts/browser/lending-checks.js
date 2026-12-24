@@ -105,6 +105,23 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   assert.equal(await evaluate("document.getElementById('loan-route-note').hidden"), false);
   assert.equal(await evaluate("document.getElementById('loan-days').value"), '31', 'An unsupported link falls back to the last edit.');
   assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
+  // The price slider reaches past the start. At a very high or low start it must not ask the model for a price it refuses:
+  // that left the last results under the new inputs, and a link with such a start did not open.
+  const draft = await evaluate("localStorage.getItem('teren-lending-draft-v1')");
+  for (const [start, borrow, debt, health, reach] of [['6000000', '4000', '$4,000.00', '2.00', ['2000', '10000000']], ['0.03', '0.01', '$0.01', '≥ 1,000', ['0.01', '2000']]]) {
+    await click('loan-reset');
+    await fill('loan-start', start); await fill('loan-borrow', borrow);
+    const shows = async () => [await text('loan-debt-value'), await text('loan-health'), await evaluate("['min', 'max'].map(end => document.getElementById('loan-slider')[end])")];
+    assert.deepEqual(await shows(), [debt, health, reach], 'ETH at $' + start);
+    await click('loan-share');
+    const link = await evaluate("document.getElementById('loan-share-url').value");
+    assert.ok(link.includes('start=' + start), link);
+    await navigate(base); await navigate(link);
+    assert.deepEqual(await shows(), [debt, health, reach], 'A link with ETH at $' + start + ' opens');
+  }
+  await evaluate(`localStorage.setItem('teren-lending-draft-v1', ${JSON.stringify(draft)})`);
+  await navigate(base + 'lending.html#loan=unsupported');
+  assert.equal(await evaluate("document.getElementById('loan-future').value"), '1500');
   console.log('PASS: lending balances, exact boundaries, interest, response budgets, validation, share links and draft restoration');
 
   const choose = (name, value) => evaluate(`document.querySelector('input[name="lend-${name}"][value="${value}"]').click()`);

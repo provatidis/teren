@@ -1,6 +1,6 @@
 import { YIELD_LESSONS } from '../learning/yield-lessons.js';
 import { freshYieldDraft, readYieldProgress, saveYieldProgress, YIELD_LEARNING_KEY } from '../data/yield-lesson-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { saveLearningLocation } from '../data/learning-location.js';
 import { learningChoices, learningSources, focusInitialLesson, showLessonTitle, focusLearningFeedback,
   renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
@@ -10,7 +10,7 @@ import { renderQuestionEvidence } from '../lib/lesson-question-evidence.js';
 import { createPredictionPrompt, markPredictionRevealed, focusSceneOutcome, sceneNode } from '../lib/lesson-scene.js';
 import { createYieldLessonScene } from '../lib/yield-lesson-scene.js';
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
-import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
+import { keepLessonCurrent, namedNoLesson, stayOnLesson } from '../lib/lesson-visit.js';
 
 const el = id => document.getElementById('yl-' + id);
 const CHAPTER = 'yield-learn.html#lesson=';
@@ -176,12 +176,12 @@ export function initYieldLearning() {
   });
   initLessonStart(el('course'));
   activate(YIELD_LESSONS.find(entry => entry.id === pageLesson(CHAPTER)));
-  // An older link that names no lesson leads to the first one with its fragment.
-  el('route-note').hidden = !location.hash;
+  // An older link that names no lesson leads to the last one with its fragment.
+  el('route-note').hidden = !namedNoLesson();
   keepLessonCurrent(YIELD_LEARNING_KEY, lesson.id, () => {
     takeStored(progress, YIELD_LEARNING_KEY, () => readYieldProgress(YIELD_LESSONS));
     saveLearningLocation(CHAPTER + lesson.id); save();
-  });
+  }, () => seenText(progress));
   stayOnLesson(focusLesson);
   focusInitialLesson('yl-title');
 }

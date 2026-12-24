@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isLiquidityEntry, LEARNING_ROUTES } from '../public/lib/entry-links.js';
-import { readLearningLocation, saveLearningLocation } from '../public/data/learning-location.js';
+import { readLearningLocation, readTopicLocation, saveLearningLocation } from '../public/data/learning-location.js';
 import { LESSON_IDS } from '../public/models/lesson-experiments.js';
 import { MANAGEMENT_IDS } from '../public/models/range-decisions.js';
 import { APPLIED_IDS } from '../public/lib/applied-lessons.js';
@@ -74,4 +74,28 @@ test('resume bookmark allows only known local routes and tolerates blocked stora
   assert.equal(saveLearningLocation('learn.html#lesson=pool-share', blocked), false);
   data.set('teren-learning-location-v1', 'https://example.com');
   assert.equal(readLearningLocation(storage), null);
+});
+
+test('each topic keeps the lesson last opened in it', () => {
+  const data = new Map();
+  const storage = () => ({ getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) });
+  const places = () => ['learn.html', 'lending.html', 'yield-learn.html'].map(page => readTopicLocation(page, storage));
+  assert.deepEqual(places(), [null, null, null]);
+  for (const route of ['learn.html#manage=fee-tiers', 'yield-learn.html#lesson=timing']) assert.equal(saveLearningLocation(route, storage), true);
+  assert.equal(readTopicLocation('yield-learn.html', storage), 'yield-learn.html#lesson=timing');
+  assert.equal(readTopicLocation('learn.html', storage), 'learn.html#manage=fee-tiers');
+  saveLearningLocation('lending.html#lesson=borrow', storage);
+  assert.equal(readTopicLocation('learn.html', storage), 'learn.html#manage=fee-tiers', 'A lesson in another topic leaves it in place.');
+  assert.equal(readTopicLocation('lending.html', storage), 'lending.html#lesson=borrow');
+  // Before 1.73.5 a browser kept one bookmark for all topics.
+  data.delete('teren-learning-topics-v1');
+  assert.deepEqual(places(), [null, 'lending.html#lesson=borrow', null]);
+  for (const bad of ['{', 'null', '5', '{"learn.html":"https://example.com"}', '{"learn.html":"lending.html#lesson=borrow"}', '{"learn.html":{}}']) {
+    data.set('teren-learning-topics-v1', bad);
+    assert.deepEqual(places(), [null, 'lending.html#lesson=borrow', null], bad);
+    assert.equal(saveLearningLocation('learn.html#lesson=pool-share', storage), true, bad);
+    assert.equal(readTopicLocation('learn.html', storage), 'learn.html#lesson=pool-share', bad);
+    data.set('teren-learning-location-v1', 'lending.html#lesson=borrow');
+  }
+  assert.equal(readTopicLocation('learn.html', () => { throw new Error('Blocked'); }), null);
 });

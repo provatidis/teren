@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { calculateFeeFlow, DEFAULT_FEE_FLOW } from '../../public/models/range-fee-flow-v2.js';
-import { DEFAULT_WIDTHS, calculateWidthComparison } from '../../public/models/range-width.js';
+import { centeredBounds, DEFAULT_WIDTHS, calculateWidthComparison } from '../../public/models/range-width.js';
 import { widthFlowHash, widthFlowFromHash } from '../../public/lib/width-flow-links.js';
 import { dragRangeToMax } from './touch-range.js';
 import { fontWidth } from './font-width.js';
@@ -199,8 +199,20 @@ export async function checkFeeFlow({ evaluate, click, fill, text, navigate, relo
     await fill('width-price', String(edge));
     assert.equal(await evaluate("document.getElementById('fee-flow-add').disabled"), true);
     assert.match(await text('fee-flow-error'), /range edge/);
-    assert.deepEqual(await cards(), [['At an edge', '—', '', ''], ['At an edge', '—', '', '']]);
+    assert.deepEqual(await cards(), [['At an edge', '—', '', ''], ['Active at this price', '—', '', '']]);
     assert.match(await text('fee-flow-count'), /2 of 8/);
+    // An edge pauses the batch for both ranges. Each card says where its own range stands, as the chart does.
+    for (const [place, a, b] of [['a-lower', 'At an edge', 'Active at this price'], ['a-upper', 'At an edge', 'Active at this price'],
+      ['b-lower', 'Outside this range', 'At an edge'], ['b-upper', 'Outside this range', 'At an edge']]) {
+      await evaluate(`document.querySelector('[data-width-price="${place}"]').click()`);
+      assert.deepEqual([(await cards()).map(card => card[0]), await evaluate("document.getElementById('fee-flow-add').disabled")], [[a, b], true], place);
+    }
+    const others = await value('fee-flow-other-width');
+    await click('fee-flow-full-range'); await fill('fee-flow-other-width', '50');
+    await fill('width-price', String(centeredBounds(2000, 50).upperPrice));
+    assert.match(await text('fee-flow-competitor-bounds'), /Selected price is at their edge/);
+    assert.deepEqual((await cards()).map(card => card[0]), ['Outside this range', 'Active at this price'], 'The other LPs’ edge is not A’s or B’s.');
+    await fill('fee-flow-other-width', others); await click('fee-flow-full-range');
     await fill('width-price', '2400');
     for (let i = 0; i < 6; i++) await click('fee-flow-add');
     assert.match(await text('fee-flow-count'), /8 of 8/);

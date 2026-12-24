@@ -226,7 +226,9 @@ export function initLending({ arrival } = {}) {
     $('loan-balance-context').classList.toggle('loan-attention', end.status === 'eligible');
     $('loan-supply-interest').textContent = formatTokenQuantity(result.supplyInterestTokens, 6) + ' ETH (' + usd(result.supplyInterestTokens * input.future) + ' at this price)';
     $('loan-borrow-interest').textContent = formatTokenQuantity(result.borrowInterest, 2) + ' USDC';
-    if (!keepScale) priceScale = { low: Math.min(input.start * 0.25, input.future), high: Math.max(input.start * 1.75, input.future) };
+    // The slider ends at the prices the model accepts: a very high or low start reaches past them.
+    const [least, most] = LOAN_LIMITS.future;
+    if (!keepScale) priceScale = { low: Math.max(least, Math.min(input.start * 0.25, input.future)), high: Math.min(most, Math.max(input.start * 1.75, input.future)) };
     renderLines(result);
     $('loan-slider').min = priceScale.low;
     $('loan-slider').max = priceScale.high;

@@ -222,16 +222,17 @@ export function initRangeFeeFlow({ rangeLab, onChange, onStartingPrice }) {
       }
       quote.ranges.forEach((range, index) => {
         const refs = quoteRefs[index], earns = !quote.atEdge && range.available;
+        // One range on its edge pauses the batch for both. Each card still says where its own range stands.
+        const status = range.edge ? 'At an edge' : range.active ? 'Active at this price' : 'Outside this range';
         if (earns) {
-          refs.status.textContent = range.active ? 'Active at this price' : 'Outside this range';
+          refs.status.textContent = status;
           showAmount(refs.value, usd(range.value));
           refs.share.textContent = ofFees(shareText(range.share));
           refs.portion.style.width = range.share * 100 + '%';
           refs.split.setAttribute('aria-label', 'Your share ' + shareText(range.share)
             + '; other LPs ' + shareText(1 - range.share));
           refs.others.textContent = otherLPs(range.others);
-        } else if (quote.atEdge) emptyCard(refs, 'At an edge');
-        else emptyCard(refs, range.active ? 'Active at this price' : 'Outside this range', 'No active LPs');
+        } else emptyCard(refs, status, quote.atEdge ? '' : 'No active LPs');
         refs.split.classList.toggle('is-unseen', !earns);
       });
       const active = quote.ranges.filter(range => range.active);

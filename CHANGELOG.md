@@ -1,5 +1,15 @@
 # Release history
 
+## 1.73.5 · 2026-12-24
+
+Five fixes. The first four are about finding your lesson, answers and setup as you left them. There is no new wording, and no model changed.
+
+- **Back no longer erases an answer from another tab.** With a lesson open in two tabs, you could answer it in one, then go to another lesson and Back in the other. The saved answers were lost, while the lesson still said Done. It was seen in six of the seven chapters. This came with 1.73.1.
+- **A lending setup survives a tagged link.** When a link had a campaign tag, or one an app adds by itself, **Learn** and then **Experiment** opened the lab’s usual setup in place of the link’s. This came with 1.73.0.
+- **Very high and very low ETH prices work in the loan lab.** With a starting price above about $5.7 million or below $0.04, the results stayed those of the loan before, and a link to such a loan did not open. This came with 1.72.58.
+- **Learn returns to the lesson you were last on, in every topic.** 1.73.0 said so, but after a visit to the lab the range choices, the recorded cases and three of the four yield lessons led back to an earlier lesson. Home’s **Continue learning** then followed. Each topic now keeps its own place. A lesson link that cannot be opened leads there too, and still says so.
+- **Follow the fees says where each range stands.** With the price on one range’s edge, both said “At an edge”. A batch still cannot be added there.
+
 ## 1.73.4 · 2026-12-24
 
 - **Removed a file nothing uses:** the drawing behind the old share picture, `assets/social-preview.svg`. The picture itself, `assets/social-preview.png`, stays. Nothing on the pages changed.

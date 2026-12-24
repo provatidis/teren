@@ -8,7 +8,7 @@ import { MANAGEMENT_IDS, checkManagementUnderstanding } from '../models/range-de
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
 import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
 import { readManagementProgress, saveManagementProgress, freshManagementDraft, MANAGEMENT_KEY } from '../data/management-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
 import { showSaving } from '../lib/lesson-start.js';
 import { learningChoices, learningSources, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry,
@@ -161,7 +161,7 @@ export function initManagementLearning() {
   keepLessonCurrent(MANAGEMENT_KEY, id, () => {
     takeStored(progress, MANAGEMENT_KEY, () => readManagementProgress().progress);
     if (id) { saveLearningLocation(CHAPTER + id); persist(); } else navigation();
-  });
+  }, () => seenText(progress));
   if (!id) return;
   $('learn-resume').addEventListener('click', focus);
   stayOnLesson(focus);

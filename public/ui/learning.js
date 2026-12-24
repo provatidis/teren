@@ -18,9 +18,9 @@ import { learningChoices, learningPitfall, learningChapter, focusLearningFeedbac
 import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
-import { stayOnLesson, keepLessonCurrent } from '../lib/lesson-visit.js';
+import { keepLessonCurrent, namedNoLesson, stayOnLesson } from '../lib/lesson-visit.js';
 import { readProgress, saveProgress, LEARNING_KEY } from '../data/learning-progress.js';
-import { noteStored, takeStored } from '../data/lesson-progress-merge.js';
+import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.js';
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
@@ -282,14 +282,14 @@ export function initLearning() {
     clearUnderstandingFeedback('learn');
     clearCard();
     $('learn-essential').hidden = !opened;
+    // An older link that names no lesson leads to the last one, in any of the three chapters, with its fragment.
+    $('learn-route-note').hidden = !namedNoLesson();
     if (!opened) { updateProgress(); return; }
     $('learn-page-title').textContent = 'Liquidity essentials';
     $('learn-page-subtitle').textContent = 'Explore Uniswap v2-style full-range pools and Uniswap v3-style price ranges with interactive examples.';
     const id = opened;
     // Another tab may have worked on this lesson since this one last read: open what is stored.
     takeStored(progress, LEARNING_KEY, () => readProgress().progress);
-    // An older link that names no lesson leads here with its fragment.
-    $('learn-route-note').hidden = !location.hash;
     lesson = LESSONS.find(item => item.id === id);
     $('learn-explore').before(pitfallElement);
     saveLearningLocation(CHAPTER + id);
@@ -439,7 +439,7 @@ export function initLearning() {
     takeStored(progress, LEARNING_KEY, () => readProgress().progress);
     if (opened) { saveLearningLocation(CHAPTER + opened); persist(); }
     updateProgress();
-  });
+  }, () => seenText(progress));
   if (!opened) return;
   const focusTitle = () => showLessonTitle($('learn-lesson-title'));
   $('learn-resume').addEventListener('click', focusTitle);
