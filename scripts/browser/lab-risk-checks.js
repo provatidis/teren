@@ -67,7 +67,9 @@ export async function checkLabRisk({ evaluate, click, fill, text, navigate, relo
     assert.equal(await evaluate("(()=>{const el=document.querySelector('#scenario-quick-gap .money-figure');const range=document.createRange();range.selectNodeContents(el);return [...range.getClientRects()].length===1})()"), true);
     assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false);
     await navigate(base + 'liquidity.html#compare-widths');
-    assert.equal(await evaluate("[...document.querySelectorAll('.width-result .width-token-key span span')].every(el=>{const range=document.createRange();range.selectNodeContents(el);return [...range.getClientRects()].length===1})"), true, 'Token amounts stay whole at ' + width);
+    // The hidden copies hold the room of the longest amounts the slider reaches: those stay whole as well.
+    const amounts = await evaluate("[...document.querySelectorAll('.width-result .width-token-key .steady-line > span')].filter(el=>el.textContent).map(el=>{const range=document.createRange();range.selectNodeContents(el);return [el.textContent,range.getClientRects().length]})");
+    assert.ok(amounts.length > 4 && amounts.every(([, lines]) => lines === 1), 'Token amounts stay whole at ' + width + ': ' + JSON.stringify(amounts));
     assert.equal(await evaluate('document.documentElement.scrollWidth > innerWidth'), false);
     await navigate(base + 'liquidity.html#range-lab');
     await evaluate("document.getElementById('cl-setup-details').open = true");
