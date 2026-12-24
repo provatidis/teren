@@ -1,5 +1,15 @@
 # Release history
 
+## 1.73.3 · 2026-12-24
+
+A link to Home or to a lab shows a new picture. No page, model, title or description changed.
+
+- **Home’s picture is the example Home opens on:** “Up $414, yet $86 behind holding.” The old one was in light colours the site no longer uses. About, Methods and “A month of sDAI” show Home’s picture too.
+- **Each lab has a picture of its own.** The three shared Home’s before. Each shows what you can move, and leaves the results open.
+- **The labs’ pictures hold no amounts.** A link to your own setup shows the lab’s picture, and an amount in it could contradict your setup.
+
+An app that has already shown a link to Teren may keep the old picture for a while.
+
 ## 1.73.2 · 2026-12-24
 
 The liquidity lab has one menu instead of two. No model, calculation, saved setup or shared link changed.

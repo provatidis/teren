@@ -103,7 +103,7 @@ test('a template that no longer fits the lessons stops the build', async () => {
 test('every lesson has its own picture, drawn from what the lesson says today', async () => {
   const drawn = JSON.parse(await readFile(new URL('../scripts/lesson-cards.json', import.meta.url), 'utf8'));
   assert.deepEqual((await readdir(new URL('assets/lessons/', root))).sort(), LESSON_ADDRESSES.map(address => address + '.png').sort());
-  assert.deepEqual(drawn, Object.fromEntries(LESSON_ADDRESSES.map(address => [address, lessonCardHash(address)])), 'Run scripts/render-lesson-cards.js.');
+  for (const address of LESSON_ADDRESSES) assert.equal(drawn[address], lessonCardHash(address), address + ': run scripts/render-lesson-cards.js.');
   for (const address of LESSON_ADDRESSES) {
     const card = lessonCard(address);
     assert.ok(card.includes('<b class="q">?</b>'), address + ' leaves its answer open');

@@ -96,9 +96,7 @@ test('the records hold what the page says', async () => {
   says('sdai-case', 'from 27 February to 28 March 2024'); says('sdai-case', '96 minutes and 47 seconds after maturity');
 });
 
-test('links to Methods open the section they are about, and the share picture uses the labs’ words', async () => {
+test('links to Methods open the section they are about', async () => {
   assert.match(await file('liquidity.html'), /<a href="methods\.html#compare-widths"[^>]*>Teren methods ↗<\/a>/);
   assert.match(await file('lending.html'), /<a href="methods\.html#lending">Read the methods →<\/a>/);
-  const picture = await file('assets/social-preview.svg');
-  assert.match(picture, />Position<\/text>/); assert.doesNotMatch(picture, /Range LP/);
 });
