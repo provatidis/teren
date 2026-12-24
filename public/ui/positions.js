@@ -92,13 +92,17 @@ export function initPositionSnapshots({ rangeLab, positionFees }) {
   }
   // A message stands under the button it answers: Fetch, or the examples and the file. One that answers neither stands
   // below the setup, and so does every message once the setup has closed over a phone's new position. Only one shows.
+  // When one above the pressed button goes, the page follows, so the button stays under the reader's finger.
   const PLACES = { live: 'position-fetch-status', example: 'position-example-status', file: 'position-example-status' };
   function say(message, evidence = null, failed = false) {
     const place = ($('position-setup').open && PLACES[evidence]) || 'position-status';
+    const above = $(place).previousElementSibling, before = above.getBoundingClientRect().top;
     for (const id of new Set(['position-status', ...Object.values(PLACES)])) {
       $(id).textContent = id === place ? message : '';
       $(id).dataset.error = String(id === place && failed);
     }
+    const moved = above.getBoundingClientRect().top - before;
+    if (moved) scrollBy({ top: moved, behavior: 'instant' });
   }
   function load(loader, evidence) {
     if (busy) return pendingLoad;
