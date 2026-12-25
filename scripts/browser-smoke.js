@@ -20,6 +20,7 @@ import { checkLSTLoops } from './browser/lst-loop-checks.js';
 import { checkLSTDiscountLesson } from './browser/lst-discount-lesson-checks.js';
 import { checkLSTTargets } from './browser/lst-target-checks.js';
 import { checkLSTComparison } from './browser/lst-comparison-checks.js';
+import { checkLSTDiscountZone } from './browser/lst-discount-zone-checks.js';
 import { checkWeekReplay, checkMobileWeekReplay } from './browser/week-replay-checks.js';
 import { checkMatchedComparison } from './browser/matched-comparison-checks.js';
 import { checkWidthComparison } from './browser/width-comparison-checks.js';
@@ -418,6 +419,7 @@ try {
     await checkLoopPrice({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLoopPair({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLSTBoard({ evaluate, click, navigate, base, call });
+    await checkLSTDiscountZone({ evaluate, click, fill, text, navigate, reload, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -984,6 +986,7 @@ try {
   await checkLoopPrice({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLoopPair({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLSTBoard({ evaluate, click, navigate, base, call });
+  await checkLSTDiscountZone({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });
   await checkLPEconomics({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile, nextEvent });
   await checkLabRisk({ evaluate, click, fill, text, navigate, reload, base, call });

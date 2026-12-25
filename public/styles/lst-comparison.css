@@ -11,8 +11,6 @@
 #lst-break-even { display: grid; gap: 10px; margin: 0; }
 #lst-break-even dt { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
 #lst-break-even dd { display: block; margin: 3px 0 0; font-size: 16px; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.lst-reference-preview { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-strong); }
-.lst-reference-preview > * { display: block; }
 #lst-carry-preview > small { margin-top: 6px; }
 #lst-preview-warning { margin: 10px 0 0; }
 .lst-mobile-warning { display: none; }

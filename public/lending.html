@@ -864,15 +864,17 @@
   <p id="lst-days-error" class="field-error" hidden></p>
 </div>
               <div id="lst-carry-preview" class="lst-inline-result lst-mobile-result">
-                <span id="lst-carry-label">Loop minus holding</span><strong id="lst-carry-value"></strong><span>Health factor: <b id="lst-carry-health"></b></span>
-                <div id="lst-reference-preview" class="lst-reference-preview" hidden><span id="lst-reference-carry-label">Reference vs holding</span><strong id="lst-reference-carry-value"></strong><span id="lst-reference-carry-health-row">Health factor: <b id="lst-reference-carry-health"></b></span></div>
+                <div id="lst-setup-side" class="lst-side"><span id="lst-carry-label">Loop minus holding</span><strong id="lst-carry-value"></strong><span class="lst-side-health">Health factor: <b id="lst-carry-health"></b></span><span class="steady-line lst-side-status"><span id="lst-carry-status"></span></span><span class="steady-line lst-side-edge"><span id="lst-carry-edge"></span></span></div>
+                <div id="lst-reference-preview" class="lst-side is-reference" hidden><span id="lst-reference-carry-label">Reference vs holding</span><strong id="lst-reference-carry-value"></strong><span id="lst-reference-carry-health-row" class="lst-side-health">Health factor: <b id="lst-reference-carry-health"></b></span><span class="steady-line lst-side-status"><span id="lst-reference-status"></span></span><span class="steady-line lst-side-edge"><span id="lst-reference-edge"></span></span></div>
                 <small>Before liquidation and exit</small>
               </div>
               <div class="lst-slider-field">
   <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
-  <input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error">
+  <div id="lst-slide" class="lst-slide"><span class="lst-slide-line" aria-hidden="true"><span id="lst-discount-zone" hidden></span></span><span class="lst-slide-line is-reference" aria-hidden="true"><span id="lst-discount-zone-reference" hidden></span></span><input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error"></div>
+  <p id="lst-zone-key" class="lst-zone-key" hidden>Striped = eligible for liquidation.</p>
   <p id="lst-discount-error" class="field-error" hidden></p>
 </div>
+              <div id="lst-side-now" class="lst-inline-result lst-side-now"><span class="lst-side-health">Health factor: <b id="lst-side-health"></b></span><span class="steady-line lst-side-status"><span id="lst-side-status"></span></span><span class="steady-line lst-side-edge"><span id="lst-side-edge"></span></span></div>
               <p class="lst-inline-result steady-line"><span id="lst-discount-result"></span></p>
               <p id="lst-oracle-summary" class="lst-inline-result"></p>
               <a class="learn-explore" href="wsteth-discount">Explore a market discount step by step →</a>

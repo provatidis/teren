@@ -13,6 +13,23 @@
 .lst-mobile-result strong { font-size: 20px; line-height: 1.6; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lst-mobile-result small { color: var(--muted); font-size: 13px; }
 .lst-controls > .lst-mobile-result { margin: 0 0 20px; }
+/* One loop beside the sliders: its result, health factor, state and boundary. Amber once it is eligible. */
+.lst-side > * { display: block; }
+.lst-side > .steady-line { display: grid; }
+.lst-side-health { font-weight: 600; font-variant-numeric: tabular-nums; }
+.lst-side-status, .lst-side-edge { font-size: 14px; }
+.lst-side-edge { color: var(--muted); }
+.lst-side-now { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 16px; }
+.lst-side-now > .lst-side-edge { grid-column: 1 / -1; }
+:is(.lst-side, .lst-side-now):is([data-state=eligible], [data-state=boundary]) > :is(.lst-side-health, .lst-side-status) { color: #e5bd85; }
+/* While comparing, each loop has a card in the colour of its line on the slider. Close lines keep both
+   cards and both sliders on one phone screen. */
+#lst-carry-preview[data-comparing=true] { margin-bottom: 8px; padding: 0; border: 0; background: none; line-height: 1.38; }
+#lst-carry-preview[data-comparing=true] > .lst-side { margin: 0 0 6px; padding: 6px 14px 7px; border-left: 3px solid var(--accent); background: var(--surface); }
+#lst-carry-preview[data-comparing=true] strong { line-height: 1.3; }
+#lst-carry-preview[data-comparing=true] > small { margin-top: 0; }
+#lst-carry-preview[data-comparing=true] > .lst-side.is-reference { border-left-color: #a9c7f5; }
+:is(#lst-carry-preview[data-comparing=false], .lst-side-now, #lst-carry-preview[data-comparing=true] > .lst-side):is([data-state=eligible], [data-state=boundary]) { border-left-color: #e5bd85; background: #392f28; }
 .lst-status.steady-line { align-items: center; }
 .lst-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 20px; max-width: 640px; }
 .lst-views button { min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text); background: var(--surface); font: inherit; font-size: 15px; cursor: pointer; }
@@ -33,6 +50,17 @@
 .lst-lab input:not([type=checkbox]), .lst-lab select { width: 100%; min-width: 0; }
 .lst-lab :is(button, input, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lst-slider-field > label { display: grid; grid-template-columns: minmax(0, 1fr) 10ch; align-items: baseline; gap: 12px; }
+.lst-slide { position: relative; margin-top: 4px; }
+.lst-slide > input { position: relative; margin: 0; }
+.lst-slide > input::-webkit-slider-runnable-track { background: transparent; }
+.lst-slide > input::-moz-range-track { background: transparent; }
+.lst-slide-line { position: absolute; inset: 20px 12px auto; height: 8px; border-radius: 4px; background: var(--border-strong); overflow: hidden; }
+.lst-slide-line > span { position: absolute; inset: 0 0 0 auto; background: repeating-linear-gradient(135deg, #e5bd85 0 4px, #a98554 4px 7px); border-left: 2px solid var(--surface); }
+.lst-slide-line.is-reference { display: none; }
+.lst-slide.is-pair > .lst-slide-line { display: block; inset: 15px 12px auto; background: var(--accent); }
+.lst-slide.is-pair > .lst-slide-line.is-reference { inset: 25px 12px auto; background: #a9c7f5; }
+.lst-zone-key { margin: -2px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.lst-slide.is-pair + .lst-zone-key { margin: -4px 0 12px; line-height: 1.5; }
 .lst-slider-field output { white-space: nowrap; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lst-exact-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lst-exact-heading > label { min-width: 0; }
@@ -103,11 +131,13 @@
 @media (max-width: 1000px) {
   .lst-two-column { grid-template-columns: minmax(230px, .85fr) minmax(0, 1.15fr); gap: 22px; }
   .lst-fields { grid-template-columns: 1fr; }
+  .lst-side-now { grid-template-columns: minmax(0, 1fr); }
   .lst-scene-balances { grid-template-columns: 1fr; }
 }
 @media (max-width: 750px) {
   .lending-page[data-lending-view=lst] .lending-intro .subtitle { display: none; }
   .lst-mobile-result { display: block; }
+  .lst-side-now { display: none; }
   /* The full results follow the sliders here, so their status needs no held room. */
   .lst-status > [aria-hidden] { display: none; }
   .lst-lab { scroll-margin-top: 132px; }
@@ -141,4 +171,10 @@
   .lst-scene-balances { grid-template-columns: minmax(0, 1fr); }
   .lst-exact-heading { flex-wrap: wrap; }
   .lst-exact-heading > label { flex: 1 1 100%; }
+  .lst-side > strong { font-size: 16px; }
+  .lst-side > .lst-side-health { font-size: 13px; }
+}
+@media (max-width: 267px) {
+  .lst-side > strong { font-size: 13px; }
+  .lst-side > .lst-side-health { font-size: 12px; }
 }

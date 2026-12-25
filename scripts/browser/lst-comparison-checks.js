@@ -206,7 +206,8 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
       assert.equal(await value('lst-discount-input'), '50');
       assert.equal((await card('primary')).counterfactual, 'true');
       assert.equal((await card('reference')).counterfactual, 'true');
-      assert.equal(await evaluate("document.getElementById('lst-preview-warning').hidden"), false);
+      assert.deepEqual([await text('lst-carry-status'), await text('lst-reference-status'), await evaluate("document.getElementById('lst-preview-warning').hidden")],
+        ['Eligible for liquidation', 'Eligible for liquidation', true], 'Each card says its loan is eligible, without a second sentence under them.');
     }
     console.log('PASS: LST comparison keyboard operation, labelled exact targets, invalid-edit repair and 390px/320px layouts');
   } finally {

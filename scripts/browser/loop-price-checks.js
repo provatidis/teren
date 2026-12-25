@@ -100,6 +100,8 @@ export async function checkLoopPrice({ evaluate, click, fill, text, navigate, re
       await evaluate(`window.wider.replaceSync('.loop-layout * { letter-spacing: ${spacing}em !important; }')`);
       for (const width of [240, 268, ...Array.from({ length: 19 }, (_, step) => 300 + step * 10), 768, 1001, 1440]) {
         await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 750 });
+        // Past 750px the page puts its parts back in their wide places with the next frame. Measure after that.
+        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
         const seen = await evaluate(`(() => {
           const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect(), slider = $('loop-slider'), card = $('loop-outcome');
           const parts = [...document.querySelectorAll('#loop-build *, #loop-outcome *, [aria-labelledby=loop-conditions-title] *')].filter(part => part.checkVisibility() && !part.closest('[aria-hidden]') && !part.classList.contains('sr-only'));

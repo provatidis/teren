@@ -151,7 +151,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     const collateralValue = 15 * 1.2 * 1.03;
     const debtValue = 10 * 1.2 / (1 - 0.001) * (1 + 0.0005) * Math.exp(0.5);
     assert.ok(Math.abs(bars.collateral / bars.debt - collateralValue / debtValue) < 1e-12);
-    assert.match(await text('lst-net'), /[−-]1\.2744 WETH/);
+    assert.match(await text('lst-net'), /−1\.2744 WETH/);
     assert.match(await text('lst-balance-label'), /Debt exceeds/);
     await fill('lst-borrowAPR', '2');
     assert.equal(await evaluate("Number(document.getElementById('lst-collateral-bar').getAttribute('width'))"), 500);
