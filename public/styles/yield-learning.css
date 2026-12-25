@@ -81,3 +81,9 @@
 .yl-time-axis { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .yl-retained { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--allocation-stripe); background: var(--surface); font-size: 14px; line-height: 1.6; }
 .yl-retained strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A small phone zoomed to 150%. */
+@media (max-width: 255px) {
+  .yl-claim dd { font-size: 15px; }
+  .yl-branches .yl-claim { padding-inline: 5px; }
+  #yl-stage-controls button { flex: 1 1 auto; padding-inline: 2px; font-size: 12px; }
+}

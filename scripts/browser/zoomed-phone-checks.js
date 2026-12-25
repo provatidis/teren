@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { fontWidth } from './font-width.js';
+
+// One of each kind of page, and every lab: the lessons share their header, list and figures.
+const PAGES = ['', 'learn', 'break-even-fees', 'concentrated-liquidity', 'position-vs-holding', 'lending-learn', 'health-factor', 'yield-learn', 'liquidity.html#lp-lab',
+  'liquidity.html#range-lab', 'liquidity.html#compare-widths', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox', 'liquidity.html#example-library',
+  'liquidity.html#saved-experiments', 'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'liquidity.html#pool-lab',
+  'lending.html#experiment', 'lending.html#loops', 'lending.html#lst-loops', 'yield.html', 'yield-inspect.html', 'methods.html', 'about.html'];
+// Page Zoom leaves the page narrower: 402px is 322px at 125% and 268px at 150%, and 360px is 240px at 150%.
+const ZOOMED = [[268, 487], [240, 427]], SIZES = [[320, 568], ...ZOOMED];
+// What a press or a slider at its end brings up: the widest amounts and the figures behind an answer. "=max" moves a slider.
+const STEPS = [['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
+  ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input', '#manage-check'],
+  ['position-vs-holding', '#applied-reveal', '#applied-applications input', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
+  ['pt-and-yt', '#yl-reveal'], ['liquidity.html#compare-widths', '#width-price-slider=max'], ['liquidity.html#follow-fees', '#width-price-slider=max'],
+  ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold']];
+
+// The page's width past the screen, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
+const MEASURE = `(() => {
+  const screen = document.documentElement.clientWidth, items = [], past = [], split = [], over = [];
+  const name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
+  for (const element of document.querySelectorAll('body *')) {
+    const pieces = [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
+    if (!pieces.length || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('[aria-hidden=true],.sr-only,.skip-link,svg,select')) continue;
+    const rects = pieces.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()]; }).filter(rect => rect.width > 1 && rect.height > 1);
+    let clipped = false, scrolls = false, cut = Infinity, layer = null;
+    for (let box = element; box && box !== document.body; box = box.parentElement) {
+      const style = getComputedStyle(box), rect = box.getBoundingClientRect();
+      if (rect.width <= 1 || rect.height <= 1 || style.clip !== 'auto') clipped = true;
+      if (/auto|scroll/.test(style.overflowX)) scrolls = true;
+      if (/hidden|clip/.test(style.overflowX)) cut = Math.min(cut, rect.right);
+      if (/sticky|fixed/.test(style.position)) layer ??= box;
+    }
+    if (clipped || !rects.length) continue;
+    items.push({ element, rects, layer });
+    const box = (element.closest('button,a,summary,td,dd,dt,label') ?? element).getBoundingClientRect();
+    if (!scrolls && Math.max(...rects.map(rect => rect.right)) > Math.min(screen + 1, cut + 1, box.right + 1.5)) past.push(name(element));
+    for (const node of pieces) for (const { 0: word, index } of node.data.matchAll(/[+−]?[$]?[\\p{L}\\p{N}](?:[\\p{L}\\p{N}.,’]*[\\p{L}\\p{N}])?%?/gu)) {
+      const range = document.createRange(); range.setStart(node, index); range.setEnd(node, index + word.length);
+      // Only addresses and transaction names are longer than this, and those may break.
+      if (word.length <= 15 && new Set([...range.getClientRects()].filter(rect => rect.width).map(rect => Math.round(rect.top))).size > 1) split.push(word + ' in ' + name(element));
+    }
+  }
+  // The header and a lab's short result stay above the page as it scrolls, so their text is compared with their own only.
+  items.forEach((first, index) => items.slice(index + 1).forEach(second => {
+    if (first.layer !== second.layer || first.element.contains(second.element) || second.element.contains(first.element)) return;
+    if (first.rects.some(a => second.rects.some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5))) over.push(name(first.element) + ' over ' + name(second.element));
+  }));
+  return { slides: document.documentElement.scrollWidth - screen, past, split, over };
+})()`;
+const HEADER = `(() => {
+  const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height }; };
+  const all = selector => [...document.querySelectorAll('.topbar ' + selector)].filter(element => element.checkVisibility()).map(box);
+  return { screen: document.documentElement.clientWidth, header: box(document.querySelector('.topbar')), logo: all('.brand-logo')[0], topics: all(':is(.topic-nav a, .topic-current)'), modes: all('.product-nav a') };
+})()`;
+
+// Someone who zooms the page on a phone still gets a page that fits: nothing slides sideways, and no text covers other text.
+export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
+  const size = async (width, height) => {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  };
+  // Records load after the page does, so wait until nothing on the page has changed for a while.
+  const settled = (checks = 6) => evaluate(`new Promise(resolve => {
+    const end = Date.now() + 10000; let before = '', still = 0;
+    const check = () => {
+      const now = [document.documentElement.scrollHeight, scrollY, document.querySelectorAll('[aria-busy=true]').length, document.body.textContent.length].join();
+      still = now === before ? still + 1 : 0; before = now;
+      if (still >= ${checks} || Date.now() > end) resolve(); else setTimeout(check, 40);
+    };
+    check();
+  })`);
+  // Learn opens the lesson someone left, so what is saved is put aside while this runs.
+  await navigate(base);
+  const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
+  await evaluate('localStorage.clear(); sessionStorage.clear()');
+  const usualFont = await fontWidth(evaluate) < 1.02;
+  for (const [page, ...presses] of [...PAGES.map(page => [page]), ...STEPS]) {
+    await size(390, 730);
+    await navigate(base + page);
+    await settled();
+    for (const press of presses) {
+      const [selector, end] = press.split('=');
+      assert.ok(await evaluate(`(() => {
+        const control = [...document.querySelectorAll('${selector}')].find(element => element.checkVisibility() && !element.disabled);
+        if (control && ${!!end}) { control.value = control.${end}; control.dispatchEvent(new Event('input', { bubbles: true })); } else control?.click();
+        return !!control;
+      })()`), page + ' has ' + selector);
+      await settled(3);
+    }
+    // First as the page opens, then with every fold-out open.
+    for (const opened of [false, true]) {
+      if (opened) await evaluate("document.querySelectorAll('details').forEach(details => { details.open = true; })");
+      for (const [width, height] of SIZES) {
+        await size(width, height);
+        await settled(3);
+        const seen = await evaluate(MEASURE), where = ' (' + [page || 'home', ...presses].join(' ') + ' at ' + width + 'px' + (opened ? ', fold-outs open' : '') + ')';
+        assert.ok(seen.slides <= 0, 'The page does not slide sideways' + where + ': ' + seen.slides + 'px ' + seen.past);
+        if (usualFont || !opened) assert.deepEqual(seen.over, [], 'No text is drawn over other text' + where);
+        // The evidence in the fold-outs has addresses and exact token amounts, which may break. Dollars and percentages may not.
+        const split = opened ? seen.split.filter(word => /^[+−]?\$|^[^ ]*%/.test(word)) : seen.split;
+        if (usualFont) assert.deepEqual([seen.past, split], [[], []], 'Text stays inside its own box, with no word or amount split over two lines' + where);
+      }
+    }
+  }
+
+  // Zoomed, the topics take a row of their own under the logo, and only the modes stay while the page scrolls.
+  // 312px is the narrowest page that keeps them beside it. A wider font needs a little more room.
+  for (const [page, modes] of [['break-even-fees', 3], ['liquidity.html#range-lab', 3], ['lending.html#experiment', 2], ['yield.html', 3], ['about.html', 0]]) {
+    await navigate(base + page);
+    await settled();
+    for (const [width, height, rows] of [...ZOOMED.map(zoomed => [...zoomed, true]), [usualFont ? 312 : 320, 568, false], [390, 730, false]]) {
+      await size(width, height);
+      await evaluate("scrollTo({ top: 0, behavior: 'instant' })");
+      const top = await evaluate(HEADER), where = ' (' + page + ' at ' + width + 'px)';
+      assert.deepEqual([top.topics.length, top.modes.length], [3, modes], 'Every topic and mode shows' + where);
+      for (const link of [...top.topics, ...top.modes]) {
+        assert.ok(link.left >= 0 && link.right <= top.screen, 'A menu link is whole on the screen' + where + ': ' + JSON.stringify(link));
+        assert.ok(link.height >= 43.5, 'A menu link is tall enough to touch' + where + ': ' + link.height);
+      }
+      assert.equal(top.topics[0].top >= top.logo.bottom, rows, (rows ? 'The topics sit under the logo' : 'The topics stay beside the logo') + where);
+      await evaluate("scrollTo({ top: 600, behavior: 'instant' })");
+      await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+      const down = await evaluate(HEADER), kept = modes ? down.modes : down.topics;
+      assert.ok(kept.every(link => link.top >= -1 && link.bottom <= down.header.bottom), 'The last row stays in view' + where + ': ' + JSON.stringify(kept[0]));
+      assert.ok(down.header.bottom <= 72, 'The header leaves the page room' + where + ': ' + down.header.bottom);
+      if (modes) assert.ok(down.topics.every(link => link.bottom <= 1), 'The topics scroll away' + where + ': ' + JSON.stringify(down.topics[0]));
+    }
+  }
+  await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [key, value] of local) localStorage.setItem(key, value); for (const [key, value] of session) sessionStorage.setItem(key, value); })(${JSON.stringify(saved)})`);
+  console.log('PASS: every kind of page zoomed to 150% on a phone, as it opens and after a press, with no sideways sliding, cut text, split amounts or text over text, and its menu whole, touchable and compact');
+}

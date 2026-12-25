@@ -256,3 +256,13 @@
   .loan-accrual { grid-column: 1; grid-row: 2; }
   .loan-interest-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* A phone zoomed to 150%: a label's unit or a boundary's price moves to the next line when it has to. */
+@media (max-width: 311px) {
+  .lending-page label, .loan-boundary-line { flex-wrap: wrap; column-gap: 8px; }
+  .loan-accrual-control { flex-wrap: wrap; }
+  #lending-tools a { line-height: 1.3; white-space: normal; text-align: center; }
+  .loan-response-grid h3 { grid-area: 1 / 1 / auto / -1; }
+  .loan-response-grid p[id$="-state"] { grid-area: 2 / 1 / auto / -1; }
+  .loan-response-grid span { grid-area: 3 / 1; text-align: left; }
+  .loan-response-grid strong { grid-area: 3 / 2; }
+}

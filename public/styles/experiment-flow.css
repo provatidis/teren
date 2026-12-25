@@ -64,3 +64,9 @@
  #experiment-workspace .quick-result-heading strong{line-height:1.25}
  #experiment-workspace .lab-quick-result p{line-height:1.4}
 }
+/* A narrow or zoomed phone: a row's name wraps before its amount does, and a value too long for the row goes under it. */
+@media(max-width:340px){
+ :is(.comparison-card,.cl-comparisons) .scenario-table td{flex-wrap:wrap;gap:0 10px}
+ .scenario-table td>.mobile-cell-label{flex:1 1 80px}
+ .scenario-table td>span:last-child{flex:0 1 auto;max-width:100%;margin-left:auto}
+}

@@ -88,3 +88,18 @@
   .matched-active-days { gap: 2px; }
   .matched-active-days button { font-size: 12px; }
 }
+/* Exact amounts and addresses have no spaces to break at. */
+.matched-comparison :is(p, dd) { overflow-wrap: break-word; }
+@media (max-width: 340px) { .matched-active-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* A phone zoomed to 150%: each outcome's name takes a row of its own, over its two amounts. */
+@media (max-width: 311px) {
+  .matched-summary, .matched-summary :is(thead, tbody) { display: block; }
+  .matched-summary tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .matched-summary tr > :is(th, td) { border-bottom: 0; }
+  .matched-summary tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .matched-summary thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+@media (max-width: 255px) {
+  .matched-card { padding: 12px; }
+  .matched-active-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -40,3 +40,9 @@
   .fee-jit-stages { gap: 8px; }
   .fee-jit-stages p { font-size: 13px; }
 }
+/* A phone zoomed to 150%: the three stages stack. */
+@media (max-width: 311px) {
+  .fee-jit-stages { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .fee-jit-stages strong { min-height: 0; }
+}
+@media (max-width: 255px) { .fee-scene-prices strong { font-size: 17px; } }

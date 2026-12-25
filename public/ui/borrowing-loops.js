@@ -158,9 +158,12 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       ['Debt after preview', result => money(result.unwind.remaining.debt)],
     ];
     const cells = rows.map(([label, value]) => {
-      const row = node('tr'), heading = node('th', label);
+      const row = node('tr'), heading = node('th', label), results = [setup, reference].map(result => node('td', value(result)));
       heading.scope = 'row';
-      row.append(heading, node('td', value(setup)), node('td', value(reference)));
+      // On a narrow page the rows stack, and the roles keep it a table for a screen reader.
+      row.setAttribute('role', 'row'); heading.setAttribute('role', 'rowheader');
+      for (const cell of results) cell.setAttribute('role', 'cell');
+      row.append(heading, ...results);
       return row;
     });
     $('loop-compare-rows').replaceChildren(...cells.slice(0, 6));

@@ -1,5 +1,13 @@
 # Release history
 
+## 1.73.16 · 2026-12-25
+
+- **Pages fit when you zoom to 150% on a phone.** Nearly every page used to slide sideways, because the logo and the three topics didn’t fit on one row. The topics now take their own row under the logo. As before, only Learn, Experiment and Inspect stay in view while you scroll. At normal size nothing moves on phones 360px and wider, tablets or computers.
+- **No text covers other text on a zoomed page.** “Liquidity lab” was printed over its badge, a swap’s result ran under its token, a yield amount ran into the loss beside it, and the two columns of “Two ranges, the same week” ran together.
+- **Amounts stay whole.** On narrow or zoomed phones, “Compare outcomes” split amounts such as $3,635.53 over two or three lines. The amount now moves under its label when there’s no room beside it. In “Compare your loop choices”, each measure’s name now has its own row above the two results. Figures that appear after an answer are fixed too.
+- **Going back from 150% to 125% on an iPhone no longer leaves the page cut off.** On pages whose menu stays in view, Safari kept the larger scale and the right edge stayed off the screen until you changed the zoom again or reloaded.
+- No wording or model changed.
+
 ## 1.73.15 · 2026-12-25
 
 - **Text keeps its size when you turn an iPhone sideways.** Safari enlarged some lines and not the ones beside them, such as “Capital, ranges and exact price” in Compare widths. Safari’s Page Zoom still works. No wording or model changed.

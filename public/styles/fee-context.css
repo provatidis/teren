@@ -24,3 +24,9 @@
   .fee-record-flow { grid-template-columns: 1fr; }
   .fee-record-flow > div + div::before { content: '↓'; left: calc(50% - 5px); top: -25px; }
 }
+/* A small phone zoomed to 150%. */
+@media (max-width: 255px) {
+  .fee-context-records { padding-inline: 8px; }
+  .fee-record-flow > div { padding-inline: 8px; }
+  .fee-record-flow dd { font-size: 16px; }
+}

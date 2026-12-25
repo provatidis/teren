@@ -3,7 +3,7 @@
 @media (max-width: 750px) {
   /* The liquidity lab: its name and what kind of numbers it shows, on one line. */
   .liquidity-page #workspace-intro { margin: -8px 0 0; }
-  #workspace-intro[data-workspace=experiment] > div:first-child { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 12px; width: 100%; }
+  #workspace-intro[data-workspace=experiment] > div:first-child { display: grid; grid-template-columns: auto minmax(min-content, 1fr); align-items: center; gap: 6px 12px; width: 100%; }
   #workspace-intro[data-workspace=experiment] h1 { grid-area: 1 / 1; margin: 0; }
   #workspace-intro[data-workspace=experiment] .eyebrow { grid-area: 1 / 2; justify-self: end; margin: 0; padding: 5px 9px; font-size: 10px; }
   #workspace-intro[data-workspace=experiment] .subtitle, #experiment-entry { display: none; }
@@ -69,4 +69,9 @@
   #cl-results .cl-state-line { flex-direction: column; align-items: flex-start; gap: 8px; }
   .cl-explorer-heading { min-height: 40px; }
   #cl-explorer-holds { min-height: 32px; }
+}
+/* A phone zoomed to 150%: the lab's name and its kind of numbers take a line each. */
+@media (max-width: 311px) {
+  #workspace-intro[data-workspace=experiment] > div:first-child { grid-template-columns: 1fr; }
+  #workspace-intro[data-workspace=experiment] .eyebrow { grid-area: 2 / 1; justify-self: start; }
 }

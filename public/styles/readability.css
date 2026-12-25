@@ -30,6 +30,11 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-
  .learn-metric strong{max-width:170px}
  .site-nav a{font-size:13px}
 }
+/* A phone zoomed to 150%: a result goes under its label. */
+@media(max-width:311px){
+ .learn-metric{grid-template-columns:minmax(0,1fr)}
+ .learn-metric strong{max-width:none;text-align:left}
+}
 
 /* Feature-specific roles override smaller captions in the original layouts. */
 .scenario-field label span,.cl-fee-details summary span,.learn-lesson-heading .small-badge,.cl-total .stat-note,.cl-setup-summary #cl-setup-overview,.cl-position .small-badge,.position-setup-summary{font-size:var(--type-meta)}

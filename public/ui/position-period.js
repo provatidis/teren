@@ -86,7 +86,8 @@ export function initPositionPeriod({ rangeLab, menu }) {
       : view.earned0 === 0n && view.earned1 === 0n && view.principal.amount0 === view.holding.amount0 && view.principal.amount1 === view.holding.amount1
         ? 'The position holds the same token amounts as at the start. No new fees were earned, so it matches holding.'
       : 'Before period fees, the principal is ' + comparison(view.principalGapUSD) + '. Recorded fee tokens add ' + feeUSD(view.feesUSD) + ' at this checkpoint’s price. Including them, the position is ' + comparison(view.gapUSD) + '.';
-    $('period-capital-change').textContent = 'Change from the starting value of ' + usd(view.startingUSD) + ': position including new fees ' + signedUSD(view.lpChangeUSD) + '; holding ' + signedUSD(view.holdingChangeUSD) + '. Before gas and incentives.';
+    // Each change stays whole, so a line never ends with the minus sign and starts with its amount.
+    $('period-capital-change').replaceChildren('Change from the starting value of ' + usd(view.startingUSD) + ': position including new fees ', node('span', signedUSD(view.lpChangeUSD)), '; holding ', node('span', signedUSD(view.holdingChangeUSD)), '. Before gas and incentives.');
 
     const { views, bottom, top, lowerVisible, upperVisible } = periodChartRange(period);
     const boundsNote = !lowerVisible && !upperVisible ? ' Both bounds lie outside the chart’s price window.' : !lowerVisible || !upperVisible ? ' The chart focuses on recorded prices; the ' + (!lowerVisible ? 'lower' : 'upper') + ' bound is outside this view.' : '';

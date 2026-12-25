@@ -32,3 +32,18 @@
  .learn-lesson :is(#learn-lesson-title,#manage-title,#applied-title,#lend-title,#yl-title){margin-top:0}
  .learn-lesson-heading:has(.learn-kind)~:is(#manage-title,#applied-title,#lend-title){margin-top:6px}
 }
+/* A phone zoomed to 150%: "All lessons" stays on one line. */
+@media(max-width:311px){
+ .learn-course{padding-inline:12px}
+ .learn-course summary{gap:6px}
+ .learn-course summary .learn-course-lesson{letter-spacing:.4px}
+ .learn-course summary>span:not(.learn-course-chevron){white-space:nowrap}
+ .learn-course-note .learn-entry-links{grid-template-columns:repeat(3,auto);gap:6px}
+}
+@media(max-width:255px){
+ .learn-course-note .learn-entry-links a{font-size:12px}
+ .learn-course{padding-inline:8px}
+ .learn-course summary{gap:3px;font-size:12px}
+ .learn-course summary .learn-course-lesson{letter-spacing:0}
+ .learn-course-chevron{font-size:13px}
+}

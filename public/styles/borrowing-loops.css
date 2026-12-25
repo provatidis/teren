@@ -210,3 +210,21 @@
 .loop-reference-boundary { fill: none; stroke: #a9c7f5; stroke-width: 2; stroke-dasharray: 2 6; }
 .loop-line-key.reference { border-color: #a9c7f5; border-top-style: dotted; }
 .loop-compare-table thead small { display: block; font-size: 13px; font-weight: 400; }
+/* A narrow or zoomed phone: each measure's name takes a row of its own, over its two results. */
+@media (max-width: 340px) {
+  .loop-compare-table, .loop-compare-table :is(thead, tbody) { display: block; }
+  .loop-compare-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .loop-compare-table tr > :is(th, td), .loop-compare-table tr > th:first-child { width: auto; padding: 2px 8px 2px 0; border-bottom: 0; overflow-wrap: break-word; }
+  .loop-compare-table tbody th { grid-column: 1 / -1; }
+  .loop-compare-table thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+/* A phone zoomed to 150%: a setup row puts its field under its label. */
+@media (max-width: 311px) {
+  .loop-row-field { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .loop-row-field > * { grid-column: 1; }
+  .loop-flow-balances .loop-flow-wallet { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 255px) {
+  .loop-flow-balances dd, .loop-flow-token { font-size: 13px; }
+  .loop-compare-table tr > td { padding-right: 2px; font-size: 12px; }
+}

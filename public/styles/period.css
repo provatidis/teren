@@ -52,7 +52,7 @@
 @media(max-width:750px){.period-week-summary{padding:16px}.period-week-flow{gap:12px}.period-week-flow dt{min-height:3.2em}.period-week-flow dd{font-size:20px}.period-daily-milestones{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}.period-daily-table th,.period-daily-table td{padding:10px 4px}.period-daily-table th:first-child{width:31%}.period-daily-table th:last-child{width:23%}}
 @media(max-width:360px){.period-week-flow{grid-template-columns:1fr;gap:12px}.period-week-flow>div{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.period-week-flow dt{min-height:0}.period-week-flow dd{margin:0}}
 
-.period-capital-change{padding:12px 0 12px 16px;border-left:2px solid var(--accent);font-size:16px;line-height:1.8;color:var(--text);max-width:80ch}
+.period-capital-change{padding:12px 0 12px 16px;border-left:2px solid var(--accent);font-size:16px;line-height:1.8;color:var(--text);max-width:80ch}.period-capital-change span{white-space:nowrap}
 @media(min-width:901px){
   .period-board{grid-template:'controls chart' auto 'results chart' auto 'results notes' 1fr 'jump jump' auto/minmax(0,5fr) minmax(0,6fr);gap:0 32px;margin-top:20px}
   .period-controls{grid-area:controls}.period-controls .period-slider-label{margin-top:0}
@@ -63,3 +63,8 @@
 @media(max-width:401px){.period-results strong{font-size:19px}}
 @media(max-width:360px){.period-results{gap:10px 12px}.period-results strong{font-size:17px}.period-results strong[data-start]{font-size:12px}}
 @media(max-width:340px){.period-results strong{font-size:16px}}
+/* A narrow or zoomed phone: the columns follow their words, so none is split. */
+@media (max-width: 340px) { .period-daily-table { table-layout: auto; font-size: 13px; } .period-daily-table :is(th, td):is(:first-child, :last-child) { width: auto; } .period-daily-table th { overflow-wrap: normal; } .period-daily-table strong { white-space: nowrap; } }
+/* A phone zoomed to 150%, and a small one, where the results take a row each. */
+@media (max-width: 311px) { .period-results strong { font-size: 15px; } .period-milestones button { padding-inline: 4px; } #period-outside-time { font-size: 13px; } }
+@media (max-width: 255px) { .period-results { grid-template-columns: minmax(0, 1fr); } .period-daily-table :is(th, td) { padding-inline: 2px; } .period-daily-milestones { gap: 6px; } .period-daily-milestones button { padding-inline: 0; font-size: 12px; } }

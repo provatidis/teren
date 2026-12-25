@@ -92,3 +92,16 @@
 @media (max-width: 480px) {
   .boundary-figure .scene-token-heading { font-size: 15px; }
 }
+/* A phone zoomed to 150%: an amount moves under its label when it has to. */
+@media (max-width: 311px) {
+  .token-scene-title, :is(.benchmark-figure, .boundary-figure) .scene-token-heading { flex-wrap: wrap; row-gap: 0; }
+  :is(.benchmark-figure, .boundary-figure) .scene-token-heading > span { white-space: normal; }
+  .benchmark-figure .benchmark-with-fees { height: 3.4em; }
+  .benchmark-figure .benchmark-with-fees > span:first-child { white-space: normal; }
+  :is(.token-scene, .benchmark-figure) .scene-token-detail { min-height: 3.4em; white-space: normal; text-wrap: balance; }
+  .token-scene .scene-token-detail > span + span { display: block; }
+}
+@media (max-width: 255px) {
+  .learning-application-scene .learning-task-goals li { grid-template-columns: 1.3em minmax(0, 1fr); }
+  .learning-application-scene .learning-task-goals li > strong { grid-column: 2; text-align: left; }
+}

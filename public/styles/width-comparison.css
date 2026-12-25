@@ -141,3 +141,6 @@
 @media(max-width:360px) {
   .width-comparison { padding: 16px; }
 }
+/* A phone zoomed to 150%, and a small one. */
+@media(max-width:311px) { .width-result dd { font-size: 15px; } }
+@media(max-width:255px) { .width-result dd { font-size: 14px; } }

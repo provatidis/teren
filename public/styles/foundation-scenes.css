@@ -57,3 +57,5 @@
   .foundation-pool .scene-token-heading { font-size: 14px; }
   .foundation-pool .scene-token-row { padding: 8px 10px; }
 }
+/* A phone zoomed to 150%. */
+@media (max-width: 311px) { .foundation-later-result .foundation-fact > strong { white-space: normal; text-wrap: balance; } }

@@ -171,3 +171,20 @@
 @media (max-width: 360px) {
   .yield-branches h3 { line-height: 1.35; }
 }
+/* A narrow or zoomed phone: the columns follow their words, so none is split. */
+@media (max-width: 340px) {
+  .yield-targets table { table-layout: auto; }
+  .yield-targets th, .yield-targets td { overflow-wrap: normal; }
+  .yield-targets th:first-child { width: auto; }
+}
+/* A phone zoomed to 150%: a result's tokens, amount and change take a line each. */
+@media (max-width: 311px) {
+  .yield-strategies { grid-template-columns: minmax(0, 1fr); }
+  .yield-strategies > div > :is(p, strong, span, .steady-line, .strategy-amount, .strategy-change) { grid-column: 1; grid-row: auto; text-align: left; }
+  .yield-targets thead th { font-size: 12px; }
+}
+@media (max-width: 255px) {
+  .yield-page :is(#split-pt-cost, #split-yt-cost) { white-space: normal; }
+  .yield-targets th, .yield-targets td { padding-left: 4px; }
+  .yield-targets thead th { font-size: 11px; }
+}

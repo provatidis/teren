@@ -19,3 +19,5 @@
      caption available to screen readers without repeating it above the columns. */
   .response-table caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* A small phone zoomed to 150%. */
+@media (max-width: 255px) { .response-table td { padding-inline: 4px; font-size: 13px; } }
