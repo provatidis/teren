@@ -27,7 +27,7 @@ export function compactUSD(value) {
 export function formatTokenQuantity(value, digits, minimumDigits = 0) {
   const threshold = 10 ** -digits;
   if (value > 0 && value < threshold) return '<' + threshold.toLocaleString('en-US', { maximumFractionDigits: digits });
-  return value.toLocaleString('en-US', { minimumFractionDigits: minimumDigits, maximumFractionDigits: digits });
+  return value.toLocaleString('en-US', { minimumFractionDigits: minimumDigits, maximumFractionDigits: digits }).replace('-', '−');
 }
 
 // A printed count with its unit: 1 day, 3 days. It reads the text, so 0.99999 printed as 1 is one day too.

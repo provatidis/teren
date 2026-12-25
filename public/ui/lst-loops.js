@@ -13,13 +13,15 @@ import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
 import { keepRoom, longest } from '../lib/steady-lines.js';
+import { initDiscountZone } from '../lib/lst-discount-zone.js';
+import { onPhone } from '../lib/phone-order.js';
 
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
 
 // Lines beside or between the two sliders, for one result.
 const LINES = {
-  'discount-result': ({ end }) => 'Sale price: ' + tokens(end.marketPrice) + ' per wstETH · Health factor: ' + healthLabel(end.healthFactor),
+  'discount-result': ({ end }) => 'Sale price: ' + tokens(end.marketPrice) + ' per wstETH',
   'balance-label': ({ end }) => tokens(end.collateral, 'wstETH') + ' collateral = ' + tokens(end.collateralValue) + ' at the market price. Hatched: ' + tokens(end.debt) + ' debt.'
     + (end.debt > end.collateralValue ? ' Debt exceeds the collateral’s sale value.' : ''),
   'health-note': ({ input, end }) => loanStatus(end) + (input.oracleMode === 'rate' && input.discount > 0 ? '. The oracle ignores this market discount, but an exit still uses the lower sale price.' : '.'),
@@ -32,7 +34,7 @@ export function initLSTLoops({ arrival } = {}) {
   const stored = readLSTDraft();
   let view = stored.view, current = null, firstInvalid = null, revision = 0;
   let comparison = null, comparisonError = null, showingComparison = false;
-  const comparisonView = createLSTComparisonView($('lst-comparison-results'));
+  const comparisonView = createLSTComparisonView($('lst-comparison-results')), zone = initDiscountZone();
   const buildScene = createLSTScene($('lst-build-scene'), 'build');
   const exitScene = createLSTScene($('lst-exit-scene'), 'exit');
   const active = () => location.hash === '#lst-loops' || readLSTHash(location.hash).status !== 'none';
@@ -59,7 +61,8 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-reference-target-error').hidden = !comparisonError;
     $('lst-reference-target-error').textContent = comparisonError || '';
   }
-  function displayComparison(pair = null) {
+  // waiting: an input needs checking while the comparison is on, so the two cards by the sliders keep their places.
+  function displayComparison(pair = null, waiting = false) {
     const visible = !!pair?.comparison;
     if (visible) comparisonView.render(pair);
     else comparisonView.clear();
@@ -69,10 +72,15 @@ export function initLSTLoops({ arrival } = {}) {
     details.dataset.comparing = String(visible);
     $('lst-primary-details-summary').hidden = !visible;
     if (!visible) details.open = true;
+    $('lst-preview-warning').hidden = true;
+    if (waiting) {
+      $('lst-reference-carry-value').textContent = 'Check inputs';
+      $('lst-reference-carry-health').textContent = 'Unavailable';
+      return;
+    }
     $('lst-carry-label').textContent = visible
       ? 'Your setup · ' + formatTokenQuantity(pair.primary.input.targetExposure, 6) + '× vs holding' : 'Loop minus holding';
     $('lst-reference-preview').hidden = !visible;
-    $('lst-preview-warning').hidden = true;
     if (visible) {
       const reference = pair.referenceOutcome;
       $('lst-reference-carry-label').textContent = 'Reference · ' + formatTokenQuantity(pair.comparison.targetExposure, 6) + '× vs holding';
@@ -81,7 +89,8 @@ export function initLSTLoops({ arrival } = {}) {
       $('lst-reference-carry-health-row').hidden = !reference;
       $('lst-reference-carry-health').textContent = reference ? healthLabel(reference.healthFactor) : '';
       const affected = [pair.primaryOutcome.counterfactual ? 'Your setup' : null, reference?.counterfactual ? 'The reference' : null].filter(Boolean);
-      $('lst-preview-warning').hidden = !affected.length;
+      // Each card shows its own state. This is for a boundary the rates alone reached earlier.
+      $('lst-preview-warning').hidden = ![pair.primary, pair.reference].some(one => one && one.firstRateBoundary !== null && one.end.status === 'above');
       $('lst-preview-warning').textContent = affected.length === 2
         ? 'Both reach a liquidation boundary. These balances assume no liquidation.'
         : affected.length ? affected[0] + ' reaches a liquidation boundary. These balances assume no liquidation.' : '';
@@ -209,11 +218,12 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-carry-threshold').hidden = !!firstInvalid;
     $('lst-break-even-note').hidden = !!firstInvalid;
     if (firstInvalid) {
-      displayComparison();
+      displayComparison(null, !!comparison);
+      zone.clear();
       current = null;
       $('lst-build-summary').textContent = 'Check the inputs to calculate this loop.';
       $('lst-build-risk').textContent = '';
-      $('lst-discount-result').textContent = 'Result unavailable until the highlighted inputs are valid.';
+      $('lst-discount-result').textContent = 'Check inputs';
       $('lst-carry-value').textContent = 'Check inputs';
       $('lst-carry-health').textContent = 'Unavailable';
       $('lst-exit-status').textContent = 'Exit preview unavailable until the inputs are valid.';
@@ -228,7 +238,9 @@ export function initLSTLoops({ arrival } = {}) {
       return;
     }
     current = calculateLST(input);
-    displayComparison(comparison ? calculateLSTComparison(input, comparison) : null);
+    const pair = comparison ? calculateLSTComparison(input, comparison) : null;
+    displayComparison(pair);
+    zone.render(current, pair?.reference ?? null, !!pair);
     const r = current, p = r.end;
     $('lst-build-summary').textContent = (r.start.debt === 0 ? 'No borrowing: ' : input.buildMode === 'target' ? 'Flash-assisted build: ' : 'After all rounds: ') + formatTokenQuantity(r.exposure, 3) + '× starting wstETH · ' + tokens(r.start.collateral, 'wstETH') + ' supplied · ' + tokens(r.start.debt) + ' owed.';
     $('lst-build-risk').textContent = 'Starting LTV: ' + fmt(r.start.debt / r.start.collateralValue * 100, 2) + '% · Health factor: ' + healthLabel(r.start.healthFactor) + '. Collateral / net equity after build costs: ' + fmt(r.start.collateralValue / r.start.net, 3) + '×.';
@@ -423,8 +435,8 @@ export function initLSTLoops({ arrival } = {}) {
   if (stored.status === 'invalid') $('lst-storage').textContent = 'The saved working copy could not be read. Defaults are shown; the stored copy is unchanged until you edit.';
   else if (stored.status === 'unavailable') $('lst-storage').textContent = 'Browser saving is unavailable. Copy a link to keep your setup.';
   const initial = loadRoute();
-  // A lesson's link names the part of the lab its subject is on: the market discount, with its
-  // health factor and the oracle line under it on the same screen, or one liquidation. Its answer
+  // A lesson's link names the part of the lab its subject is on: the market discount, with its health
+  // factor on the same screen (above the slider on a phone, under it elsewhere), or one liquidation. Its answer
   // links also bring a question, shown beside the control it names. The page lands there once.
   if (arrival?.lab === 'lst' && isLendingLessonExample() && initial.status === 'ready' && initial.view === 'hold' && current) {
     const prompt = lendingPrompt(arrival.ask), discount = $('lst-discount').closest('.lst-slider-field');
@@ -433,8 +445,8 @@ export function initLSTLoops({ arrival } = {}) {
       if (prompt) showLessonPrompt($('lst-lesson-prompt'), prompt, $('lst-liquidation').querySelector('.lst-fields'));
       else landOnLessonPlace($('lst-liquidation-summary'));
     } else if (arrival.place === 'discount') {
-      if (prompt) showLessonPrompt($('lst-lesson-prompt'), prompt, discount);
-      else landOnLessonPlace(discount);
+      if (prompt) showLessonPrompt($('lst-lesson-prompt'), prompt, $('lst-carry-preview'));
+      else landOnLessonPlace(onPhone.matches ? $('lst-carry-preview') : discount, discount);
     }
   }
   window.addEventListener('hashchange', () => { leaveLesson(); loadRoute(); });

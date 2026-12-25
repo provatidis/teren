@@ -1,5 +1,15 @@
 # Release history
 
+## 1.77.0 · 2026-12-25
+
+- **The market-discount slider in the wstETH lab shows where liquidation begins.** When the lender’s oracle follows the market price, the slider is striped from the discount at which the loan becomes eligible for liquidation. In the starting loop, after a year, that is 29.65%. The lab opens with an oracle that ignores this discount, so the slider starts plain.
+- **The result beside it says so too.** It gives the loan’s state and the discount at its boundary, and turns amber once the loan is eligible. The state used to stand away from the slider.
+- **While you compare two targets, each has its own line on the slider** and its own state and boundary on phones. At a 35% discount after a year, 3× is eligible for liquidation and 2× is not. The two results stand closer together, so both sliders and both results still share one screen on most phones.
+- On a phone the discount lesson’s link now opens the lab on the loan’s result, with the slider right under it.
+- On a phone, emptying a field while you compare no longer makes the page jump.
+- Negative balances in this lab, such as “Assets minus debt”, have a proper minus sign.
+- No model changed.
+
 ## 1.76.0 · 2026-12-25
 
 - **On a phone you can now watch two borrowing loops while you drag the price.** “Compare loop setups” puts both loops and holding where the single result was, just above the slider. Each loop shows its value on a bar, its health factor and the price where it becomes eligible for liquidation, and it turns amber there. The comparison used to start about a screen and a half below the slider.

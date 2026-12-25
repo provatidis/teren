@@ -25,11 +25,11 @@ const LESSONS = [
     answer: { text: 'Step through the unwind at $1,500 in the lab ↗', title: 'See it in the lab', show: 'unwind', ask: 'unwind',
       prompt: 'loop-lesson-prompt', label: 'From Getting out of a loop:', copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.',
       before: '#loop-unwind-visual', control: 'loop-unwind-visual-summary', reset: 'loop-reset' } },
-  { route: 'lst-lesson=discount', first: { place: '.lst-slider-field:has(#lst-discount)', heading: 'Market discount vs conversion value', text: 'Open this setup in the lab ↗',
+  { route: 'lst-lesson=discount', first: { place: '#lst-carry-preview', focus: '.lst-slider-field:has(#lst-discount)', control: 'lst-discount', heading: 'Market discount vs conversion value', text: 'Open this setup in the lab ↗',
       note: 'Opens “Market discount” in Hold & stress with the balances, prices and lender rule shown above.' },
     answer: { text: 'Open the market-price loan in the lab ↗', title: 'See it in the lab', note: 'Opens this loan at the market-price lender.', show: 'discount', ask: 'discount',
       prompt: 'lst-lesson-prompt', label: 'From A discount on wstETH:', copy: 'Move the market discount. Can it push this loan below a health factor of 1?',
-      before: '.lst-slider-field:has(#lst-discount)', control: 'lst-discount', reset: 'lst-reset' },
+      before: '#lst-carry-preview', control: 'lst-discount', reset: 'lst-reset' },
     bonus: { text: 'Try a 3% bonus in the lab ↗', show: 'liquidation', ask: 'bonus',
       prompt: 'lst-lesson-prompt', label: 'From A discount on wstETH:', copy: 'Keep the debt repaid at 50%. Raise the liquidation bonus. Does more debt get repaid, or is more wstETH removed?',
       before: '#lst-liquidation .lst-fields', control: 'lst-bonus', reset: 'lst-reset' } },
@@ -40,16 +40,17 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
   const phone = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
   const open = async href => { await navigate(href); await settle(); };
   // What is on the screen the reader lands on: the visible prompt if any, the focused element, and the fixed bars above them.
-  const screen = (place, control) => evaluate(`(() => {
+  // focus: the part inside or beside the place that takes focus, when that is not the place itself.
+  const screen = (place, control, focus = place) => evaluate(`(() => {
     const box = el => { const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
     const prompt = Array.from(document.querySelectorAll('.lab-prompt')).find(el => el.checkVisibility());
     const bar = Array.from(document.querySelectorAll('.lab-quick-result')).find(el => el.checkVisibility() && getComputedStyle(el).position === 'sticky');
-    const target = ${place ? `document.querySelector(${JSON.stringify(place)})` : 'null'}, named = ${control ? `document.getElementById(${JSON.stringify(control)})` : 'null'};
+    const target = ${place ? `document.querySelector(${JSON.stringify(place)})` : 'null'}, subject = ${focus ? `document.querySelector(${JSON.stringify(focus)})` : 'null'}, named = ${control ? `document.getElementById(${JSON.stringify(control)})` : 'null'};
     return { search: location.search, height: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth,
       floor: Math.max(box(document.querySelector('header')).bottom, bar ? box(bar).bottom : 0),
       prompt: prompt ? { id: prompt.id, label: prompt.querySelector('strong').textContent, copy: prompt.querySelector('p > span').textContent, ...box(prompt),
         focused: document.activeElement === prompt } : null,
-      place: target ? { ...box(target), focused: document.activeElement === target, text: target.textContent } : null,
+      place: target ? { ...box(target), focused: document.activeElement === subject, text: subject.textContent } : null,
       control: named ? box(named) : null };
   })()`);
   const beside = (prompt, selector) => evaluate(`document.getElementById(${JSON.stringify(prompt)}).nextElementSibling.matches(${JSON.stringify(selector)})`);
@@ -104,7 +105,7 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
       for (const link of links) {
         const name = link.lesson.route + ' ' + link.kind + ' at ' + width + 'px';
         await open(link.href);
-        const seen = await screen(link.prompt ? null : link.place, link.control);
+        const seen = await screen(link.prompt ? null : link.place, link.control, link.prompt ? null : link.focus);
         assert.equal(seen.search, '?from=lesson', name + ': the landing place and the question leave the address; the lesson marker stays');
         assert.ok(seen.fits, name + ': nothing is wider than the screen');
         if (!link.prompt) {
@@ -112,6 +113,7 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
           assert.ok(seen.place.focused, name + ': the page lands on the lesson’s subject');
           assert.ok(seen.place.text.includes(link.heading), name + ': ' + link.heading);
           assert.ok(seen.place.top >= seen.floor && seen.place.top < seen.height / 2, name + ': it starts below the bars that stay in view, in the upper half of the screen (' + seen.place.top + ', bars end at ' + seen.floor + ')');
+          if (link.control) assert.ok(seen.control.bottom <= seen.height, name + ': the control is on the same screen');
           continue;
         }
         assert.deepEqual([seen.prompt?.id, seen.prompt?.label, seen.prompt?.copy, seen.prompt?.focused], [link.prompt, link.label, link.copy, true], name);
@@ -155,9 +157,10 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
       'The walkthrough is open at $1,500 on the first of its eleven steps');
 
     await open(answerLink('lst-lesson=discount').href);
-    assert.deepEqual([await text('lst-discount-result'), await evaluate("document.getElementById('lst-discount-input').value")], ['Sale price: 1.125 WETH per wstETH · Health factor: 0.99', '10']);
+    assert.deepEqual([await text('lst-discount-result'), await evaluate("document.getElementById('lst-discount-input').value")], ['Sale price: 1.125 WETH per wstETH', '10']);
+    assert.deepEqual([await text('lst-carry-health'), await text('lst-carry-status')], ['0.99', 'Eligible for liquidation']);
     await fill('lst-discount-input', '9');
-    assert.match(await text('lst-discount-result'), /Health factor: 1\.00$|Health factor: > 1\.00$|Health factor: 1\.0\d$/);
+    assert.deepEqual([await text('lst-carry-status'), /^(> )?1\.0\d$/.test(await text('lst-carry-health'))], ['Above the liquidation boundary', true]);
     assert.match(await text('lst-health-note'), /^Above the liquidation boundary\./, 'A smaller discount moves the loan back above the liquidation boundary, in the lab’s words');
     assert.equal(await hidden('lst-lesson-prompt'), false);
 
@@ -228,7 +231,7 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
     for (const link of links) {
       const name = link.lesson.route + ' ' + link.kind + ' at 1440px';
       await open(link.href);
-      const seen = await screen(link.prompt ? null : link.place, link.control);
+      const seen = await screen(link.prompt ? null : link.place, link.control, link.prompt ? null : link.focus);
       assert.equal(seen.search, '?from=lesson', name);
       if (link.prompt) assert.deepEqual([seen.prompt?.id, seen.prompt?.focused, seen.prompt?.top >= 0 && seen.prompt?.bottom <= seen.height, seen.control.bottom <= seen.height], [link.prompt, true, true, true], name);
       else assert.deepEqual([seen.prompt, seen.place.focused, seen.place.top >= 0 && seen.place.top < seen.height], [null, true, true], name);
