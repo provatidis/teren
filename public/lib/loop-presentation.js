@@ -23,6 +23,10 @@ export function loopComparison(value, holding, benchmark = 'holding') {
   };
 }
 
+// When and at which price a result stands.
+export const loopPriceContext = ({ future, days }) => 'At ' + loopMoney(future) + '/ETH'
+  + (days === 0 ? ', with no time elapsed.' : ', after ' + formatTokenQuantity(days, 2) + (days === 1 ? ' day.' : ' days.'));
+
 export const loopRoundLabel = rounds => rounds === 0 ? 'Supply only' : rounds + (rounds === 1 ? ' round' : ' rounds');
 
 export function loopUnwindLabels(status) {

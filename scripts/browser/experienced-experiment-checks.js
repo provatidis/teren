@@ -114,7 +114,7 @@ export async function checkExperiencedExperiments({ evaluate, click, fill, text,
       await navigate(shared);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
       await click('loop-compare-show'); await settle(evaluate);
-      assert.equal(await evaluate('document.activeElement.id'), 'loop-round-comparison');
+      assert.equal(await evaluate('document.activeElement.id'), 'loop-pair');
       await summary('loop-build-visual'); await settle(evaluate);
       await click('lab-build-next');
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
