@@ -5,7 +5,8 @@ import { LST_DEFAULTS as OLD_DEFAULTS, calculateLST as calculateOld } from '../p
 import { lstHash, readLSTHash } from '../public/lib/lst-links.js';
 import { LST_DRAFT_KEY, readLSTDraft, saveLSTDraft } from '../public/data/lst-state.js';
 import { createExperiment, addExperiment, emptyLibrary, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
-import { experimentView, comparisonContext, experimentFacts, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
+import { experimentView, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
+import { experimentComparison } from '../public/lib/experiment-comparison.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const input = changes => ({ ...LST_DEFAULTS, ...changes });
@@ -173,8 +174,9 @@ test('both model versions survive drafts, mixed saved libraries, exports and Hom
   assert.deepEqual(restored.experiments, [fresh, old]);
   const view = experimentView(fresh);
   assert.equal(view.result.exit.mode, 'wsteth');
-  assert.match(experimentFacts(fresh, true).map(row => row.join(' ')).join('\n'), /target|Target/);
-  assert.match(comparisonContext([fresh, old]), /different exit destinations/);
+  const differs = Object.fromEntries(experimentComparison([fresh, old]).differs.map(({ label, cells }) => [label, cells.map(cell => cell.text)]));
+  assert.deepEqual(differs['How to build'], ['Target exposure', 'Borrowing rounds']);
+  assert.deepEqual(differs['Exit destination'], ['Keep unsold wstETH', 'Sell all to WETH']);
   assert.ok(saveExperimentLocation(LST_MODEL, view.hash, storage));
   assert.equal(readExperimentLocation(storage).route, 'lending.html' + view.hash);
 });
@@ -183,7 +185,8 @@ test('saved LST descriptions retain fractional time and discount assumptions', (
   for (const [model, defaults] of [['lst-loop-v1', OLD_DEFAULTS], [LST_MODEL, LST_DEFAULTS]]) {
     for (const [days, discount] of [[7.25, .55], [7.123456, .123456]]) {
       const entry = { model, inputs: { ...defaults, days, discount } };
-      assert.equal(experimentFacts(entry, true).find(([label]) => label === 'Time / market discount')[1], `${days} days / ${discount}%`);
+      const same = Object.fromEntries(experimentComparison([entry, entry]).same);
+      assert.equal(same['Time held'], `${days} days`); assert.equal(same['Market discount'], `${discount}%`);
       assert.ok(experimentSummary(entry).includes(`${days} days · ${discount}% market discount`));
       assert.ok(defaultExperimentName(entry).endsWith(`${discount}% discount`));
     }

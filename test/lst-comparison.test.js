@@ -7,7 +7,8 @@ import { lstHash, readLSTHash } from '../public/lib/lst-links.js';
 import { LST_DRAFT_KEY, readLSTDraft, saveLSTDraft } from '../public/data/lst-state.js';
 import { EXPERIMENTS_KEY, emptyLibrary, validateExperimentDraft, createExperiment, addExperiment, editExperiment, mergeLibraries,
   libraryJSON, parseLibrary, readLibrary } from '../public/data/saved-experiments.js';
-import { experimentView, experimentFacts, experimentSummary, defaultExperimentName, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView, experimentFacts, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
+import { experimentComparison, comparisonNote, comparisonScope } from '../public/lib/experiment-comparison.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const input = changes => ({ ...LST_DEFAULTS, ...changes });
@@ -222,14 +223,16 @@ test('named comparisons survive create, rename, duplicate, import, export and Ho
   assert.deepEqual(readLSTHash(view.hash).comparison, comparison);
   assert.match(experimentSummary(entry), /3× setup \/ 2× reference/);
   assert.match(defaultExperimentName(draft), /3× vs 2×/);
-  assert.match(experimentFacts(entry, true).flat().join(' '), /Saved reference target/);
-  assert.match(comparisonContext([entry, duplicate]), /Each card shows its main setup/);
+  assert.equal(Object.fromEntries(experimentComparison([entry, duplicate]).same)['Reference target'], '2×');
+  assert.equal(comparisonNote([entry, duplicate]), 'These setups are the same.');
+  assert.match(comparisonScope([entry, duplicate]), /Each column shows the main setup; its reference is under More figures\./);
   const store = memory(), storage = () => store;
   assert.ok(saveExperimentLocation(LST_MODEL, view.hash, storage));
   assert.equal(readExperimentLocation(storage).route, 'lending.html' + view.hash);
   const unavailable = createExperiment({ ...draft, comparison: { targetExposure: 50 } }, 'Beyond the build limit', '');
   assert.deepEqual(parseLibrary(libraryJSON(addExperiment(emptyLibrary(), unavailable))).experiments[0].comparison, { targetExposure: 50 });
-  assert.match(experimentFacts(unavailable, true).flat().join(' '), /Unavailable:.*maximum LTV/);
+  const reference = experimentComparison([unavailable, entry]).more.filter(row => row.label.startsWith('Reference'));
+  assert.equal(reference[0].cells[0].text, 'Unavailable'); assert.ok(reference.slice(1).every(row => row.cells[0].text === '—' && row.cells[1].text !== '—'));
 });
 
 test('saved cards identify the main setup and keep an earlier breach visible after health recovers', () => {
@@ -244,8 +247,10 @@ test('saved cards identify the main setup and keep an earlier breach visible aft
   const reversed = createExperiment({ model: LST_MODEL, inputs: { ...inputs, targetExposure: 2 },
     comparison: { targetExposure: 8 } }, 'Reference reaches the boundary', '');
   assert.ok(experimentFacts(reversed).every(([label]) => !label.includes('boundary reached')));
-  assert.ok(experimentFacts(reversed, true).some(([label, value]) =>
-    label === 'Reference · liquidation boundary reached' && /assume no liquidation/.test(value)));
+  const { results, more } = experimentComparison([entry, reversed]);
+  const reached = results.find(row => row.label === 'Liquidation boundary reached').cells;
+  assert.match(reached[0].text, /^Around day \d+\.\d$/); assert.equal(reached[1].text, 'Not reached');
+  assert.match(more.find(row => row.label === 'Reference · boundary from rates alone').cells[1].text, /^Around day/);
 });
 
 test('saved records reject comparisons on legacy or round-based models and retain malformed libraries', () => {

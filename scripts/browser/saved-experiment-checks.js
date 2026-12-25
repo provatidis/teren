@@ -41,9 +41,9 @@ export async function checkSavedExperiments({ evaluate, click, fill, text, navig
   await navigate(base + 'liquidity.html#saved-experiments');assert.equal(await cards(),2);
   assert.deepEqual((await library()).experiments.map(entry=>entry.inputs.fees),[500,0]);
   await select(baseline.id);await select(fees.id);await click('experiments-compare');
-  assert.match(await text('experiments-comparison-context'),/share the same starting token basket/);
-  assert.match(await text('experiments-comparison-cards'),/7,571.07[\s\S]*7,500.00/);
-  assert.equal(await evaluate("document.querySelectorAll('#experiments-comparison-cards article').length"),2);
+  assert.equal(await text('experiments-comparison-context'),'Same starting tokens and future ETH price.');
+  assert.match(await text('experiments-comparison-table'),/7,571.07[\s\S]*7,500.00/);
+  assert.equal(await evaluate("document.querySelectorAll('#experiments-comparison-table > .experiment-table thead th').length"),3,'A column for each setup, beside the figures.');
   await fill('experiments-search','Baseline');assert.equal(await cards(),1,'Search includes notes.');
   assert.match(await text('experiments-selection'),/2 of 3 selected/);
   await fill('experiments-search','');
@@ -71,7 +71,8 @@ export async function checkSavedExperiments({ evaluate, click, fill, text, navig
   assert.equal(await evaluate("document.getElementById('cl-full-fees').value"),'7');
   await navigate(base + 'liquidity.html#saved-experiments');
   await select(fees.id);await select(position.id);await click('experiments-compare');
-  assert.match(await text('experiments-comparison-context'),/different budgets, prices or token mixes/);
+  assert.match(await text('experiments-comparison-context'),/^Different budgets or starting prices\..*not a ranking\.$/);
+  assert.match(await evaluate("Array.from(document.querySelectorAll('#experiments-comparison-table details')).find(item=>item.firstElementChild.textContent==='Notes and sources').textContent"),/Principal-only future comparison[\s\S]*Ethereum block 26168941/);
   await select(baseline.id);
   assert.equal(await evaluate("Array.from(document.querySelectorAll('[data-compare-id]')).filter(input=>!input.checked).every(input=>input.disabled)"),true,'Comparison selection is limited to three.');
   await click('experiments-clear-selection');
@@ -126,7 +127,7 @@ export async function checkMobileSavedExperiments({ evaluate, click, fill, text,
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
   await evaluate("document.querySelectorAll('[data-compare-id]').forEach(input=>input.click())");await click('experiments-compare');
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
-  assert.equal(await evaluate("document.querySelectorAll('#experiments-comparison-cards article').length"),2);
+  assert.equal(await evaluate("document.querySelectorAll('#experiments-comparison-table > .experiment-table thead th').length"),3);
   await evaluate("document.querySelector('#experiments-list button').click()");
   assert.equal(await evaluate("document.getElementById('lab-full-tab').getAttribute('aria-current')"),'page');
   await click('scenario-save');await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});

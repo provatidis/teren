@@ -12,7 +12,8 @@ import { scenarioCSV } from '../public/lib/scenario-csv.js';
 import { rangeCSV } from '../public/lib/range-csv.js';
 import { feeTarget } from '../public/lib/fee-context-state.js';
 import { validateExperimentDraft, createExperiment, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
-import { experimentView, experimentFacts, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView } from '../public/lib/saved-experiments.js';
+import { experimentComparison, comparisonNote } from '../public/lib/experiment-comparison.js';
 import { validateLearnReturn } from '../public/data/learn-return-drafts.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
@@ -98,7 +99,7 @@ test('v2 assumptions round-trip through links, libraries, return drafts, Home re
     const entry = createExperiment(draft, 'Fees and costs', 'Period-average assumption');
     const library = { version: 1, kind: 'degenerator-experiments', experiments: [entry] };
     assert.deepEqual(parseLibrary(libraryJSON(library)), library);
-    assert.match(experimentFacts(entry, true).flat().join(' '), /17.2500% average APR/);
+    assert.ok(experimentComparison([entry, entry]).same.some(([label, value]) => label === 'Average position fee APR' && value === '17.25%'));
     const [headers, row] = csv(inputs).trim().split('\r\n').map(line => line.split(','));
     const values = Object.fromEntries(headers.map((name, index) => [name, row[index]]));
     assert.equal(values.model, module.MODEL); assert.equal(values.cash_fee_input_usd, '123');
@@ -107,7 +108,9 @@ test('v2 assumptions round-trip through links, libraries, return drafts, Home re
     const netKey = module === full ? 'lp_after_fees_and_costs_usd' : 'range_lp_after_fees_and_costs_usd';
     const expected = liquidityModel(module.MODEL).calculate({ ...inputs, futurePrice: Number(values.future_eth_price_usd) });
     close(Number(values[netKey]), expected.lpValue);
-    assert.match(comparisonContext([entry, { ...entry, inputs: { ...inputs, feeDays: 90 } }]), /not been synchronized/);
+    const longer = [entry, { ...entry, inputs: { ...inputs, feeDays: 90 } }];
+    assert.equal(comparisonNote(longer), 'Same starting tokens and future ETH price.');
+    assert.deepEqual(experimentComparison(longer).differs, [{ label: 'Duration', cells: [{ text: '45.5 days' }, { text: '90 days' }] }]);
   }
   assert.deepEqual(validateLearnReturn({ version: 1, activeModel: range.MODEL, drafts }).drafts, drafts);
 });

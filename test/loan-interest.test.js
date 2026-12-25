@@ -8,7 +8,8 @@ import { loanInterestBreakdown } from '../public/lib/loan-interest-scene.js';
 import { loanHash, readLoanHash } from '../public/lib/lending-links.js';
 import { readLoanDraft, saveLoanDraft, LOAN_DRAFT_KEY } from '../public/data/lending-state.js';
 import { createExperiment, emptyLibrary, libraryJSON, parseLibrary, validateExperimentDraft } from '../public/data/saved-experiments.js';
-import { experimentView, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView } from '../public/lib/saved-experiments.js';
+import { experimentComparison, comparisonNote } from '../public/lib/experiment-comparison.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 import { lendingCase } from '../public/models/lending-lessons.js';
 
@@ -154,7 +155,8 @@ test('libraries preserve legacy and current loan rules through export and compar
     'Loan ' + i, '', { id: '00000000-0000-4000-8000-00000000000' + i, now: '2026-10-26T12:00:00.000Z' }));
   const library = { ...emptyLibrary(), experiments: entries };
   assert.deepEqual(parseLibrary(libraryJSON(library)), library);
-  assert.match(comparisonContext(entries), /different conditions or interest rules/);
+  assert.match(comparisonNote(entries), /different conditions/);
+  assert.deepEqual(experimentComparison(entries).differs.find(row => row.label === 'Interest calculation').cells.map(cell => cell.text), ['Simple interest', 'Continuous compounding']);
   assert.equal(experimentView(entries[0]).result.model, 'collateral-loan-v1');
   assert.equal(experimentView(entries[1]).result.model, 'collateral-loan-v2');
   assert.throws(() => validateExperimentDraft({ model: 'collateral-loan-v2', inputs: OLD_DEFAULTS }));

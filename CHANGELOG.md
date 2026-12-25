@@ -1,5 +1,13 @@
 # Release history
 
+## 1.79.0 · 2026-12-25
+
+- **Saved experiments now stand side by side when you compare them, on phones too.** Each setup has a column and each figure a row, so the same result reads across. On a phone the setups used to come one under another: with three wstETH loops their health factors were about 1,230px apart, and the comparison was 2,408px long. It is now 878px, and the first result stands 189px from its top instead of 620px.
+- **What differs** lists only the settings that are not the same in every setup. The settings they share are folded under a line that counts them, and so are the other figures and your notes.
+- One line under the title says what the setups share, and says when they are not a ranking because their starting amounts differ. The assumptions behind every column moved to the end.
+- The names of the setups stay in view while you scroll. Where the columns cannot fit, on a very narrow screen or with very large amounts, each figure lists the setups one under another.
+- An unavailable wstETH reference now says “Unavailable” without the reason. Opening the setup in the lab still gives it. No model or saved record changed.
+
 ## 1.78.0 · 2026-12-25
 
 - **In the wstETH lab, you now choose how the lender values wstETH right under the discount slider.** One choice is the conversion rate, which ignores the discount. The other is the market price, which follows it. On a phone the setting used to be about 900px further down, in a folded section, so the slider’s liquidation stripes were easy to miss.

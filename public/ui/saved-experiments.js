@@ -1,6 +1,8 @@
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
 import { EXPERIMENTS_KEY, MAX_LIBRARY_BYTES, emptyLibrary, readLibrary, writeLibrary, libraryJSON, parseLibrary, createExperiment, addExperiment, editExperiment, removeExperiment, mergeLibraries } from '../data/saved-experiments.js';
-import { experimentView, defaultExperimentName, comparisonContext, experimentFamily, experimentSummary, experimentFacts } from '../lib/saved-experiments.js';
+import { experimentView, defaultExperimentName, experimentFamily, experimentSummary, experimentFacts } from '../lib/saved-experiments.js';
+import { experimentComparison, comparisonNote, comparisonScope } from '../lib/experiment-comparison.js';
+import { experimentTable, fitExperimentTable } from '../lib/experiment-table.js';
 import { usd } from '../lib/format.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
 import { downloadBlob } from '../lib/download.js';
@@ -164,29 +166,35 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
     }));
     renderSelection();
   }
+  // A width that did not change needs no new measuring, and a folded table has none.
+  const widths = new WeakMap(), fitting = new ResizeObserver(changes => {
+    for (const { target } of changes) if (widths.get(target) !== target.clientWidth) { widths.set(target, target.clientWidth); fitExperimentTable(target); }
+  });
+  function fold(title, ...content) {
+    const details = element('details', 'experiment-comparison-details'); details.append(element('summary', '', title), ...content); return details;
+  }
   function renderComparison() {
     const entries = library.experiments.filter(entry => selected.has(entry.id));
     if (entries.length < 2) { $('experiments-comparison').hidden = true; return; }
-    $('experiments-comparison-context').textContent = comparisonContext(entries);
-    $('experiments-comparison-scope').textContent = experimentFamily(entries[0].model) === 'liquidity'
-      ? 'Each holding benchmark keeps that experiment’s own starting tokens. Assumed fee income and any entered costs are included; fees remain separate USD cash. Incentives and trading paths are excluded. Values use USDC = $1.'
-      : experimentFamily(entries[0].model) === 'correlated' ? 'Hypothetical wstETH/WETH balances before liquidation and exit, with staking and lending growth counted separately. A prior rate-only boundary is shown in the assumptions. Each record keeps its own conditions.'
-      : 'Recalculated from saved assumptions, before liquidation. A saved loop reference is retained when reopened; these cards show each main setup. USDC = $1; rates are fixed and real execution is not simulated.';
-    $('experiments-comparison-cards').replaceChildren(...entries.map(entry => {
-      const { modelName } = experimentView(entry), card = element('article', 'experiment-comparison-card');
-      card.append(element('p', 'experiment-model', modelName), element('h4', '', entry.name));
-      card.append(element('p', 'experiment-assumptions', experimentSummary(entry)));
-      const outcomes = element('dl', 'experiment-comparison-outcomes');
-      for (const [label, value] of experimentFacts(entry)) pair(outcomes, label, value);
-      card.append(outcomes);
-      const inputs = element('dl', 'experiment-comparison-inputs');
-      for (const [label, value] of experimentFacts(entry, true)) pair(inputs, label, value);
-      const details = element('details', 'experiment-comparison-details');
-      details.append(element('summary', '', 'Assumptions and notes'), inputs, sourceLine(entry));
-      if (entry.notes) details.append(element('p', 'experiment-comparison-notes', entry.notes));
-      card.append(details);
-      card.append(button('Open in lab', () => openExperiment(entry))); return card;
-    }));
+    const names = entries.map(entry => entry.name), { results, differs, same, more } = experimentComparison(entries), folds = [];
+    $('experiments-comparison-context').textContent = comparisonNote(entries, differs);
+    $('experiments-comparison-scope').textContent = comparisonScope(entries);
+    if (more.length) folds.push(fold('More figures', experimentTable(names, [{ kind: 'is-more', rows: more }], { caption: 'More figures' })));
+    if (same.length) {
+      const list = element('dl', 'experiment-comparison-same'); for (const [label, value] of same) pair(list, label, value);
+      folds.push(fold(same.length === 1 ? '1 setting is the same' : same.length + ' settings are the same', list));
+    }
+    const told = entries.filter(entry => entry.notes || entry.origin);
+    if (told.length) folds.push(fold(told.some(entry => entry.origin) ? 'Notes and sources' : 'Notes', ...told.map(entry => {
+      const box = element('div', 'experiment-comparison-note'); box.append(element('h4', '', entry.name));
+      if (entry.notes) box.append(element('p', 'experiment-comparison-notes', entry.notes));
+      if (entry.origin) box.append(sourceLine(entry));
+      return box;
+    })));
+    const table = experimentTable(names, [{ title: 'Results', rows: results }, { title: 'What differs', kind: 'is-setting', rows: differs }],
+      { caption: 'Saved experiments compared', open: index => openExperiment(entries[index]) });
+    $('experiments-comparison-table').replaceChildren(table, ...folds);
+    fitting.disconnect(); for (const item of $('experiments-comparison-table').querySelectorAll('.experiment-table')) fitting.observe(item);
   }
   function render() {
     const ids = new Set(library.experiments.map(entry => entry.id)); for (const id of selected) if (!ids.has(id)) selected.delete(id);
