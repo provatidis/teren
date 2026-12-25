@@ -12,16 +12,19 @@ import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
-import { keepRoom, longest } from '../lib/steady-lines.js';
+import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
 import { initDiscountZone } from '../lib/lst-discount-zone.js';
 import { onPhone } from '../lib/phone-order.js';
 
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
 
-// Lines beside or between the two sliders, for one result.
+const ORACLES = ['rate', 'market'];
+// What each oracle makes of one wstETH.
+const oraclePrices = ({ rate, end }) => ({ rate: tokens(rate), market: tokens(end.marketPrice) });
+
+// Lines beside the two sliders, for one result.
 const LINES = {
-  'discount-result': ({ end }) => 'Sale price: ' + tokens(end.marketPrice) + ' per wstETH',
   'balance-label': ({ end }) => tokens(end.collateral, 'wstETH') + ' collateral = ' + tokens(end.collateralValue) + ' at the market price. Hatched: ' + tokens(end.debt) + ' debt.'
     + (end.debt > end.collateralValue ? ' Debt exceeds the collateral’s sale value.' : ''),
   'health-note': ({ input, end }) => loanStatus(end) + (input.oracleMode === 'rate' && input.discount > 0 ? '. The oracle ignores this market discount, but an exit still uses the lower sale price.' : '.'),
@@ -152,6 +155,7 @@ export function initLSTLoops({ arrival } = {}) {
     const reach = [0, 365, Number($('lst-days').max)].flatMap(days => [0, 7.3, Number($('lst-discount').max)].map(discount => ({ ...result.input, days, discount })))
       .filter(input => !Object.keys(validateLST(input)).length).map(calculateLST);
     for (const [name, text] of Object.entries(LINES)) keepRoom($('lst-' + name), ...longest([result, ...reach].map(text)));
+    $('lst-oracle-choice').style.setProperty('--letters', mostLetters([result, ...reach].flatMap(one => Object.values(oraclePrices(one)))));
   }
   function chart(result) {
     const { input, end } = result;
@@ -184,6 +188,7 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-round-settings').hidden = input.buildMode !== 'rounds';
     $('lst-build-flash-setting').hidden = input.buildMode !== 'target';
     const targetLimit = ['maxLTV', 'swapCost', 'buildFlashFee'].some(key => errors[key]) ? null : targetExposureLimit(input);
+    for (const mode of ORACLES) $('lst-oracle-' + mode).setAttribute('aria-pressed', String(input.oracleMode === mode));
     $('lst-target-limit').textContent = targetLimit === null ? 'Check the build costs and maximum LTV to calculate the limit.'
       : 'Target limit: ' + formatTokenQuantity(Math.min(50, Math.floor((targetLimit + 1e-12) * 1000) / 1000), 3) + '× at these costs and maximum LTV.';
     $('lst-target-execution-note').hidden = input.buildMode !== 'target';
@@ -223,7 +228,7 @@ export function initLSTLoops({ arrival } = {}) {
       current = null;
       $('lst-build-summary').textContent = 'Check the inputs to calculate this loop.';
       $('lst-build-risk').textContent = '';
-      $('lst-discount-result').textContent = 'Check inputs';
+      for (const mode of ORACLES) $('lst-oracle-' + mode + '-price').textContent = 'Check inputs';
       $('lst-carry-value').textContent = 'Check inputs';
       $('lst-carry-health').textContent = 'Unavailable';
       $('lst-exit-status').textContent = 'Exit preview unavailable until the inputs are valid.';
@@ -263,9 +268,7 @@ export function initLSTLoops({ arrival } = {}) {
     renderLines(r);
     $('lst-balance-chart').setAttribute('aria-label', $('lst-balance-label').textContent);
     $('lst-health-state').dataset.state = p.status;
-    $('lst-oracle-summary').textContent = input.oracleMode === 'rate'
-      ? 'Oracle: conversion rate. This market discount affects the sale price, not the lender’s valuation.'
-      : 'Oracle: market price. This market discount reduces both sale value and the lender’s valuation.';
+    for (const mode of ORACLES) $('lst-oracle-' + mode + '-price').textContent = oraclePrices(r)[mode];
     $('lst-path-note').hidden = r.firstRateBoundary === null;
     $('lst-path-note').textContent = r.firstRateBoundary === null ? '' : 'The assumed rates reach the liquidation boundary around day ' + fmt(r.firstRateBoundary, 1) + ', even before applying the endpoint discount. Later balances are a no-liquidation thought experiment; an actual position may already have changed.';
     $('lst-conversion').textContent = tokens(r.rate, 'stETH / wstETH');
@@ -381,6 +384,7 @@ export function initLSTLoops({ arrival } = {}) {
       render(true);
     });
   }
+  for (const mode of ORACLES) $('lst-oracle-' + mode).addEventListener('click', () => { $('lst-oracleMode').value = mode; render(true); });
   for (const button of document.querySelectorAll('[data-lst-target]')) button.addEventListener('click', () => {
     $('lst-targetExposure').value = button.dataset.lstTarget; render(true);
   });

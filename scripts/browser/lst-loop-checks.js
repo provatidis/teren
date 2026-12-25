@@ -64,10 +64,10 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     assert.notEqual(await text('lst-usd'), dollars);
     await fill('lst-discount', '10');
     assert.equal(await text('lst-health'), health, 'New setups use conversion-rate valuation');
-    await fill('lst-oracleMode', 'market');
+    await click('lst-oracle-market');
     assert.notEqual(await text('lst-health'), health);
     const discounted = await text('lst-net');
-    await fill('lst-oracleMode', 'rate');
+    await click('lst-oracle-rate');
     assert.equal(await text('lst-health'), health); assert.equal(await text('lst-net'), discounted);
     assert.match(await text('lst-health-note'), /exit still uses the lower sale price/);
     await open('lst-rates');
@@ -185,7 +185,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
     assert.match(await text('lst-exit-outcome'), /WETH debt still owed/);
     console.log('PASS: invalid inputs retain the valid draft; atomic exit keeps flash debt and blocks unavailable or underfunded execution');
 
-    await click('lst-reset'); await click('lst-view-hold'); await fill('lst-oracleMode', 'market'); await fill('lst-discount', '50');
+    await click('lst-reset'); await click('lst-view-hold'); await click('lst-oracle-market'); await fill('lst-discount', '50');
     assert.match(await text('lst-health-note'), /Eligible for liquidation/);
     assert.equal(await visible('lst-liquidation'), true);
     await open('lst-liquidation');
@@ -236,8 +236,7 @@ export async function checkLSTLoops({ evaluate, click, fill, text, navigate, rel
         const bounds = await evaluate(`(() => { const r=document.getElementById('${id}').getBoundingClientRect(); return { width:r.width, height:r.height, left:r.left, right:r.right }; })()`);
         assert.ok(bounds.height >= 44 && bounds.width >= 60 && bounds.left >= 0 && bounds.right <= width, `${width}px ${id}: exact entry remains reachable`);
       }
-      await open('lst-oracle-settings');
-      await fill('lst-oracleMode', 'market');
+      await click('lst-oracle-market');
       await dragRangeToMax({ evaluate, call, fill }, 'lst-discount');
       assert.equal((await state()).input.discount, 50);
       assert.equal(await evaluate("document.getElementById('lst-discount-input').value"), '50');

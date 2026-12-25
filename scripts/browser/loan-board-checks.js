@@ -136,7 +136,7 @@ export async function checkLoopBoard({ evaluate, click, fill, text, navigate, ba
   }
 }
 
-// The wstETH loop's two sliders come first, each with its result under it, and stay with them while they are dragged.
+// The wstETH loop's two sliders come first, each with its result beside it, then the choice of oracle. All stay put while a slider is dragged.
 export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
   await navigate(base + 'lending.html#lst-loops');
   const saved = await evaluate('Object.entries(localStorage)');
@@ -147,7 +147,7 @@ export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
       if (comparing) await click('lst-compare-toggle');
       const seen = await evaluate(`(() => {
         const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect(), phone = innerWidth <= 750;
-        const parts = [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-discount-result').parentElement, $('lst-oracle-summary'), $('lst-balance-label').parentElement, $('lst-net'), $('lst-difference'), $('lst-health')].filter(part => part.checkVisibility());
+        const parts = [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-zone-line'), $('lst-oracle-choice'), $('lst-balance-label').parentElement, $('lst-net'), $('lst-difference'), $('lst-health')].filter(part => part.checkVisibility());
         const beside = phone ? parts.slice(0, 5) : parts, places = new Set();
         for (const slider of [$('lst-days'), $('lst-discount')]) {
           const low = Number(slider.min), reach = Number(slider.max) - low, was = slider.value;
@@ -157,12 +157,14 @@ export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
           }
         }
         $('lst-days').scrollIntoView({ block: 'center', behavior: 'instant' });
-        return { places: places.size, reach: Math.max(...parts.slice(0, phone ? 4 : 3).map(part => box(part).bottom)) - box($('lst-days-input')).top, room: innerHeight - box(document.querySelector('.topbar')).bottom,
-          order: [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-discount-result'), $('lst-stakingAPY'), $('lst-carry-threshold')].every((part, index, all) => !index || all[index - 1].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > innerWidth };
+        return { places: places.size, reach: Math.max(...parts.slice(0, 4).map(part => box(part).bottom)) - box($('lst-days-input')).top, room: innerHeight - box(document.querySelector('.topbar')).bottom,
+          choice: box($('lst-oracle-choice')).bottom - box(phone ? $('lst-carry-preview') : $('lst-days')).top,
+          order: [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-oracle-choice'), $('lst-stakingAPY'), $('lst-carry-threshold')].every((part, index, all) => !index || all[index - 1].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING), wide: document.documentElement.scrollWidth > innerWidth };
       })()`);
       const at = width + 'x' + height + (comparing ? ' comparing: ' : ': ');
       assert.equal(seen.places, 1, at + 'something beside the sliders moved while one was dragged');
       assert.ok(seen.reach <= seen.room, at + 'both sliders and their results take ' + seen.reach + 'px of ' + seen.room);
+      if (width > 320) assert.ok(seen.choice <= seen.room, at + 'the result, the discount and the choice of oracle take ' + seen.choice + 'px of ' + seen.room);
       assert.deepEqual([seen.order, seen.wide], [true, false], at + 'the order or the width');
     }
     console.log('PASS: the wstETH loop keeps both sliders and their results on one screen, still at every time and discount');
