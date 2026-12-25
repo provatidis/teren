@@ -87,7 +87,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     // The newest setup stands first, as in the list above the comparison.
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#experiments-comparison-table > .experiment-table thead th'), name => name.textContent)"), ['Figure', 'Market <b>lender</b>', 'Discount 20%', 'Calm year']);
     assert.deepEqual(await row('Health factor'), ['0.92 Eligible for liquidation', '1.42', '1.42']);
-    assert.deepEqual(await row('Loop minus holding original wstETH (WETH)'), ['−4.2268', '−2.3728', '+0.0992']);
+    assert.deepEqual(await row('Difference vs holding (WETH)'), ['−4.2268', '−2.3728', '+0.0992']);
     assert.deepEqual(await row('Oracle'), ['Market price', 'Conversion rate', 'Conversion rate']);
     assert.deepEqual(await row('Time held'), [], 'A setting that is the same everywhere stays out of the table.');
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#experiments-comparison-table summary'), fold => fold.textContent)"), ['More figures', '20 settings are the same', 'Notes']);

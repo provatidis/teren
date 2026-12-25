@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { experimentCard, experimentFacts, experimentView } from '../public/lib/saved-experiments.js';
+import { experimentComparison } from '../public/lib/experiment-comparison.js';
 import { validateExperimentDraft } from '../public/data/saved-experiments.js';
 import { LST_DEFAULTS } from '../public/models/lst-loop-v2.js';
 import { LOAN_DEFAULTS } from '../public/models/collateral-loan-v2.js';
@@ -59,4 +60,12 @@ test('no figure of a saved setup is lost between the card and More', () => {
     }
   }
   assert.ok(compared > 1200 && warned > 50, `${compared} setups, ${warned} with a warning`);
+});
+
+test('the comparison and the cards call the result against holding by one name', () => {
+  for (const make of [lst, loan, loop, full, range]) {
+    const rows = experimentComparison([make(), make()]).results.map(({ label }) => label.replace(/ \(WETH\)$/, ''));
+    assert.ok(rows.includes('Difference vs holding'), rows.join(', '));
+    assert.ok(experimentCard(make()).results.some(([label]) => label === 'Difference vs holding'));
+  }
 });
