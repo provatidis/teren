@@ -26,10 +26,10 @@
 .experiment-model { font-size: 12px; color: var(--accent); margin: 0; line-height: 1.8; }
 .experiment-compare-toggle { display: flex; gap: 7px; align-items: center; min-height: 36px; color: var(--muted); font-size: 13px; cursor: pointer; }
 .experiment-compare-toggle input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
-.experiment-entry h3, .experiment-comparison-card h4 { font-size: 19px; font-weight: 500; letter-spacing: -.3px; line-height: 1.5; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.experiment-entry h3 { font-size: 19px; font-weight: 500; letter-spacing: -.3px; line-height: 1.5; margin: 6px 0 12px; overflow-wrap: anywhere; }
 .experiment-assumptions { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 6px 0; overflow-wrap: anywhere; }
 .experiment-entry-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-.experiment-entry-numbers dt, .experiment-comparison-outcomes dt { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.experiment-entry-numbers dt { font-size: 13px; line-height: 1.7; color: var(--muted); }
 .experiment-entry-numbers dd { font-size: 23px; font-weight: 500; margin: 7px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .experiment-source { font-size: 12px; color: var(--muted); line-height: 1.9; margin: 15px 0; overflow-wrap: anywhere; }
 .experiment-source a { color: var(--accent); text-decoration: underline; }
@@ -42,22 +42,6 @@
 .experiment-entry-actions .button, .experiment-entry-actions .text-button { font-size: 13px; min-height: 44px; }
 .experiment-comparison-controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 16px 0 0; border-top: 1px solid var(--border); }
 .experiment-comparison-controls p { font-size: 14px; line-height: 1.8; margin: 0; flex: 1 1 280px; }
-.experiment-comparison { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); scroll-margin-top: 24px; }
-.experiment-comparison-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.experiment-comparison-heading h3 { font-size: 20px; font-weight: 500; }
-.experiment-comparison-context { color: var(--accent); border: 1px solid var(--border-strong); background: var(--highlight); border-radius: 10px; padding: 16px; font-size: 14px; line-height: 1.8; }
-.experiment-comparison-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 24px; }
-.experiment-comparison-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; min-width: 0; }
-.experiment-comparison-outcomes { margin: 22px 0; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-.experiment-comparison-outcomes > div { margin-top: 14px; }
-.experiment-comparison-outcomes dd { font-size: 27px; font-weight: 500; margin: 4px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.experiment-comparison-inputs { margin: 0; }
-.experiment-comparison-details { margin: 18px 0; }
-.experiment-comparison-details > summary { cursor: pointer; font-size: 14px; line-height: 1.8; }
-.experiment-comparison-details[open] > summary { margin-bottom: 14px; }
-.experiment-comparison-inputs > div { margin-bottom: 16px; }
-.experiment-comparison-inputs dt { color: var(--muted); font-size: 13px; line-height: 1.8; }
-.experiment-comparison-inputs dd { font-size: 15px; line-height: 1.7; margin: 4px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .experiment-lab-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
 .scenario-actions { flex-wrap: wrap; justify-content: flex-start; }
 .experiment-undo, .experiment-recovery { padding: 16px; margin: 16px 0; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 14px; line-height: 1.8; }
@@ -75,11 +59,74 @@
 .experiment-dialog-actions .secondary { min-height: 48px; }
 .experiment-dialog textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 750px) {
-  .experiment-library-controls, .experiment-library-list, .experiment-comparison-cards { grid-template-columns: minmax(0, 1fr); }
-  .experiment-entry, .experiment-comparison-card, .experiment-empty { padding: 18px; }
+  .experiment-library-controls, .experiment-library-list { grid-template-columns: minmax(0, 1fr); }
+  .experiment-entry, .experiment-empty { padding: 18px; }
   .experiment-dialog { padding: 22px; }
   .experiment-dialog h2 { font-size: 23px; }
   .experiment-dialog .scenario-field label { flex-wrap: wrap; }
   .experiment-entry-numbers dd { font-size: 21px; }
 }
 @media (max-width: 360px) { .experiment-entry-numbers { grid-template-columns: 1fr; } }
+/* Saved experiments compared: one row for each figure, one column for each setup. */
+.experiment-comparison{container-type:inline-size;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);scroll-margin-top:24px}
+.experiment-comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.experiment-comparison-heading h3{font-size:20px;font-weight:500}
+.experiment-comparison-heading .text-button{flex-shrink:0;min-height:44px}
+.experiment-comparison-context{color:var(--muted);margin:0;font-size:14px;line-height:1.6}
+#experiments-comparison-table{margin-top:8px}
+#experiments-comparison-scope{margin:16px 0 0}
+.experiment-table{width:100%;table-layout:fixed;border-collapse:collapse}
+.experiment-table :is(th,td){text-align:left;vertical-align:baseline;font-weight:400;padding:11px 0;border-bottom:1px solid var(--border)}
+.experiment-table :is(th,td)+:is(th,td){padding-left:16px}
+.experiment-table thead th{position:sticky;top:var(--header-height);z-index:2;background:var(--card);vertical-align:bottom;font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;border-bottom-color:var(--border-strong)}
+.experiment-table tbody th{font-size:14px;line-height:1.5;color:var(--muted)}
+.experiment-table .experiment-table-title th{color:var(--text);font-size:16px;font-weight:600;padding:22px 0 6px;border-bottom:0}
+.experiment-table-name{display:none}
+.experiment-table-value{font-size:min(19px,var(--size,19px));font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap}
+.experiment-table-value.is-text{font-size:15px;white-space:normal}
+:is(.is-setting,.is-more) .experiment-table-value{font-size:min(15px,var(--size,15px));font-weight:400}
+.experiment-table small{display:block;font-size:12px;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+.is-stacked .experiment-table-value{white-space:normal;overflow-wrap:anywhere}
+.experiment-table .is-warn .experiment-table-value{color:#e5bd85}
+.experiment-table .is-empty .experiment-table-value,.experiment-table-none td{color:var(--muted);font-weight:400}
+.experiment-table .experiment-table-actions>*{border-bottom:0;padding-top:16px}
+.experiment-table-actions .button{min-height:44px;padding:8px 14px;font-size:13px}
+.experiment-table-none td{font-size:14px}
+.experiment-comparison-same{margin:0;columns:2;column-gap:32px}
+.experiment-comparison-same>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--border);break-inside:avoid;font-size:14px;line-height:1.5}
+.experiment-comparison-same dt{color:var(--muted)}
+.experiment-comparison-same dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.experiment-comparison-note+.experiment-comparison-note{margin-top:16px}
+.experiment-comparison-note h4{font-size:15px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+.experiment-comparison-note p{margin:4px 0}
+.experiment-comparison-details{border-bottom:1px solid var(--border)}
+.experiment-comparison-details>summary{cursor:pointer;font-size:14px;line-height:1.8}
+.experiment-comparison-details[open]{padding-bottom:14px}
+.experiment-comparison-details[open]>summary{margin-bottom:14px}
+@container (max-width:640px){
+  .experiment-table,.experiment-table :is(thead,tbody){display:block}
+  .experiment-table tr{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));column-gap:10px;border-bottom:1px solid var(--border);padding:8px 0}
+  .experiment-table :is(th,td),.experiment-table :is(th,td)+:is(th,td){border-bottom:0;padding:0;min-width:0}
+  .experiment-table tbody th{grid-column:1/-1;font-size:13px;line-height:1.45}
+  .experiment-table thead{position:sticky;top:var(--header-height);z-index:2;background:var(--card)}
+  .experiment-table thead tr{border-bottom-color:var(--border-strong);align-items:end}
+  .experiment-table thead th{position:static;font-size:13px}
+  .experiment-table .experiment-table-corner{position:absolute}
+  .experiment-table .experiment-table-title{border-bottom:0;padding:14px 0 0}
+  .experiment-table .experiment-table-title th{padding:0;font-size:15px}
+  .experiment-table-value{display:block;font-size:min(17px,var(--size,17px))}
+  .experiment-table .experiment-table-value.is-text{font-size:min(14px,var(--words,14px))}
+  .experiment-table .experiment-table-actions{border-bottom:0;padding:12px 0 4px}
+  .experiment-table .experiment-table-actions>*{padding:0}
+  .experiment-table-actions .button{width:100%;padding:6px 4px;line-height:1.25}
+  .experiment-table-none td{grid-column:1/-1}
+  .experiment-comparison-same{columns:1}
+  .experiment-table.is-stacked tr{grid-template-columns:minmax(0,1fr)}
+  .experiment-table.is-stacked thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .is-stacked td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:4px 0}
+  .is-stacked .experiment-table-name{display:block;flex:1 1 90px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;min-width:0}
+  .experiment-table.is-stacked .experiment-table-value{max-width:100%;margin-left:auto;text-align:right;font-size:15px;white-space:normal;overflow-wrap:anywhere}
+  .is-stacked .experiment-table-actions td{align-items:center;flex-wrap:nowrap}
+  .is-stacked .experiment-table-actions .button{width:auto;padding:6px 14px;flex-shrink:0}
+  .experiment-table-none .experiment-table-name{display:none}
+}

@@ -4,7 +4,8 @@ import { calculateLST, validateLST, LST_DEFAULTS, LST_MODEL, LST_KEYS } from '..
 import { lstHash, readLSTHash } from '../public/lib/lst-links.js';
 import { readLSTDraft, saveLSTDraft, LST_DRAFT_KEY } from '../public/data/lst-state.js';
 import { createExperiment, emptyLibrary, addExperiment, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
-import { experimentView, experimentFacts, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView, experimentFacts } from '../public/lib/saved-experiments.js';
+import { comparisonNote } from '../public/lib/experiment-comparison.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const input = changes => ({ ...LST_DEFAULTS, ...changes });
@@ -190,7 +191,7 @@ test('drafts, named experiments and Home resumption keep the new model independe
   const view = experimentView(entry);
   assert.equal(view.family, 'correlated'); assert.equal(view.page, 'lending.html');
   assert.match(experimentFacts(entry)[0][1], /WETH/);
-  assert.match(comparisonContext([entry, { ...entry, inputs: input({ borrowAPR: 6 }) }]), /different conditions/);
+  assert.match(comparisonNote([entry, { ...entry, inputs: input({ borrowAPR: 6 }) }]), /different conditions/);
   assert.ok(saveExperimentLocation(LST_MODEL, view.hash, storage));
   assert.equal(readExperimentLocation(storage).route, 'lending.html' + view.hash);
   store.setItem(LST_DRAFT_KEY, '{bad data');

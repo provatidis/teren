@@ -46,6 +46,8 @@ Run `BROWSER_CHECKS=lending-links npm run test:browser` to check that lesson exa
 
 For focused LST target-comparison checks, `BROWSER_CHECKS=lst-comparison npm run test:browser` covers shared conditions, unavailable targets, boundary recovery, both exits, persistence and narrow layouts. The full suite includes these checks.
 
+Run `BROWSER_CHECKS=saved-comparison npm run test:browser` after a change to the comparison of saved experiments. With wstETH loops, loans beside loops, two targets and very large amounts, at five widths from 268 to 1280px, it checks that every value stands under its setup’s name and on the line of its figure, that nothing is cut or leaves its column, that the names stay under the top bar, and that only differing settings are listed. `lib/experiment-comparison.js` holds the figures, settings and wording; `lib/experiment-table.js` draws the table and finds the largest number size that fits.
+
 Run `BROWSER_CHECKS=watch npm run test:browser` for the pool-first layout of the liquidity lessons, the actions in lessons 1 and 2, the full walks of lessons 4, 5 and 6, and the range lab’s picked prices. `BROWSER_CHECKS=learning-tasks` covers lesson 7, its challenge and its question, and the fee context of lesson 5 and the labs.
 
 Run `BROWSER_CHECKS=lesson-start npm run test:browser` after a change above the lessons. It reads every visible line above each lesson at 320, 390 and 750px, opens the list, follows its links, turns the phone, blocks saving, and checks that the start is unchanged from 751px. `public/lib/lesson-start.js` moves the parts into the list on a phone; `public/styles/lesson-start.css` holds that layout.

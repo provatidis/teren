@@ -7,7 +7,8 @@ import { loopHash, readLoopHash } from '../public/lib/loop-links.js';
 import { loanHash, readLoanHash } from '../public/lib/lending-links.js';
 import { readLoopDraft, saveLoopDraft } from '../public/data/loop-state.js';
 import { emptyLibrary, createExperiment, addExperiment, parseLibrary, libraryJSON, validateExperimentDraft, mergeLibraries } from '../public/data/saved-experiments.js';
-import { experimentView, experimentFacts, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView } from '../public/lib/saved-experiments.js';
+import { experimentComparison, comparisonNote } from '../public/lib/experiment-comparison.js';
 import { loopFlowStages } from '../public/lib/loop-flow-stages.js';
 import { readExperimentLocation, saveExperimentLocation, EXPERIMENT_LOCATION_KEY } from '../public/data/experiment-location.js';
 
@@ -57,8 +58,9 @@ test('a mixed library round-trips loan, liquidation and loop comparison assumpti
   assert.deepEqual(clean.comparison, loop.comparison);
   assert.deepEqual(readLoanHash(experimentView(entries[0]).hash).liquidation, loan.liquidation);
   assert.equal(readLoopHash(experimentView(entries[1]).hash).comparisonBorrowPercent, 30);
-  assert.ok(experimentFacts(entries[0], true).some(([label, value]) => label === 'Liquidation illustration' && value === '40% repayment · 7% bonus'));
-  assert.ok(experimentFacts(entries[1], true).some(([label, value]) => label === 'Saved reference' && value.includes('30.00%')));
+  const same = entry => Object.fromEntries(experimentComparison([entry, entry]).same);
+  assert.equal(same(entries[0])['Debt to repay in a liquidation'], '40%'); assert.equal(same(entries[0])['Extra collateral taken'], '7%');
+  assert.equal(same(entries[1])['Reference setup'], '1 round · 30%');
 });
 
 test('invalid financial assumptions and fictional lending provenance are rejected atomically', () => {
@@ -87,11 +89,11 @@ test('duplicating creates an independent record while import conflicts preserve 
 
 test('saved comparison context exposes different conditions instead of implying a fair ranking', () => {
   const a = make(1, loop), b = make(2, { ...loop, inputs: { ...loop.inputs, rounds: 1 } });
-  assert.match(comparisonContext([a, b]), /Same original ETH/);
+  assert.equal(comparisonNote([a, b]), 'Same original ETH and conditions.');
   for (const patch of [{ days: 30 }, { borrowAPR: 20 }, { interestMode: 'simple' }, { future: 2000 }, { threshold: 90 }]) {
-    assert.match(comparisonContext([a, make(3, { ...loop, inputs: { ...loop.inputs, ...patch } })]), /different conditions/);
+    assert.equal(comparisonNote([a, make(3, { ...loop, inputs: { ...loop.inputs, ...patch } })]), 'Same original ETH, different conditions.');
   }
-  assert.match(comparisonContext([a, make(3, { ...loop, inputs: { ...loop.inputs, collateral: 8 } })]), /Different starting capital/);
+  assert.match(comparisonNote([a, make(3, { ...loop, inputs: { ...loop.inputs, collateral: 8 } })]), /^Different starting ETH or prices\..*not a ranking\.$/);
 });
 
 test('personal money-flow scenes use every real ledger action including swap costs', () => {

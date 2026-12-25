@@ -72,8 +72,9 @@ export async function checkExperiencedExperiments({ evaluate, click, fill, text,
     await navigate(base + 'lending.html#saved-experiments');
     for (const entry of [first, copy]) await evaluate(`document.querySelector('[data-compare-id="${entry.id}"]').click()`);
     await click('experiments-compare');
-    assert.match(await text('experiments-comparison-context'), /Same original ETH/);
-    assert.match(await text('experiments-comparison-cards'), /USDC debt/);
+    assert.match(await text('experiments-comparison-table'), /USDC debt/);
+    assert.match(await text('experiments-comparison-context'), /^These setups are the same\.$/);
+    assert.match(await text('experiments-comparison-table'), /No setting differs\./);
 
     await navigate(base + 'lending.html#experiment');
     await fill('loan-future', '1200'); await fill('liquidation-repayPercent', '40'); await fill('liquidation-bonusPercent', '7');

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { EXPERIMENTS_KEY, MAX_LIBRARY_BYTES, emptyLibrary, validateExperimentDraft, validateExperiment, validateLibrary, libraryJSON, parseLibrary, readLibrary, writeLibrary, createExperiment, addExperiment, editExperiment, removeExperiment, mergeLibraries } from '../public/data/saved-experiments.js';
-import { experimentView, defaultExperimentName, comparisonContext } from '../public/lib/saved-experiments.js';
+import { experimentView, defaultExperimentName } from '../public/lib/saved-experiments.js';
+import { comparisonNote } from '../public/lib/experiment-comparison.js';
 import { DEFAULT_SCENARIO } from '../public/models/cp50-v1.js';
 import { DEFAULT_RANGE } from '../public/models/cl-range-v1.js';
 import { positionScenario } from '../public/data/position-snapshot.js';
@@ -102,13 +103,13 @@ test('library storage is isolated and unavailable, invalid and newer saves remai
 });
 test('comparisons distinguish a common starting basket from different price scenarios and ranges', () => {
   const full=make(1),fees=make(2,{...fullDraft,inputs:{...DEFAULT_SCENARIO,fees:500}});
-  assert.match(comparisonContext([full,fees]),/share the same starting token basket and future/);
-  assert.match(comparisonContext([full,make(3,{...fullDraft,inputs:{...DEFAULT_SCENARIO,futurePrice:1000}})]),/different future prices/);
+  assert.equal(comparisonNote([full,fees]),'Same starting tokens and future ETH price.');
+  assert.equal(comparisonNote([full,make(3,{...fullDraft,inputs:{...DEFAULT_SCENARIO,futurePrice:1000}})]),'Same starting tokens, different future ETH prices.');
   const range=make(4,{...rangeDraft,inputs:{...DEFAULT_RANGE,futurePrice:4000}});
-  assert.match(comparisonContext([full,range]),/different budgets, prices or token mixes/);
+  assert.match(comparisonNote([full,range]),/^Same budget and starting price, different starting tokens\..*not a ranking\.$/);
   const symmetric=make(5,{...rangeDraft,inputs:{...DEFAULT_RANGE,lowerPrice:1000,upperPrice:4000,futurePrice:4000}});
-  assert.match(comparisonContext([full,symmetric]),/share the same starting token basket/);
-  assert.match(comparisonContext([full,make(6,{...fullDraft,inputs:{...DEFAULT_SCENARIO,investment:5000.01}})]),/different budgets/);
+  assert.equal(comparisonNote([full,symmetric]),'Same starting tokens and future ETH price.');
+  assert.match(comparisonNote([full,make(6,{...fullDraft,inputs:{...DEFAULT_SCENARIO,investment:5000.01}})]),/^Different budgets or starting prices\./);
 });
 test('suggested names expose relevant assumptions and stay valid even for uint256 NFT IDs', () => {
   assert.notEqual(defaultExperimentName(fullDraft),defaultExperimentName({...fullDraft,inputs:{...DEFAULT_SCENARIO,fees:0}}));
