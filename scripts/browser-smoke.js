@@ -8,6 +8,7 @@ import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
 import { checkLoanBoard, checkLoopBoard, checkLSTBoard } from './browser/loan-board-checks.js';
 import { checkLoanAfter } from './browser/loan-after-checks.js';
+import { checkLoopPrice } from './browser/loop-price-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
 import { checkLendingArrivals } from './browser/lending-arrival-checks.js';
 import { checkLendingCards } from './browser/lending-card-checks.js';
@@ -413,6 +414,7 @@ try {
     await navigate(base + 'lending.html');
     await checkBorrowingLoops({ evaluate, click, fill, text, navigate, base, call });
     await checkLoopBoard({ evaluate, click, fill, text, navigate, base, call });
+    await checkLoopPrice({ evaluate, click, fill, text, navigate, reload, base, call });
     await checkLSTBoard({ evaluate, click, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
@@ -977,6 +979,7 @@ try {
   await checkLoanBoard({ evaluate, click, fill, text, navigate, base, call });
   await checkLoanAfter({ evaluate, click, fill, text, navigate, base, call });
   await checkLoopBoard({ evaluate, click, fill, text, navigate, base, call });
+  await checkLoopPrice({ evaluate, click, fill, text, navigate, reload, base, call });
   await checkLSTBoard({ evaluate, click, navigate, base, call });
   await checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });
   await checkLPEconomics({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile, nextEvent });

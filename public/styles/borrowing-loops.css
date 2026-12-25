@@ -16,29 +16,50 @@
 .loop-card .loop-row-field { margin: 10px 0 0; }
 .loop-row-field > label { flex-direction: column; gap: 0; margin: 0; line-height: 1.45; }
 .loop-row-field > :is(.field-error, .fine-print) { grid-column: 1 / -1; margin: 6px 0 0; line-height: 1.5; }
-.loop-card .loop-row-field + .loop-stages { margin-top: 10px; }
 .loop-options > .loop-compare-toggle { margin: 0; }
 /* The result keeps its place while a field is unfinished, so nothing around it moves. */
 .loop-now { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .loop-now > * { grid-area: 1 / 1; min-width: 0; }
 .loop-now > #loop-invalid { align-self: start; margin: 0; z-index: 1; }
 .loop-now > #loop-outcome[hidden] { display: block !important; visibility: hidden; }
-.loop-controls > section > .eyebrow, #loop-outcome > .eyebrow { margin-bottom: 6px; }
-.loop-controls > section > h2, #loop-outcome > h2 { margin-bottom: 6px; }
+.loop-controls > section > :is(.eyebrow, h2) { margin-bottom: 6px; }
 .loop-controls > section > .body-copy { margin: 0; }
-#loop-outcome .loop-comparison { margin: 0; line-height: 1.4; }
+/* The price slider's own line, striped up to the price where the loop becomes eligible for liquidation. */
+.loop-price { margin-top: 4px; }
+.loop-price > .loan-presets button { min-width: max-content; padding-inline: 4px; }
+.loop-slide { position: relative; }
+.loop-slide > input { position: relative; height: 44px; margin: 0; padding: 0; }
+.loop-slide > input::-webkit-slider-runnable-track { background: transparent; }
+.loop-slide > input::-moz-range-track { background: transparent; }
+.loop-slide-line { position: absolute; inset: 18px 0 auto; height: 8px; border-radius: 4px; background: var(--border-strong); overflow: hidden; }
+.loop-slide-line > span { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, #e5bd85 0 4px, #a98554 4px 7px); border-right: 2px solid var(--surface); }
+.loop-key { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.loop-price > .loop-key { margin-top: 6px; }
+/* The result: a line that could get too long takes smaller letters. An amount never takes a second line. */
+#loop-outcome { container-type: inline-size; }
+#loop-outcome > h2 { margin-bottom: 6px; font-size: min(22px, 6.35cqi); }
+#loop-outcome > .loop-comparison { margin: 0; font-size: max(14px, min(23px, 178cqi / var(--difference, 1))); line-height: 1.4; }
 #loop-outcome > .fine-print { margin: 2px 0 0; }
-#loop-outcome .loop-metrics { gap: 16px 24px; margin: 16px 0; }
-#loop-outcome .loop-metrics > div { gap: 2px; container-type: inline-size; }
-/* A long amount gets smaller letters, never a second line. */
-#loop-outcome .loop-metrics strong { font-size: min(26px, 155cqi / var(--letters, 1)); white-space: nowrap; }
-#loop-outcome .loop-metrics :is(strong, small) > span { font-size: inherit; line-height: inherit; color: inherit; }
-#loop-outcome .loop-risk { padding: 12px 16px 14px; }
-#loop-outcome .loop-risk > strong { font-size: 21px; line-height: 1.4; }
+:is(.loop-built, .loop-worth) { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.loop-built { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+:is(.loop-built, .loop-worth) > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+:is(.loop-built, .loop-worth) > div > span { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.loop-worth > div > span { color: var(--text); }
+:is(.loop-built, .loop-worth) strong { font-size: max(12px, min(20px, calc((100cqi - 150px) * 1.5 / var(--letters, 1)))); line-height: 1.4; text-align: right; white-space: nowrap; }
+.loop-built small { grid-column: 1 / -1; font-size: min(13px, 211cqi / 51); line-height: 1.45; color: var(--muted); }
+.loop-worth > div + div, .loop-worth > .loop-key { margin-top: 8px; }
+/* Both bars share one scale, and the white line marks the money both started with. */
+.loop-bar { position: relative; grid-column: 1 / -1; height: 12px; margin-top: 3px; border-radius: 6px; background: var(--surface); overflow: hidden; }
+.loop-bar > span { position: absolute; inset: 0 auto 0 0; background: var(--border-strong); }
+#loop-net-bar > span { background: var(--accent); }
+.loop-bar > i { position: absolute; inset-block: 0; width: 3px; margin-left: -1.5px; background: var(--text); outline: 2px solid var(--surface); }
+#loop-outcome .loop-risk { margin-top: 14px; padding: 12px 16px 14px; }
+#loop-outcome .loop-risk > strong { font-size: min(21px, calc((100cqi - 32px) * 1.85 / var(--health, 1))); line-height: 1.4; }
 #loop-outcome .loop-risk > p { margin: 2px 0 0; line-height: 1.5; color: var(--text); }
 #loop-outcome .loop-risk .loan-boundary-line { max-width: 380px; margin-top: 6px; }
 #loop-outcome .loop-risk .loan-boundary-line strong { font-size: inherit; color: inherit; flex-shrink: 0; }
 #loop-outcome .loop-risk .boundary-distance { font-size: 13px; }
+#loop-outcome .loop-risk:is([data-state=eligible], [data-state=boundary]) strong { color: #e5bd85; }
 .loop-explained > .body-copy { font-size: 14px; line-height: 1.7; margin: 0 0 6px; }
 .loop-round-control { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
 .loop-round-control input[data-number] { padding-inline: 0; text-align: center; appearance: textfield; -moz-appearance: textfield; }
@@ -157,6 +178,12 @@
   .loop-row-field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .loop-row-field > label { flex-direction: row; gap: 10px; }
 }
+/* On a short laptop window the slider stays in the part of the controls that shows without scrolling them. */
+@media (min-width: 751px) and (max-height: 720px) {
+  .loop-controls { gap: 12px; }
+  .loop-controls > section { padding-block: 16px; }
+  .loop-controls > section > :is(.eyebrow, h2) { margin-bottom: 2px; }
+}
 @media (max-width: 750px) {
   .lending-page:is([data-lending-view=loops], [data-lending-view=loan]) .lending-intro .subtitle,
   .lending-page #lending-start { display: none; }
@@ -165,18 +192,18 @@
   .loop-card { padding: 20px; }
   .loop-metrics { gap: 18px; }
   .loop-controls { gap: 12px; }
-  .loop-controls > section, #loop-outcome { padding: 16px 20px; }
+  .loop-controls > section { padding: 16px 20px; }
   .loop-row-field { grid-template-columns: minmax(0, 1fr) 152px; }
   .loop-card .loop-row-field { margin-top: 8px; }
-  .loop-controls > section > h2, #loop-outcome > h2 { margin-bottom: 2px; }
-  /* Each amount on its label's row, so the whole result fits between the two sets of controls. */
-  #loop-outcome .loop-metrics { gap: 0; margin: 8px 0 10px; }
-  #loop-outcome .loop-metrics > div { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 5px 0 4px; border-top: 1px solid var(--border); }
-  #loop-outcome .loop-metrics > div > span { line-height: 1.45; }
-  #loop-outcome .loop-metrics strong > span { text-align: right; }
-  #loop-outcome .loop-metrics strong { font-size: min(20px, calc((100cqi - 150px) * 1.5 / var(--letters, 1))); line-height: 1.4; }
-  #loop-outcome .loop-metrics small { grid-column: 1 / -1; line-height: 1.45; }
-  #loop-outcome .loop-risk { padding: 8px 14px 10px; }
+  .loop-controls > section > h2 { margin-bottom: 2px; }
+  /* The whole result fits between the two sets of controls, on one screen with the slider. */
+  #loop-outcome { padding: 14px 20px; }
+  #loop-outcome > h2 { margin-bottom: 0; }
+  .loop-built { grid-template-columns: minmax(0, 1fr); }
+  :is(.loop-built, .loop-worth) { margin-top: 8px; padding-top: 6px; }
+  .loop-worth > div + div { margin-top: 5px; }
+  .loop-worth > .loop-key { margin-top: 6px; }
+  #loop-outcome .loop-risk { margin-top: 8px; padding: 8px 14px 10px; }
   .loop-metrics strong { font-size: 25px; }
   .loop-step-list > li { padding: 14px; }
   .loop-step-facts { grid-template-columns: 1fr; }
@@ -194,6 +221,9 @@
 }
 @media (max-width: 360px) {
   .loop-card { padding: 16px; }
+  #loop-outcome { padding: 14px 16px; }
+  #loop-outcome > h2 { font-size: 19px; }
+  .loop-built small { font-size: 13px; }
   .lending-tools a { font-size: 13px; padding: 10px 14px; }
   .learn-flow-card { padding: 16px; }
   .loop-flow-balances > div { padding: 12px 10px; }
@@ -222,6 +252,12 @@
 @media (max-width: 311px) {
   .loop-row-field { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   .loop-row-field > * { grid-column: 1; }
+  /* An amount goes under its label, where it has room for letters that can be read. */
+  :is(.loop-built, .loop-worth) > div { grid-template-columns: minmax(0, 1fr); }
+  :is(.loop-built, .loop-worth) strong { font-size: min(18px, 130cqi / var(--letters, 1)); text-align: left; }
+  #loop-outcome > .loop-comparison { font-size: 17px; }
+  #loop-outcome .loop-risk > strong { font-size: 18px; }
+  .loop-price > .loan-presets button { flex-basis: calc(50% - 3px); min-width: 0; }
   .loop-flow-balances .loop-flow-wallet { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 @media (max-width: 255px) {

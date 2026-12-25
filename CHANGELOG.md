@@ -1,5 +1,14 @@
 # Release history
 
+## 1.75.0 · 2026-12-25
+
+- **The borrowing loops lab has a price slider.** Drag ETH’s later price and the loop changes with it. The slider is striped up to the price where the loop becomes eligible for liquidation. The buttons now include −50%, as in the loan lab. Until now you had to type a price or choose one of three.
+- **Two bars show the loop beside holding.** Both use one scale, and a white line marks the money both started with. In the lesson’s example, three rounds turn a 25% fall into $5,312.50, against $7,500.00 for holding.
+- **On most phones the result, the bars, the health factor and the slider share one screen,** and nothing around them moves while you drag. Changing the price used to push the main result off the top. On a short laptop window the slider shows without scrolling the controls.
+- The result is shorter. “ETH value … minus debt; no borrowed cash remains.” now stands with the other explanations in the card below. “SAME ORIGINAL CAPITAL” and “Borrowed cash was spent buying ETH” are gone: the white line and the first card already say so.
+- **Amounts in both lending labs can be read when you zoom to 150% on a phone.** The loan’s and the loop’s balances shrank to between 3 and 9px there. Each amount now stands under its label.
+- No model changed.
+
 ## 1.74.0 · 2026-12-25
 
 - **In the loan lab, ETH’s price can now move again after you repay or add collateral.** “Repay or add collateral?” makes each choice at the price you set, then a second slider moves ETH. Each choice shows the price at which it becomes eligible for liquidation, and a bar shows how close ETH is to it. In lesson 4’s example, $1,000 at $1,500 lowers that price from $1,250 to $1,102.94 if you add ETH, and to $1,000 if you repay.
