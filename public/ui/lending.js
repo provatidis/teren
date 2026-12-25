@@ -12,7 +12,7 @@ import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
-import { keepRoom, longest, mostLetters, showAmount } from '../lib/steady-lines.js';
+import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
 import { followReadout } from '../lib/quick-readout.js';
 import { settledMessage } from '../lib/settled-message.js';
 
@@ -81,7 +81,10 @@ export function initLending({ arrival } = {}) {
     const slider = $('loan-after-slider');
     slider.min = low; slider.max = high; slider.value = after.price;
     slider.setAttribute('aria-valuetext', usd(after.price) + ' per ETH');
-    showAmount($('loan-after-price'), usd(after.price));
+    const prices = [low, high].map(usd);
+    $('loan-after-price').textContent = usd(after.price);
+    $('loan-after-price').parentElement.style.setProperty('--letters', mostLetters(prices));
+    keepRoom($('loan-after-price'), ...longest(prices));
     $('loan-response-at').textContent = 'You choose at ' + usd(future) + ', the ETH price set above.';
     for (const button of document.querySelectorAll('[data-loan-after]')) {
       const price = afterPreset(button);
@@ -95,6 +98,8 @@ export function initLending({ arrival } = {}) {
       const loan = now[name], row = document.querySelector('[data-choice=' + name + ']'), boundary = loan.boundaryPrice;
       row.dataset.state = loan.status;
       $('loan-response-' + name).textContent = healthLabel(loan.healthFactor);
+      // “< 1.00” and “> 1.00”, right beside the boundary, are wider than the numbers around them.
+      keepRoom($('loan-response-' + name), ...longest([...ends.map(end => healthLabel(end[name].healthFactor)), ...(boundary >= low && boundary <= high ? ['< 1.00'] : [])]));
       $('loan-response-' + name + '-holds').textContent = formatTokenQuantity(loan.collateralTokens, 4) + ' ETH · ' + usd(loan.debt) + ' debt';
       $('loan-response-' + name + '-state').textContent = boundaryStatus(loan);
       keepRoom($('loan-response-' + name + '-state'), ...longest(ends.map(end => boundaryStatus(end[name]))));

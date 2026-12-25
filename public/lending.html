@@ -298,7 +298,7 @@
                 <div class="loan-after-board">
                   <div class="loan-after-move">
                     <label for="loan-after-slider">Then ETH moves to</label>
-                    <strong id="loan-after-price"></strong>
+                    <strong class="steady-line"><span id="loan-after-price"></span></strong>
                     <input id="loan-after-slider" type="range" min="1000" max="3000" step="any" value="2000">
                     <div class="scenario-presets loan-presets" role="group" aria-label="ETH price after your choice">
                       <button type="button" data-loan-after="0.7" aria-pressed="false">−30%</button>
@@ -311,21 +311,21 @@
                   <div class="loan-after-choice" data-choice="unchanged">
                     <h3>Leave unchanged</h3>
                     <p id="loan-response-unchanged-holds" class="loan-after-holds"></p>
-                    <p class="loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-unchanged"></strong></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-unchanged"></strong></p>
                     <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
                     <div class="steady-line loan-after-state"><p id="loan-response-unchanged-state"></p></div>
                   </div>
                   <div class="loan-after-choice" data-choice="repay">
                     <h3>Repay USDC debt</h3>
                     <p id="loan-response-repay-holds" class="loan-after-holds"></p>
-                    <p class="loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-repay"></strong></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-repay"></strong></p>
                     <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
                     <div class="steady-line loan-after-state"><p id="loan-response-repay-state"></p></div>
                   </div>
                   <div class="loan-after-choice" data-choice="add">
                     <h3>Add ETH collateral</h3>
                     <p id="loan-response-add-holds" class="loan-after-holds"></p>
-                    <p class="loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-add"></strong></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-add"></strong></p>
                     <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
                     <div class="steady-line loan-after-state"><p id="loan-response-add-state"></p></div>
                   </div>

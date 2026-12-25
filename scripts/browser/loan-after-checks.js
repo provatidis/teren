@@ -99,6 +99,23 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
       }
     }
 
+    // A line that wraps at one price only shows at some widths, and which ones depends on the computer's font.
+    // So every phone width is tried, with letters up to a tenth wider too.
+    await navigate(base + 'lending.html#experiment'); await click('loan-reset'); await fill('loan-future', '1500'); await fill('loan-budget', '1000');
+    await evaluate("window.wider = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.wider]; true");
+    for (const spacing of [0, 0.03, 0.06]) {
+      await evaluate(`window.wider.replaceSync('.loan-after-board * { letter-spacing: ${spacing}em !important; }')`);
+      for (let width = 300; width <= 480; width += 6) {
+        await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+        const moved = await evaluate(`(() => {
+          const slider = document.getElementById('loan-after-slider'), parts = [...document.querySelectorAll('.loan-after-board *')].filter(part => part.checkVisibility() && !part.closest('[aria-hidden]'));
+          const at = price => { slider.value = price; slider.dispatchEvent(new Event('input', { bubbles: true })); return parts.map(part => Math.round(part.getBoundingClientRect().top)); };
+          const first = at(1500); return [750, 990, 1000, 1100, 1110, 1250, 1255, 2250].filter(price => at(price).some((top, index) => top !== first[index]));
+        })()`);
+        assert.deepEqual([await evaluate('document.documentElement.clientWidth'), moved], [width, []], width + 'px with ' + spacing + 'em wider letters: something moved at these prices');
+      }
+    }
+
     // On a phone the short result at the top steps aside while these results are on the screen: it repeats the loan at the price above.
     await call('Emulation.setDeviceMetricsOverride', { width: 402, height: 730, deviceScaleFactor: 1, mobile: true });
     await navigate(base + 'lending.html#experiment'); await click('loan-reset');
