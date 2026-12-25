@@ -1,5 +1,10 @@
 # Release history
 
+## 1.80.1 · 2026-12-25
+
+- **On phones, a lab’s short result no longer follows you out of its lab.** In the loan lab and the borrowing loops lab, the line with the health factor stays on screen while you change a setup. It also stayed over the saved experiments below, where it covered the first lines of the list and the names above a comparison. It now leaves with its lab.
+- No wording or model changed.
+
 ## 1.80.0 · 2026-12-25
 
 - **The list of saved experiments is much shorter.** Each setup is now a short card with its name, its main assumptions, two results and “Open in lab”. On a phone, three saved wstETH loops used to take 2,703px and now take 1,043px, so the three cards fit on one tall phone screen.

@@ -17,6 +17,12 @@ const SETUPS = [
   ['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, openingCost: 12 } }],
 ];
 const FRAMES = 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 30))))';
+// What else is drawn over the list, such as a result that stayed behind from the lab above it.
+const COVER = `(() => { const area = document.getElementById('saved-experiments').getBoundingClientRect(), over = [];
+  for (let y = Math.ceil(Math.max(area.top + 4, document.querySelector('.topbar').getBoundingClientRect().bottom + 4)); y < Math.min(area.bottom, innerHeight) - 4; y += 12) for (const x of [area.left + 40, area.left + area.width / 2, area.right - 40]) {
+    const item = document.elementFromPoint(x, y); if (!item.closest('#saved-experiments')) over.push(item.closest('[id]').id);
+  }
+  return [...new Set(over)]; })()`;
 // Everything a reader could trip over in the cards and the bar, in one reading.
 const READ = `(async () => {
   await ${FRAMES};
@@ -54,6 +60,13 @@ export async function checkSavedList({ evaluate, click, fill, text, navigate, ba
     await size(402); await open(SETUPS.slice(0, 5));
     assert.deepEqual(await shown('#experiments-controls'), [false], 'Five setups need no search.');
     await open(SETUPS); assert.deepEqual(await shown('#experiments-controls'), [true], 'Six setups can be searched.');
+
+    // The labs keep a short result on a phone's screen. It leaves with its lab.
+    for (const lab of ['#experiment', '#loops', '#lst-loops']) {
+      await navigate(base + 'about.html'); await navigate(base + 'lending.html' + lab); await evaluate("document.getElementById('saved-experiments').open = true");
+      for (const index of [0, 2, 5]) { await middle(index); await settle(); assert.deepEqual(await evaluate(COVER), [], `Over the list, below the lab at ${lab}`); }
+    }
+    await navigate(base + 'about.html'); await navigate(base + 'lending.html#saved-experiments'); await settle();
 
     // Closed cards show the results and every liquidation warning. The rest waits under More.
     assert.deepEqual(await shown('.experiment-entry-more'), SETUPS.map(() => false));
