@@ -1,6 +1,6 @@
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
 import { EXPERIMENTS_KEY, MAX_LIBRARY_BYTES, emptyLibrary, readLibrary, writeLibrary, libraryJSON, parseLibrary, createExperiment, addExperiment, editExperiment, removeExperiment, mergeLibraries } from '../data/saved-experiments.js';
-import { experimentView, defaultExperimentName, experimentFamily, experimentSummary, experimentFacts } from '../lib/saved-experiments.js';
+import { experimentView, defaultExperimentName, experimentFamily, experimentSummary, experimentCard } from '../lib/saved-experiments.js';
 import { experimentComparison, comparisonNote, comparisonScope } from '../lib/experiment-comparison.js';
 import { experimentTable, fitExperimentTable } from '../lib/experiment-table.js';
 import { usd } from '../lib/format.js';
@@ -120,12 +120,65 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
       $('experiments-undo').focus();
     } catch (error) { status(error.message, true); }
   }
-  function renderSelection() {
-    const count = selected.size;
-    $('experiments-selection').textContent = count ? count + ' of 3 selected. Selection is kept while filtering.' : 'Select two or three experiments to compare.';
+  const filtering = () => Boolean($('experiments-search').value.trim()) || $('experiments-model').value !== 'all';
+  // The bar under the list says what a tick did, and stays at the bottom of the screen while something is selected.
+  function renderSelection(message = '') {
+    const count = selected.size, line = $('experiments-selection');
+    const text = message || (count === 0 ? 'Select two or three experiments to compare.'
+      : (count === 1 ? '1 selected. Add one or two more.' : count + ' of 3 selected.') + (filtering() ? ' Selection is kept while filtering.' : ''));
+    if (line.textContent !== text) line.textContent = text;
+    line.classList.toggle('is-message', Boolean(message));
     $('experiments-compare').disabled = count < 2;
     $('experiments-clear-selection').hidden = count === 0;
+    $('experiments-comparison-controls').classList.toggle('is-selecting', count > 0);
     for (const input of $('experiments-list').querySelectorAll('[data-compare-id]')) input.disabled = count === 3 && !selected.has(input.dataset.compareId);
+  }
+  function compareToggle(entry, { result, modelName, family }) {
+    const label = element('label', 'experiment-compare-toggle'), checkbox = element('input');
+    checkbox.type = 'checkbox'; checkbox.dataset.compareId = entry.id; checkbox.checked = selected.has(entry.id);
+    checkbox.setAttribute('aria-label', 'Compare ' + entry.name + ' · ' + modelName + (family === 'liquidity' ? ' · assumed cash fees ' + usd(result.feeIncome ?? result.fees) : ''));
+    checkbox.addEventListener('change', () => {
+      const other = library.experiments.find(item => selected.has(item.id));
+      if (checkbox.checked && other && experimentFamily(other.model) !== family) {
+        checkbox.checked = false; renderSelection(family === 'correlated' || experimentFamily(other.model) === 'correlated' ? 'Compare wstETH loops with other wstETH loops. Clear the selection to switch model families.' : 'Compare experiments within one topic. Clear the selection to switch topics.'); return;
+      }
+      if (checkbox.checked && selected.size < 3) selected.add(entry.id); else selected.delete(entry.id);
+      $('experiments-comparison').hidden = true; renderSelection();
+    });
+    label.append(checkbox, ' Compare'); return label;
+  }
+  function figures(rows) {
+    const list = element('dl', 'experiment-entry-figures'); for (const [label, value, warned] of rows) pair(list, label, value, warned ? 'is-warn' : ''); return list;
+  }
+  // Name, setup and two results. The other figures, the notes and the rest of the actions wait under More.
+  const expanded = new Set();
+  function card(entry) {
+    const view = experimentView(entry), { result, modelName, family } = view, { results, more, note } = experimentCard(entry);
+    const item = element('li', 'experiment-entry'); item.dataset.experimentId = entry.id;
+    const top = element('div', 'experiment-entry-top'); top.append(element('h3', '', entry.name), compareToggle(entry, view));
+    // A line breaks between two facts, not inside one.
+    const setup = element('p', 'experiment-assumptions');
+    (modelName + ' · ' + experimentSummary(entry)).split(' · ').forEach((part, index, parts) => setup.append(element('span', '', part + (index < parts.length - 1 ? ' ·' : '')), ' '));
+    item.append(top, setup);
+    if (isRangeModel(entry.model)) item.append(element('p', 'experiment-assumptions', 'Range ' + usd(result.lowerPrice) + ' – ' + usd(result.upperPrice)));
+    if (family === 'liquidity') item.append(element('p', 'experiment-assumptions', 'Assumed fees: ' + usd(result.feeIncome ?? result.fees)));
+
+    const rest = element('div', 'experiment-entry-more'); rest.id = 'experiment-more-' + entry.id; rest.hidden = !expanded.has(entry.id);
+    rest.append(figures(more));
+    for (const text of [note, entry.notes]) if (text) rest.append(element('p', 'experiment-entry-notes', text));
+    rest.append(sourceLine(entry), element('p', 'experiment-saved-date', 'Saved ' + new Date(entry.updatedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })));
+    const others = element('div', 'experiment-entry-actions');
+    others.append(button('Duplicate as variation', event => beginEditor('duplicate', entry, event.currentTarget), 'text-button'), button('Edit name / notes', event => beginEditor('edit', entry, event.currentTarget), 'text-button'), button('Remove', () => remove(entry), 'text-button'));
+    rest.append(others);
+
+    const actions = element('div', 'experiment-entry-actions'), open = button('Open in lab', () => openExperiment(entry));
+    const toggle = button(entry.notes ? 'Notes and more' : 'More', () => {
+      rest.hidden = !rest.hidden; toggle.setAttribute('aria-expanded', String(!rest.hidden));
+      if (rest.hidden) expanded.delete(entry.id); else expanded.add(entry.id);
+    }, 'text-button experiment-entry-toggle');
+    toggle.setAttribute('aria-expanded', String(!rest.hidden)); toggle.setAttribute('aria-controls', rest.id);
+    for (const control of [open, toggle]) control.setAttribute('aria-label', control.textContent + ': ' + entry.name);
+    actions.append(open, toggle); item.append(figures(results), actions, rest); return item;
   }
   function renderList() {
     const query = $('experiments-search').value.trim().toLocaleLowerCase(), model = $('experiments-model').value;
@@ -135,35 +188,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
       || model === 'lst-loop-v1' && experimentFamily(entry.model) === 'correlated')
       && (entry.name + '\n' + entry.notes).toLocaleLowerCase().includes(query));
     $('experiments-no-match').hidden = !library.experiments.length || matches.length > 0;
-    $('experiments-list').replaceChildren(...matches.map(entry => {
-      const { result, modelName, family } = experimentView(entry);
-      const item = element('li', 'experiment-entry'); item.dataset.experimentId = entry.id;
-      const header = element('div', 'experiment-entry-header'); header.append(element('p', 'experiment-model', modelName));
-      const label = element('label', 'experiment-compare-toggle');
-      const checkbox = element('input'); checkbox.type = 'checkbox'; checkbox.dataset.compareId = entry.id; checkbox.checked = selected.has(entry.id);
-      checkbox.setAttribute('aria-label', 'Compare ' + entry.name + ' · ' + modelName + (family === 'liquidity' ? ' · assumed cash fees ' + usd(result.feeIncome ?? result.fees) : ''));
-      checkbox.addEventListener('change', () => {
-        const other = library.experiments.find(item => selected.has(item.id));
-        if (checkbox.checked && other && experimentFamily(other.model) !== family) {
-          checkbox.checked = false; status(family === 'correlated' || experimentFamily(other.model) === 'correlated' ? 'Compare wstETH loops with other wstETH loops. Clear the selection to switch model families.' : 'Compare experiments within one topic. Clear the selection to switch topics.', true); return;
-        }
-        if (checkbox.checked && selected.size < 3) selected.add(entry.id); else selected.delete(entry.id);
-        $('experiments-comparison').hidden = true; renderSelection();
-      });
-      label.append(checkbox, ' Compare'); header.append(label);
-      item.append(header, element('h3', '', entry.name), element('p', 'experiment-assumptions', experimentSummary(entry)));
-      if (isRangeModel(entry.model)) item.append(element('p', 'experiment-assumptions', 'Range ' + usd(result.lowerPrice) + ' – ' + usd(result.upperPrice)));
-      if (family === 'liquidity') item.append(element('p', 'experiment-assumptions', 'Assumed fees: ' + usd(result.feeIncome ?? result.fees) + (result.costs !== undefined ? ' · costs: ' + usd(result.costs) : '') + (isRangeModel(entry.model) ? ' · 50/50 reference fees: ' + usd(result.fullRangeFees) : '')));
-      const numbers = element('dl', 'experiment-entry-numbers');
-      const metrics = experimentFacts(entry);
-      for (const [label, value] of family === 'liquidity' ? [metrics[0], metrics[2]] : metrics) pair(numbers, label, value);
-      item.append(numbers, sourceLine(entry));
-      if (entry.notes) { const notes = element('details', 'experiment-notes'); notes.append(element('summary', '', 'Notes'), element('p', '', entry.notes)); item.append(notes); }
-      item.append(element('p', 'experiment-saved-date', 'Saved ' + new Date(entry.updatedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })));
-      const actions = element('div', 'experiment-entry-actions');
-      actions.append(button('Open in lab', () => openExperiment(entry)), button('Duplicate as variation', event => beginEditor('duplicate', entry, event.currentTarget), 'text-button'), button('Edit name / notes', event => beginEditor('edit', entry, event.currentTarget), 'text-button'), button('Remove', () => remove(entry), 'text-button'));
-      item.append(actions); return item;
-    }));
+    $('experiments-list').replaceChildren(...matches.map(card));
     renderSelection();
   }
   // A width that did not change needs no new measuring, and a folded table has none.
@@ -205,7 +230,8 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
     $('experiments-export').disabled = !library.experiments.length;
     $('experiments-file').disabled = recovery;
     $('experiments-empty').hidden = recovery || library.experiments.length > 0;
-    $('experiments-controls').hidden = !library.experiments.length;
+    // Search and the model filter wait until there is enough to look through.
+    $('experiments-controls').hidden = library.experiments.length < 6 && !filtering();
     $('experiments-comparison-controls').hidden = library.experiments.length < 2;
     $('experiments-undo-row').hidden = !removed;
     $('experiments-undo-copy').textContent = removed ? 'Removed “' + removed.name + '”.' : '';
@@ -218,8 +244,9 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
   });
   $('experiments-close-comparison').addEventListener('click', () => { $('experiments-comparison').hidden = true; $('experiments-compare').focus({ preventScroll: true }); });
   $('experiments-clear-selection').addEventListener('click', () => {
-    selected.clear(); $('experiments-comparison').hidden = true; renderList();
-    ($('experiments-list').querySelector('[data-compare-id]') || $('saved-experiments').querySelector('summary')).focus({ preventScroll: true });
+    // Focus returns to the setup ticked last, which is the nearest one.
+    const last = [...selected].at(-1); selected.clear(); $('experiments-comparison').hidden = true; renderList();
+    ($('experiments-list').querySelector('[data-compare-id="' + last + '"]') || $('experiments-list').querySelector('[data-compare-id]') || $('saved-experiments').querySelector('summary')).focus({ preventScroll: true });
   });
   $('experiments-undo').addEventListener('click', () => {
     if (!removed) return;

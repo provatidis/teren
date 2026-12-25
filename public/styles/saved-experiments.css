@@ -20,28 +20,46 @@
 .experiment-library-controls label { display: block; font-size: 13px; margin-bottom: 8px; }
 .experiment-library-controls input, .experiment-library-controls select { width: 100%; min-height: 48px; }
 .experiment-library-controls input { border: 1px solid var(--border-strong); border-radius: 8px; padding: 11px 13px; background: var(--surface); color: var(--text); }
-.experiment-library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; margin: 20px 0; }
-.experiment-entry { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
-.experiment-entry-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-.experiment-model { font-size: 12px; color: var(--accent); margin: 0; line-height: 1.8; }
-.experiment-compare-toggle { display: flex; gap: 7px; align-items: center; min-height: 36px; color: var(--muted); font-size: 13px; cursor: pointer; }
+/* The saved list: a short card for each setup, with the rest under More. */
+.experiment-library-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; list-style: none; padding: 0; margin: 16px 0; }
+.experiment-entry { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+.experiment-entry:has([data-compare-id]:checked) { border-color: var(--accent); }
+.experiment-entry-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.experiment-entry h3 { min-width: 0; font-size: 17px; font-weight: 500; letter-spacing: -.3px; line-height: 1.4; margin: 10px 0 4px; overflow-wrap: anywhere; }
+.experiment-compare-toggle { display: flex; flex-shrink: 0; gap: 7px; align-items: center; min-height: 44px; font-size: 13px; cursor: pointer; }
 .experiment-compare-toggle input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
-.experiment-entry h3 { font-size: 19px; font-weight: 500; letter-spacing: -.3px; line-height: 1.5; margin: 6px 0 12px; overflow-wrap: anywhere; }
-.experiment-assumptions { font-size: 13px; color: var(--muted); line-height: 1.8; margin: 6px 0; overflow-wrap: anywhere; }
-.experiment-entry-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
-.experiment-entry-numbers dt { font-size: 13px; line-height: 1.7; color: var(--muted); }
-.experiment-entry-numbers dd { font-size: 23px; font-weight: 500; margin: 7px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.experiment-assumptions { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; overflow-wrap: anywhere; }
+.experiment-assumptions span { display: inline-block; }
+.experiment-entry-figures { margin: 8px 0 0; }
+.experiment-entry-figures > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 3px 0; font-size: 14px; line-height: 1.5; }
+.experiment-entry-figures dt { color: var(--muted); }
+.experiment-entry-figures dd { margin: 0 0 0 auto; text-align: right; font-weight: 500; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.experiment-entry-figures .is-warn dd { color: #e5bd85; }
+.experiment-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 4px; }
+.experiment-entry > .experiment-entry-actions { flex-wrap: nowrap; justify-content: space-between; margin-top: 8px; }
+.experiment-entry-actions .button, .experiment-entry-actions .text-button { font-size: 13px; min-height: 44px; }
+.experiment-entry-actions .button { padding: 8px 16px; }
+.experiment-entry-toggle::after { content: '⌄'; display: inline-block; color: var(--accent); font-size: 18px; line-height: 1; margin-left: 8px; transform: translateY(-3px); }
+.experiment-entry-toggle[aria-expanded=true]::after { transform: translateY(5px) rotate(180deg); }
+.experiment-entry-more { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 4px; }
+.experiment-entry-notes, .experiment-comparison-notes { color: var(--muted); font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.experiment-entry-notes { line-height: 1.6; margin: 10px 0 0; }
 .experiment-source { font-size: 12px; color: var(--muted); line-height: 1.9; margin: 15px 0; overflow-wrap: anywhere; }
 .experiment-source a { color: var(--accent); text-decoration: underline; }
 .experiment-source span { display: block; }
-.experiment-notes { margin: 15px 0; border-top: 1px solid var(--border); padding-top: 12px; }
-.experiment-notes summary { font-size: 14px; cursor: pointer; }
-.experiment-notes p, .experiment-comparison-notes { color: var(--muted); font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-.experiment-saved-date { font-size: 12px; color: var(--muted); margin: 18px 0 10px; }
-.experiment-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-.experiment-entry-actions .button, .experiment-entry-actions .text-button { font-size: 13px; min-height: 44px; }
-.experiment-comparison-controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 16px 0 0; border-top: 1px solid var(--border); }
-.experiment-comparison-controls p { font-size: 14px; line-height: 1.8; margin: 0; flex: 1 1 280px; }
+.experiment-saved-date { font-size: 12px; color: var(--muted); }
+.experiment-entry :is(.experiment-source, .experiment-saved-date) { line-height: 1.6; margin: 8px 0 0; }
+/* What is ticked, and Compare. It floats at the bottom of the screen until the end of the list is in view. */
+.experiment-comparison-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 14px; min-height: 65px; padding: 10px 0; border-top: 1px solid var(--border); }
+.experiment-comparison-controls p { flex: 1 1 0; font-size: 14px; line-height: 1.45; margin: 0; }
+.experiment-comparison-controls:not(.is-selecting) p { flex-basis: 100%; }
+.experiment-comparison-controls .is-message { flex: 0 0 100%; color: #e5bd85; }
+.experiment-comparison-controls > button { min-height: 44px; font-size: 14px; }
+#experiments-compare { padding: 8px 20px; }
+#experiments-compare:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.experiment-comparison-controls.is-selecting { position: sticky; bottom: 10px; z-index: 3; min-height: 62px; margin: 0 -8px; padding: 8px 8px 8px 14px; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--bg); box-shadow: 0 6px 24px #0009; }
+/* A control reached with the keyboard stops above that bar, not behind it. */
+.experiment-entry :is(button, input) { scroll-margin-block: 24px 104px; }
 .experiment-lab-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 18px; margin-top: 14px; }
 .scenario-actions { flex-wrap: wrap; justify-content: flex-start; }
 .experiment-undo, .experiment-recovery { padding: 16px; margin: 16px 0; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 14px; line-height: 1.8; }
@@ -60,13 +78,19 @@
 .experiment-dialog textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 750px) {
   .experiment-library-controls, .experiment-library-list { grid-template-columns: minmax(0, 1fr); }
-  .experiment-entry, .experiment-empty { padding: 18px; }
+  .saved-experiments > .body-copy { margin: 4px 0 8px; line-height: 1.55; }
+  .saved-experiments > #experiments-storage { margin: 0; line-height: 1.55; }
+  /* Side by side in equal halves, or one under another where a word would not fit its half. */
+  .experiment-library-tools { gap: 10px; margin: 14px 0; }
+  .experiment-library-tools .button.secondary { flex: 1 1 0; min-width: min-content; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 8px; font-size: 13px; line-height: 1.3; }
+  .experiment-library-controls { gap: 12px; margin: 16px 0 14px; }
+  .experiment-entry { padding: 8px 14px 10px; }
+  .experiment-entry :is(button, input) { scroll-margin-bottom: 160px; }
+  .experiment-empty { padding: 18px; }
   .experiment-dialog { padding: 22px; }
   .experiment-dialog h2 { font-size: 23px; }
   .experiment-dialog .scenario-field label { flex-wrap: wrap; }
-  .experiment-entry-numbers dd { font-size: 21px; }
 }
-@media (max-width: 360px) { .experiment-entry-numbers { grid-template-columns: 1fr; } }
 /* Saved experiments compared: one row for each figure, one column for each setup. */
 .experiment-comparison{container-type:inline-size;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);scroll-margin-top:24px}
 .experiment-comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -122,7 +146,7 @@
   .experiment-table-none td{grid-column:1/-1}
   .experiment-comparison-same{columns:1}
   .experiment-table.is-stacked tr{grid-template-columns:minmax(0,1fr)}
-  .experiment-table.is-stacked thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .experiment-table.is-stacked thead{position:absolute;top:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .is-stacked td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:4px 0}
   .is-stacked .experiment-table-name{display:block;flex:1 1 90px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;min-width:0}
   .experiment-table.is-stacked .experiment-table-value{max-width:100%;margin-left:auto;text-align:right;font-size:15px;white-space:normal;overflow-wrap:anywhere}
