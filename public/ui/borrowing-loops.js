@@ -17,6 +17,7 @@ import { phoneOrder } from '../lib/phone-order.js';
 import { followReadout } from '../lib/quick-readout.js';
 import { settledMessage } from '../lib/settled-message.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
+import { pickedPrice } from '../lib/price-slider.js';
 
 const money = loopMoney;
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
@@ -29,8 +30,7 @@ const LINES = {
   difference: ({ end, holdingValue }) => loopComparison(end.netAssets, holdingValue).label,
   'result-context': ({ input }) => 'At ' + money(input.future) + '/ETH' + (input.days === 0 ? ', with no time elapsed.' : ', after ' + formatTokenQuantity(input.days, 2) + (input.days === 1 ? ' day.' : ' days.')),
   exposure: ({ input, startingExposure }) => input.rounds ? 'About ' + fmt(startingExposure) + '× the original ETH before interest' : 'Your original supply, including any assumed interest',
-  'cash-note': ({ input }) => input.rounds ? 'Borrowed cash was spent buying ETH' : 'No USDC was borrowed',
-  'net-note': ({ end }) => 'ETH value ' + money(end.collateralValue) + ' minus debt; no borrowed cash remains',
+  'worth-key': ({ input, ownCapital }) => (input.rounds ? 'Your loop = assets minus debt, before any liquidation. ' : '') + 'White line = ' + money(ownCapital) + ', where both started.',
   'boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : money(end.boundaryPrice) + '/ETH',
   'risk-distance': ({ input, end }) => boundaryDistance(input.future, end.boundaryPrice),
   'borrowPercent-help': ({ input }) => input.rounds === 0 ? 'No borrowing is applied at zero rounds. This fraction is used when you add a round.'
@@ -40,12 +40,19 @@ const AMOUNTS = {
   tokens: ({ end }) => loopTokens(end.collateralTokens), debt: ({ end }) => money(end.debt),
   net: ({ end }) => money(end.netAssets), hold: ({ holdingValue }) => money(holdingValue),
 };
+// Longer versions that a price close to the boundary shows, between the prices the room is measured at.
+const CLOSE = {
+  health: 'Health factor: ' + healthLabel(0.999),
+  'risk-distance': boundaryDistance(1, 1.00001),
+};
 
 export function initBorrowingLoops({ initLiquidation, arrival }) {
   const $ = id => document.getElementById(id);
   const keys = [...Object.keys(LOOP_LIMITS), 'interestMode'];
   const stored = readLoopDraft();
   let current = null, firstInvalid, revision = 0;
+  // The price slider's scale. A drag keeps the one it started on, so a price stays under the finger.
+  let priceScale = null;
   let comparisonRounds = stored.comparisonRounds;
   let comparisonBorrowPercent = stored.comparisonBorrowPercent ?? null;
   const readout = followReadout($('loop-quick-result'), () => comparisonRounds === null || $('loop-round-comparison').hidden ? $('loop-difference') : $('loop-reference-difference'), $('loop-show-result'), document.querySelector('#lending-loops .loan-model-label'));
@@ -75,24 +82,44 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     }
     return list;
   }
-  // Each line keeps the room it needs at any number of rounds, at the three prices a button sets and at a
-  // price typed beyond them, so pressing a button moves nothing around it.
-  let roomsFor = null;
+  // Each line keeps the room it needs at any number of rounds and over the whole slider, so moving either one
+  // moves nothing around it. The bars keep one scale for all of them too. Every amount is a straight line in
+  // the price, so the two ends and the starting price show how long it can get.
+  let roomsFor = null, mostValue = 1;
   function renderLines(result) {
-    const { input } = result;
+    const { input } = result, { low, high } = priceScale;
     for (const [name, text] of Object.entries({ ...LINES, ...AMOUNTS })) $('loop-' + name).textContent = text(result);
-    const setup = JSON.stringify({ ...input, rounds: null, future: null }), prices = [.75, 1, 1.25].map(change => input.start * change);
-    const beyond = input.future < prices[0] || input.future > prices[2] ? input.future : null;
-    if (roomsFor?.setup === setup && (beyond === null || roomsFor.beyond === beyond)) return;
-    roomsFor = { setup, beyond };
-    if (beyond !== null) prices.push(beyond);
-    const reach = [result];
-    for (let rounds = 0; rounds <= 5; rounds++) for (const future of prices) {
+    const setup = JSON.stringify({ ...input, rounds: null, future: null, low, high });
+    if (roomsFor === setup) return;
+    roomsFor = setup;
+    const reach = [];
+    for (let rounds = 0; rounds <= 5; rounds++) for (const future of [low, input.start, high]) {
       const other = { ...input, rounds, future };
       if (!Object.keys(validateLoop(other)).length) reach.push(calculateLoop(other));
     }
-    for (const [name, text] of Object.entries({ ...LINES, ...AMOUNTS })) keepRoom($('loop-' + name), ...longest(reach.map(text)));
-    document.querySelector('#loop-outcome .loop-metrics').style.setProperty('--letters', mostLetters(Object.values(AMOUNTS).flatMap(text => reach.map(text))));
+    const versions = name => [...reach.map(LINES[name]), ...(CLOSE[name] ? [CLOSE[name]] : [])];
+    for (const name of Object.keys(LINES)) keepRoom($('loop-' + name), ...longest(versions(name)));
+    for (const [name, text] of Object.entries(AMOUNTS)) keepRoom($('loop-' + name), ...longest(reach.map(text)));
+    const { style } = $('loop-outcome');
+    style.setProperty('--letters', mostLetters(Object.values(AMOUNTS).flatMap(text => reach.map(text))));
+    for (const name of ['difference', 'health']) style.setProperty('--' + name, mostLetters(versions(name)));
+    mostValue = Math.max(...reach.flatMap(({ end, holdingValue }) => [end.netAssets, holdingValue]));
+  }
+  function renderBars({ end, holdingValue, ownCapital }) {
+    for (const [name, value] of [['net', end.netAssets], ['hold', holdingValue]]) {
+      const [bar, start] = $('loop-' + name + '-bar').children;
+      bar.style.width = Math.max(0, value / mostValue * 100) + '%';
+      start.style.left = ownCapital / mostValue * 100 + '%';
+    }
+  }
+  function renderSlider({ input, end }) {
+    const { low, high } = priceScale, slider = $('loop-slider'), boundary = end.boundaryPrice, striped = boundary !== null && boundary > low;
+    slider.min = low; slider.max = high; slider.value = input.future;
+    slider.setAttribute('aria-valuetext', money(input.future) + ' per ETH');
+    // The stripes end where the middle of the slider's 28px thumb stands at the boundary, 14px in from each end.
+    $('loop-slider-zone').hidden = !striped;
+    if (striped) $('loop-slider-zone').style.width = boundary >= high ? '100%' : 'calc(14px + (100% - 28px) * ' + (boundary - low) / (high - low) + ')';
+    $('loop-zone-key').style.visibility = striped ? '' : 'hidden';
   }
   function renderLedger(result) {
     const opened = new Set([...$('loop-ledger').querySelectorAll('details[open]')].map(item => item.dataset.loopRound));
@@ -233,7 +260,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       return item;
     }));
   }
-  function render(save = false) {
+  function render(save = false, { keepScale = false } = {}) {
     revision++;
     $('loop-save-status').textContent = '';
     $('loop-share-url').hidden = true;
@@ -293,7 +320,12 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-quick-value').textContent = pair ? loopComparison(end.netAssets, pair.reference.end.netAssets, 'reference').compact : comparison.compact;
     $('loop-quick-state').textContent = (pair ? loopRoundLabel(input.rounds) + ' vs ' + loopRoundLabel(comparisonRounds).toLowerCase() + ' · ' : '') + 'Health factor: ' + healthLabel(end.healthFactor);
     if (save) announce($('loop-quick-value').textContent + '. ' + $('loop-quick-state').textContent + '.');
-    renderLines(result);
+    // The slider ends at the prices the model accepts, and reaches a price typed beyond its usual ends.
+    const [least, most] = LOOP_LIMITS.future;
+    if (!keepScale || !priceScale) priceScale = { low: Math.max(least, Math.min(input.start * 0.25, input.future)), high: Math.min(most, Math.max(input.start * 1.75, input.future)) };
+    renderLines(result); renderBars(result); renderSlider(result);
+    $('loop-net-label').textContent = input.rounds ? 'Your loop' : 'Supply only';
+    $('loop-net-note').textContent = 'ETH value ' + money(end.collateralValue) + ' minus debt; no borrowed cash remains.';
     $('loop-capital-note').textContent = 'Both start with ' + loopTokens(input.collateral) + ' worth ' + money(result.ownCapital) + '. No outside capital is added.';
     $('loop-ledger-title').textContent = input.rounds ? 'Follow each round' : 'Starting supply';
     $('loop-ledger-context').textContent = input.rounds ? 'All rounds use the starting price of ' + money(input.start) + '/ETH and happen before time passes.'
@@ -380,6 +412,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   });
   for (const button of document.querySelectorAll('[data-loop-rounds]')) button.addEventListener('click', () => { $('loop-rounds').value = button.dataset.loopRounds; render(true); });
   for (const button of document.querySelectorAll('[data-loop-price]')) button.addEventListener('click', () => { $('loop-future').value = readNumber($('loop-start')) * Number(button.dataset.loopPrice); render(true); });
+  $('loop-slider').addEventListener('input', () => { $('loop-future').value = pickedPrice(Number($('loop-slider').value), priceScale); render(true, { keepScale: true }); });
   $('loop-fix-input').addEventListener('click', () => { if (firstInvalid) focus('loop-' + firstInvalid); });
   const showResult = () => focus(firstInvalid ? 'loop-' + firstInvalid : !$('loop-reference-error').hidden ? 'loop-reference-borrow' : comparisonRounds === null ? 'loop-outcome' : 'loop-round-comparison');
   $('loop-show-result').addEventListener('click', showResult);

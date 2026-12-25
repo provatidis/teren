@@ -244,6 +244,9 @@
 @media (max-width: 311px) {
   .lending-page label, .loan-boundary-line { flex-wrap: wrap; column-gap: 8px; }
   .loan-accrual-control { flex-wrap: wrap; }
+  /* An amount goes under its label, where it has room for letters that can be read. */
+  .loan-now .loan-balance-list>div { grid-template-columns: minmax(0, 1fr); }
+  .loan-now .loan-balance-list dd:not(.loan-balance-note) { font-size: min(18px, 130cqi / var(--letters, 1)); text-align: left; }
   #lending-tools a { line-height: 1.3; white-space: normal; text-align: center; }
 }
 /* Repay or add collateral, then ETH moves again: one slider, and a bar for each choice on the slider's own line. */

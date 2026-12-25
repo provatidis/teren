@@ -403,10 +403,19 @@
                 <input id="loop-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="loop-future-error">
                 <p id="loop-future-error" class="field-error" hidden></p>
               </div>
-              <div class="loop-stages" role="group" aria-label="Loop price changes">
-                <button type="button" data-loop-price="0.75">−25%</button>
-                <button type="button" data-loop-price="1">Unchanged</button>
-                <button type="button" data-loop-price="1.25">+25%</button>
+              <div class="loop-price">
+                <label class="sr-only" for="loop-slider">Explore the later ETH price</label>
+                <div class="loop-slide">
+                  <span class="loop-slide-line" aria-hidden="true"><span id="loop-slider-zone" hidden></span></span>
+                  <input id="loop-slider" type="range" min="500" max="3500" step="any" value="2000">
+                </div>
+                <div class="scenario-presets loan-presets" role="group" aria-label="Loop price changes">
+                  <button type="button" data-loop-price="0.5">−50%</button>
+                  <button type="button" data-loop-price="0.75">−25%</button>
+                  <button type="button" data-loop-price="1">Unchanged</button>
+                  <button type="button" data-loop-price="1.25">+25%</button>
+                </div>
+                <p id="loop-zone-key" class="loop-key">Striped = eligible for liquidation.</p>
               </div>
               <div class="scenario-field loop-row-field">
                 <label for="loop-days">Time elapsed <span>days</span></label>
@@ -536,11 +545,10 @@
                 <p>Check the highlighted inputs. <button id="loop-fix-input" class="text-button" type="button">Go to the first field ↑</button></p>
               </div>
               <section id="loop-outcome" class="card loop-card" aria-labelledby="loop-outcome-title" tabindex="-1">
-                <p class="eyebrow">SAME ORIGINAL CAPITAL</p>
                 <h2 class="steady-line"><span id="loop-outcome-title">Your loop compared with holding</span></h2>
                 <p class="loop-comparison steady-line"><span id="loop-difference"></span></p>
                 <p class="fine-print steady-line"><span id="loop-result-context"></span></p>
-                <div class="loop-metrics">
+                <div class="loop-built">
                   <div>
                     <span>ETH supplied</span>
                     <strong class="steady-line"><span id="loop-tokens"></span></strong>
@@ -549,17 +557,20 @@
                   <div>
                     <span>USDC debt</span>
                     <strong class="steady-line"><span id="loop-debt"></span></strong>
-                    <small class="steady-line"><span id="loop-cash-note">Borrowed cash was spent buying ETH</span></small>
                   </div>
+                </div>
+                <div class="loop-worth">
                   <div>
-                    <span>Assets minus debt · before liquidation</span>
+                    <span id="loop-net-label">Your loop</span>
                     <strong class="steady-line"><span id="loop-net"></span></strong>
-                    <small class="steady-line"><span id="loop-net-note"></span></small>
+                    <div id="loop-net-bar" class="loop-bar" aria-hidden="true"><span></span><i></i></div>
                   </div>
                   <div>
                     <span>Hold your original ETH</span>
                     <strong class="steady-line"><span id="loop-hold"></span></strong>
+                    <div id="loop-hold-bar" class="loop-bar" aria-hidden="true"><span></span><i></i></div>
                   </div>
+                  <p class="loop-key steady-line"><span id="loop-worth-key"></span></p>
                 </div>
                 <div id="loop-risk" class="loop-risk">
                   <strong class="steady-line"><span id="loop-health"></span></strong>
@@ -572,6 +583,7 @@
             <div id="loop-results">
               <div class="card loop-card loop-explained">
                 <p id="loop-capital-note" class="body-copy"></p>
+                <p id="loop-net-note" class="body-copy"></p>
                 <p id="loop-risk-copy" class="body-copy">Health factor measures backing, not profit or price exposure.</p>
                 <p id="loop-risk-boundary" class="body-copy"></p>
                 <p id="loop-liquidation-warning" class="loan-attention" hidden>These balances are before liquidation. An actual liquidation would remove collateral and change the result. This endpoint does not show whether liquidation happened earlier.</p>

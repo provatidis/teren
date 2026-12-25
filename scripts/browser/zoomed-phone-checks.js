@@ -15,9 +15,9 @@ const STEPS = [['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool
   ['pt-and-yt', '#yl-reveal'], ['liquidity.html#compare-widths', '#width-price-slider=max'], ['liquidity.html#follow-fees', '#width-price-slider=max'],
   ['lending.html#experiment', '#loan-after-slider=max'], ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold']];
 
-// The page's width past the screen, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
+// The page's width past the screen, text too small to read, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
 const MEASURE = `(() => {
-  const screen = document.documentElement.clientWidth, items = [], past = [], split = [], over = [];
+  const screen = document.documentElement.clientWidth, items = [], past = [], split = [], over = [], small = [];
   const name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
   for (const element of document.querySelectorAll('body *')) {
     const pieces = [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
@@ -33,6 +33,7 @@ const MEASURE = `(() => {
     }
     if (clipped || !rects.length) continue;
     items.push({ element, rects, layer });
+    if (parseFloat(getComputedStyle(element).fontSize) < 10) small.push(name(element));
     const box = (element.closest('button,a,summary,td,dd,dt,label') ?? element).getBoundingClientRect();
     if (!scrolls && Math.max(...rects.map(rect => rect.right)) > Math.min(screen + 1, cut + 1, box.right + 1.5)) past.push(name(element));
     for (const node of pieces) for (const { 0: word, index } of node.data.matchAll(/[+−]?[$]?[\\p{L}\\p{N}](?:[\\p{L}\\p{N}.,’]*[\\p{L}\\p{N}])?%?/gu)) {
@@ -46,7 +47,7 @@ const MEASURE = `(() => {
     if (first.layer !== second.layer || first.element.contains(second.element) || second.element.contains(first.element)) return;
     if (first.rects.some(a => second.rects.some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5))) over.push(name(first.element) + ' over ' + name(second.element));
   }));
-  return { slides: document.documentElement.scrollWidth - screen, past, split, over };
+  return { slides: document.documentElement.scrollWidth - screen, past, split, over, small };
 })()`;
 const HEADER = `(() => {
   const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height }; };
@@ -96,6 +97,7 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
         await settled(3);
         const seen = await evaluate(MEASURE), where = ' (' + [page || 'home', ...presses].join(' ') + ' at ' + width + 'px' + (opened ? ', fold-outs open' : '') + ')';
         assert.ok(seen.slides <= 0, 'The page does not slide sideways' + where + ': ' + seen.slides + 'px ' + seen.past);
+        assert.deepEqual(seen.small, [], 'No text is too small to read' + where);
         if (usualFont || !opened) assert.deepEqual(seen.over, [], 'No text is drawn over other text' + where);
         // The evidence in the fold-outs has addresses and exact token amounts, which may break. Dollars and percentages may not.
         const split = opened ? seen.split.filter(word => /^[+−]?\$|^[^ ]*%/.test(word)) : seen.split;

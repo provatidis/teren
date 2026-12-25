@@ -95,7 +95,7 @@ export async function checkLoopBoard({ evaluate, click, fill, text, navigate, ba
         const seen = await evaluate(`(() => {
           const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect();
           const parts = [...document.querySelectorAll('#loop-build, #loop-build :is(input, button, p), #loop-now :is(h2, p, small, strong), #loop-now .loop-risk, [aria-labelledby=loop-conditions-title] :is(h2, input, button)')].filter(part => part.checkVisibility({ visibilityProperty: true }) && !part.closest('#loop-invalid'));
-          const places = new Set(), amounts = [...document.querySelectorAll('#loop-outcome .loop-metrics strong > span:not([aria-hidden]), #loop-boundary-price')]; let broken = 0;
+          const places = new Set(), amounts = [...document.querySelectorAll('#loop-outcome :is(.loop-built, .loop-worth) strong > span:not([aria-hidden]), #loop-boundary-price')]; let broken = 0;
           while (!$('loop-round-down').disabled) $('loop-round-down').click();
           for (let rounds = 0; rounds <= 5; rounds++) {
             for (const price of document.querySelectorAll('[data-loop-price]')) {
