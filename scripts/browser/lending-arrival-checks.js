@@ -16,9 +16,9 @@ const LESSONS = [
       prompt: 'loan-lesson-prompt', label: 'From Prices, interest and time:', copy: 'Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?',
       before: '.loan-accrual-control', control: 'loan-time-slider', reset: 'loan-reset' } },
   { route: 'lesson=respond', first: { place: '.loan-responses', heading: 'Repay or add collateral?' },
-    answer: { text: 'At $1,500, compare how much ETH each choice leaves exposed ↗', title: 'See it in the lab', show: 'responses', ask: 'respond',
-      prompt: 'loan-lesson-prompt', label: 'From Repay or add collateral:', copy: 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?',
-      before: '.scenario-field:has(#loan-budget)', control: 'loan-budget', reset: 'loan-reset' } },
+    answer: { text: 'Make each choice at $1,500, then let ETH fall again ↗', title: 'See it in the lab', note: 'The lab makes each choice at the price you set, then lets ETH move again. It shows the price at which each loan becomes eligible for liquidation.', show: 'responses', ask: 'respond',
+      prompt: 'loan-lesson-prompt', label: 'From Repay or add collateral:', copy: 'At $1,500, spend the same $1,000 each way. Then let ETH fall again. Which of the two becomes eligible for liquidation first?',
+      before: '#loan-response-results', control: 'loan-after-slider', reset: 'loan-reset' } },
   { route: 'loop-lesson=build', first: { place: '#loop-outcome', heading: 'Your loop compared with holding' } },
   { route: 'loop-lesson=stress', first: { place: '#loop-outcome', heading: 'Your loop compared with holding' } },
   { route: 'loop-lesson=unwind', first: { place: '#loop-unwind-visual-summary', heading: 'Follow your unwind visually' },
@@ -146,6 +146,9 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
 
     await open(answerLink('lesson=respond').href);
     assert.deepEqual([await evaluate("document.getElementById('loan-budget').value"), await text('loan-response-unchanged'), await text('loan-response-repay'), await text('loan-response-add')], ['1000', '1.20', '1.50', '1.36']);
+    await fill('loan-after-slider', '1100');
+    assert.deepEqual([await text('loan-response-repay-state'), await text('loan-response-add-state'), await hidden('loan-lesson-prompt')],
+      ['Above the boundary at $1,000.00', 'Eligible for liquidation below $1,102.94', false], 'The second fall answers “which of the two first”, and the question stays');
 
     await open(answerLink('loop-lesson=unwind').href);
     assert.deepEqual(await evaluate("[document.getElementById('loop-unwind-visual').open, document.getElementById('loop-future').value, /Start · 1 \\/ 11/.test(document.getElementById('loop-unwind-flow').textContent)]"), [true, '1500', true],

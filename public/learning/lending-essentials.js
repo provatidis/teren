@@ -148,10 +148,9 @@ export const LENDING_LESSONS = [
     accomplishment: 'You distinguished less debt from more ETH exposure.',
     explanation: 'Repaying takes $1,000 off the debt. Adding collateral adds $1,000 of ETH, and the liquidation rule counts 80% of it. Both use outside money; a higher health factor does not make either action a profit.',
     pitfall: 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.',
-    // Both choices are already made at $1,500. The second fall is the lesson's
-    // own: the lab works out a response at whatever price is set, so its link
-    // asks what the lab can show, the ETH each choice leaves exposed. The link
-    // names the idea the question asks for, so it follows the answer.
+    // Both choices are already made at $1,500, and the lab runs the same second
+    // fall. Its link asks which loan becomes eligible first, which the lesson
+    // does not, and it follows the answer.
     applicationLabel: 'After the choice',
     applicationContext: 'You have already used the $1,000. Repaying leaves 5 ETH backing 4,000 USDC of debt. Adding ETH leaves 5.67 ETH backing 5,000 USDC. ETH now falls another 10%.',
     applicationQuestion: 'Which loan loses more dollar value from that fall?',
@@ -165,8 +164,8 @@ export const LENDING_LESSONS = [
     hint: 'Count the ETH each choice leaves you holding.',
     answerEvidence: ({ input }) => ({
       title: 'See it in the lab',
-      note: 'The lab works out each choice at the price you set. It shows the ETH added and the debt left; it does not run this second fall.',
-      explore: { href: lessonLabPath('responses', 'respond') + loanHash(input), text: 'At $1,500, compare how much ETH each choice leaves exposed ↗' },
+      note: 'The lab makes each choice at the price you set, then lets ETH move again. It shows the price at which each loan becomes eligible for liquidation.',
+      explore: { href: lessonLabPath('responses', 'respond') + loanHash(input), text: 'Make each choice at $1,500, then let ETH fall again ↗' },
     }),
     deeper: [
       'The response budget is additional money outside the original setup. The repayment option keeps any unused budget if it exceeds the debt. The collateral option converts the whole budget to ETH at the selected price.',

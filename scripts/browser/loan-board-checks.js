@@ -63,7 +63,7 @@ export async function checkLoanBoard({ evaluate, click, fill, text, navigate, ba
     assert.equal(await readout(), false, 'Nothing covers the start of the page');
     await evaluate("document.getElementById('loan-risk').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
     assert.equal(await readout(), false, 'The full result needs no short one');
-    await evaluate("document.getElementById('loan-budget').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
+    await evaluate("document.getElementById('loan-liquidation').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
     assert.deepEqual([await readout(), await text('loan-show-result')], [true, 'Full result ↑']);
     await evaluate("document.getElementById('loan-setup').open = true; document.getElementById('loan-borrow').scrollIntoView({ block: 'center', behavior: 'instant' })"); await frames();
     assert.deepEqual([await readout(), await text('loan-show-result')], [true, 'Full result ↓']);

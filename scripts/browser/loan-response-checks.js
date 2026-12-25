@@ -87,8 +87,8 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   assert.match(await text('lend-application-choices-feedback'), /\$750 from 5 ETH, against \$850 from 5\.67 ETH/);
   assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');
   assert.equal(await evaluate("document.getElementById('lend-feedback').hidden"), true);
-  assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-explore').textContent"), 'At $1,500, compare how much ETH each choice leaves exposed ↗');
-  assert.match(await text('lend-answer-evidence'), /does not run this second fall/);
+  assert.equal(await evaluate("document.querySelector('#lend-answer-evidence .learn-explore').textContent"), 'Make each choice at $1,500, then let ETH fall again ↗');
+  assert.match(await text('lend-answer-evidence'), /then lets ETH move again/);
   assert.deepEqual(await evaluate("(() => { const link = document.querySelector('#lend-answer-evidence .learn-explore'); const p = new URLSearchParams(new URL(link.href).hash.slice(1)); return [link.target, new URL(link.href).searchParams.get('from'), ...['borrow','future','budget'].map(key=>Number(p.get(key)))]; })()"), ['_blank', 'lesson', 5000, 1500, 1000]);
   await choose('application', 'added-eth'); await click('lend-check');
   assert.equal(await text('lend-feedback-title'), 'Lesson 4 done.');

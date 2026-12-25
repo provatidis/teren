@@ -27,7 +27,7 @@ test('seven answer links hand a question over, each to its own place, in the lab
     supply: ['price', 'supply', 'Lower ETH’s price again. What happens to your supplied ETH, and to its dollar value?'],
     borrow: ['loan', 'borrow', 'Keep ETH at $1,800. Borrow less in your starting loan. What happens to the health factor?'],
     conditions: ['time', 'conditions', 'Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?'],
-    respond: ['responses', 'respond', 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?'],
+    respond: ['responses', 'respond', 'At $1,500, spend the same $1,000 each way. Then let ETH fall again. Which of the two becomes eligible for liquidation first?'],
     unwind: ['unwind', 'unwind', 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.'],
     discount: ['discount', 'discount', 'Move the market discount. Can it push this loan below a health factor of 1?'],
     bonus: ['liquidation', 'discount', 'Keep the debt repaid at 50%. Raise the liquidation bonus. Does more debt get repaid, or is more wstETH removed?'],
@@ -96,13 +96,13 @@ test('lesson 3’s answer link opens the question’s loan at its start, and a y
 test('the other answer links keep their labels and cases, and gain their place and question', () => {
   const evidence = (lessons, id, example) => lessons.find(item => item.id === id).answerEvidence(example);
   const borrow = evidence(LENDING_LESSONS, 'borrow', lendingCase('borrow')), respond = evidence(LENDING_LESSONS, 'respond', lendingCase('respond')), unwind = evidence(LOOP_LESSONS, 'unwind', loopCase('unwind'));
-  assert.deepEqual([borrow.explore.text, respond.explore.text, unwind.explore.text], ['Try a lower loan amount in the lab ↗', 'At $1,500, compare how much ETH each choice leaves exposed ↗', 'Step through the unwind at $1,500 in the lab ↗']);
+  assert.deepEqual([borrow.explore.text, respond.explore.text, unwind.explore.text], ['Try a lower loan amount in the lab ↗', 'Make each choice at $1,500, then let ETH fall again ↗', 'Step through the unwind at $1,500 in the lab ↗']);
   assert.deepEqual([arrival(borrow.explore.href), arrival(respond.explore.href), arrival(unwind.explore.href)].map(read => [read.lab, read.place, read.ask]), [['loan', 'loan', 'borrow'], ['loan', 'responses', 'respond'], ['loop', 'unwind', 'unwind']]);
   assert.deepEqual([readLoanHash(hash(borrow.explore.href)).input.borrow, readLoanHash(hash(borrow.explore.href)).input.future], [7500, 1800]);
   assert.deepEqual([readLoanHash(hash(respond.explore.href)).input.future, readLoanHash(hash(respond.explore.href)).input.budget], [1500, 1000]);
   assert.equal(readLoopHash(hash(unwind.explore.href)).input.future, 1500);
-  // The lesson still says what the lab does not do for the fourth lesson's second fall.
-  assert.match(respond.note, /it does not run this second fall\.$/);
+  // The lab runs the fourth lesson's second fall, and its question asks what the lesson does not.
+  assert.equal(respond.note, 'The lab makes each choice at the price you set, then lets ETH move again. It shows the price at which each loan becomes eligible for liquidation.');
   const market = LST_DISCOUNT_LESSON.answerEvidence();
   assert.deepEqual([arrival(market.explore.href).place, arrival(market.explore.href).ask, readLSTHash(hash(market.explore.href)).input.oracleMode], ['discount', 'discount', 'market']);
   // Build one loop and Repeat and change conditions keep one link each.

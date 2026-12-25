@@ -210,11 +210,11 @@ test('a further fall takes more dollars from the loan that added ETH than from t
   for (const copy of Object.values(lesson.applicationFeedbackByChoice)) assert.match(copy, /\$850/), assert.match(copy, /\$750/);
   // The explanation read before the question leaves exposure to the reader.
   for (const copy of [lesson.intro, lesson.takeaway, lesson.explanation].filter(Boolean)) assert.doesNotMatch(copy, /expos/i);
-  // The lab works a response out at the price set, so its link stays at the lesson's price and follows the answer.
+  // The link opens the lesson's own choice, at the lesson's price, and follows the answer.
   const evidence = lesson.answerEvidence(example);
-  assert.equal(evidence.explore.text, 'At $1,500, compare how much ETH each choice leaves exposed ↗');
+  assert.equal(evidence.explore.text, 'Make each choice at $1,500, then let ETH fall again ↗');
   assert.deepEqual(readLoanHash(new URL(evidence.explore.href, 'https://teren.sh/lending.html').hash).input, example.input);
-  assert.match(evidence.note, /does not run this second fall/);
+  assert.match(evidence.note, /then lets ETH move again/);
   // One caution on the card. The recovery after a partial liquidation is optional reading, with the paragraph on liquidation.
   assert.equal(lesson.pitfall, 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.');
   assert.match(lesson.deeper[2], /reduces net assets\. After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\. Experiment shows/);

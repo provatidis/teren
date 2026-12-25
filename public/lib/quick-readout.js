@@ -1,11 +1,13 @@
 // On a phone a lab's short result stays under the header only while the result itself is out of view.
 // result: gives the number it repeats. start: what the reader passes before the short result can show.
-export function followReadout(readout, result, button, start) {
+// apart: a part with results of its own at another price. The short result would contradict them, so it steps aside.
+export function followReadout(readout, result, button, start, apart = null) {
   let instead = null;
   function place() {
     const header = document.querySelector('.topbar').getBoundingClientRect().bottom, number = result().getBoundingClientRect();
     const passed = start.getBoundingClientRect().bottom <= header;
-    readout.classList.toggle('is-away', passed && (number.top < header || number.bottom > innerHeight));
+    const other = apart?.getBoundingClientRect(), besideOther = !!other?.height && other.top < innerHeight && other.bottom > header;
+    readout.classList.toggle('is-away', passed && !besideOther && (number.top < header || number.bottom > innerHeight));
     const label = instead ?? (number.top < header ? 'Full result ↑' : 'Full result ↓');
     if (button.textContent !== label) button.textContent = label;
   }
