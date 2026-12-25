@@ -69,6 +69,7 @@ import { checkLearningApplications } from './browser/learning-application-checks
 import { checkPositions, checkMobilePositions } from './browser/position-checks.js';
 import { checkSavedExperiments, checkMobileSavedExperiments } from './browser/saved-experiment-checks.js';
 import { checkSavedComparison } from './browser/saved-comparison-checks.js';
+import { checkSavedList } from './browser/saved-list-checks.js';
 // Optional real-browser smoke test, using Chromium's DevTools protocol and Node built-ins.
 import assert from 'node:assert/strict';
 import { checkEntry } from './browser/entry-checks.js';
@@ -486,6 +487,11 @@ try {
   if (process.env.BROWSER_CHECKS === 'lst-comparison') {
     await call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profile, eventsEnabled: true });
     await checkLSTComparison({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });
+    assert.deepEqual(errors, [], 'No uncaught browser errors');
+    return;
+  }
+  if (process.env.BROWSER_CHECKS === 'saved-list') {
+    await checkSavedList({ evaluate, click, fill, text, navigate, base, call });
     assert.deepEqual(errors, [], 'No uncaught browser errors');
     return;
   }
@@ -958,6 +964,7 @@ try {
   await checkMobileTools({ evaluate, click, navigate, base, call });
   await checkMobileAppliedLearning({ evaluate, click, fill, text, navigate, base, call });
   await checkMobileSavedExperiments({ evaluate, click, fill, text, navigate, base, call });
+  await checkSavedList({ evaluate, click, fill, text, navigate, base, call });
   await checkSavedComparison({ evaluate, click, text, navigate, base, call });
   await call('Emulation.setDeviceMetricsOverride', { width: 320, height: 740, deviceScaleFactor: 1, mobile: true });
   await navigate(base + 'liquidity.html#example=position-fees');

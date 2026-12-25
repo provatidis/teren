@@ -1,4 +1,4 @@
-import { liquidityModel, isFullModel } from '../models/liquidity-models.js';
+import { liquidityModel, isFullModel, isRangeModel } from '../models/liquidity-models.js';
 import { scenarioHash } from './scenario-links.js';
 import { rangeHash } from './range-links.js';
 import { loanModel } from '../models/loan-models.js';
@@ -8,7 +8,7 @@ import { lstHash } from './lst-links.js';
 import { lstExperimentFacts } from './lst-presentation.js';
 import { loanHash } from './lending-links.js';
 import { loopHash } from './loop-links.js';
-import { healthLabel } from './lending-presentation.js';
+import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd, signedUSD, formatTokenQuantity } from './format.js';
 
 const names = { 'cp50-v2': 'Full range · v2-style', 'cl-range-v2': 'Price range · v3-style', 'cp50-v1': 'Full range · v2-style', 'cl-range-v1': 'Price range · v3-style', 'collateral-loan-v1': 'Single loan', 'collateral-loan-v2': 'Single loan', 'borrowing-loop-v1': 'Borrowing loop', 'lst-loop-v1': 'wstETH loop', 'lst-loop-v2': 'wstETH loop' };
@@ -76,4 +76,25 @@ export function experimentFacts(entry) {
     ['USDC debt', usd(r.end.debt)], ['Health factor', healthLabel(r.end.healthFactor)],
   ];
   return [[r.costs === undefined ? 'Position + assumed cash fees' : 'Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)]];
+}
+// A saved setup's card: two results and any liquidation warning in view, the other figures under More.
+// Each figure is [label, value, true for a warning].
+export function experimentCard(entry) {
+  const { result: r, family } = experimentView(entry), facts = experimentFacts(entry);
+  if (family === 'liquidity') {
+    const more = [facts[1]];
+    if (r.costs !== undefined) more.push(['Costs', usd(r.costs)]);
+    if (isRangeModel(entry.model)) more.push(['50/50 reference fees', usd(r.fullRangeFees)]);
+    return { results: [facts[0], facts[2]], more, note: '' };
+  }
+  // A wstETH loop that reaches its boundary puts that line before the four figures every loan has.
+  const [net, gain, debt, health] = facts.slice(-4), boundary = facts.length > 4 ? facts[0][0] : '', wsteth = family === 'correlated';
+  const warned = ['boundary', 'eligible'].includes(r.end.status);
+  const results = [
+    [wsteth && entry.comparison ? 'Your setup · vs holding' : 'Difference vs holding', (wsteth && r.vsHolding > 0 ? '+' : '') + gain[1]],
+    [health[0], health[1] + (warned ? ' · ' + loanStatus(r.end) : ''), warned],
+  ];
+  const byRates = boundary && r.firstRateBoundary !== null;
+  if (byRates) results.push([boundary, 'Around day ' + fmt(r.firstRateBoundary, 1), true]);
+  return { results, more: [net, debt], note: !boundary ? '' : byRates ? 'Later balances assume no liquidation.' : 'Balances assume no liquidation.' };
 }

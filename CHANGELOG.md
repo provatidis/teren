@@ -1,5 +1,16 @@
 # Release history
 
+## 1.80.0 · 2026-12-25
+
+- **The list of saved experiments is much shorter.** Each setup is now a short card with its name, its main assumptions, two results and “Open in lab”. On a phone, three saved wstETH loops used to take 2,703px and now take 1,043px, so the three cards fit on one tall phone screen.
+- **Compare stays in reach.** From the first tick, a bar at the bottom of the screen says how many setups are selected and holds the Compare button. The button used to stand under the last card, about 2,000px below the first box.
+- **Liquidation warnings are always on the card**, in amber, beside the health factor. If rising rates took the loan to its boundary, the card says around which day.
+- **More** opens the other figures, your notes, the source, the date, and Duplicate, Edit and Remove.
+- If you tick setups that cannot be compared, the reason appears in the bar. It used to appear at the top of the list, often off screen.
+- Loans and loops now call their result “Difference vs holding”, as pools do. Search and the model filter appear from six saved setups.
+- On very narrow screens, the setup names that screen readers use in a comparison are now at the table. They were near the top of the page, which could move the page away from the table.
+- No model or saved record changed.
+
 ## 1.79.0 · 2026-12-25
 
 - **Saved experiments now stand side by side when you compare them, on phones too.** Each setup has a column and each figure a row, so the same result reads across. On a phone the setups used to come one under another: with three wstETH loops their health factors were about 1,230px apart, and the comparison was 2,408px long. It is now 878px, and the first result stands 189px from its top instead of 620px.

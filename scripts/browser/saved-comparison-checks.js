@@ -54,6 +54,8 @@ const READ = `(async () => {
     }
   }
   const stacked = stackedNow(main); let under = null;
+  // The hidden names belong at the table, or a screen reader that reaches them moves the page away from it.
+  if (stacked && Math.abs(main.querySelector('thead').getBoundingClientRect().top - main.getBoundingClientRect().top) > 4) wrong.push('the hidden names are away from the table');
   if (!stacked) {
     const box = main.getBoundingClientRect(); scrollTo({ top: scrollY + box.top + box.height / 2 - 200, behavior: 'instant' }); await frames();
     const tops = [...main.querySelectorAll('thead th')].slice(1).map(name => name.getBoundingClientRect().top);
