@@ -16,16 +16,19 @@ export function initPageAccess() {
     document.documentElement.style.setProperty('--lab-feedback-height', Math.max(0, ...feedback.map(node => node.getBoundingClientRect().height)) + 'px');
   }
   refreshOffsets();
-  const observer = new ResizeObserver(refreshOffsets);
-  observer.observe(header);
-  for (const node of feedback) observer.observe(node);
   let scheduled = false;
-  window.addEventListener('scroll', () => {
+  function refreshNextFrame() {
     if (scheduled) return;
     scheduled = true;
     requestAnimationFrame(() => { scheduled = false; refreshOffsets(); });
-  }, { passive: true });
-  window.addEventListener('resize', refreshOffsets);
+  }
+  // iPhone Safari keeps its old scale, and the page then slides sideways, when these
+  // values are written while it is still changing the page zoom. The next frame is safe.
+  const observer = new ResizeObserver(refreshNextFrame);
+  observer.observe(header);
+  for (const node of feedback) observer.observe(node);
+  window.addEventListener('scroll', refreshNextFrame, { passive: true });
+  window.addEventListener('resize', refreshNextFrame);
   // SVG text scales with its viewBox. Keep labels at least 12 screen pixels
   // on narrow cards, including charts revealed after a workspace/tab switch.
   const charts = [...document.querySelectorAll('svg')].filter(chart => chart.querySelector('.chart-label'));

@@ -80,18 +80,20 @@ export function initMatchedComparison({ rangeLab }) {
     $('comparison-current').parentElement.replaceChildren($('comparison-current'), ...series[0].points.map((_, index) => {
       const line = node('p', dayLine(series, index), 'fine-print'); line.setAttribute('aria-hidden', 'true'); return line;
     }));
-    const summary = node('table', undefined, 'matched-summary');
+    // On a narrow page the rows stack, and the roles keep it a table for a screen reader.
+    const part = (tag, role, text) => { const element = node(tag, text); element.setAttribute('role', role); return element; };
+    const summary = node('table', undefined, 'matched-summary'); summary.setAttribute('role', 'table');
     summary.append(node('caption', 'At the selected checkpoint', 'sr-only'));
-    const head = node('thead'), heading = node('tr');
+    const head = part('thead', 'rowgroup'), heading = part('tr', 'row');
     for (const label of ['Outcome', 'A · Narrower', 'B · Wider']) {
-      const th = node('th', label); th.scope = 'col'; heading.append(th);
+      const th = part('th', 'columnheader', label); th.scope = 'col'; heading.append(th);
     }
     head.append(heading); summary.append(head);
-    const body = node('tbody');
+    const body = part('tbody', 'rowgroup');
     for (const [key, label] of [['fees', 'New fees'], ['gap', 'Versus holding'], ['change', 'From the start']]) {
-      const row = node('tr'), name = node('th', label); name.scope = 'row'; row.append(name);
+      const row = part('tr', 'row'), name = part('th', 'rowheader', label); name.scope = 'row'; row.append(name);
       const refs = [0, 1].map(() => {
-        const cell = node('td'), value = node('strong'), detail = node('span');
+        const cell = part('td', 'cell'), value = node('strong'), detail = node('span');
         cell.append(value, detail); row.append(cell); return { value, detail };
       });
       rows.set(key, refs); body.append(row);

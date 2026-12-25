@@ -54,6 +54,7 @@ import { checkMobileInspect } from './browser/inspect-checks.js';
 import { checkExperimentFlow } from './browser/flow-checks.js';
 import { checkPolish } from './browser/polish-checks.js';
 import { checkControls } from './browser/control-checks.js';
+import { checkZoomedPhone } from './browser/zoomed-phone-checks.js';
 import { checkReplay, checkMobileReplay } from './browser/replay-checks.js';
 import { checkNavigation, checkMobileNavigation } from './browser/navigation-checks.js';
 import { checkWorkspaces } from './browser/workspace-checks.js';
@@ -347,6 +348,11 @@ try {
     await checkControls({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors while measuring the shared controls');
     if (process.env.BROWSER_CHECKS === 'controls') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'zoomed') {
+    await checkZoomedPhone({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors on a zoomed page');
+    if (process.env.BROWSER_CHECKS === 'zoomed') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'startup') {
     await checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup });

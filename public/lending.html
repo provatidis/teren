@@ -502,13 +502,13 @@
               <p id="loop-round-comparison-context" class="body-copy"></p>
               <p class="fine-print">Your setup’s assets minus debt · before liquidation</p>
               <p id="loop-reference-difference" class="loop-comparison"></p>
-              <table class="loop-compare-table">
+              <table class="loop-compare-table" role="table">
                 <caption class="sr-only">Loop choices compared at shared prices, time and rates</caption>
-                <thead><tr><th scope="col">Measure</th><th scope="col">Your setup<span id="loop-current-label"></span><small id="loop-current-fraction"></small></th><th scope="col">Reference<span id="loop-reference-label"></span><small id="loop-reference-fraction"></small></th></tr></thead>
-                <tbody id="loop-compare-rows"></tbody>
+                <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Measure</th><th scope="col" role="columnheader">Your setup<span id="loop-current-label"></span><small id="loop-current-fraction"></small></th><th scope="col" role="columnheader">Reference<span id="loop-reference-label"></span><small id="loop-reference-fraction"></small></th></tr></thead>
+                <tbody role="rowgroup" id="loop-compare-rows"></tbody>
               </table>
               <details class="loop-disclosure"><summary>Compare build and unwind costs</summary>
-                <table class="loop-compare-table"><caption class="sr-only">Build costs and fixed-price unwind previews</caption><thead><tr><th scope="col">Measure</th><th scope="col">Your setup</th><th scope="col">Reference</th></tr></thead><tbody id="loop-compare-cost-rows"></tbody></table>
+                <table class="loop-compare-table" role="table"><caption class="sr-only">Build costs and fixed-price unwind previews</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Measure</th><th scope="col" role="columnheader">Your setup</th><th scope="col" role="columnheader">Reference</th></tr></thead><tbody role="rowgroup" id="loop-compare-cost-rows"></tbody></table>
               </details>
               <p id="loop-round-comparison-takeaway" class="body-copy"></p>
               <p id="loop-compare-warning" class="loan-attention" hidden>At least one setup is at or below its liquidation boundary. These are balances before liquidation, not an amount you could withdraw. A liquidation would change them.</p>

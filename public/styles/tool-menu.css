@@ -44,3 +44,10 @@
   #experiment-tools > a { padding-inline: 8px; }
   #inspect-tools a { padding-inline: 6px; font-size: 12.5px; }
 }
+/* A phone zoomed to 150%: names may take two lines, and the list under More one column. */
+@media (max-width: 311px) {
+  .tool-menu { gap: 4px; }
+  .tool-menu > a, #inspect-tools a, #experiment-tools > a { padding-inline: 4px; white-space: normal; }
+  .tool-menu .tool-more { gap: 5px; padding-inline: 8px; }
+  .tool-menu .tool-list { grid-template-columns: 1fr; }
+}

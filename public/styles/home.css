@@ -198,3 +198,11 @@
   .home-example-values dt { font-size: 12px; }
   .home-example-values.has-lines dt::before { display: block; margin: 0 0 4px; }
 }
+/* A phone zoomed to 150%: as on the other pages, the links take their own row under the logo. */
+@media (max-width: 279px) {
+  .home-page .home-topbar { grid-template-columns: 1fr; row-gap: 0; }
+  .home-page .home-nav { justify-content: space-between; margin-inline: -5px; }
+  .home-example-values { display: flex; flex-wrap: wrap; }
+  .home-example-values > div { flex: 1 1 calc(50% - 6px); }
+}
+@media (max-width: 255px) { .home-page .home-example-values dd { font-size: 18px; } }

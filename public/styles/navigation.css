@@ -56,3 +56,15 @@
   .topbar .brand-logo { width: 84px; height: 24px; }
   .topic-nav a, .topic-nav .topic-current { padding-inline: 4px; }
 }
+/* A phone zoomed to 150% leaves a page 268px or less. The topics take a row of their own under the logo and
+   scroll away with it: only the modes stay in view, or the topics where a page has no modes. */
+@media (max-width: 311px) {
+  .topbar:has(.topic-nav) { grid-template-columns: 1fr; row-gap: 6px; padding-inline: clamp(8px, calc(50vw - 114px), 20px); }
+  .topbar:has(.site-nav) { top: -112px; }
+  .topbar:has(.topic-nav):not(:has(.site-nav)) { top: -56px; }
+  .topbar .brand-logo { width: 105px; height: 29px; }
+  .topbar .topic-nav { justify-content: stretch; }
+  .topbar .topic-nav :is(a, .topic-current) { flex: 1 1 auto; padding: 2px 4px; line-height: 1.3; text-align: center; white-space: normal; }
+  .topbar .product-nav { gap: 2px; padding: 3px; }
+  .topbar .product-nav a { flex: 1 1 auto; padding-inline: 2px; }
+}

@@ -136,3 +136,9 @@
   .lst-scene-controls .button { padding: 10px; }
   .lst-facts { grid-template-columns: 1fr; }
 }
+/* A phone zoomed to 150%. */
+@media (max-width: 311px) {
+  .lst-scene-balances { grid-template-columns: minmax(0, 1fr); }
+  .lst-exact-heading { flex-wrap: wrap; }
+  .lst-exact-heading > label { flex: 1 1 100%; }
+}

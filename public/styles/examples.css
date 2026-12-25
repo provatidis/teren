@@ -45,3 +45,6 @@
 .experiment-libraries:has(>details[open])>details+details{margin-top:16px}
 .experiment-libraries .example-library>summary strong{font-size:16px}
 @media(max-width:750px){.experiment-libraries{grid-template-columns:1fr;gap:12px}.experiment-libraries>details{padding:16px 18px}}
+/* A phone zoomed to 150%, and a small one, where the four levels take a row each. */
+@media (max-width: 311px) { #example-levels button { padding-inline: 5px; } }
+@media (max-width: 255px) { .example-levels { grid-template-columns: minmax(0, 1fr); } }

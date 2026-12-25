@@ -179,3 +179,15 @@
   .fee-flow-source > div:first-child { grid-column: 1 / -1; }
   .fee-flow-source strong { font-size: 15px; }
 }
+/* A phone zoomed to 150%, and a small one: amounts stay on one line in both columns. */
+@media(max-width:311px) {
+  #fee-flow-outcomes .fee-flow-column { padding-inline: 4px; }
+  #fee-flow-outcomes dd { font-size: 14px; }
+}
+@media(max-width:255px) {
+  #fee-flow-quotes .fee-flow-column { padding-inline: 5px; }
+  #fee-flow-outcomes dd { font-size: 12px; }
+  #fee-flow-outcomes .width-token-key > span { gap: 3px; letter-spacing: -.02em; }
+  .fee-flow-source > div { padding-inline: 4px; }
+  .fee-flow-source strong { font-size: 13px; }
+}

@@ -134,3 +134,9 @@ button.scene-range-bound-label:disabled { text-decoration: none; color: var(--te
   .scene-range-gap { margin-top: 6px; }
   .scene-range-figure > figcaption, .scene-range-price { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 }
+/* A small phone zoomed to 150%: the price moves under its label. */
+@media (max-width: 255px) {
+  .scene-price-heading { flex-wrap: wrap; }
+  .scene-price-heading > label { flex: 1 1 100%; }
+  .scene-price-heading output { text-align: left; }
+}

@@ -104,3 +104,5 @@
 @media(max-width:750px){.scenario-metrics>div:last-child{grid-column:1 / -1}}
 #scenario-match-status:empty{display:none}
 @media(max-width:359px){.quick-invested{display:none}}
+/* A small phone zoomed to 150%. */
+@media (max-width: 255px) { .scenario-metrics { grid-template-columns: minmax(0, 1fr); } .scenario-presets { flex-wrap: wrap; } }
