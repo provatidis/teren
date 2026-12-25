@@ -60,6 +60,7 @@ const READ = `(async () => {
     const box = main.getBoundingClientRect(); scrollTo({ top: scrollY + box.top + box.height / 2 - 200, behavior: 'instant' }); await frames();
     const tops = [...main.querySelectorAll('thead th')].slice(1).map(name => name.getBoundingClientRect().top);
     under = Math.round(Math.min(...tops) - document.querySelector('.topbar').getBoundingClientRect().bottom);
+    for (const name of [...main.querySelectorAll('thead th')].slice(1)) { const place = name.getBoundingClientRect(); if (!name.contains(document.elementFromPoint(place.left + place.width / 2, place.bottom - 6))) wrong.push('a name is covered'); }
   }
   return { wrong: [...new Set(wrong)], stacked, under };
 })()`;
