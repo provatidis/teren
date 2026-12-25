@@ -72,7 +72,7 @@ export function experimentFacts(entry) {
   if (family === 'correlated') return lstExperimentFacts(r, Boolean(entry.comparison));
   if (family === 'lending') return [
     ['Assets minus debt · before liquidation', usd(net)],
-    ['Versus holding original ETH', signedUSD(net - r.holdingValue)],
+    ['Difference vs holding', signedUSD(net - r.holdingValue)],
     ['USDC debt', usd(r.end.debt)], ['Health factor', healthLabel(r.end.healthFactor)],
   ];
   return [[r.costs === undefined ? 'Position + assumed cash fees' : 'Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)]];
@@ -91,7 +91,7 @@ export function experimentCard(entry) {
   const [net, gain, debt, health] = facts.slice(-4), boundary = facts.length > 4 ? facts[0][0] : '', wsteth = family === 'correlated';
   const warned = ['boundary', 'eligible'].includes(r.end.status);
   const results = [
-    [wsteth && entry.comparison ? 'Your setup · vs holding' : 'Difference vs holding', (wsteth && r.vsHolding > 0 ? '+' : '') + gain[1]],
+    [gain[0], (wsteth && r.vsHolding > 0 ? '+' : '') + gain[1]],
     [health[0], health[1] + (warned ? ' · ' + loanStatus(r.end) : ''), warned],
   ];
   const byRates = boundary && r.firstRateBoundary !== null;

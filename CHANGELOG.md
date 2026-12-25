@@ -1,5 +1,9 @@
 # Release history
 
+## 1.80.2 · 2026-12-26
+
+- **The comparison of saved experiments calls its result “Difference vs holding”, as the cards above it do.** It used to say “Loop minus holding original wstETH (WETH)” for wstETH loops and “Versus holding original ETH” for loans and ETH loops. The figures are the same.
+
 ## 1.80.1 · 2026-12-25
 
 - **On phones, a lab’s short result no longer follows you out of its lab.** In the loan lab and the borrowing loops lab, the line with the health factor stays on screen while you change a setup. It also stayed over the saved experiments below, where it covered the first lines of the list and the names above a comparison. It now leaves with its lab.

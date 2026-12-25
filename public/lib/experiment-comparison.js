@@ -65,9 +65,9 @@ const health = end => ({ text: healthLabel(end.healthFactor), ...(['eligible', '
 const boundaryDay = r => r.firstRateBoundary === null ? null : { text: 'Around day ' + fmt(r.firstRateBoundary, 1), tone: 'warn' };
 const results = {
   liquidity: (entry, { result: r }) => [['Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)]],
-  lending: (entry, { result: r, net }) => [['Assets minus debt · before liquidation', usd(net)], ['Versus holding original ETH', signedUSD(net - r.holdingValue)],
+  lending: (entry, { result: r, net }) => [['Assets minus debt · before liquidation', usd(net)], ['Difference vs holding', signedUSD(net - r.holdingValue)],
     ['USDC debt', usd(r.end.debt)], ['Health factor', health(r.end)]],
-  correlated: (entry, { result: r }) => [['Assets minus debt · before liquidation (WETH)', token(r.end.net)], ['Loop minus holding original wstETH (WETH)', signedToken(r.vsHolding)],
+  correlated: (entry, { result: r }) => [['Assets minus debt · before liquidation (WETH)', token(r.end.net)], ['Difference vs holding (WETH)', signedToken(r.vsHolding)],
     ['WETH debt', token(r.end.debt)], ['Health factor', health(r.end)],
     ['Liquidation boundary reached', boundaryDay(r) ?? { text: ['eligible', 'boundary'].includes(r.end.status) ? 'At the end' : 'Not reached', empty: true }]],
 };

@@ -38,7 +38,7 @@ export function lstExperimentFacts(result, compared = false) {
   const r = result;
   const rows = [
     [compared ? 'Your setup · assets minus debt before liquidation' : 'Assets minus debt · before liquidation', weth(r.end.net)],
-    [compared ? 'Your setup · minus holding original wstETH' : 'Loop minus holding original wstETH', weth(r.vsHolding)],
+    [compared ? 'Your setup · vs holding' : 'Difference vs holding', weth(r.vsHolding)],
     [compared ? 'Your setup · WETH debt' : 'WETH debt', weth(r.end.debt)],
     [compared ? 'Your setup · health factor' : 'Health factor', healthLabel(r.end.healthFactor)],
   ];
