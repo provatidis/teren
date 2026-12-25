@@ -1,5 +1,12 @@
 # Release history
 
+## 1.76.0 · 2026-12-25
+
+- **On a phone you can now watch two borrowing loops while you drag the price.** “Compare loop setups” puts both loops and holding where the single result was, just above the slider. Each loop shows its value on a bar, its health factor and the price where it becomes eligible for liquidation, and it turns amber there. The comparison used to start about a screen and a half below the slider.
+- **While you compare, the price slider has a striped line for each loop,** on phones and computers. In the lesson’s example at $1,000, three rounds are eligible for liquidation and one round is not. The stripes used to show only your own loop, without saying so.
+- On phones the table below keeps the supplied ETH and the debt, since the other figures now stand beside the slider.
+- No model changed.
+
 ## 1.75.0 · 2026-12-25
 
 - **The borrowing loops lab has a price slider.** Drag ETH’s later price and the loop changes with it. The slider is striped up to the price where the loop becomes eligible for liquidation. The buttons now include −50%, as in the loan lab. Until now you had to type a price or choose one of three.

@@ -60,6 +60,27 @@
 #loop-outcome .loop-risk .loan-boundary-line strong { font-size: inherit; color: inherit; flex-shrink: 0; }
 #loop-outcome .loop-risk .boundary-distance { font-size: 13px; }
 #loop-outcome .loop-risk:is([data-state=eligible], [data-state=boundary]) strong { color: #e5bd85; }
+/* Two loops at once. On the slider each has its own line, in the colour of its bar. */
+.loop-slide-line.is-reference, #loop-pair { display: none; }
+.loop-slide.is-pair .loop-slide-line { display: block; inset: 13px 0 auto; height: 8px; background: var(--accent); }
+.loop-slide.is-pair .loop-slide-line.is-reference { inset: 23px 0 auto; background: #a9c7f5; }
+#loop-pair { container-type: inline-size; }
+#loop-pair > h2 { margin-bottom: 0; font-size: min(21px, 7cqi); }
+#loop-pair > .loop-comparison { margin: 0; font-size: max(14px, min(22px, 178cqi / var(--difference, 1))); line-height: 1.4; }
+#loop-pair > .fine-print { margin: 2px 0 0; }
+#loop-pair > .loop-worth { margin-top: 8px; padding-top: 0; border-top: 0; }
+#loop-pair .loop-side { padding: 7px 12px 8px; border: 1px solid transparent; border-radius: 10px; }
+#loop-pair .loop-side[data-state] { border-color: var(--border-strong); background: var(--highlight); }
+#loop-pair .loop-side:is([data-state=eligible], [data-state=boundary]) { border-color: #e5bd85; background: #392f28; }
+#loop-pair .loop-side + .loop-side { margin-top: 8px; }
+#loop-pair .loop-side:not([data-state]) { padding-block: 0; }
+#loop-pair-setup-bar > span { background: var(--accent); }
+#loop-pair-reference-bar > span { background: #a9c7f5; }
+#loop-pair .loop-side > p { grid-column: 1 / -1; margin: 0; font-size: max(12px, min(13px, 4.6cqi)); line-height: 1.45; }
+#loop-pair .loop-side > .loop-side-health { margin-top: 5px; font-size: 15px; font-weight: 600; }
+#loop-pair .loop-side:is([data-state=eligible], [data-state=boundary]) > .loop-side-health { color: #e5bd85; }
+#loop-pair[data-unfinished] { visibility: hidden; }
+#loop-pair:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .loop-explained > .body-copy { font-size: 14px; line-height: 1.7; margin: 0 0 6px; }
 .loop-round-control { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 4px; }
 .loop-round-control input[data-number] { padding-inline: 0; text-align: center; appearance: textfield; -moz-appearance: textfield; }
@@ -204,6 +225,11 @@
   .loop-worth > div + div { margin-top: 5px; }
   .loop-worth > .loop-key { margin-top: 6px; }
   #loop-outcome .loop-risk { margin-top: 8px; padding: 8px 14px 10px; }
+  #lending-loops[data-comparing] #loop-pair { display: block; padding: 14px 20px; }
+  #lending-loops[data-comparing] #loop-outcome { display: none !important; }
+  /* What the two loops' own card shows is not repeated under the controls. */
+  #lending-loops[data-comparing] #loop-round-comparison > :is(.loop-comparison, .loop-comparison-label),
+  #lending-loops[data-comparing] #loop-compare-rows > tr:is(:first-child, :nth-child(n + 4)) { display: none; }
   .loop-metrics strong { font-size: 25px; }
   .loop-step-list > li { padding: 14px; }
   .loop-step-facts { grid-template-columns: 1fr; }
@@ -223,6 +249,7 @@
   .loop-card { padding: 16px; }
   #loop-outcome { padding: 14px 16px; }
   #loop-outcome > h2 { font-size: 19px; }
+  #lending-loops[data-comparing] #loop-pair { padding: 14px 16px; }
   .loop-built small { font-size: 13px; }
   .lending-tools a { font-size: 13px; padding: 10px 14px; }
   .learn-flow-card { padding: 16px; }
@@ -257,6 +284,8 @@
   :is(.loop-built, .loop-worth) strong { font-size: min(18px, 130cqi / var(--letters, 1)); text-align: left; }
   #loop-outcome > .loop-comparison { font-size: 17px; }
   #loop-outcome .loop-risk > strong { font-size: 18px; }
+  #loop-pair .loop-side { padding-inline: 8px; }
+  #loop-pair > .loop-comparison { font-size: 17px; }
   .loop-price > .loan-presets button { flex-basis: calc(50% - 3px); min-width: 0; }
   .loop-flow-balances .loop-flow-wallet { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

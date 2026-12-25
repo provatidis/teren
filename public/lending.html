@@ -405,8 +405,9 @@
               </div>
               <div class="loop-price">
                 <label class="sr-only" for="loop-slider">Explore the later ETH price</label>
-                <div class="loop-slide">
+                <div id="loop-slide" class="loop-slide">
                   <span class="loop-slide-line" aria-hidden="true"><span id="loop-slider-zone" hidden></span></span>
+                  <span class="loop-slide-line is-reference" aria-hidden="true"><span id="loop-slider-zone-reference" hidden></span></span>
                   <input id="loop-slider" type="range" min="500" max="3500" step="any" value="2000">
                 </div>
                 <div class="scenario-presets loan-presets" role="group" aria-label="Loop price changes">
@@ -526,7 +527,7 @@
               <p class="eyebrow">SAME CONDITIONS</p>
               <h2 id="loop-round-comparison-title">Compare your loop choices</h2>
               <p id="loop-round-comparison-context" class="body-copy"></p>
-              <p class="fine-print">Your setup’s assets minus debt · before liquidation</p>
+              <p class="fine-print loop-comparison-label">Your setup’s assets minus debt · before liquidation</p>
               <p id="loop-reference-difference" class="loop-comparison"></p>
               <table class="loop-compare-table" role="table">
                 <caption class="sr-only">Loop choices compared at shared prices, time and rates</caption>
@@ -544,6 +545,33 @@
               <div id="loop-invalid" class="notice error" hidden>
                 <p>Check the highlighted inputs. <button id="loop-fix-input" class="text-button" type="button">Go to the first field ↑</button></p>
               </div>
+              <section id="loop-pair" class="card loop-card" aria-labelledby="loop-pair-title" tabindex="-1">
+                <h2 id="loop-pair-title">Your setup vs the reference</h2>
+                <p class="loop-comparison steady-line"><span id="loop-pair-difference"></span></p>
+                <p class="fine-print steady-line"><span id="loop-pair-context"></span></p>
+                <div class="loop-worth">
+                  <div id="loop-pair-setup" class="loop-side">
+                    <span class="steady-line"><span id="loop-pair-setup-name">Your setup</span></span>
+                    <strong class="steady-line"><span id="loop-pair-setup-net"></span></strong>
+                    <div id="loop-pair-setup-bar" class="loop-bar" aria-hidden="true"><span></span><i></i></div>
+                    <p class="loop-side-health steady-line"><span id="loop-pair-setup-health"></span></p>
+                    <p class="loop-side-status steady-line"><span id="loop-pair-setup-status"></span></p>
+                  </div>
+                  <div id="loop-pair-reference" class="loop-side">
+                    <span class="steady-line"><span id="loop-pair-reference-name">Reference</span></span>
+                    <strong class="steady-line"><span id="loop-pair-reference-net"></span></strong>
+                    <div id="loop-pair-reference-bar" class="loop-bar" aria-hidden="true"><span></span><i></i></div>
+                    <p class="loop-side-health steady-line"><span id="loop-pair-reference-health"></span></p>
+                    <p class="loop-side-status steady-line"><span id="loop-pair-reference-status"></span></p>
+                  </div>
+                  <div class="loop-side">
+                    <span>Hold your original ETH</span>
+                    <strong class="steady-line"><span id="loop-pair-hold"></span></strong>
+                    <div id="loop-pair-hold-bar" class="loop-bar" aria-hidden="true"><span></span><i></i></div>
+                  </div>
+                  <p class="loop-key steady-line"><span id="loop-pair-key"></span></p>
+                </div>
+              </section>
               <section id="loop-outcome" class="card loop-card" aria-labelledby="loop-outcome-title" tabindex="-1">
                 <h2 class="steady-line"><span id="loop-outcome-title">Your loop compared with holding</span></h2>
                 <p class="loop-comparison steady-line"><span id="loop-difference"></span></p>

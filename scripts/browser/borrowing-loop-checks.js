@@ -366,8 +366,9 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     assert.ok(await evaluate("document.getElementById('loop-outcome').getBoundingClientRect().top>=document.getElementById('loop-quick-result').getBoundingClientRect().bottom"));
     await click('loop-compare-toggle');
     await click('loop-show-result'); await settle(evaluate);
-    assert.equal(await evaluate('document.activeElement.id'), 'loop-round-comparison');
-    assert.ok(await evaluate("document.getElementById('loop-round-comparison').getBoundingClientRect().top>=document.getElementById('loop-quick-result').getBoundingClientRect().bottom"));
+    assert.equal(await evaluate('document.activeElement.id'), 'loop-pair');
+    assert.ok(await evaluate("document.getElementById('loop-pair').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom"));
+    assert.equal(await evaluate("document.getElementById('loop-quick-result').checkVisibility({ visibilityProperty: true })"), false, 'The short result steps aside for the two loops.');
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     await click('loop-compare-toggle');
     await fill('loop-rounds', '5');
@@ -390,7 +391,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
     await click('loop-show-result'); await settle(evaluate);
     assert.equal(await evaluate('document.activeElement.id'), 'loop-reference-borrow');
     await fill('loop-reference-borrow', '40'); await settle(evaluate);
-    assert.equal(await text('loop-show-result'), 'Full result ↓', 'The comparison comes after its own fields.');
+    assert.equal(await text('loop-show-result'), 'Full result ↑', 'On a phone the two loops stand above the comparison’s own fields.');
     await click('loop-compare-toggle');
     await fill('loop-future', '1500');
     await evaluate("document.getElementById('loop-unwind-details').open=true;document.querySelector('#loop-ledger details').open=true");

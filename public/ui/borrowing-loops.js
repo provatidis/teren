@@ -10,14 +10,15 @@ import { calculateLoopComparison, validReferenceBorrowPercent } from '../models/
 import { readLoopDraft, saveLoopDraft } from '../data/loop-state.js';
 import { loopHash, readLoopHash } from '../lib/loop-links.js';
 import { healthLabel, loanStatus, boundaryDistance } from '../lib/lending-presentation.js';
-import { loopTokens, loopMoney, loopComparison, loopUnwindLabels, loopRoundLabel } from '../lib/loop-presentation.js';
+import { loopTokens, loopMoney, loopComparison, loopUnwindLabels, loopRoundLabel, loopPriceContext } from '../lib/loop-presentation.js';
 import { fmt, compactUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
-import { phoneOrder } from '../lib/phone-order.js';
+import { phoneOrder, onPhone } from '../lib/phone-order.js';
 import { followReadout } from '../lib/quick-readout.js';
 import { settledMessage } from '../lib/settled-message.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
 import { pickedPrice } from '../lib/price-slider.js';
+import { initLoopPair } from '../lib/loop-pair.js';
 
 const money = loopMoney;
 const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
@@ -28,7 +29,7 @@ const LINES = {
   health: ({ end }) => 'Health factor: ' + healthLabel(end.healthFactor),
   status: ({ end }) => loanStatus(end),
   difference: ({ end, holdingValue }) => loopComparison(end.netAssets, holdingValue).label,
-  'result-context': ({ input }) => 'At ' + money(input.future) + '/ETH' + (input.days === 0 ? ', with no time elapsed.' : ', after ' + formatTokenQuantity(input.days, 2) + (input.days === 1 ? ' day.' : ' days.')),
+  'result-context': ({ input }) => loopPriceContext(input),
   exposure: ({ input, startingExposure }) => input.rounds ? 'About ' + fmt(startingExposure) + '× the original ETH before interest' : 'Your original supply, including any assumed interest',
   'worth-key': ({ input, ownCapital }) => (input.rounds ? 'Your loop = assets minus debt, before any liquidation. ' : '') + 'White line = ' + money(ownCapital) + ', where both started.',
   'boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : money(end.boundaryPrice) + '/ETH',
@@ -55,7 +56,11 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   let priceScale = null;
   let comparisonRounds = stored.comparisonRounds;
   let comparisonBorrowPercent = stored.comparisonBorrowPercent ?? null;
-  const readout = followReadout($('loop-quick-result'), () => comparisonRounds === null || $('loop-round-comparison').hidden ? $('loop-difference') : $('loop-reference-difference'), $('loop-show-result'), document.querySelector('#lending-loops .loan-model-label'));
+  // On a phone the two loops take the result's place between the controls. A wider page has room for both.
+  const pairInPlace = () => comparisonRounds !== null && onPhone.matches;
+  const renderPair = initLoopPair();
+  const readout = followReadout($('loop-quick-result'), () => pairInPlace() ? [$('loop-pair-difference'), $('loop-pair-setup-net')]
+    : comparisonRounds === null || $('loop-round-comparison').hidden ? $('loop-difference') : $('loop-reference-difference'), $('loop-show-result'), document.querySelector('#lending-loops .loan-model-label'));
   const announce = settledMessage($('loop-announcement'));
   // On a phone the result sits between the two sets of controls, so each has it on the same screen.
   phoneOrder([[$('loop-now'), $('loop-build')]]);
@@ -112,14 +117,22 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       start.style.left = ownCapital / mostValue * 100 + '%';
     }
   }
-  function renderSlider({ input, end }) {
-    const { low, high } = priceScale, slider = $('loop-slider'), boundary = end.boundaryPrice, striped = boundary !== null && boundary > low;
-    slider.min = low; slider.max = high; slider.value = input.future;
+  // The stripes end where the middle of the slider's 28px thumb stands at the boundary, 14px in from each end.
+  function stripe(zone, boundary) {
+    const { low, high } = priceScale, striped = boundary !== null && boundary > low;
+    zone.hidden = !striped;
+    if (striped) zone.style.width = boundary >= high ? '100%' : 'calc(14px + (100% - 28px) * ' + (boundary - low) / (high - low) + ')';
+    return striped;
+  }
+  // While comparing, each loop has a line of its own.
+  function renderSlider({ input, end }, reference) {
+    const slider = $('loop-slider'), comparing = comparisonRounds !== null;
+    slider.min = priceScale.low; slider.max = priceScale.high; slider.value = input.future;
     slider.setAttribute('aria-valuetext', money(input.future) + ' per ETH');
-    // The stripes end where the middle of the slider's 28px thumb stands at the boundary, 14px in from each end.
-    $('loop-slider-zone').hidden = !striped;
-    if (striped) $('loop-slider-zone').style.width = boundary >= high ? '100%' : 'calc(14px + (100% - 28px) * ' + (boundary - low) / (high - low) + ')';
-    $('loop-zone-key').style.visibility = striped ? '' : 'hidden';
+    const striped = [stripe($('loop-slider-zone'), end.boundaryPrice), stripe($('loop-slider-zone-reference'), reference?.end.boundaryPrice ?? null)];
+    $('loop-slide').classList.toggle('is-pair', comparing);
+    $('loop-zone-key').textContent = 'Striped = eligible for liquidation.' + (comparing ? ' Top: your setup. Bottom: reference.' : '');
+    $('loop-zone-key').style.visibility = striped.includes(true) ? '' : 'hidden';
   }
   function renderLedger(result) {
     const opened = new Set([...$('loop-ledger').querySelectorAll('details[open]')].map(item => item.dataset.loopRound));
@@ -260,6 +273,16 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       return item;
     }));
   }
+  // What points at the comparison, or at an unfinished reference, points the way it lies on this page.
+  function placeComparison() {
+    const unfinished = $('loop-reference-borrow').getAttribute('aria-invalid') === 'true';
+    $('lending-loops').toggleAttribute('data-comparing', comparisonRounds !== null);
+    $('loop-pair').toggleAttribute('data-unfinished', !!firstInvalid || unfinished);
+    $('loop-compare-show').textContent = 'See the comparison ' + (pairInPlace() ? '↑' : '↓');
+    $('loop-invalid').hidden = !firstInvalid && !(unfinished && pairInPlace());
+    $('loop-fix-input').textContent = 'Go to the first field ' + (firstInvalid ? '↑' : '↓');
+  }
+  onPhone.addEventListener('change', placeComparison);
   function render(save = false, { keepScale = false } = {}) {
     revision++;
     $('loop-save-status').textContent = '';
@@ -288,7 +311,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       $('loop-' + key + '-error').textContent = errors[key] || '';
       $('loop-' + key + '-error').hidden = !errors[key];
     }
-    $('loop-invalid').hidden = !firstInvalid;
+    placeComparison();
     for (const id of ['loop-results', 'loop-outcome']) $(id).hidden = !!firstInvalid;
     $('loop-round-comparison').hidden = !comparing || invalidReference || !!firstInvalid;
     $('loop-share').disabled = !!firstInvalid || invalidReference;
@@ -323,7 +346,8 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     // The slider ends at the prices the model accepts, and reaches a price typed beyond its usual ends.
     const [least, most] = LOOP_LIMITS.future;
     if (!keepScale || !priceScale) priceScale = { low: Math.max(least, Math.min(input.start * 0.25, input.future)), high: Math.min(most, Math.max(input.start * 1.75, input.future)) };
-    renderLines(result); renderBars(result); renderSlider(result);
+    renderLines(result); renderBars(result); renderSlider(result, pair?.reference);
+    if (pair) renderPair(pair, comparisonBorrowPercent === null, priceScale);
     $('loop-net-label').textContent = input.rounds ? 'Your loop' : 'Supply only';
     $('loop-net-note').textContent = 'ETH value ' + money(end.collateralValue) + ' minus debt; no borrowed cash remains.';
     $('loop-capital-note').textContent = 'Both start with ' + loopTokens(input.collateral) + ' worth ' + money(result.ownCapital) + '. No outside capital is added.';
@@ -371,7 +395,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   function focus(id) {
     const target = $(id);
     for (let parent = target.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
-    requestAnimationFrame(() => { target.focus({ preventScroll: true }); target.scrollIntoView({ block: ['loop-outcome', 'loop-round-comparison'].includes(id) ? 'start' : 'center', behavior: 'instant' }); });
+    requestAnimationFrame(() => { target.focus({ preventScroll: true }); target.scrollIntoView({ block: ['loop-outcome', 'loop-round-comparison', 'loop-pair'].includes(id) ? 'start' : 'center', behavior: 'instant' }); });
   }
   function restore() {
     const shared = readLoopHash(location.hash);
@@ -413,28 +437,33 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   for (const button of document.querySelectorAll('[data-loop-rounds]')) button.addEventListener('click', () => { $('loop-rounds').value = button.dataset.loopRounds; render(true); });
   for (const button of document.querySelectorAll('[data-loop-price]')) button.addEventListener('click', () => { $('loop-future').value = readNumber($('loop-start')) * Number(button.dataset.loopPrice); render(true); });
   $('loop-slider').addEventListener('input', () => { $('loop-future').value = pickedPrice(Number($('loop-slider').value), priceScale); render(true, { keepScale: true }); });
-  $('loop-fix-input').addEventListener('click', () => { if (firstInvalid) focus('loop-' + firstInvalid); });
-  const showResult = () => focus(firstInvalid ? 'loop-' + firstInvalid : !$('loop-reference-error').hidden ? 'loop-reference-borrow' : comparisonRounds === null ? 'loop-outcome' : 'loop-round-comparison');
+  $('loop-fix-input').addEventListener('click', () => focus('loop-' + (firstInvalid ?? 'reference-borrow')));
+  const showResult = () => focus(firstInvalid ? 'loop-' + firstInvalid : !$('loop-reference-error').hidden ? 'loop-reference-borrow' : comparisonRounds === null ? 'loop-outcome' : pairInPlace() ? 'loop-pair' : 'loop-round-comparison');
   $('loop-show-result').addEventListener('click', showResult);
   $('loop-compare-show').addEventListener('click', showResult);
-  $('loop-compare-toggle').addEventListener('click', () => {
+  // On a phone these change the height of the result above them. The control in use stays where it is on the screen.
+  function steady(id, type, change) {
+    $(id).addEventListener(type, () => {
+      const { top } = $(id).getBoundingClientRect();
+      change();
+      render(true);
+      const moved = $(id).getBoundingClientRect().top - top;
+      if (onPhone.matches && moved) window.scrollBy({ top: moved, behavior: 'instant' });
+    });
+  }
+  steady('loop-compare-toggle', 'click', () => {
     comparisonRounds = comparisonRounds === null ? (readNumber($('loop-rounds')) === 1 ? 3 : 1) : null;
     comparisonBorrowPercent = null;
-    render(true);
   });
   $('loop-reference-rounds').addEventListener('change', () => {
     comparisonRounds = Number($('loop-reference-rounds').value);
     render(true);
   });
-  $('loop-reference-shared').addEventListener('change', () => {
+  steady('loop-reference-shared', 'change', () => {
     comparisonBorrowPercent = $('loop-reference-shared').checked ? null : readNumber($('loop-borrowPercent'));
     $('loop-reference-borrow').value = comparisonBorrowPercent ?? $('loop-borrowPercent').value;
-    render(true);
   });
-  $('loop-reference-borrow').addEventListener('input', () => {
-    comparisonBorrowPercent = readNumber($('loop-reference-borrow'));
-    render(true);
-  });
+  steady('loop-reference-borrow', 'input', () => { comparisonBorrowPercent = readNumber($('loop-reference-borrow')); });
   $('loop-reset').addEventListener('click', () => { leaveLesson(); comparisonRounds = null; comparisonBorrowPercent = null; liquidation.write(); write(LOOP_DEFAULTS); render(true); $('loop-share-status').textContent = 'Default loop restored.'; });
   $('loop-share').addEventListener('click', async () => {
     if (!current) return;
