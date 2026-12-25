@@ -33,7 +33,7 @@ const ASKS = {
   conditions: { place: 'time', route: 'lending.html#lesson=conditions',
     copy: 'Move the elapsed time from the start to one year. How do the supply and borrow rates explain what happens to the health factor?' },
   respond: { place: 'responses', route: 'lending.html#lesson=respond',
-    copy: 'At $1,500, spend the same $1,000 each way. Which choice leaves you holding more ETH if the price falls again?' },
+    copy: 'At $1,500, spend the same $1,000 each way. Then let ETH fall again. Which of the two becomes eligible for liquidation first?' },
   unwind: { place: 'unwind', route: 'lending.html#loop-lesson=unwind',
     copy: 'Step through until the debt reaches zero. Where is the ETH you’re keeping? Take the last step.' },
   discount: { place: 'discount', route: 'lending.html#lst-lesson=discount',

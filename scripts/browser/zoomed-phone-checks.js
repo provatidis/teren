@@ -13,7 +13,7 @@ const STEPS = [['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool
   ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input', '#manage-check'],
   ['position-vs-holding', '#applied-reveal', '#applied-applications input', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
   ['pt-and-yt', '#yl-reveal'], ['liquidity.html#compare-widths', '#width-price-slider=max'], ['liquidity.html#follow-fees', '#width-price-slider=max'],
-  ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold']];
+  ['lending.html#experiment', '#loan-after-slider=max'], ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold']];
 
 // The page's width past the screen, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
 const MEASURE = `(() => {

@@ -290,33 +290,50 @@
               <p class="body-copy">Compare responses before any liquidation, using the same additional money from outside this setup.</p>
               <div class="scenario-field">
                 <label for="loan-budget">Additional budget for either response <span>USD</span></label>
-                <input id="loan-budget" type="text" inputmode="decimal" data-number autocomplete="off" value="500" aria-describedby="loan-budget-error">
+                <input id="loan-budget" type="text" inputmode="decimal" data-number autocomplete="off" value="500" aria-describedby="loan-budget-error loan-response-at">
                 <p id="loan-budget-error" class="field-error" hidden></p>
               </div>
-              <div id="loan-response-results" class="loan-response-grid">
-                <div>
-                  <h3>Leave unchanged</h3>
-                  <span>Health factor</span><strong id="loan-response-unchanged"></strong>
-                  <p id="loan-response-unchanged-state"></p>
-                  <p id="loan-response-unchanged-debt"></p>
-                  <p>No additional funds used</p>
-                </div>
-                <div>
-                  <h3>Repay USDC debt</h3>
-                  <span>Health factor</span><strong id="loan-response-repay"></strong>
-                  <p id="loan-response-repay-state"></p>
-                  <p id="loan-response-repay-debt"></p>
-                  <p id="loan-repay-note"></p>
-                </div>
-                <div>
-                  <h3>Add ETH collateral</h3>
-                  <span>Health factor</span><strong id="loan-response-add"></strong>
-                  <p id="loan-response-add-state"></p>
-                  <p id="loan-response-add-debt"></p>
-                  <p id="loan-add-note"></p>
+              <p id="loan-response-at" class="fine-print"></p>
+              <div id="loan-response-results" class="loan-after">
+                <div class="loan-after-board">
+                  <div class="loan-after-move">
+                    <label for="loan-after-slider">Then ETH moves to</label>
+                    <strong class="steady-line"><span id="loan-after-price"></span></strong>
+                    <input id="loan-after-slider" type="range" min="1000" max="3000" step="any" value="2000">
+                    <div class="scenario-presets loan-presets" role="group" aria-label="ETH price after your choice">
+                      <button type="button" data-loan-after="0.7" aria-pressed="false">−30%</button>
+                      <button type="button" data-loan-after="0.8" aria-pressed="false">−20%</button>
+                      <button type="button" data-loan-after="1" aria-pressed="true">Unchanged</button>
+                      <button type="button" data-loan-after="1.3" aria-pressed="false">+30%</button>
+                    </div>
+                  </div>
+                  <p class="loan-after-head" aria-hidden="true">Health factor</p>
+                  <div class="loan-after-choice" data-choice="unchanged">
+                    <h3>Leave unchanged</h3>
+                    <p id="loan-response-unchanged-holds" class="loan-after-holds"></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-unchanged"></strong></p>
+                    <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
+                    <div class="steady-line loan-after-state"><p id="loan-response-unchanged-state"></p></div>
+                  </div>
+                  <div class="loan-after-choice" data-choice="repay">
+                    <h3>Repay USDC debt</h3>
+                    <p id="loan-response-repay-holds" class="loan-after-holds"></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-repay"></strong></p>
+                    <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
+                    <div class="steady-line loan-after-state"><p id="loan-response-repay-state"></p></div>
+                  </div>
+                  <div class="loan-after-choice" data-choice="add">
+                    <h3>Add ETH collateral</h3>
+                    <p id="loan-response-add-holds" class="loan-after-holds"></p>
+                    <p class="steady-line loan-after-health"><span class="sr-only">Health factor </span><strong id="loan-response-add"></strong></p>
+                    <div class="loan-after-track" aria-hidden="true"><span class="loan-after-zone"></span><span class="loan-after-mark"></span></div>
+                    <div class="steady-line loan-after-state"><p id="loan-response-add-state"></p></div>
+                  </div>
+                  <p class="loan-after-key">Striped = eligible for liquidation. White mark = ETH’s price.</p>
+                  <div class="steady-line loan-after-money"><p id="loan-after-money"></p></div>
                 </div>
               </div>
-              <p class="fine-print">These examples assume the response happens immediately, before liquidation, with no gas or swap costs. In practice, a liquidator may act before your transaction goes through.</p>
+              <p class="fine-print">Your choice happens immediately, before liquidation, with no gas or swap costs. ETH then moves at once, with no further interest. In practice, a liquidator may act before your transaction goes through, or before the price recovers.</p>
             </section>
             <section class="card loan-sharing" aria-label="Keep this lending experiment">
               <button id="loan-save" class="button secondary" type="button">Save experiment +</button>

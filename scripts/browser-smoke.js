@@ -7,6 +7,7 @@ import { checkProgressReset } from './browser/progress-reset-checks.js';
 import { checkMotion } from './browser/motion-checks.js';
 import { checkLoanInterest } from './browser/loan-interest-checks.js';
 import { checkLoanBoard, checkLoopBoard, checkLSTBoard } from './browser/loan-board-checks.js';
+import { checkLoanAfter } from './browser/loan-after-checks.js';
 import { checkLendingLessonHandoffs } from './browser/lending-lesson-handoff-checks.js';
 import { checkLendingArrivals } from './browser/lending-arrival-checks.js';
 import { checkLendingCards } from './browser/lending-card-checks.js';
@@ -405,6 +406,7 @@ try {
     await checkLending({ evaluate, click, fill, text, navigate, base, call, nextEvent });
     await checkLoanConsequences({ evaluate, click, fill, text, navigate, base, call });
     await checkLoanBoard({ evaluate, click, fill, text, navigate, base, call });
+    await checkLoanAfter({ evaluate, click, fill, text, navigate, base, call });
     return;
   }
   if (process.env.BROWSER_CHECKS === 'loops') {
@@ -973,6 +975,7 @@ try {
   await checkLending({ evaluate, click, fill, text, navigate, base, call, nextEvent });
   await checkLoanConsequences({ evaluate, click, fill, text, navigate, base, call });
   await checkLoanBoard({ evaluate, click, fill, text, navigate, base, call });
+  await checkLoanAfter({ evaluate, click, fill, text, navigate, base, call });
   await checkLoopBoard({ evaluate, click, fill, text, navigate, base, call });
   await checkLSTBoard({ evaluate, click, navigate, base, call });
   await checkLoanInterest({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile });

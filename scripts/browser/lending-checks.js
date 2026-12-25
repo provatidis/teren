@@ -74,7 +74,7 @@ export async function checkLending({ evaluate, click, fill, text, navigate, base
   assert.equal(await evaluate("document.getElementById('loan-share').disabled"), true);
   await fill('loan-budget', '6000');
   assert.equal(await text('loan-response-repay'), 'No debt');
-  assert.match(await text('loan-repay-note'), /\$1,000.00 budget left/);
+  assert.equal(await text('loan-response-repay-holds'), '5 ETH · $0.00 debt');
   await fill('loan-start', '1000');
   assert.match(await text('loan-start-limit'), /^\$3,750.00/);
   await fill('loan-start', '2000');

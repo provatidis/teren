@@ -8,6 +8,14 @@ function position(collateralTokens, debt, price, threshold, enabled) {
   return { collateralTokens, collateralValue, debt, healthFactor, boundaryPrice, status };
 }
 
+// ETH's price moves again after a response. No time passes and nothing more is bought or repaid, so each loan
+// keeps its balances. addGain: what the ETH bought with the budget is worth beside the money it cost. Repaying
+// takes the same dollars off the debt at any price, so it has no gain or loss of its own.
+export function moveAfterResponses({ input, responses }, price) {
+  const at = ({ collateralTokens, debt }) => position(collateralTokens, debt, price, input.threshold, input.collateralEnabled);
+  return { price, unchanged: at(responses.unchanged), repay: at(responses.repay), add: at(responses.add), addGain: input.budget / input.future * price - input.budget };
+}
+
 export function finishLoan(input, supplyInterestTokens, borrowInterest, model) {
   const state = (collateral, debt, price) => position(collateral, debt, price, input.threshold, input.collateralEnabled);
   const start = state(input.collateral, input.borrow, input.start);

@@ -18,6 +18,19 @@ export function loanStatus(position) {
   return { 'no-debt': 'No loan to liquidate', above: 'Above the liquidation boundary', boundary: 'At the liquidation boundary', eligible: 'Eligible for liquidation' }[position.status];
 }
 
+// The same three states with the price they turn on, for loans shown side by side.
+export function boundaryStatus(position) {
+  if (position.boundaryPrice === null) return loanStatus(position);
+  return { above: 'Above the boundary at ', boundary: 'At the boundary, ', eligible: 'Eligible for liquidation below ' }[position.status] + loanMoney(position.boundaryPrice);
+}
+
+// What each choice is worth beside keeping the budget as cash.
+export function budgetOutcome(budget, addGain) {
+  const start = 'Before any liquidation, ';
+  if (Math.abs(addGain) < 0.005) return start + 'both choices are level with keeping the ' + loanMoney(budget) + '.';
+  return start + 'repaying is level with keeping the ' + loanMoney(budget) + '. Adding ETH is ' + loanMoney(Math.abs(addGain)) + (addGain > 0 ? ' ahead.' : ' behind.');
+}
+
 export function boundaryDistance(price, boundary) {
   if (boundary === null) return '';
   if (price === boundary) return 'At the boundary at these balances.';

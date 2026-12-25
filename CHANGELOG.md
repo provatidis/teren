@@ -1,5 +1,13 @@
 # Release history
 
+## 1.74.0 · 2026-12-25
+
+- **In the loan lab, ETH’s price can now move again after you repay or add collateral.** “Repay or add collateral?” makes each choice at the price you set, then a second slider moves ETH. Each choice shows the price at which it becomes eligible for liquidation, and a bar shows how close ETH is to it. In lesson 4’s example, $1,000 at $1,500 lowers that price from $1,250 to $1,102.94 if you add ETH, and to $1,000 if you repay.
+- **The comparison no longer misleads when you lower the price.** Setting the lab’s price to $1,100 bought the ETH again at $1,100, and that loan looked safe at 1.04. ETH bought at $1,500 leaves it just eligible at $1,100. The panel now says at which price you choose.
+- **It also shows what adding ETH costs or earns.** Before any liquidation, repaying is level with keeping the money at any price. Adding ETH ends $300 behind after a 30% fall and $300 ahead after a 30% rise.
+- **Lesson 4 now leads to its own second fall.** Its lab link used to say that the lab could not run it. The question it brings asks which of the two choices becomes eligible for liquidation first.
+- On a phone, the short health factor at the top steps aside while these results are on the screen, because it repeats the loan at the first price.
+
 ## 1.73.16 · 2026-12-25
 
 - **Pages fit when you zoom to 150% on a phone.** Nearly every page used to slide sideways, because the logo and the three topics didn’t fit on one row. The topics now take their own row under the logo. As before, only Learn, Experiment and Inspect stay in view while you scroll. At normal size nothing moves on phones 360px and wider, tablets or computers.
