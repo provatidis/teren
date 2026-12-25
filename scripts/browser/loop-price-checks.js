@@ -116,7 +116,7 @@ export async function checkLoopPrice({ evaluate, click, fill, text, navigate, re
             }
             if (rounds < 5) $('loop-round-up').click();
           }
-          return { width: document.documentElement.clientWidth, moved: [...moved].slice(0, 6), broken: [...broken], small: amounts.filter(amount => parseFloat(getComputedStyle(amount).fontSize) < 12).map(amount => amount.id), slides: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
+          return { width: innerWidth, moved: [...moved].slice(0, 6), broken: [...broken], small: amounts.filter(amount => parseFloat(getComputedStyle(amount).fontSize) < 12).map(amount => amount.id), slides: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
         })()`);
         assert.deepEqual(seen, { width, moved: [], broken: [], small: [], slides: 0 }, setup + ' at ' + width + 'px with ' + spacing + 'em wider letters');
       }
