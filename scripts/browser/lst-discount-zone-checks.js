@@ -6,7 +6,11 @@ const AMBER = 'rgb(57, 47, 40)';
 export async function checkLSTDiscountZone({ evaluate, click, fill, text, navigate, reload, base, call }) {
   await navigate(base + 'lending.html#lst-loops');
   const saved = await evaluate('Object.entries(localStorage)');
-  const size = (width, height) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+  const size = async (width, height) => {
+    await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
+    // Past 750px the page puts its parts back in their wide places with the next frame. Measure after that.
+    await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+  };
   const start = async (values = {}, comparing = false) => {
     await click('lst-reset'); await click('lst-view-hold');
     for (const [key, value] of Object.entries(values)) await fill('lst-' + key, String(value));
@@ -82,7 +86,7 @@ export async function checkLSTDiscountZone({ evaluate, click, fill, text, naviga
     for (const [targetExposure, comparing, spacing] of [[3, false, 0], [3, false, 0.03], [3, true, 0], [3, true, 0.03], [1.8, false, 0]]) {
       await size(390, 844); await start({ targetExposure, oracleMode: 'market', borrowAPR: 6 }, comparing);
       await evaluate(`window.wider.replaceSync('.lst-layout * { letter-spacing: ${spacing}em !important; }')`);
-      for (const width of [240, 268, ...Array.from({ length: 13 }, (_, step) => 300 + step * 15), 750, 768, 1280]) {
+      for (const width of [240, 268, ...Array.from({ length: 19 }, (_, step) => 300 + step * 10), 750, 768, 1280]) {
         await size(width, 844);
         const seen = await evaluate(`(() => {
           const $ = id => document.getElementById('lst-' + id), box = element => element.getBoundingClientRect(), slider = $('discount'), phone = innerWidth <= 750;
