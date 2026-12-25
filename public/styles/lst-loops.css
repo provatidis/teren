@@ -60,7 +60,15 @@
 .lst-slide.is-pair > .lst-slide-line { display: block; inset: 15px 12px auto; background: var(--accent); }
 .lst-slide.is-pair > .lst-slide-line.is-reference { inset: 25px 12px auto; background: #a9c7f5; }
 .lst-zone-key { margin: -2px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.lst-slide.is-pair + .lst-zone-key { margin: -4px 0 12px; line-height: 1.5; }
+.lst-zone-key[data-comparing=true] { margin: -4px 0 12px; line-height: 1.5; }
+/* Each choice of oracle carries its price, in smaller letters where a long one would not fit its line. */
+.lst-oracle-choice { margin: 0 0 18px; }
+.lst-oracle-choice > p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.lst-oracle-choice > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lst-oracle-choice button { container-type: inline-size; min-height: 60px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; line-height: 1.45; text-align: left; cursor: pointer; }
+.lst-oracle-choice button > strong { display: block; font-size: max(12px, min(16px, 138cqi / var(--letters, 11))); line-height: 23px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lst-oracle-choice button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.lst-oracle-choice > .lst-oracle-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 .lst-slider-field output { white-space: nowrap; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .lst-exact-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lst-exact-heading > label { min-width: 0; }
@@ -161,6 +169,7 @@
 }
 @media (max-width: 360px) {
   .lst-panel { padding: 16px; }
+  .lst-oracle-choice button { padding: 8px; }
   .lst-views button { font-size: 12px; }
   .lst-scene-controls { gap: 8px; }
   .lst-scene-controls .button { padding: 10px; }
@@ -169,6 +178,7 @@
 /* A phone zoomed to 150%. */
 @media (max-width: 311px) {
   .lst-scene-balances { grid-template-columns: minmax(0, 1fr); }
+  .lst-oracle-choice > div { grid-template-columns: minmax(0, 1fr); }
   .lst-exact-heading { flex-wrap: wrap; }
   .lst-exact-heading > label { flex: 1 1 100%; }
   .lst-side > strong { font-size: 16px; }

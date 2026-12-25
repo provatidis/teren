@@ -871,12 +871,16 @@
               <div class="lst-slider-field">
   <div class="lst-exact-heading"><label for="lst-discount">Market discount vs conversion value</label><div class="lst-exact-value"><input id="lst-discount-input" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-label="Market discount as a percentage of conversion value" aria-describedby="lst-discount-error"><span aria-hidden="true">%</span></div></div>
   <div id="lst-slide" class="lst-slide"><span class="lst-slide-line" aria-hidden="true"><span id="lst-discount-zone" hidden></span></span><span class="lst-slide-line is-reference" aria-hidden="true"><span id="lst-discount-zone-reference" hidden></span></span><input id="lst-discount" type="range" min="0" max="50" step="any" value="0" aria-describedby="lst-discount-error"></div>
-  <p id="lst-zone-key" class="lst-zone-key" hidden>Striped = eligible for liquidation.</p>
+  <p id="lst-zone-line" class="lst-zone-key steady-line" hidden><span id="lst-zone-key">Striped = eligible for liquidation.</span></p>
   <p id="lst-discount-error" class="field-error" hidden></p>
 </div>
+              <div id="lst-oracle-choice" class="lst-oracle-choice" role="group" aria-labelledby="lst-oracle-label" aria-describedby="lst-oracle-note">
+                <p id="lst-oracle-label">Oracle: how the lender values 1 wstETH</p>
+                <div><button id="lst-oracle-rate" type="button" aria-pressed="true">Conversion rate <strong id="lst-oracle-rate-price"></strong></button><button id="lst-oracle-market" type="button" aria-pressed="false">Market price <strong id="lst-oracle-market-price"></strong></button></div>
+                <p id="lst-oracle-note" class="lst-oracle-note">Selling gets the market price either way.</p>
+                <input id="lst-oracleMode" type="hidden" value="rate"><p id="lst-oracleMode-error" class="field-error" hidden></p>
+              </div>
               <div id="lst-side-now" class="lst-inline-result lst-side-now"><span class="lst-side-health">Health factor: <b id="lst-side-health"></b></span><span class="steady-line lst-side-status"><span id="lst-side-status"></span></span><span class="steady-line lst-side-edge"><span id="lst-side-edge"></span></span></div>
-              <p class="lst-inline-result steady-line"><span id="lst-discount-result"></span></p>
-              <p id="lst-oracle-summary" class="lst-inline-result"></p>
               <a class="learn-explore" href="wsteth-discount">Explore a market discount step by step →</a>
               <p id="lst-preview-warning" class="lst-comparison-warning lst-mobile-warning" hidden></p>
               <div class="lst-fields"><div class="scenario-field">
@@ -915,12 +919,8 @@
                 <p class="fine-print">Leave additional lending yield at zero if the collateral earns none. Staking growth is already counted in the conversion rate.</p>
               </details>
               <details id="lst-oracle-settings"><summary>Oracle and dollar price</summary>
-                <div class="scenario-field"><label for="lst-oracleMode">How the lender values wstETH</label>
-                  <select id="lst-oracleMode" aria-describedby="lst-oracle-help lst-oracleMode-error"><option value="rate">Track the conversion rate</option><option value="market">Follow the market discount</option></select>
-                  <p id="lst-oracleMode-error" class="field-error" hidden></p>
-                  <p id="lst-oracle-help" class="fine-print">New setups track the conversion rate. A market discount then lowers the exit value without lowering health factor. Debt growth or a falling conversion rate can still affect health. Saved setups keep their chosen oracle.</p>
-                  <p class="fine-print">This resembles the conversion-rate approach described for Aave wstETH, but does not reproduce its caps, feeds or current market rules. <a href="https://governance.aave.com/t/exchange-rate-for-steth-eth-hardcoded/22693" target="_blank" rel="noopener noreferrer">BGD’s explanation of Aave’s oracle ↗</a></p>
-                </div>
+                <p class="fine-print">Valuing wstETH at its conversion rate resembles the approach described for Aave, but does not reproduce its caps, feeds or current market rules. <a href="https://governance.aave.com/t/exchange-rate-for-steth-eth-hardcoded/22693" target="_blank" rel="noopener noreferrer">BGD’s explanation of Aave’s oracle ↗</a></p>
+                <p class="fine-print">With either choice, debt growth or a falling conversion rate can still lower the health factor.</p>
                 <div class="scenario-field">
   <label for="lst-ethUSD">ETH price in dollars <span>USD</span></label>
   <input id="lst-ethUSD" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" aria-describedby="lst-ethUSD-error">

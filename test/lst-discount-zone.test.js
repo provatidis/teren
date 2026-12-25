@@ -28,6 +28,18 @@ test('the stripes cover the eligible part of the slider: some, all or none', () 
   assert.equal(stripedFrom(null, 50), null);
 });
 
+test('the conversion rate ignores the discount, and a sale gets the market price with either oracle', () => {
+  for (const targetExposure of [1, 2, 3]) {
+    const [level, half] = [0, 50].map(discount => loop({ targetExposure, discount }).end);
+    assert.equal(half.healthFactor, level.healthFactor);
+    for (const discount of [0, 10, 20]) {
+      const [rate, market] = ['rate', 'market'].map(oracleMode => loop({ targetExposure, discount, oracleMode }));
+      assert.equal(market.end.marketPrice, rate.end.marketPrice);
+      assert.deepEqual([rate.exits.weth.status, market.exits.weth.status, market.exits.weth.cash], ['complete', 'complete', rate.exits.weth.cash]);
+    }
+  }
+});
+
 test('a negative token amount has a proper minus sign', () => {
   assert.equal(formatTokenQuantity(-0.2098, 4), '−0.2098');
   assert.equal(formatTokenQuantity(-12345.5, 2), '−12,345.5');

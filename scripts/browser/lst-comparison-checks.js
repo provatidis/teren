@@ -44,7 +44,7 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
       assert.equal(discounted[i].fields.health, healthy[i].fields.health, 'Conversion-rate valuation ignores a sale discount for loan health.');
       assert.notEqual(discounted[i].fields['before-exit'], healthy[i].fields['before-exit'], 'Both setups still lose market value.');
     }
-    await fill('lst-oracleMode', 'market');
+    await click('lst-oracle-market');
     for (const [i, kind] of ['primary', 'reference'].entries()) {
       assert.ok(Number((await card(kind)).fields.health) < Number(discounted[i].fields.health), 'Market-oracle health falls for both setups.');
     }

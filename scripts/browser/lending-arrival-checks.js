@@ -157,7 +157,7 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
       'The walkthrough is open at $1,500 on the first of its eleven steps');
 
     await open(answerLink('lst-lesson=discount').href);
-    assert.deepEqual([await text('lst-discount-result'), await evaluate("document.getElementById('lst-discount-input').value")], ['Sale price: 1.125 WETH per wstETH', '10']);
+    assert.deepEqual([await text('lst-oracle-market-price'), await evaluate("document.getElementById('lst-discount-input').value")], ['1.125 WETH', '10']);
     assert.deepEqual([await text('lst-carry-health'), await text('lst-carry-status')], ['0.99', 'Eligible for liquidation']);
     await fill('lst-discount-input', '9');
     assert.deepEqual([await text('lst-carry-status'), /^(> )?1\.0\d$/.test(await text('lst-carry-health'))], ['Above the liquidation boundary', true]);

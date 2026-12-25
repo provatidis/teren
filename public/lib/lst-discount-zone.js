@@ -20,17 +20,21 @@ export function stripedFrom(result, largest) {
   return at < largest ? Math.max(0, at) : null;
 }
 
+const IGNORES = 'The lender ignores the discount.';
+const keyText = comparing => 'Striped = eligible for liquidation.' + (comparing ? ' Top: your setup. Bottom: reference.' : '');
+
 // Stripes on the market-discount slider, and each loop's status beside it: in the card between the two
-// sliders on a phone, under the discount slider on a wider page.
+// sliders on a phone, under the choice of oracle on a wider page.
 export function initDiscountZone() {
   const $ = id => document.getElementById('lst-' + id);
   const largest = Number($('discount').max), longestTime = Number($('days').max);
-  let roomsFor = null, possible = false;
+  let roomsFor = null, stripedWith = []; // stripedWith: the oracles that can stripe the slider at some time
 
-  const everyTime = input => [0, input.rateChange ? input.changeDay : 0, longestTime].map(days => ({ ...input, days }))
+  // With either oracle, so that choosing the other one moves nothing around the slider.
+  const everyTime = input => ['rate', 'market'].flatMap(oracleMode => [0, input.rateChange ? input.changeDay : 0, longestTime].map(days => ({ ...input, oracleMode, days })))
     .filter(other => !Object.keys(validateLST(other)).length).map(calculateLST);
-  function makeRoom(result, reference) {
-    const setup = JSON.stringify([result, reference].map(one => one && { ...one.input, days: null, discount: null }));
+  function makeRoom(result, reference, comparing) {
+    const setup = JSON.stringify([comparing, ...[result, reference].map(one => one && { ...one.input, oracleMode: null, days: null, discount: null })]);
     if (setup === roomsFor) return;
     roomsFor = setup;
     const mine = everyTime(result.input), others = reference ? everyTime(reference.input) : [];
@@ -39,7 +43,8 @@ export function initDiscountZone() {
       keepRoom($(part + '-status'), ...longest(results.map(({ end }) => loanStatus(end.debt === 0 ? end : { status: 'above' }))));
       keepRoom($(part + '-edge'), ...longest(results.map(discountEdge)));
     }
-    possible = [...mine, ...others].some(one => stripedFrom(one, largest) !== null);
+    keepRoom($('zone-key'), keyText(comparing), IGNORES);
+    stripedWith = [...mine, ...others].filter(one => stripedFrom(one, largest) !== null).map(one => one.input.oracleMode);
   }
   // The stripes start where the middle of the slider's 28px thumb stands at the boundary, 14px in from each end.
   function stripe(zone, result) {
@@ -55,13 +60,16 @@ export function initDiscountZone() {
 
   // reference: the other loop while comparing, null when its target is unavailable.
   function render(result, reference, comparing) {
-    makeRoom(result, reference);
+    makeRoom(result, reference, comparing);
     const striped = [stripe($('discount-zone'), result), stripe($('discount-zone-reference'), reference)].includes(true);
     // Each loop has a line of its own where either can become eligible. Elsewhere the slider stays plain.
-    $('slide').classList.toggle('is-pair', comparing && possible);
-    $('zone-key').textContent = 'Striped = eligible for liquidation.' + (comparing ? ' Top: your setup. Bottom: reference.' : '');
-    $('zone-key').hidden = !possible;
-    $('zone-key').style.visibility = striped ? '' : 'hidden';
+    $('slide').classList.toggle('is-pair', comparing && stripedWith.includes(result.input.oracleMode));
+    // Under the slider: what the stripes mean, or why the discount brings none.
+    const ignored = !striped && result.input.oracleMode === 'rate';
+    $('zone-key').textContent = ignored ? IGNORES : keyText(comparing);
+    $('zone-line').dataset.comparing = String(comparing);
+    $('zone-line').hidden = !stripedWith.length;
+    $('zone-line').style.visibility = striped || ignored ? '' : 'hidden';
     $('carry-preview').dataset.comparing = String(comparing);
     for (const id of ['carry-preview', 'setup-side', 'side-now']) $(id).dataset.state = result.end.status;
     $('reference-preview').dataset.state = reference ? reference.end.status : 'unavailable';
@@ -75,7 +83,7 @@ export function initDiscountZone() {
   // No result: the stripes and states go, and the room they had stays, so the field being typed in does not move.
   function clear() {
     for (const id of ['discount-zone', 'discount-zone-reference']) $(id).hidden = true;
-    $('zone-key').style.visibility = 'hidden';
+    $('zone-line').style.visibility = 'hidden';
     for (const id of ['carry-preview', 'setup-side', 'side-now', 'reference-preview']) $(id).dataset.state = 'unavailable';
     $('side-health').textContent = 'Unavailable';
     for (const part of ['carry', 'side', 'reference']) say(part, null);

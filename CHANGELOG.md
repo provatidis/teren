@@ -1,5 +1,13 @@
 # Release history
 
+## 1.78.0 · 2026-12-25
+
+- **In the wstETH lab, you now choose how the lender values wstETH right under the discount slider.** One choice is the conversion rate, which ignores the discount. The other is the market price, which follows it. On a phone the setting used to be about 900px further down, in a folded section, so the slider’s liquidation stripes were easy to miss.
+- **Each choice shows what one wstETH is worth that way.** Drag the discount and only the market price falls. At a 35% discount in the starting loop, after a year, a lender counts 1.236 WETH at the conversion rate and 0.8034 WETH at the market price. Only the second makes the loan eligible for liquidation.
+- When the lender uses the conversion rate, a line under the slider says that the lender ignores the discount. Nothing around the slider moves when you change the choice.
+- The two boxes under the slider, with the sale price and the oracle, are gone: the choice shows both. “Oracle and dollar price” keeps the background and the ETH price.
+- New setups still start with the conversion rate, and saved ones keep their choice. No model changed.
+
 ## 1.77.0 · 2026-12-25
 
 - **The market-discount slider in the wstETH lab shows where liquidation begins.** When the lender’s oracle follows the market price, the slider is striped from the discount at which the loan becomes eligible for liquidation. In the starting loop, after a year, that is 29.65%. The lab opens with an oracle that ignores this discount, so the slider starts plain.
