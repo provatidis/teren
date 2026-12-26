@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOOP_DEFAULTS, calculateLoop } from '../public/models/borrowing-loop-v1.js';
+import { LOAN_DEFAULTS, calculateLoan } from '../public/models/collateral-loan-v2.js';
 import { loopLiquidation, loopPriceDomain, loopBreakEven } from '../public/models/loop-risk.js';
 import { loopBreakEvenText } from '../public/lib/loop-presentation.js';
 import { loopHash, readLoopHash } from '../public/lib/loop-links.js';
@@ -84,6 +85,20 @@ test('the break-even price is where the loop is worth exactly what holding is, b
   }
   // More rounds change nothing before time passes: every purchase pays the same swap loss.
   close(loopBreakEven(calculateLoop({ ...LOOP_DEFAULTS, rounds: 5 })).price, loopBreakEven(calculateLoop(LOOP_DEFAULTS)).price);
+});
+
+test('a single loan beats holding once the ETH its supply earned is worth the interest', () => {
+  // A year at 2% on 5 ETH and at 5% on $5,000, both simple: 0.1 ETH has to be worth $250.
+  const year = { ...LOAN_DEFAULTS, days: 365, interestMode: 'simple' };
+  close(loopBreakEven(calculateLoan(year)).price, 2500);
+  for (const change of [{}, { interestMode: 'compound' }, { interestMode: 'compound', days: 90, borrow: 7000 }, { days: 1825, borrowAPR: 12 }]) {
+    const setup = { ...year, ...change }, { status, price } = loopBreakEven(calculateLoan(setup)), gap = future => { const loan = calculateLoan({ ...setup, future }); return loan.netAssets - loan.holdingValue; };
+    assert.equal(status, 'above'); assert.ok(Math.abs(gap(price)) < 1e-7 && gap(price - 1) < 0 && gap(price + 1) > 0, JSON.stringify(change));
+  }
+  const status = change => loopBreakEven(calculateLoan({ ...year, ...change })).status;
+  assert.deepEqual([{ supplyAPR: 0 }, { borrowAPR: 0 }, { borrow: 0 }, { days: 0 }, { borrow: 0, supplyAPR: 0 }].map(status), ['never', 'always', 'always', 'equal', 'equal']);
+  // A high supply rate and a low borrow rate: it is ahead wherever it has not reached liquidation.
+  assert.equal(status({ supplyAPR: 10, borrowAPR: 1 }), 'boundary');
 });
 
 test('without a loan, or with a break-even below liquidation, the words name no price', () => {
