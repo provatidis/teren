@@ -14,6 +14,8 @@ const SETS = {
   loops: [['Calm year', lst({})], ['Discount 20%', lst({ discount: 20 })], ['Market <b>lender</b>', lst({ discount: 35, oracleMode: 'market' }), 'What if the lender follows the market?']],
   loans: [['One loan', { model: 'collateral-loan-v2', inputs: { ...LOAN_DEFAULTS, ...loan, borrow: 5000 } }],
     ['Two rounds', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, rounds: 2, borrowPercent: 60 } }], ['Four rounds', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, rounds: 4, borrowPercent: 70 } }]],
+  years: [['Supply earns nothing', { model: 'collateral-loan-v2', inputs: { ...LOAN_DEFAULTS, ...loan, days: 365, borrow: 5000, supplyAPR: 0 } }], ['No loan', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, days: 365, rounds: 0 } }],
+    ['Five years', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, future: 2200, days: 1825, rounds: 5, borrowPercent: 75, supplyAPR: 10, borrowAPR: 6 } }]],
   targets: [['3× target', lst({ days: 730, borrowAPR: 6 })], ['5× target', lst({ days: 730, borrowAPR: 6, targetExposure: 5 })]],
   pools: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2600 } }], ['Wide range', range({ futurePrice: 2600, lowerPrice: 1200, upperPrice: 3200, fees: 180 })], ['Narrow range', range({ futurePrice: 2600, fees: 420 })]],
   sides: [['Starts above its range', range({ lowerPrice: 1500, upperPrice: 1800, fees: 50 })], ['No fees yet', range({ fees: 0 })], ['Costs above fees', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, openingCost: 150 } }]],
@@ -112,6 +114,8 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     assert.match(await text('experiments-comparison-scope'), /^Assumed fee income and any entered costs are included and stay the same at every ETH price;/);
     await compare('sides');
     assert.deepEqual(await row('ETH price to beat holding'), ['None', 'None Matches at $2,000.00', 'Above $1,695.30']);
+    await compare('loans'); assert.deepEqual(await row('ETH price to beat holding'), ['Above $2,015.29', 'Above $2,010.57', 'Above $2,509.28']);
+    await compare('years'); assert.deepEqual(await row('ETH price to beat holding'), ['Above liquidation $1,425.42', 'Any price', 'None']);
     // The same library on the liquidity page, where the card is narrower on a small phone.
     await navigate(base + 'liquidity.html#saved-experiments');
     for (const width of [402, 320]) for (const set of ['pools', 'sides']) {
@@ -131,7 +135,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     await click('experiments-compare'); await settle();
     await evaluate("document.querySelectorAll('.experiment-table-actions button')[1].click()"); await settle();
     assert.equal(await evaluate("document.getElementById('lst-discount-input').value"), '20', 'Each button opens the setup above it.');
-    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, the ETH prices at which each pool beats holding, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
+    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, the ETH prices at which each pool, loan and loop beats holding, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
   } finally {
     await evaluate(before === null ? `localStorage.removeItem('${KEY}')` : `localStorage.setItem('${KEY}', ${JSON.stringify(before)})`);
     await evaluate("localStorage.removeItem('teren-lst-loop-draft-v1')");

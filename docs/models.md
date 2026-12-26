@@ -252,6 +252,14 @@ break-even after the unwind = accrued debt / ((1 − f) × (accrued ETH − C))
 
 At zero days both depend only on the swap loss, `P / (1 − f)` and `P / (1 − f)²`, whatever the number of rounds. Without debt there is no such price: supply interest puts the setup ahead of holding at every price, and without interest the two are equal. After years of high lending yield the break-even can fall to the liquidation boundary or below it. The lab then says that the loop beats holding above that boundary. The second price assumes an unwind that repays all debt.
 
+A single loan keeps its borrowed cash, so only the interest has to be covered, by the ETH that the supply earned:
+
+```text
+single loan: break-even price = accrued borrow interest / accrued supply interest in ETH
+```
+
+With borrow interest but no supply interest it never beats holding. The comparison of saved experiments lists these prices, before any unwind, as **ETH price to beat holding**.
+
 ### One liquidation event
 
 The separate **What would liquidation take?** view applies `single-liquidation-v1` to the loop's already accrued collateral and debt. At a price strictly below the boundary, requested repayment is `debt × repayment fraction`, capped by `collateral value / (1 + bonus fraction)`. The liquidator receives ETH worth repayment plus bonus. Remaining net assets are `remaining ETH × selected price − remaining debt`: the loop has spent its borrowed cash, so none is added back. Net assets fall by the bonus, not by the full collateral seizure. An exact boundary or zero debt does not execute this illustration. Exhausted collateral leaves any unpaid debt visible.

@@ -35,7 +35,8 @@ test('the settings that differ are the ones changed, and every other setting is 
 
 test('results are the ones each saved card shows, in the same order for every setup', () => {
   for (const entries of [[lst({ discount: 40, oracleMode: 'market' }), lst({ days: 0 }), entry('lst-loop-v1', LST_V1)()], [loan({ future: 900 }), loop(), loan({ borrow: 0 })], [full(), range(), entry('cp50-v1', SCENARIO_V1)()]]) {
-    const { results } = experimentComparison(entries), plain = text => text.replace(/ WETH$/, '').replace(/^\+/, '');
+    // The price that each setup needs to beat holding stands in the comparison only.
+    const results = experimentComparison(entries).results.filter(({ label }) => label !== 'ETH price to beat holding'), plain = text => text.replace(/ WETH$/, '').replace(/^\+/, '');
     entries.forEach((item, column) => experimentFacts(item).filter(([label]) => !/boundary reached/.test(label)).forEach(([, value], row) =>
       assert.equal(plain(results[row].cells[column].text), plain(value))));
   }
@@ -47,8 +48,17 @@ test('liquidity setups name the ETH prices at which each beats holding, also whe
   const both = row([full({ futurePrice: 2100 }), range({ fees: 100 }), entry('cp50-v1', SCENARIO_V1)()]);
   assert.equal(both.label, 'ETH price to beat holding'); assert.deepEqual(both.cells.map(cell => cell.text), ['$1,280.00 to $2,880.00', '$1,826.96 to $2,180.87', '$1,280.00 to $2,880.00']);
   assert.deepEqual(row([full({ fees: 0 }), full({ openingCost: 150 })]).cells, [{ text: 'None', note: 'Matches at $2,000.00' }, { text: 'None' }]);
-  for (const entries of [[loan(), loop()], [lst(), lst({ days: 9 })]]) assert.ok(experimentComparison(entries).results.every(({ label }) => label !== both.label));
+  assert.ok(experimentComparison([lst(), lst({ days: 9 })]).results.every(({ label }) => label !== both.label));
   assert.match(comparisonScope([full(), range()]), /^Assumed fee income and any entered costs are included and stay the same at every ETH price; fees remain separate USD cash\. /);
+});
+
+test('loans and loops name the ETH price above which each beats holding, in the loop lab’s words', () => {
+  const cells = entries => { const { label, cells: found } = experimentComparison(entries).results[2]; assert.equal(label, 'ETH price to beat holding'); return found; };
+  const year = { collateral: 5, start: 2000, future: 2200, days: 365 };
+  assert.deepEqual(cells([loop({ ...year, rounds: 4, borrowPercent: 70 }), loop({ ...year, rounds: 2, borrowPercent: 60 }), loan({ ...year, borrow: 5000 })]).map(cell => cell.text), ['Above $2,044.14', 'Above $2,025.17', 'Above $2,538.00']);
+  assert.deepEqual(cells([loop({ ...year, rounds: 5, borrowPercent: 75, supplyAPR: 10, borrowAPR: 6, days: 1825 }), loop({ ...year, rounds: 0 }), loan({ ...year, borrow: 5000, supplyAPR: 0 })]), [{ text: 'Above liquidation', note: '$1,425.42' }, { text: 'Any price' }, { text: 'None' }]);
+  // Before any time passes a loan is worth what holding is, and so is a supply without interest.
+  assert.deepEqual(cells([loan({ days: 0 }), loop({ rounds: 0, days: 0 })]).map(cell => cell.text), ['None · always the same', 'None · always the same']);
 });
 
 test('a loan that can be liquidated says so in words', () => {

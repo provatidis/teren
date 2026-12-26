@@ -1,5 +1,10 @@
 # Release history
 
+## 1.88.0 · 2026-12-26
+
+- **Comparing saved loans and ETH loops shows which ETH price each needs to beat holding.** The row **ETH price to beat holding** stands in their results too, in the words of the loop lab’s own comparison. From $2,000, after a year and with ETH at $2,200, a loop of four rounds at 70% is further ahead than one of two rounds at 60%, but needs $2,044.14 instead of $2,025.17.
+- **A single loan has its own price.** It keeps the borrowed cash, so the ETH its supply earned has to be worth the interest. For $5,000 borrowed against 5 ETH for that year, this takes an ETH price above $2,538.00. If the supply earns nothing, no price does it and the row says “None”.
+
 ## 1.87.0 · 2026-12-26
 
 - **Comparing saved liquidity setups shows at which ETH prices each beats holding.** A new row in the results, **ETH price to beat holding**, names them. With $100 in fees and a start at $2,000, the full range beats holding from $1,280.00 to $2,880.00, and a $1,800–$2,200 range only from $1,826.96 to $2,180.87. At $2,100 both are ahead, so until now the comparison did not show this. When no price beats holding the row says so, and names the price that matches it, if there is one.

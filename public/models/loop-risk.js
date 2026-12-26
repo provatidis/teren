@@ -6,11 +6,13 @@ export function loopLiquidation(result, assumptions = LIQUIDATION_DEFAULTS) {
 
 // The ETH price above which the loop is worth more than holding, at these balances. sellCost: the percentage
 // lost on the ETH sold to repay the debt. The purchased ETH has to be worth the whole debt, so there is one
-// such price for every loop with a debt.
-export function loopBreakEven({ input, end }, sellCost = 0) {
-  const extra = end.collateralTokens - input.collateral;
-  if (end.debt === 0) return { status: extra > 0 ? 'always' : 'equal', price: null };
-  const price = end.debt / (1 - sellCost / 100) / extra;
+// such price for every loop with a debt. A single loan keeps the borrowed cash, so the ETH its supply earned
+// has to be worth the interest only. Without supply interest no price does that.
+export function loopBreakEven({ input, end, borrowedCash = 0 }, sellCost = 0) {
+  const extra = end.collateralTokens - input.collateral, owed = end.debt / (1 - sellCost / 100) - borrowedCash;
+  if (!(owed > 0)) return { status: extra > 0 ? 'always' : 'equal', price: null };
+  if (!(extra > 0)) return { status: 'never', price: null };
+  const price = owed / extra;
   return { status: price > end.boundaryPrice ? 'above' : 'boundary', price };
 }
 

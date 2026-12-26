@@ -6,6 +6,7 @@ import { experimentView, experimentFamily } from './saved-experiments.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
 import { STATE_COPY } from './range-presentation.js';
+import { loopBreakEven } from '../models/loop-risk.js';
 import { holdingBandValue } from './holding-band.js';
 
 // A setting prints as it was typed. Digits grow only when two different values would print alike.
@@ -63,12 +64,20 @@ const settings = {
 };
 
 const health = end => ({ text: healthLabel(end.healthFactor), ...(['eligible', 'boundary'].includes(end.status) ? { warn: loanStatus(end) } : {}) });
+// From which ETH price a loan or loop is worth more than holding, in the words of the loop lab's own comparison.
+function aheadAbove(result) {
+  const { status, price } = loopBreakEven(result);
+  if (status === 'above') return { text: 'Above ' + usd(price) };
+  if (status === 'boundary') return { text: 'Above liquidation', note: usd(result.end.boundaryPrice) };
+  return { text: { always: 'Any price', equal: 'None · always the same', never: 'None' }[status] };
+}
 // Results stand in one order in every column. A figure that a setup does not have is null.
 const boundaryDay = r => r.firstRateBoundary === null ? null : { text: 'Around day ' + fmt(r.firstRateBoundary, 1), tone: 'warn' };
 const results = {
   liquidity: (entry, { result: r }) => [['Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)],
     ['ETH price to beat holding', holdingBandValue(holdingBand(r), liquidityModel(entry.model).LIMITS.futurePrice)]],
   lending: (entry, { result: r, net }) => [['Assets minus debt · before liquidation', usd(net)], ['Difference vs holding', signedUSD(net - r.holdingValue)],
+    ['ETH price to beat holding', aheadAbove(r)],
     ['USDC debt', usd(r.end.debt)], ['Health factor', health(r.end)]],
   correlated: (entry, { result: r }) => [['Assets minus debt · before liquidation (WETH)', token(r.end.net)], ['Difference vs holding (WETH)', signedToken(r.vsHolding)],
     ['WETH debt', token(r.end.debt)], ['Health factor', health(r.end)],
