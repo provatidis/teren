@@ -79,6 +79,9 @@ export function finishLST(input, { initial, steps, start, buildCosts, buildFlash
   const targetDebt = end.collateralValue - holding;
   const breakEvenAPR = debt > 0 && input.days > 0 && targetDebt > 0
     ? Math.log(targetDebt / debt) * 36500 / input.days : null;
+  // The discount at which the wstETH beyond the starting amount is worth just the debt. Below zero, no discount is small enough.
+  const extraCollateral = accruedCollateral - input.collateral;
+  const breakEvenDiscount = debt > 0 && extraCollateral > 0 ? (1 - accruedDebt / (extraCollateral * rate)) * 100 : null;
   return {
     model, input: { ...input }, initial, steps, start, end, rate, buildCosts, buildFlashCost,
     exposure: collateral / input.collateral, holding, holdingAfterExit,
@@ -88,7 +91,7 @@ export function finishLST(input, { initial, steps, start, buildCosts, buildFlash
     borrowInterest: accruedDebt - debt,
     discountLoss: accruedCollateral * rate * input.discount / 100,
     averageBorrowAPR: input.days > 0 ? integratedAPR / input.days : input.borrowAPR,
-    breakEvenAPR, firstRateBoundary,
+    breakEvenAPR, breakEvenDiscount, firstRateBoundary,
     boundaryPrice: debt > 0 ? accruedDebt / (accruedCollateral * input.threshold / 100) : null,
     liquidation: liquidation(end, input), exit: exitPreview(end, firstRateBoundary, input),
   };

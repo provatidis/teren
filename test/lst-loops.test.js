@@ -159,6 +159,19 @@ test('calculated break-even APR reproduces the exact unlooped benchmark', () => 
   assert.equal(calculateLST(input({ days: 0 })).breakEvenAPR, null);
 });
 
+test('calculated break-even discount leaves the loop level with holding, at any exposure', () => {
+  for (const changes of [{}, { days: 0, swapCost: 0 }, { days: 180 }, { rateChange: true, laterAPR: 3, changeDay: 180 }, { lendingAPY: 1 }, { rounds: 1 }, { discount: 5 }]) {
+    const p = input(changes), { breakEvenDiscount } = calculateLST(p);
+    assert.ok(breakEvenDiscount >= 0 && breakEvenDiscount <= 50, JSON.stringify(changes) + ' ' + breakEvenDiscount);
+    near(calculateLST({ ...p, discount: breakEvenDiscount }).vsHolding, 0);
+    assert.ok(calculateLST({ ...p, discount: breakEvenDiscount + .1 }).vsHolding < 0, 'a deeper discount ends behind holding');
+  }
+  const few = calculateLST(input({ rounds: 1 })), many = calculateLST(input({ rounds: 5 }));
+  near(few.breakEvenDiscount, many.breakEvenDiscount); near(few.breakEvenAPR, many.breakEvenAPR);
+  assert.ok(calculateLST(input({ borrowAPR: 5 })).breakEvenDiscount < 0, 'behind holding with no discount at all');
+  assert.equal(calculateLST(input({ rounds: 0 })).breakEvenDiscount, null);
+});
+
 test('inputs reject missing, nonfinite, unsafe and fractional construction assumptions', () => {
   for (const changes of [{ rounds: 1.5 }, { rate: 0 }, { days: Infinity }, { discount: NaN }, { stakingAPY: -100 },
     { threshold: 90, maxLTV: 90 }, { borrowPercent: 95, maxLTV: 90 }, { oracleMode: 'aave' }, { rateChange: 'false' }, { exitAvailable: null }]) {

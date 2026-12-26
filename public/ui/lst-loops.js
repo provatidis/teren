@@ -283,10 +283,18 @@ export function initLSTLoops({ arrival } = {}) {
       ['WETH borrowing interest', signed(-r.borrowInterest)], ['Market discount on all collateral', signed(-r.discountLoss)],
       ['Assets minus debt', tokens(p.net)],
     ]);
-    $('lst-break-even-value').textContent = r.breakEvenAPR === null ? 'Not applicable'
-      : (Math.abs(r.breakEvenAPR) >= 10000 ? r.breakEvenAPR.toExponential(2) : fmt(r.breakEvenAPR)) + '%';
+    const noDiscount = r.breakEvenDiscount === null || r.breakEvenDiscount < 0;
+    $('lst-break-even-name').textContent = input.rateChange ? 'Average borrow APR' : 'Borrow APR';
+    $('lst-break-even-value').textContent = r.breakEvenAPR === null ? 'None'
+      : ((Math.abs(r.breakEvenAPR) >= 10000 ? r.breakEvenAPR.toExponential(2) : fmt(r.breakEvenAPR)) + '%').replace(/^-/, '−');
     $('lst-average-apr').textContent = fmt(r.averageBorrowAPR) + '%';
-    const rateNote = r.breakEvenAPR === null ? 'A break-even borrow rate needs a loan and time for interest to accrue.'
+    $('lst-break-even-discount').textContent = noDiscount ? 'None' : fmt(r.breakEvenDiscount) + '%';
+    $('lst-current-discount').textContent = fmt(input.discount) + '%';
+    $('lst-break-even-line').textContent = p.debt === 0 ? 'With no loan, this is the same as holding.'
+      : noDiscount ? 'Even with no discount, the loop ends behind holding.'
+        : r.breakEvenAPR === null ? 'Above this discount, the loop ends behind holding.'
+          : 'Above either break-even, the loop ends behind holding.' + (input.lendingAPY === 0 ? ' More exposure changes neither.' : '');
+    const rateNote = p.debt === 0 ? '' : r.breakEvenAPR === null ? 'A break-even borrow rate needs a loan and time for interest to accrue.'
       : r.breakEvenAPR < 0 ? 'Matching holding would require a borrowing subsidy at these assumptions.' : '';
     $('lst-break-even-note').hidden = !rateNote;
     $('lst-break-even-note').textContent = rateNote;

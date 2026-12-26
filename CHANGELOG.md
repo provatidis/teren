@@ -1,5 +1,11 @@
 # Release history
 
+## 1.81.0 · 2026-12-26
+
+- **The wstETH lab shows the market discount at which a loop only matches holding.** It stands under the break-even borrow rate, each next to your own figure. As the lab opens, the loop falls behind holding above a 2.81% borrow rate or above a 0.80% discount.
+- **One line says what the two figures mean for your setup.** More exposure changes neither, unless the collateral also earns lending yield. If the loop ends behind holding even with no discount, the box says so. With no loan, it says the two are the same.
+- A negative break-even rate now has a proper minus sign. The calculation of everything that was there before is the same.
+
 ## 1.80.3 · 2026-12-26
 
 - **Pages fit when you zoom to 200% on a phone.** On an iPhone 402px wide, about four in ten pages and labs used to slide sideways at 200%. On a phone 360px wide, nearly all did. None does now. Boxes have narrower edges, things that stood side by side go under each other, and a few labels are smaller. Two setups or two choices being compared still stand side by side.

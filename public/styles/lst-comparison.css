@@ -8,9 +8,13 @@
 .lst-comparison-setup input[data-number] { min-height: 48px; font-size: 16px; }
 .lst-carry-threshold { padding: 14px 16px 6px; margin: 0 0 18px; border-left: 3px solid var(--border-strong); background: var(--surface); }
 .lst-carry-threshold .eyebrow { font-size: 12px; letter-spacing: 1px; margin: 0 0 8px; }
-#lst-break-even { display: grid; gap: 10px; margin: 0; }
-#lst-break-even dt { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
-#lst-break-even dd { display: block; margin: 3px 0 0; font-size: 16px; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#lst-break-even { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#lst-break-even th { padding: 6px 0; color: var(--muted); font-weight: 400; text-align: left; }
+#lst-break-even :is(td, thead th) { padding: 6px 0 6px 12px; text-align: right; white-space: nowrap; }
+#lst-break-even tbody tr { border-top: 1px solid var(--border); }
+#lst-break-even tbody td { font-size: 16px; }
+#lst-break-even tbody td:nth-child(2) { font-weight: 600; }
+#lst-break-even-line { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 #lst-carry-preview > small { margin-top: 6px; }
 #lst-preview-warning { margin: 10px 0 0; }
 .lst-mobile-warning { display: none; }
@@ -52,4 +56,17 @@
   .lst-comparison-card { padding: 14px; }
   .lst-comparison-card dd { font-size: 18px; }
   .lst-comparison-return dd { font-size: 20px; }
+}
+/* A phone zoomed to 150% or 200%: each name takes a row of its own, over its two figures. */
+@media (max-width: 299px) {
+  #lst-break-even tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  #lst-break-even thead td { display: none; }
+  #lst-break-even thead th { font-size: 12px; }
+  #lst-break-even tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  #lst-break-even :is(td, thead th) { padding: 4px 0; text-align: left; }
+  #lst-break-even tr > :last-child { text-align: right; }
+}
+@media (max-width: 239px) {
+  .lst-carry-threshold { padding-inline: 10px; }
+  #lst-break-even tbody td { font-size: 14px; }
 }

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { LST_DEFAULTS } from '../../public/models/lst-loop-v2.js';
+import { LST_DEFAULTS, calculateLST } from '../../public/models/lst-loop-v2.js';
 import { LST_DEFAULTS as LEGACY_DEFAULTS } from '../../public/models/lst-loop-v1.js';
 import { lstHash, readLSTHash } from '../../public/lib/lst-links.js';
+import { fmt } from '../../public/lib/format.js';
 import { dragRangeToMax } from './touch-range.js';
 
 export async function checkLSTComparison({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile }) {
@@ -133,6 +134,29 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
     assert.equal(await evaluate("document.getElementById('lst-carry-threshold').hidden"), false);
     await click('lst-check-exit');
     assert.equal(await evaluate("document.getElementById('lst-view-exit').getAttribute('aria-pressed')"), 'true');
+
+    const above = 'Above either break-even, the loop ends behind holding.', both = above + ' More exposure changes neither.';
+    for (const [changes, name, apr, discount, line, note] of [
+      [{}, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],
+      [{ targetExposure: 8 }, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],
+      [{ days: 180 }, 'Borrow APR', ['2.65%', '2.00%'], ['0.32%', '0.00%'], both, ''],
+      [{ discount: 5 }, 'Borrow APR', ['−2.32%', '2.00%'], ['0.80%', '5.00%'], both, 'Matching holding would require a borrowing subsidy at these assumptions.'],
+      [{ borrowAPR: 3.5 }, 'Borrow APR', ['2.81%', '3.50%'], ['None', '0.00%'], 'Even with no discount, the loop ends behind holding.', ''],
+      [{ rateChange: true, laterAPR: 3, changeDay: 180 }, 'Average borrow APR', ['2.81%', '2.51%'], ['0.30%', '0.00%'], both, ''],
+      [{ lendingAPY: 1 }, 'Borrow APR', null, null, above, ''],
+      [{ days: 0, swapCost: 0, buildFlashFee: 0, discount: 1 }, 'Borrow APR', ['None', '2.00%'], ['0.00%', '1.00%'], 'Above this discount, the loop ends behind holding.', 'A break-even borrow rate needs a loan and time for interest to accrue.'],
+      [{ targetExposure: 1 }, 'Borrow APR', ['None', '2.00%'], ['None', '0.00%'], 'With no loan, this is the same as holding.', ''],
+    ]) {
+      const setup = { ...LST_DEFAULTS, ...changes }, result = calculateLST(setup), figure = value => value === null || value < 0 ? 'None' : fmt(value) + '%';
+      await navigate(base + 'lending.html' + lstHash(setup, 'hold'));
+      const shown = await evaluate("({ heads: [...document.querySelectorAll('#lst-break-even thead th')].map(cell => cell.textContent), rows: [...document.querySelectorAll('#lst-break-even tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-break-even-line').textContent, note: document.getElementById('lst-break-even-note').hidden ? '' : document.getElementById('lst-break-even-note').textContent })");
+      assert.deepEqual(shown, { heads: ['Break-even', 'Yours'], rows: [[name, ...(apr ?? [fmt(result.breakEvenAPR) + '%', '2.00%'])], ['Market discount', ...(discount ?? [figure(result.breakEvenDiscount), '0.00%'])]], line, note }, 'The two break-evens for ' + JSON.stringify(changes));
+      assert.equal(shown.rows[1][1], figure(result.breakEvenDiscount), 'The break-even discount is the calculator’s own.');
+    }
+    // Set the discount to its break-even and the loop ends level with holding.
+    await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, discount: calculateLST(LST_DEFAULTS).breakEvenDiscount }, 'hold'));
+    assert.match(await text('lst-carry-value'), /^(0|[+−]<0\.0001) WETH/);
+    console.log('PASS: the break-even borrow rate and market discount stand beside your own, with one line for each case');
 
     const savedInput = { ...LST_DEFAULTS, targetExposure: 3.123456, days: 90.25, exitMode: 'wsteth' };
     await navigate(pairLink(savedInput, 2.123456));
