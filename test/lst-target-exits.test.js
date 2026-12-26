@@ -126,6 +126,30 @@ test('switching exit destination preserves the position and accounts for the dif
   }
 });
 
+test('each exit has its own break-even rate and discount, at which it only matches holding', () => {
+  // Selling all is compared with selling the original tokens; keeping wstETH, with the original tokens themselves.
+  const ahead = r => r.input.exitMode === 'weth' ? r.exit.cash - r.holdingAfterExit : r.exit.retained - r.input.collateral;
+  for (const exitMode of ['weth', 'wsteth']) {
+    for (const changes of [{}, { targetExposure: 8 }, { days: 730, lendingAPY: 1 }, { exitCost: .4, flashFee: .2, gas: .01 }, { buildMode: 'rounds', oracleMode: 'market' }, { rateChange: true, laterAPR: 2.2 }]) {
+      const p = input({ exitMode, ...changes }), before = calculateLST(p), { breakEvenAPR, breakEvenDiscount } = before.exit;
+      assert.ok(breakEvenDiscount > 0 && breakEvenDiscount < before.breakEvenDiscount, 'exit costs leave less room for a discount');
+      assert.ok(breakEvenAPR < before.breakEvenAPR, 'and for a borrow rate');
+      const atDiscount = calculateLST({ ...p, discount: breakEvenDiscount }), atRate = calculateLST({ ...p, rateChange: false, borrowAPR: breakEvenAPR });
+      for (const r of [atDiscount, atRate]) { assert.equal(r.exit.status, 'complete'); near(ahead(r), 0); }
+      assert.ok(ahead(calculateLST({ ...p, discount: breakEvenDiscount + .1 })) < 0); assert.ok(ahead(calculateLST({ ...p, rateChange: false, borrowAPR: breakEvenAPR + .1 })) < 0);
+    }
+    assert.ok(calculateLST(input({ exitMode, days: 180 })).exit.breakEvenDiscount < 0, 'ahead of holding before the exit, behind it after');
+    const none = calculateLST(input({ exitMode, targetExposure: 1 })).exit;
+    assert.equal(none.breakEvenAPR, null); assert.equal(none.breakEvenDiscount, null);
+    assert.equal(calculateLST(input({ exitMode, days: 0 })).exit.breakEvenAPR, null);
+  }
+  const free = calculateLST(input({ exitCost: 0, flashFee: 0, gas: 0 }));
+  for (const exit of Object.values(free.exits)) { near(exit.breakEvenAPR, free.breakEvenAPR); near(exit.breakEvenDiscount, free.breakEvenDiscount); }
+  // Both sellers pay the flat cost. Someone who keeps the tokens pays it alone.
+  const flat = calculateLST(input({ gas: .05 })).exits, small = calculateLST(input({ gas: 0 })).exits;
+  near(flat.weth.breakEvenDiscount, small.weth.breakEvenDiscount); assert.ok(flat.wsteth.breakEvenDiscount < small.wsteth.breakEvenDiscount);
+});
+
 test('without debt a retained exit skips flash borrowing, but funds a nonzero withdrawal cost', () => {
   const free = calculateLST(input({ targetExposure: 1, days: 0, gas: 0, exitMode: 'wsteth' })).exit;
   assert.equal(free.retained, 5); assert.equal(free.sold, 0);

@@ -990,6 +990,17 @@
   <input id="lst-gas" type="text" inputmode="decimal" data-number autocomplete="off" value="0.003" aria-describedby="lst-gas-error">
   <p id="lst-gas-error" class="field-error" hidden></p>
 </div></div>
+            <div id="lst-exit-threshold" class="lst-carry-threshold">
+              <p class="eyebrow">BREAK-EVENS AND EXIT COSTS</p>
+              <table id="lst-exit-break-even">
+                <thead><tr><td></td><th scope="col">Before</th><th scope="col">After</th><th scope="col">Yours</th></tr></thead>
+                <tbody>
+                  <tr><th id="lst-exit-break-even-name" scope="row">Borrow APR</th><td id="lst-exit-rate-before" data-name="Before"></td><td id="lst-exit-rate-after" data-name="After"></td><td id="lst-exit-rate-yours" data-name="Yours"></td></tr>
+                  <tr><th scope="row">Market discount</th><td id="lst-exit-discount-before" data-name="Before"></td><td id="lst-exit-discount-after" data-name="After"></td><td id="lst-exit-discount-yours" data-name="Yours"></td></tr>
+                </tbody>
+              </table>
+              <p id="lst-exit-break-even-line"></p>
+            </div>
             <p class="fine-print">All actions are one assumed atomic transaction at the selected market price. Gas must be available up front; the flat exit cost is deducted from the final proceeds here. The conversion rate is not an instant redemption quote.</p>
             <p id="lst-exit-status" class="lst-status" role="status"></p>
             <dl id="lst-exit-outcome" class="lst-facts"></dl>

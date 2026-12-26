@@ -90,7 +90,7 @@ The build flash fee is zero in round mode.
 
 When `D > 0`, `days > 0` and `Qt × M − holding > 0`, the constant-equivalent borrow APR that matches holding is `ln((Qt × M − holding) / D) / t`. It is compared with the time-weighted borrow APR. A negative result requires a borrowing subsidy under these assumptions.
 
-The market discount that matches holding, at the borrow rate as set, is `1 − Dt / ((Qt − q) × Rt)`: at that discount the wstETH beyond the starting amount is worth just the debt. It needs a loan but no time. Below zero, the loop ends behind holding even with no discount, and the lab shows “None”. With no additional lending yield, collateral and debt both grow in proportion to what was borrowed, so exposure moves neither figure. This value comparison excludes exit costs and does not establish liquidation safety.
+The market discount that matches holding, at the borrow rate as set, is `1 − Dt / ((Qt − q) × Rt)`: at that discount the wstETH beyond the starting amount is worth just the debt. It needs a loan but no time. Below zero, the loop ends behind holding even with no discount, and the lab shows “None”. With no additional lending yield, collateral and debt both grow in proportion to what was borrowed, so exposure moves neither figure. This value comparison excludes exit costs, which [move both](#break-evens-after-exit-costs), and does not establish liquidation safety. With no loan there is no break-even: the lab says that the two are the same, or that the additional lending yield puts the supplied wstETH ahead.
 
 ## Oracle, boundary and liquidation
 
@@ -133,6 +133,17 @@ remaining market value = wstETH retained × M
 Final WETH cash and both debts are zero. Unsold wstETH remains in the wallet, retaining its staking exposure and market risk. Its displayed WETH value is a valuation, not proceeds from a second sale. The lower total swap loss follows from selling fewer tokens under the same proportional haircut; real trade-size-dependent execution is not simulated.
 
 The retained-token benchmark is the original `q` wstETH held without an exit transaction. The comparison therefore shows retained tokens minus original tokens, rather than deducting hypothetical sale costs from a holder who has not sold. With no debt, flash borrowing and repayment are skipped; a positive flat exit cost still requires selling enough to fund it. With neither debt nor cost, all collateral is retained.
+
+### Break-evens after exit costs
+
+Each exit has its own break-even borrow APR and market discount, at which it only matches its benchmark above. With `c = 0` for the full WETH exit, where both sellers pay the flat cost, and `c = g` for the keep-wstETH exit:
+
+```
+break-even discount   = 1 − (Dt × (1 + h) + c) / ((Qt − q) × (1 − x) × Rt)
+break-even borrow APR = ln(((Qt − q) × (1 − x) × M − c) / ((1 + h) × D)) / t
+```
+
+With no exit costs these are the two break-evens in Hold & stress. The lab shows both pairs for the selected exit. It leaves them out without a loan, when the exit is unavailable or stopped at the liquidation boundary, and when selling the original tokens would not cover its own costs. When the loop’s sale falls short of its debt they stay, and show how far past them the setup is. They do not establish that the loan survives until the exit.
 
 ## Shared-condition target comparison
 

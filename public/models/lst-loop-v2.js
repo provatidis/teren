@@ -85,14 +85,25 @@ function retainExit(result) {
   return exit;
 }
 
+// The borrow rate and the market discount at which an exit only matches holding, its own costs included.
+// A full sale is compared with selling the original tokens, which pays the same flat cost; keeping tokens, with no sale at all.
+function exitBreakEvens({ input, start, end, rate }, flatCost) {
+  const extra = (end.collateral - input.collateral) * (1 - input.exitCost / 100), fee = 1 + input.flashFee / 100;
+  const targetDebt = (extra * end.marketPrice - flatCost) / fee;
+  return {
+    breakEvenAPR: start.debt > 0 && input.days > 0 && targetDebt > 0 ? Math.log(targetDebt / start.debt) * 36500 / input.days : null,
+    breakEvenDiscount: end.debt > 0 && extra > 0 ? (1 - (end.debt * fee + flatCost) / (extra * rate)) * 100 : null,
+  };
+}
+
 export function calculateLST(input) {
   const errors = validateLST(input);
   if (Object.keys(errors).length) throw new RangeError(Object.values(errors)[0]);
   const result = input.buildMode === 'target'
     ? finishLST(input, buildTarget(input), LST_MODEL)
     : { ...calculateLegacy(input), model: LST_MODEL };
-  result.exits = { weth: { ...result.exit, mode: 'weth', sold: result.end.collateral, retained: result.exit.status === 'complete' ? 0 : null },
-    wsteth: retainExit(result) };
+  result.exits = { weth: { ...result.exit, ...exitBreakEvens(result, 0), mode: 'weth', sold: result.end.collateral, retained: result.exit.status === 'complete' ? 0 : null },
+    wsteth: { ...retainExit(result), ...exitBreakEvens(result, input.gas) } };
   result.exit = result.exits[input.exitMode];
   return result;
 }

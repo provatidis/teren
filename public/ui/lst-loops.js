@@ -19,6 +19,11 @@ import { onPhone } from '../lib/phone-order.js';
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
 
+const breakEvenRate = value => value === null ? 'None' : ((Math.abs(value) >= 10000 ? value.toExponential(2) : fmt(value)) + '%').replace(/^-/, '−');
+// Below zero, no discount is small enough.
+const noDiscount = value => value === null || value < 0;
+const breakEvenDiscount = value => noDiscount(value) ? 'None' : fmt(value) + '%';
+
 const ORACLES = ['rate', 'market'];
 // What each oracle makes of one wstETH.
 const oraclePrices = ({ rate, end }) => ({ rate: tokens(rate), market: tokens(end.marketPrice) });
@@ -223,6 +228,7 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-carry-threshold').hidden = !!firstInvalid;
     $('lst-break-even-note').hidden = !!firstInvalid;
     if (firstInvalid) {
+      $('lst-exit-threshold').hidden = true;
       displayComparison(null, !!comparison);
       zone.clear();
       current = null;
@@ -283,15 +289,14 @@ export function initLSTLoops({ arrival } = {}) {
       ['WETH borrowing interest', signed(-r.borrowInterest)], ['Market discount on all collateral', signed(-r.discountLoss)],
       ['Assets minus debt', tokens(p.net)],
     ]);
-    const noDiscount = r.breakEvenDiscount === null || r.breakEvenDiscount < 0;
-    $('lst-break-even-name').textContent = input.rateChange ? 'Average borrow APR' : 'Borrow APR';
-    $('lst-break-even-value').textContent = r.breakEvenAPR === null ? 'None'
-      : ((Math.abs(r.breakEvenAPR) >= 10000 ? r.breakEvenAPR.toExponential(2) : fmt(r.breakEvenAPR)) + '%').replace(/^-/, '−');
-    $('lst-average-apr').textContent = fmt(r.averageBorrowAPR) + '%';
-    $('lst-break-even-discount').textContent = noDiscount ? 'None' : fmt(r.breakEvenDiscount) + '%';
-    $('lst-current-discount').textContent = fmt(input.discount) + '%';
-    $('lst-break-even-line').textContent = p.debt === 0 ? 'With no loan, this is the same as holding.'
-      : noDiscount ? 'Even with no discount, the loop ends behind holding.'
+    for (const id of ['lst-break-even-name', 'lst-exit-break-even-name']) $(id).textContent = input.rateChange ? 'Average borrow APR' : 'Borrow APR';
+    for (const id of ['lst-break-even-value', 'lst-exit-rate-before']) $(id).textContent = breakEvenRate(r.breakEvenAPR);
+    for (const id of ['lst-average-apr', 'lst-exit-rate-yours']) $(id).textContent = fmt(r.averageBorrowAPR) + '%';
+    for (const id of ['lst-break-even-discount', 'lst-exit-discount-before']) $(id).textContent = breakEvenDiscount(r.breakEvenDiscount);
+    for (const id of ['lst-current-discount', 'lst-exit-discount-yours']) $(id).textContent = fmt(input.discount) + '%';
+    $('lst-break-even-line').textContent = p.debt === 0
+      ? (r.vsHolding > 0 ? 'With no loan, the additional lending yield puts this ahead of holding.' : 'With no loan, this is the same as holding.')
+      : noDiscount(r.breakEvenDiscount) ? 'Even with no discount, the loop ends behind holding.'
         : r.breakEvenAPR === null ? 'Above this discount, the loop ends behind holding.'
           : 'Above either break-even, the loop ends behind holding.' + (input.lendingAPY === 0 ? ' More exposure changes neither.' : '');
     const rateNote = p.debt === 0 ? '' : r.breakEvenAPR === null ? 'A break-even borrow rate needs a loan and time for interest to accrue.'
@@ -314,6 +319,12 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-exit-status').textContent = lstExitCopy(r);
     $('lst-exit-status').dataset.state = r.exit.status;
     pairs('lst-exit-outcome', lstExitFacts(r));
+    // Break-evens need a loan, an exit that is not blocked, and a holding sale that covers its own costs.
+    $('lst-exit-threshold').hidden = p.debt === 0 || !['complete', 'shortfall'].includes(r.exit.status) || input.exitMode === 'weth' && r.holdingAfterExit < 0;
+    $('lst-exit-rate-after').textContent = breakEvenRate(r.exit.breakEvenAPR);
+    $('lst-exit-discount-after').textContent = breakEvenDiscount(r.exit.breakEvenDiscount);
+    $('lst-exit-break-even-line').textContent = (noDiscount(r.exit.breakEvenDiscount) ? 'Even with no discount' : r.exit.breakEvenAPR === null ? 'Above this discount' : 'Above either break-even after costs')
+      + (input.exitMode === 'wsteth' ? ', you end with less wstETH than you started with.' : ', you end with less WETH than holding and then selling.');
     $('lst-exit-comparison-note').textContent = r.exit.status === 'complete'
       ? (p.debt > 0 ? 'Both routes clear the debt. ' : 'There is no debt to repay. ') + 'Keeping wstETH avoids selling the retained tokens, which still carry staking exposure and market risk. Its displayed WETH value is a valuation at this price.'
       : 'Neither exit runs under these assumptions. Review the reason below; no collateral moves and no debt is cleared in the preview.';
