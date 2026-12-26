@@ -38,8 +38,11 @@
   .lab-standing { gap: 0 12px; margin: 8px 0; }
   .lab-standing strong { font-size: 16px; }
   .lab-standing p { font-size: 12.5px; line-height: 1.4; }
+  .price-slide-key { margin-top: 4px; font-size: 12.5px; line-height: 1.4; }
+  :is(.scenario-explorer, .cl-price-explorer) .cl-explorer-heading { margin-bottom: 10px; }
+  #scenario-explorer-help { margin-top: 6px; line-height: 1.45; }
   #range-lab .lab-heading { margin-bottom: 12px; }
-  #cl-results .cl-state-line { margin-bottom: 12px; }
+  #cl-results .cl-state-line { gap: 8px 10px; margin-bottom: 12px; }
   #cl-results .cl-price-explorer { margin: 0 0 10px; }
 
   /* The swap sandbox: Reset beside the name, the swap, then the totals. */

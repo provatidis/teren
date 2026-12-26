@@ -89,7 +89,7 @@ Enter starting capital and ETH prices, choose cash fees or an assumed average fe
 
 The default example invests $5,000 at $2,000/ETH, then values the position at $4,000/ETH with $100 in assumed fees. Holding ends at $7,500; liquidity holds 0.883883 ETH and 3,535.53 USDC, worth $7,071.07 before fees or $7,171.07 including the assumed cash income. $428.93 in total fees would match holding.
 
-**Explore the future price** is a slider directly above the token amounts. It moves the same price as the Future ETH price field, from a quarter to four times the starting price on a ratio scale, so the start sits in the middle and a halving is as far left as a doubling is right. Prices are round amounts ($10 steps on a $2,000 start), and **Back to starting price** returns to the start exactly, where the position holds its starting tokens again. Each position is another ending price: nothing is traded and no fees are earned, and assumed fees and costs stay fixed. A typed price beyond the slider stays as typed, with the slider resting at its end. There is no allocation bar: a full-range position stays 50/50 by value at every price, so the bar would not move while the token amounts do. The chart follows the token amounts.
+**Explore the future price** is a slider directly above the token amounts. It moves the same price as the Future ETH price field, from a quarter to four times the starting price on a ratio scale, so the start sits in the middle and a halving is as far left as a doubling is right. Prices are round amounts ($10 steps on a $2,000 start), and **Back to starting price** returns to the start exactly, where the position holds its starting tokens again. Each position is another ending price: nothing is traded and no fees are earned, and assumed fees and costs stay fixed. A typed price beyond the slider stays as typed, with the slider resting at its end. The stretch of the slider at which the position beats holding is green, and a line under it names the prices: $1,280.00 to $2,880.00 in the default example. The line depends on the fees and costs, not on the price you are at. It is left out in lesson 5’s experiment, which asks for it. There is no allocation bar: a full-range position stays 50/50 by value at every price, so the bar would not move while the token amounts do. The chart follows the token amounts.
 
 **Match holding**, beside “Fees needed to match holding”, sets the assumed fees to that amount once. They then stay fixed, so moving the price shows whether the match holds. Fee fields show cents (428.93) while the lab keeps the exact amount (428.93218813452404) through saving, sharing and reopening, until the field is edited. The summary beside the inputs shows the position, holding and the amount invested, so the comparison with holding and the comparison with what went in are on one screen.
 
@@ -130,6 +130,15 @@ net gap to holding = LP after costs − value of the exact starting tokens
 break-even fees    = max(0, holding value − LP principal + LP costs)
 required fee APR   = break-even fees / V × 365 / d
 ```
+
+The fees left after costs, `F = assumed fee income − LP costs`, stay the same at every later price. Both labs name the prices between which they cover the gap to holding, and mark them on the price slider. For the full range these are
+
+```text
+lower price = P × (1 − sqrt(2F / V))²      (none when 2F ≥ V: every lower price is covered)
+upper price = P × (1 + sqrt(2F / V))²
+```
+
+A price range uses the same shape inside the range, with its liquidity L: `L × (sqrt(price) − sqrt(P))² / sqrt(P) = F`. Outside the range the claim is one token, so the gap grows in a straight line and the end is the price where that line reaches F. A position that starts outside its range starts in one token, and prices further away on that side change nothing: with fees left over, all of them are covered. At `F = 0` only the starting price matches holding, or every price on that side. Below zero no price does. As in the labs’ results, a difference under half a cent counts as level.
 
 The annualized target is available only with a positive duration. Cash mode can leave duration blank (`feeDays: 0`); APR mode requires it. Days use a 365-day year. Entered APR is an average for the whole period, including any time out of range, after protocol fee share and before the separate cost budget. It is neither the pool fee tier nor a pool-wide APR multiplied by concentration. No yield or active-time forecast is inferred. The fee-context panel uses this same saved duration; lesson-only contexts keep their independent hypothetical windows.
 

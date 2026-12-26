@@ -15,7 +15,8 @@ import { resultCardBlob } from '../lib/result-card.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { experimentOriginLabel } from '../lib/saved-experiments.js';
 import { exactField } from '../lib/exact-field.js';
-import { SLIDER_STEPS, sliderSpan, priceAt, positionOf } from '../lib/price-slider.js';
+import { SLIDER_STEPS, sliderSpan, priceAt, positionOf, shareOf } from '../lib/price-slider.js';
+import { showHoldingBand } from '../lib/holding-band.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
 import { onPhone, phoneOrder } from '../lib/phone-order.js';
@@ -31,6 +32,8 @@ export function initFullRangeLab({ navigation, arrival }) {
   const exactFees = exactField($('scenario-fees'));
   $('scenario-results').append(feeContext.element);
   let current = null;
+  // Lesson 5 asks at which prices a match holds.
+  let asksForPrices = false;
   let startingSource = null;
   let cardURL = null;
   let cardGeneration = 0;
@@ -138,6 +141,7 @@ export function initFullRangeLab({ navigation, arrival }) {
     // stays under the finger while dragging and never steps back under the keys.
     const slider = $('scenario-price-slider');
     if (priceAt(Number(slider.value), result.initialPrice, LIMITS.futurePrice) !== result.futurePrice) slider.value = positionOf(result.futurePrice, result.initialPrice);
+    showHoldingBand('scenario', asksForPrices ? null : result, LIMITS.futurePrice, price => shareOf(price, result.initialPrice));
     $('scenario-explorer-price').textContent = usd(result.futurePrice);
     $('scenario-explorer-low').textContent = compactUSD(span.low);
     $('scenario-explorer-high').textContent = compactUSD(span.high);
@@ -264,7 +268,7 @@ export function initFullRangeLab({ navigation, arrival }) {
   });
   // A lesson's note asks about the example its link opened. It stays while the
   // reader explores that example and goes when they load a different one.
-  const leaveLesson = () => { $('scenario-lesson-prompt').hidden = true; };
+  const leaveLesson = () => { $('scenario-lesson-prompt').hidden = true; asksForPrices = false; };
   $('scenario-reset').addEventListener('click', () => {
     leaveLesson();
     startingSource = null;
@@ -357,7 +361,11 @@ export function initFullRangeLab({ navigation, arrival }) {
   // page lands there. Only for the scenario the lesson's own link opened.
   if (opened && arrival?.lab === 'full' && current) {
     // Lesson 5 matches holding first, then moves the price: its button comes just before the slider.
-    if (arrival.lesson === 5) $('scenario-standing').before(document.querySelector('#lp-lab .scenario-metrics'));
+    // It asks whether the match holds at another price, so the prices where it does wait until the reader leaves the lesson.
+    if (arrival.lesson === 5) {
+      $('scenario-standing').before(document.querySelector('#lp-lab .scenario-metrics'));
+      asksForPrices = true; renderExplorer(current);
+    }
     // Lessons 4 and 7 land on a field.
     if ([4, 7].includes(arrival.lesson)) $('scenario-controls').open = true;
     const beside = { 3: $('scenario-standing'), 4: document.querySelector('#lp-lab .lp-fee-mode'), 5: document.querySelector('#lp-lab .scenario-metrics'), 7: $('scenario-cost-details') }[arrival.lesson];

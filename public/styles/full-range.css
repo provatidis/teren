@@ -91,6 +91,16 @@
 .lab-standing strong{font-size:17px; line-height:1.4; font-weight:500; font-variant-numeric:tabular-nums}
 .lab-standing p{margin:0; color:var(--muted); font-size:13px; line-height:1.5}
 .scenario-explorer{margin:0 0 16px}
+/* The price slider's own line, thicker and green over the prices at which the position beats holding. */
+.price-slide{position:relative}
+.price-slide > input{position:relative}
+.price-slide > input::-webkit-slider-runnable-track{background:transparent}
+.price-slide > input::-moz-range-track{background:transparent}
+.price-slide-line{position:absolute; inset:21px 12px auto; height:6px; border-radius:3px; background:var(--border-strong)}
+.price-slide-line > span{position:absolute; inset-block:-4px; min-width:4px; border-radius:7px; background:var(--accent); box-shadow:0 0 0 2px var(--card)}
+.price-slide + .range-labels{margin-top:-4px}
+.price-slide-key{margin:6px 0 0; font-size:13px; line-height:1.45; color:var(--text); font-variant-numeric:tabular-nums}
+.price-slide-key.is-marked::before{content:""; display:inline-block; width:18px; height:10px; margin-right:7px; border-radius:5px; background:var(--accent)}
 .scenario-explorer-tokens{display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 20px; margin:8px 0 6px}
 .scenario-explorer .fine-print{margin:10px 0 0}
 #scenario-results > .lab-prompt, #cl-results > .lab-prompt{margin:16px 0}

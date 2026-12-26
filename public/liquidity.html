@@ -149,8 +149,9 @@
             <div id="scenario-standing" class="lab-standing"><strong id="scenario-explorer-gap"></strong><p id="scenario-fees-included"></p></div>
             <div id="scenario-explorer" class="scenario-explorer">
               <div class="cl-explorer-heading"><label for="scenario-price-slider">Explore the future price</label><strong id="scenario-explorer-price"></strong></div>
-              <input id="scenario-price-slider" type="range" min="-200" max="200" step="1" value="0" aria-describedby="scenario-explorer-help">
+              <div class="price-slide"><span class="price-slide-line" aria-hidden="true"><span id="scenario-band" hidden></span></span><input id="scenario-price-slider" type="range" min="-200" max="200" step="1" value="0" aria-describedby="scenario-band-key scenario-explorer-help"></div>
               <div class="range-labels"><span id="scenario-explorer-low"></span><span id="scenario-explorer-change"></span><span id="scenario-explorer-high"></span></div>
+              <p id="scenario-band-key" class="price-slide-key"></p>
               <div class="scenario-explorer-tokens"><div class="scenario-assets"><div><h3>Holding in your wallet</h3><p id="scenario-hold-eth"></p><p id="scenario-hold-usdc"></p></div><div><h3>Your claim in the pool</h3><p id="scenario-lp-eth"></p><p id="scenario-lp-usdc"></p><p id="scenario-cash-fees" class="muted"></p></div></div><button id="scenario-explorer-start" class="chip-button" type="button">Back to starting price</button></div>
               <p id="scenario-explorer-help" class="fine-print">Each price shows a separate outcome. Fees and costs stay fixed as you move the slider.</p>
             </div>
@@ -293,8 +294,9 @@
             <div id="cl-standing" class="lab-standing"><strong id="cl-gap"></strong></div>
             <div class="cl-price-explorer">
               <div class="cl-explorer-heading"><label for="cl-explorer">Explore the future price</label><strong id="cl-explorer-value"></strong></div>
-              <input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2100" aria-describedby="cl-explorer-help">
+              <div class="price-slide"><span class="price-slide-line" aria-hidden="true"><span id="cl-band" hidden></span></span><input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2100" aria-describedby="cl-band-key cl-explorer-help"></div>
               <div class="range-labels"><span id="cl-explorer-low"></span><span>Future ETH price</span><span id="cl-explorer-high"></span></div>
+              <p id="cl-band-key" class="price-slide-key"></p>
               <p id="cl-explorer-holds" class="cl-explorer-holds" aria-live="polite"></p>
               <div class="cl-price-presets" aria-label="Range price checkpoints">
                 <button type="button" data-range-price="below">Below range</button><button type="button" data-range-price="lower">Lower edge</button><button type="button" data-range-price="start">Starting price</button><button type="button" data-range-price="upper">Upper edge</button><button type="button" data-range-price="above">Above range</button>
