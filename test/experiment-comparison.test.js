@@ -41,6 +41,16 @@ test('results are the ones each saved card shows, in the same order for every se
   }
 });
 
+test('liquidity setups name the ETH prices at which each beats holding, also when none does', () => {
+  const row = entries => experimentComparison(entries).results[3];
+  // The same $100 in fees covers a far narrower stretch for a range than for the full range.
+  const both = row([full({ futurePrice: 2100 }), range({ fees: 100 }), entry('cp50-v1', SCENARIO_V1)()]);
+  assert.equal(both.label, 'ETH price to beat holding'); assert.deepEqual(both.cells.map(cell => cell.text), ['$1,280.00 to $2,880.00', '$1,826.96 to $2,180.87', '$1,280.00 to $2,880.00']);
+  assert.deepEqual(row([full({ fees: 0 }), full({ openingCost: 150 })]).cells, [{ text: 'None', note: 'Matches at $2,000.00' }, { text: 'None' }]);
+  for (const entries of [[loan(), loop()], [lst(), lst({ days: 9 })]]) assert.ok(experimentComparison(entries).results.every(({ label }) => label !== both.label));
+  assert.match(comparisonScope([full(), range()]), /^Assumed fee income and any entered costs are included and stay the same at every ETH price; fees remain separate USD cash\. /);
+});
+
 test('a loan that can be liquidated says so in words', () => {
   const health = entries => experimentComparison(entries).results.find(row => row.label === 'Health factor').cells;
   assert.deepEqual(health([lst({ discount: 35, oracleMode: 'market' }), lst()]).map(cell => cell.warn), ['Eligible for liquidation', undefined]);

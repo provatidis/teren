@@ -1,5 +1,10 @@
 # Release history
 
+## 1.87.0 · 2026-12-26
+
+- **Comparing saved liquidity setups shows at which ETH prices each beats holding.** A new row in the results, **ETH price to beat holding**, names them. With $100 in fees and a start at $2,000, the full range beats holding from $1,280.00 to $2,880.00, and a $1,800–$2,200 range only from $1,826.96 to $2,180.87. At $2,100 both are ahead, so until now the comparison did not show this. When no price beats holding the row says so, and names the price that matches it, if there is one.
+- **The note under the comparison says that fees and costs stay the same at every ETH price.** The new row depends on this assumption.
+
 ## 1.86.0 · 2026-12-26
 
 - **Both liquidity labs show at which ETH prices your fees beat holding.** Those prices are green on the price slider, and one line under it names them. As the full-range lab opens, $100 in fees beats holding from $1,280.00 to $2,880.00, while the lab stands at $4,000. Until now you had to look for these prices with the slider.

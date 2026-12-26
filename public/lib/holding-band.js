@@ -12,6 +12,17 @@ export function holdingBandText({ status, low, high }, limits) {
   return usd(low) === usd(high) ? 'Beats holding only near ' + usd(low) : 'Beats holding from ' + usd(low) + ' to ' + usd(high);
 }
 
+// The same prices as one short value, for a table row named “ETH price to beat holding”. note: what holds instead of beating. words: two prices may take two lines.
+export function holdingBandValue({ status, low, high }, limits) {
+  if (status === 'behind') return { text: 'None' };
+  const all = [!(low > limits.min), !(high < limits.max)];
+  if (status === 'level') return { text: 'None', note: 'Matches at ' + (all[0] ? usd(high) + ' and below' : all[1] ? usd(low) + ' and above' : usd(low)) };
+  if (all[0] && all[1]) return { text: 'Any price' };
+  if (all[0]) return { text: 'Below ' + usd(high) };
+  if (all[1]) return { text: 'Above ' + usd(low) };
+  return { text: usd(low) === usd(high) ? 'Only near ' + usd(low) : usd(low) + ' to ' + usd(high), words: true };
+}
+
 // Marks those prices on the slider's own line. at: where a price sits on it, from 0 to 1.
 // The mark ends where the middle of the slider's 28px thumb stands at that price, 14px in from each end.
 // Without a result nothing is shown, and the slider's description says nothing about it either.

@@ -17,7 +17,7 @@ function cell(name, className) {
   label.setAttribute('aria-hidden', 'true'); box.append(label); return box;
 }
 
-// groups: [{ title, kind, rows: [{ label, cells: [{ text, warn, tone, empty }] }] }]. open(index) adds a button under each setup.
+// groups: [{ title, kind, rows: [{ label, cells: [{ text, words, warn, note, tone, empty }] }] }]. open(index) adds a button under each setup.
 export function experimentTable(names, groups, { caption, open = null }) {
   const table = part('table', 'table', 'experiment-table'); table.style.setProperty('--count', names.length);
   table.append(node('caption', 'sr-only', caption));
@@ -31,11 +31,12 @@ export function experimentTable(names, groups, { caption, open = null }) {
       name.colSpan = names.length + 1; row.append(name); body.append(row);
     }
     for (const { label, cells } of rows) {
-      const row = part('tr', 'row'), words = cells.some(item => /[A-Za-z]{3}/.test(item.text));
+      const row = part('tr', 'row'), words = cells.some(item => item.words || /[A-Za-z]{3}/.test(item.text));
       row.append(part('th', 'rowheader', '', label), ...cells.map((item, index) => {
         const box = cell(names[index], item.warn || item.tone ? 'is-warn' : item.empty ? 'is-empty' : '');
         const value = node('span', 'experiment-table-value' + (words ? ' is-text' : ''), item.text);
         if (item.warn) value.append(node('small', '', item.warn));
+        if (item.note) value.append(node('small', 'is-note', item.note));
         box.append(value); return box;
       }));
       body.append(row);

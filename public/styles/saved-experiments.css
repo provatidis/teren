@@ -110,6 +110,7 @@
 .experiment-table-value.is-text{font-size:15px;white-space:normal}
 :is(.is-setting,.is-more) .experiment-table-value{font-size:min(15px,var(--size,15px));font-weight:400}
 .experiment-table small{display:block;font-size:12px;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+.experiment-table .is-note{color:var(--muted)}
 .is-stacked .experiment-table-value{white-space:normal;overflow-wrap:anywhere}
 .experiment-table .is-warn .experiment-table-value{color:#e5bd85}
 .experiment-table .is-empty .experiment-table-value,.experiment-table-none td{color:var(--muted);font-weight:400}

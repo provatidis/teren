@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as full from '../public/models/cp50-v2.js';
 import * as range from '../public/models/cl-range-v2.js';
+import * as fullV1 from '../public/models/cp50-v1.js';
+import * as rangeV1 from '../public/models/cl-range-v1.js';
 import { holdingBand } from '../public/models/lp-break-even.js';
-import { holdingBandText } from '../public/lib/holding-band.js';
+import { holdingBandText, holdingBandValue } from '../public/lib/holding-band.js';
 import { shareOf, positionOf, SLIDER_STEPS } from '../public/lib/price-slider.js';
 
 const close = (a, b, message) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), message ?? `${a} ≠ ${b}`);
@@ -78,6 +80,24 @@ test('the line says what the fees cover in every case', () => {
   assert.equal(rangeLine({ ...above, openingCost: 1 }), 'Behind holding at every ETH price');
   // A price no lab accepts is never named.
   assert.equal(fullLine({ initialPrice: 5e6, futurePrice: 5e6, fees: 1000 }), 'Beats holding above $675,444.68');
+});
+
+test('the comparison’s short value names the same prices as the line under the slider', () => {
+  const above = { lowerPrice: 1500, upperPrice: 1800 }, below = { lowerPrice: 2200, upperPrice: 2600 }, seen = new Set();
+  for (const [model, make, patch, text, note] of [
+    [full, fullCase, {}, '$1,280.00 to $2,880.00'], [full, fullCase, { fees: 2600 }, 'Below $8,159.22'], [full, fullCase, { fees: 0 }, 'None', 'Matches at $2,000.00'],
+    [full, fullCase, { openingCost: 150 }, 'None'], [full, fullCase, { initialPrice: .5, futurePrice: .5, fees: .01 }, 'Only near $0.50'],
+    [range, rangeCase, { fees: 100 }, '$1,826.96 to $2,180.87'], [range, rangeCase, { ...above, fees: 50 }, 'Above $1,695.30'], [range, rangeCase, { ...above, fees: 5000 }, 'Any price'],
+    [range, rangeCase, above, 'None', 'Matches at $1,800.00 and above'], [range, rangeCase, below, 'None', 'Matches at $2,200.00 and below'],
+  ]) {
+    const band = holdingBand(make(patch)), limits = model.LIMITS.futurePrice, value = holdingBandValue(band, limits), prices = said => said.match(/\$[\d,.]+\d/g) ?? [];
+    assert.deepEqual([value.text, value.note], [text, note]);
+    assert.deepEqual(prices(value.text + ' ' + (value.note ?? '')), prices(holdingBandText(band, limits))); seen.add(band.status);
+  }
+  assert.equal(seen.size, 3);
+  // A setup saved before costs could be entered has its cash fees and no costs.
+  assert.deepEqual(holdingBand(fullV1.calculateScenario(fullV1.DEFAULT_SCENARIO)), holdingBand(fullCase()));
+  assert.deepEqual(holdingBand(rangeV1.calculateRange({ ...rangeV1.DEFAULT_RANGE, fees: 100 })), holdingBand(rangeCase({ fees: 100 })));
 });
 
 test('a price’s place on the slider agrees with the step that stands for it', () => {

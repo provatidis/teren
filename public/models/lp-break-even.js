@@ -6,8 +6,9 @@
 // low: 0 means every lower price is covered. high: Infinity means every higher price is.
 const LEVEL = .005; // Half a cent: the labs call a smaller difference level.
 
+// A setup saved before costs could be entered has only its cash fees.
 export function holdingBand(result) {
-  const net = result.feeIncome - result.costs, start = result.initialPrice, ranged = 'lowerPrice' in result;
+  const net = (result.feeIncome ?? result.fees) - (result.costs ?? 0), start = result.initialPrice, ranged = 'lowerPrice' in result;
   if (net <= -LEVEL) return { status: 'behind', low: null, high: null };
   const bottom = ranged ? result.lowerPrice : 0, top = ranged ? result.upperPrice : Infinity;
   // Outside its range a position starts in one token, and moving further away from the range changes nothing.
