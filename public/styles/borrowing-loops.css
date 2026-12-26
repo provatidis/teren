@@ -40,6 +40,7 @@
 #loop-outcome > h2 { margin-bottom: 6px; font-size: min(22px, 6.35cqi); }
 #loop-outcome > .loop-comparison { margin: 0; font-size: max(14px, min(23px, 178cqi / var(--difference, 1))); line-height: 1.4; }
 #loop-outcome > .fine-print { margin: 2px 0 0; }
+#loop-outcome > .loop-break-even { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--text); }
 :is(.loop-built, .loop-worth) { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .loop-built { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
 :is(.loop-built, .loop-worth) > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
@@ -97,7 +98,9 @@
 .loop-compare-table th, .loop-compare-table td { padding: 14px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 .loop-compare-table th { font-weight: 500; color: var(--muted); }
 .loop-compare-table th:first-child { padding-left: 0; width: 34%; }
-.loop-compare-table td { font-variant-numeric: tabular-nums; }
+/* A row with a long figure takes smaller letters, so the figure stays whole. */
+#loop-round-comparison { container-type: inline-size; }
+.loop-compare-table td { font-size: max(11px, min(1em, calc((33cqi - 16px) * 1.65 / var(--letters, 1)))); font-variant-numeric: tabular-nums; }
 .loop-compare-table thead span { display: block; color: var(--text); font-weight: 600; margin-top: 6px; }
 .loop-compare-table tbody tr:first-child td { color: var(--text); font-weight: 600; }
 .learn-flow-card { margin-top: 20px; }
@@ -163,6 +166,7 @@
 .loop-metrics span { font-size: 14px; line-height: 1.6; color: var(--muted); }
 .loop-metrics strong { font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.35; overflow-wrap: anywhere; }
 .loop-metrics small { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.loop-metrics .loop-unwind-versus > span { display: block; font-size: 14px; line-height: 1.55; color: var(--text); }
 .loop-risk { padding: 18px; background: var(--highlight); border: 1px solid var(--accent); border-radius: 12px; }
 .loop-risk strong { font-size: 22px; line-height: 1.5; }
 .loop-risk p { font-size: 14px; line-height: 1.8; margin: 8px 0 0; color: var(--muted); }
@@ -194,6 +198,12 @@
 .loop-unwind-steps p { line-height: 1.8; font-size: 14px; margin: 0 0 6px; }
 #loop-outcome, #loop-round-comparison, #lending-loops :is(input, select, button, summary) { scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px); }
 #loop-outcome:focus-visible, #loop-round-comparison:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (min-width: 751px) and (max-width: 900px) {
+  .loop-compare-table { font-size: 13px; }
+  .loop-compare-table th, .loop-compare-table td { padding-inline: 5px; }
+  .loop-compare-table th:first-child { width: 28%; }
+  .loop-compare-table td { font-size: max(11px, min(1em, calc((36cqi - 10px) * 1.5 / var(--letters, 1)))); }
+}
 @media (max-width: 1000px) { .loop-layout { grid-template-columns: 290px minmax(0, 1fr); } .loop-metrics { grid-template-columns: 1fr; } }
 @media (min-width: 751px) and (max-width: 1000px) {
   .loop-row-field { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -221,15 +231,16 @@
   #loop-outcome { padding: 14px 20px; }
   #loop-outcome > h2 { margin-bottom: 0; }
   .loop-built { grid-template-columns: minmax(0, 1fr); }
-  :is(.loop-built, .loop-worth) { margin-top: 8px; padding-top: 6px; }
+  #loop-outcome > .loop-break-even { margin-top: 0; line-height: 1.4; }
+  :is(.loop-built, .loop-worth) { margin-top: 6px; padding-top: 5px; }
   .loop-worth > div + div { margin-top: 5px; }
-  .loop-worth > .loop-key { margin-top: 6px; }
-  #loop-outcome .loop-risk { margin-top: 8px; padding: 8px 14px 10px; }
+  .loop-worth > .loop-key { margin-top: 4px; }
+  #loop-outcome .loop-risk { margin-top: 6px; padding: 7px 14px 8px; }
   #lending-loops[data-comparing] #loop-pair { display: block; padding: 14px 20px; }
   #lending-loops[data-comparing] #loop-outcome { display: none !important; }
   /* What the two loops' own card shows is not repeated under the controls. */
   #lending-loops[data-comparing] #loop-round-comparison > :is(.loop-comparison, .loop-comparison-label),
-  #lending-loops[data-comparing] #loop-compare-rows > tr:is(:first-child, :nth-child(n + 4)) { display: none; }
+  #lending-loops[data-comparing] #loop-compare-rows > tr:is(:first-child, :nth-child(n + 5)) { display: none; }
   .loop-metrics strong { font-size: 25px; }
   .loop-step-list > li { padding: 14px; }
   .loop-step-facts { grid-template-columns: 1fr; }
@@ -237,6 +248,7 @@
   .loop-card h2 { font-size: 21px; }
   .loop-compare-table { font-size: 13px; }
   .loop-compare-table th, .loop-compare-table td { padding: 12px 5px; }
+  .loop-compare-table td { font-size: max(11px, min(1em, calc((33cqi - 10px) * 1.65 / var(--letters, 1)))); }
   .learn-flow-card { padding: 20px; }
   .loop-flow-balances { gap: 48px 12px; }
   .loop-flow-balances > div { padding: 14px 12px; }
@@ -273,6 +285,7 @@
   .loop-compare-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 0; border-bottom: 1px solid var(--border); }
   .loop-compare-table tr > :is(th, td), .loop-compare-table tr > th:first-child { width: auto; padding: 2px 8px 2px 0; border-bottom: 0; overflow-wrap: break-word; }
   .loop-compare-table tbody th { grid-column: 1 / -1; }
+  .loop-compare-table td { font-size: max(11px, min(1em, calc((50cqi - 8px) * 1.65 / var(--letters, 1)))); }
   .loop-compare-table thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 }
 /* A phone zoomed to 150%: a setup row puts its field under its label. */
@@ -291,7 +304,7 @@
 }
 @media (max-width: 255px) {
   .loop-flow-balances dd, .loop-flow-token { font-size: 13px; }
-  .loop-compare-table tr > td { padding-right: 2px; font-size: 12px; }
+  .loop-compare-table tr > td { padding-right: 2px; font-size: max(11px, min(12px, calc((50cqi - 2px) * 1.5 / var(--letters, 1)))); }
 }
 /* A phone zoomed to 200%. */
 @media (max-width: 239px) {
