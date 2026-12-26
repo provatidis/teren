@@ -65,8 +65,14 @@
   #lst-exit-break-even :is(td, thead th) { padding: 2px 0 8px; text-align: left; }
   #lst-exit-break-even tbody th { grid-column: 1 / -1; padding: 8px 0 0; }
 }
+@media (max-width: 374px), (min-width: 751px) and (max-width: 900px) {
+  :is(#lst-break-even, #lst-exit-break-even) tbody td { font-size: 14px; }
+}
+@media (max-width: 389px) {
+  .lst-carry-threshold { padding-inline: 12px; }
+}
 /* A phone zoomed to 150% or 200%: each name takes a row of its own, over its two figures. */
-@media (max-width: 299px) {
+@media (max-width: 319px) {
   #lst-break-even tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
   #lst-break-even thead td { display: none; }
   #lst-break-even thead th { font-size: 12px; }
@@ -82,5 +88,6 @@
 }
 @media (max-width: 239px) {
   .lst-carry-threshold { padding-inline: 10px; }
-  #lst-break-even tbody td { font-size: 14px; }
+  :is(#lst-break-even, #lst-exit-break-even) tbody td { font-size: 13px; }
+  #lst-exit-break-even tbody td::before { font-size: 12px; }
 }

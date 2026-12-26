@@ -25,6 +25,27 @@ export function lstExitVersusHolding(result, destination) {
   return (sale ? weth : wsteth)(Math.abs(gap)) + (gap > 0 ? ' more than ' : ' less than ') + than;
 }
 
+// Below zero, no discount is small enough.
+export const noDiscount = value => value === null || value < 0;
+
+// The line under the break-evens: what lies past them, and the day the loop catches up. Without a destination it speaks of the time before exit costs.
+export function lstBreakEvenLine(result, held, destination = null) {
+  const { breakEvenAPR, breakEvenDiscount } = destination ? result.exits[destination] : result, { status } = held;
+  const day = value => 'day\u00a0' + fmt(value, 0), own = destination !== null;
+  const end = !own ? ' the loop ends behind holding.' : destination === 'wsteth' ? ' you end with less wstETH than you started with.' : ' you end with less WETH than holding and then selling.';
+  const never = (own ? 'ou do' : 't does') + ' not catch up within five years.';
+  const liquidated = status === 'liquidated' ? ' The loan can be liquidated before ' + (own ? 'you catch' : 'it catches') + ' up.' : '';
+  if (noDiscount(breakEvenDiscount)) return 'Even with no discount,' + end + liquidated
+    + (status === 'from' ? (own ? ' You catch' : ' It catches') + ' up on ' + day(held.from) + '.'
+      : status === 'window' ? (own ? ' You are' : ' It is') + ' ahead only from ' + day(held.from) + ' to ' + day(held.to) + '.'
+        : status === 'never' ? (own ? ' Y' : ' I') + never : '');
+  if (breakEvenAPR === null) return 'Above this discount,' + end;
+  return 'Above either percentage' + (own ? ' after costs' : '')
+    + (status === 'from' ? ', or before ' + day(held.from) : status === 'window' ? ', or outside days\u00a0' + fmt(held.from, 0) + '–' + fmt(held.to, 0) : '') + ',' + end + liquidated
+    + (status === 'never' ? ' At your discount, ' + (own ? 'y' : 'i') + never : '')
+    + (own || result.input.lendingAPY !== 0 || liquidated ? '' : status === 'always' ? ' More exposure changes neither.' : ' More exposure changes none of these.');
+}
+
 export function lstExitFacts(result) {
   const r = result, e = r.exit;
   if (e.status !== 'complete') return [

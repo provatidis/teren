@@ -7,7 +7,8 @@ import { LST_DRAFT_KEY, readLSTDraft, saveLSTDraft } from '../public/data/lst-st
 import { createExperiment, addExperiment, emptyLibrary, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
 import { experimentView, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
 import { experimentComparison } from '../public/lib/experiment-comparison.js';
-import { lstExitVersusHolding } from '../public/lib/lst-presentation.js';
+import { lstBreakEvenLine, lstExitVersusHolding } from '../public/lib/lst-presentation.js';
+import { daysToMatch } from '../public/models/lst-holding-time.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const input = changes => ({ ...LST_DEFAULTS, ...changes });
@@ -167,6 +168,65 @@ test('each exit says how it ends against holding, and says nothing when it canno
   }
   const r = calculateLST(input());
   assert.equal(lstExitVersusHolding({ ...r, holdingAfterExit: -.001 }, 'weth'), '', 'no comparison with a sale that cannot cover its own costs');
+});
+
+test('the day the loop catches up is the first whole day it is level with holding or ahead', () => {
+  // The lab's own result on one day: before exit costs, sold to WETH, and with the wstETH kept.
+  const gaps = (p, days) => {
+    const { end, vsHolding } = calculateLST({ ...p, days }), owed = end.debt * (1 + p.flashFee / 100), price = end.marketPrice * (1 - p.exitCost / 100);
+    return [vsHolding, end.collateral * price - owed - p.collateral * price, end.collateral - (owed + p.gas) / price - p.collateral];
+  };
+  for (const [changes, ...expected] of [
+    [{}, ['from', 58, 1825], ['from', 192, 1825], ['from', 201, 1825]],
+    [{ targetExposure: 8 }, ['from', 58, 1825], ['from', 192, 1825], ['from', 194, 1825]],
+    [{ discount: 3 }, ['from', 1221, 1825], ['from', 1355, 1825], ['from', 1364, 1825]],
+    [{ discount: 5 }, ['never', null, null], ['never', null, null], ['never', null, null]],
+    [{ rateChange: true, changeDay: 300 }, ['window', 58, 345], ['window', 192, 320], ['window', 201, 318]],
+    [{ lendingAPY: 1 }, ['from', 23, 1825], ['from', 75, 1825], ['from', 79, 1825]],
+    [{ lendingAPY: 8.9, borrowAPR: 13.88, laterAPR: 4.59, rateChange: true, changeDay: 1656, targetExposure: 3.78 }, ['several', 88, 1577], ['several', 367, 1255], ['several', 384, 1241]],
+    [{ swapCost: 0, buildFlashFee: 0 }, ['always', 0, 1825], ['from', 134, 1825], ['from', 144, 1825]],
+    // Level on the first day and behind on every other is not catching up.
+    [{ swapCost: 0, buildFlashFee: 0, borrowAPR: 4 }, ['never', null, null], ['never', null, null], ['never', null, null]],
+    [{ targetExposure: 1 }, ['no-loan', null, null], ['no-loan', null, null], ['no-loan', null, null]],
+  ]) {
+    const p = input(changes), r = calculateLST(p);
+    [null, 'weth', 'wsteth'].forEach((destination, i) => {
+      const { status, from, to } = daysToMatch(r, destination), name = JSON.stringify(changes) + ' ' + destination;
+      assert.deepEqual([status, from, to], expected[i], name);
+      if (from === null) return;
+      assert.ok(gaps(p, from)[i] >= -1e-9 && gaps(p, to)[i] >= -1e-9, name + ' is level or ahead on both days');
+      if (from > 0) assert.ok(gaps(p, from - 1)[i] < 0, name + ' is behind the day before');
+      if (to < 1825) assert.ok(gaps(p, to + 1)[i] < 0, name + ' is behind the day after');
+    });
+  }
+  // Two months at 40% make this loan eligible on the way to day 831.
+  const doomed = input({ targetExposure: 9.5, rateChange: true, borrowAPR: 40, laterAPR: 0, changeDay: 60, days: 10 });
+  assert.equal(daysToMatch(calculateLST(doomed)).status, 'liquidated');
+  assert.ok(gaps(doomed, 831)[0] > 0 && calculateLST({ ...doomed, days: 831 }).firstRateBoundary < 60);
+});
+
+test('the line under the break-evens names the day in each case', () => {
+  const sold = 'you end with less WETH than holding and then selling.', kept = 'you end with less wstETH than you started with.';
+  for (const [changes, before, after] of [
+    [{}, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or before day 192, ' + sold],
+    [{ exitMode: 'wsteth', days: 180 }, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these.', 'Even with no discount, ' + kept + ' You catch up on day 201.'],
+    [{ days: 30 }, 'Even with no discount, the loop ends behind holding. It catches up on day 58.', 'Even with no discount, ' + sold + ' You catch up on day 192.'],
+    [{ rateChange: true, changeDay: 300 }, 'Even with no discount, the loop ends behind holding. It is ahead only from day 58 to day 345.', 'Even with no discount, ' + sold + ' You are ahead only from day 192 to day 320.'],
+    [{ rateChange: true, changeDay: 300, days: 310 }, 'Above either percentage, or outside days 58–345, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or outside days 192–320, ' + sold],
+    [{ borrowAPR: 3 }, 'Even with no discount, the loop ends behind holding. It does not catch up within five years.', 'Even with no discount, ' + sold + ' You do not catch up within five years.'],
+    [{ discount: 5 }, 'Above either percentage, the loop ends behind holding. At your discount, it does not catch up within five years. More exposure changes none of these.', 'Above either percentage after costs, ' + sold + ' At your discount, you do not catch up within five years.'],
+    [{ discount: 3 }, 'Above either percentage, or before day 1,221, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or before day 1,355, ' + sold],
+    [{ lendingAPY: 1 }, 'Above either percentage, or before day 23, the loop ends behind holding.', 'Above either percentage after costs, or before day 75, ' + sold],
+    [{ swapCost: 0, buildFlashFee: 0 }, 'Above either percentage, the loop ends behind holding. More exposure changes neither.', 'Above either percentage after costs, or before day 134, ' + sold],
+    [{ targetExposure: 9.5, rateChange: true, borrowAPR: 40, laterAPR: 0, changeDay: 60, days: 10 }, 'Even with no discount, the loop ends behind holding. The loan can be liquidated before it catches up.', 'Even with no discount, ' + sold + ' The loan can be liquidated before you catch up.'],
+    // Ahead twice: no single day would be true, so none is named.
+    [{ lendingAPY: 8.9, borrowAPR: 13.88, laterAPR: 4.59, rateChange: true, changeDay: 1656, targetExposure: 3.78 }, 'Above either percentage, the loop ends behind holding.', null],
+  ]) {
+    const r = calculateLST(input(changes)), line = destination => lstBreakEvenLine(r, daysToMatch(r, destination), destination), plain = value => value.replaceAll('\u00a0', ' ');
+    assert.equal(plain(line(null)), before, JSON.stringify(changes));
+    if (after) assert.equal(plain(line(r.input.exitMode)), after, JSON.stringify(changes));
+    assert.doesNotMatch(line(null) + line('weth'), /days? \d/, 'a day never parts from its number');
+  }
 });
 
 test('without debt a retained exit skips flash borrowing, but funds a nonzero withdrawal cost', () => {

@@ -11,7 +11,7 @@ export function lstBalance(collateral, debt, marketPrice, oraclePrice, threshold
 
 // A rate-only path has at most two exponential segments. Detect an earlier
 // boundary even if a later rate reduction makes the endpoint look healthy.
-function rateBoundary(start, input) {
+export function rateBoundary(start, input) {
   if (start.debt === 0) return null;
   const growth = Math.log1p(input.stakingAPY / 100) + Math.log1p(input.lendingAPY / 100);
   const split = input.rateChange ? Math.min(input.days, input.changeDay) : input.days;
