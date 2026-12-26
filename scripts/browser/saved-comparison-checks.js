@@ -15,6 +15,8 @@ const SETS = {
   loans: [['One loan', { model: 'collateral-loan-v2', inputs: { ...LOAN_DEFAULTS, ...loan, borrow: 5000 } }],
     ['Two rounds', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, rounds: 2, borrowPercent: 60 } }], ['Four rounds', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, rounds: 4, borrowPercent: 70 } }]],
   targets: [['3× target', lst({ days: 730, borrowAPR: 6 })], ['5× target', lst({ days: 730, borrowAPR: 6, targetExposure: 5 })]],
+  pools: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2600 } }], ['Wide range', range({ futurePrice: 2600, lowerPrice: 1200, upperPrice: 3200, fees: 180 })], ['Narrow range', range({ futurePrice: 2600, fees: 420 })]],
+  sides: [['Starts above its range', range({ lowerPrice: 1500, upperPrice: 1800, fees: 50 })], ['No fees yet', range({ fees: 0 })], ['Costs above fees', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, openingCost: 150 } }]],
   large: [['Range $1,267.06–$5,068.25 · ETH → $9,876,543.21', range({ investment: 1e9, initialPrice: price, lowerPrice: price / 2, upperPrice: price * 2, futurePrice: 9876543.21, fees: 123456789.12 })],
     ['A deliberately long name that uses all of the eighty characters a name may have', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, investment: 1e9, initialPrice: price, futurePrice: 1200, openingCost: 1234567.89 } }],
     ['Narrow', range({ investment: 1e9, initialPrice: price, lowerPrice: 2400, upperPrice: 2600, futurePrice: 1200, fees: 0 })]],
@@ -99,10 +101,24 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
       for (const set of Object.keys(SETS)) {
         await compare(set); const seen = await evaluate(READ), where = `${set} at ${width}px`;
         assert.deepEqual(seen.wrong, [], where);
-        if (seen.stacked) assert.ok(width < 402 || set === 'large', where + ' has room for columns.');
+        // Two prices in one value take more lines on a small phone. They do not cost the table its columns.
+        if (seen.stacked) assert.ok(width < (['pools', 'sides'].includes(set) ? 320 : 402) || set === 'large', where + ' has room for columns.');
         else assert.ok(seen.under >= 0 && seen.under <= 12, `${where}: the names stay under the top bar, now ${seen.under}px from it.`);
       }
     }
+    await size(402); await compare('pools');
+    assert.deepEqual(await row('Difference vs holding'), ['−$177.31', '−$45.94', '+$50.88']);
+    assert.deepEqual(await row('ETH price to beat holding'), ['$1,593.45 to $2,450.87', '$1,530.84 to $2,531.77', '$1,280.00 to $2,880.00']);
+    assert.match(await text('experiments-comparison-scope'), /^Assumed fee income and any entered costs are included and stay the same at every ETH price;/);
+    await compare('sides');
+    assert.deepEqual(await row('ETH price to beat holding'), ['None', 'None Matches at $2,000.00', 'Above $1,695.30']);
+    // The same library on the liquidity page, where the card is narrower on a small phone.
+    await navigate(base + 'liquidity.html#saved-experiments');
+    for (const width of [402, 320]) for (const set of ['pools', 'sides']) {
+      await size(width); await settle(); await compare(set); const seen = await evaluate(READ);
+      assert.deepEqual([seen.wrong, seen.stacked], [[], false], `${set} on the liquidity page at ${width}px`);
+    }
+    await navigate(base + 'lending.html#saved-experiments'); await size(402);
     // A turned phone or a resized window is measured again, both ways.
     await compare('loans');
     for (const [width, stacked] of [[268, true], [844, false], [268, true], [402, false]]) {
@@ -115,7 +131,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     await click('experiments-compare'); await settle();
     await evaluate("document.querySelectorAll('.experiment-table-actions button')[1].click()"); await settle();
     assert.equal(await evaluate("document.getElementById('lst-discount-input').value"), '20', 'Each button opens the setup above it.');
-    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
+    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, the ETH prices at which each pool beats holding, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
   } finally {
     await evaluate(before === null ? `localStorage.removeItem('${KEY}')` : `localStorage.setItem('${KEY}', ${JSON.stringify(before)})`);
     await evaluate("localStorage.removeItem('teren-lst-loop-draft-v1')");

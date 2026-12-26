@@ -1,10 +1,12 @@
-import { isRangeModel } from '../models/liquidity-models.js';
+import { isRangeModel, liquidityModel } from '../models/liquidity-models.js';
+import { holdingBand } from '../models/lp-break-even.js';
 import { upgradeLST } from '../models/lst-loop-v2.js';
 import { calculateLSTComparison } from '../models/lst-comparison.js';
 import { experimentView, experimentFamily } from './saved-experiments.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd, signedUSD, percent, formatTokenQuantity } from './format.js';
 import { STATE_COPY } from './range-presentation.js';
+import { holdingBandValue } from './holding-band.js';
 
 // A setting prints as it was typed. Digits grow only when two different values would print alike.
 const plain = (value, digits) => value.toLocaleString('en-US', { maximumFractionDigits: digits }).replace('-', '−');
@@ -64,7 +66,8 @@ const health = end => ({ text: healthLabel(end.healthFactor), ...(['eligible', '
 // Results stand in one order in every column. A figure that a setup does not have is null.
 const boundaryDay = r => r.firstRateBoundary === null ? null : { text: 'Around day ' + fmt(r.firstRateBoundary, 1), tone: 'warn' };
 const results = {
-  liquidity: (entry, { result: r }) => [['Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)]],
+  liquidity: (entry, { result: r }) => [['Position after fees & costs', usd(r.lpValue)], ['Holding the starting tokens', usd(r.holdValue)], ['Difference vs holding', signedUSD(r.difference)],
+    ['ETH price to beat holding', holdingBandValue(holdingBand(r), liquidityModel(entry.model).LIMITS.futurePrice)]],
   lending: (entry, { result: r, net }) => [['Assets minus debt · before liquidation', usd(net)], ['Difference vs holding', signedUSD(net - r.holdingValue)],
     ['USDC debt', usd(r.end.debt)], ['Health factor', health(r.end)]],
   correlated: (entry, { result: r }) => [['Assets minus debt · before liquidation (WETH)', token(r.end.net)], ['Difference vs holding (WETH)', signedToken(r.vsHolding)],
@@ -140,7 +143,7 @@ export function comparisonNote(entries, differs = experimentComparison(entries).
 }
 export function comparisonScope(entries) {
   const family = experimentFamily(entries[0].model), reference = entries.some(entry => entry.comparison);
-  if (family === 'liquidity') return 'Assumed fee income and any entered costs are included; fees remain separate USD cash. Incentives and trading paths are excluded. Values use USDC = $1.';
+  if (family === 'liquidity') return 'Assumed fee income and any entered costs are included and stay the same at every ETH price; fees remain separate USD cash. Incentives and trading paths are excluded. Values use USDC = $1.';
   if (family === 'correlated') return 'Hypothetical wstETH/WETH balances before liquidation and exit. Staking and lending growth are counted separately.' + (reference ? ' Each column shows the main setup; its reference is under More figures.' : '');
   return 'Recalculated from saved assumptions, before liquidation. USDC = $1; rates are fixed and real execution is not simulated.' + (reference ? ' Each column shows the main setup.' : '');
 }
