@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOOP_DEFAULTS, calculateLoop } from '../public/models/borrowing-loop-v1.js';
-import { loopLiquidation, loopPriceDomain } from '../public/models/loop-risk.js';
+import { loopLiquidation, loopPriceDomain, loopBreakEven } from '../public/models/loop-risk.js';
+import { loopBreakEvenText } from '../public/lib/loop-presentation.js';
 import { loopHash, readLoopHash } from '../public/lib/loop-links.js';
 import { readLoopDraft, saveLoopDraft } from '../public/data/loop-state.js';
 import { validateExperimentDraft, createExperiment, addExperiment, emptyLibrary, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
@@ -67,6 +68,36 @@ test('loop chart domain includes selected prices and both accrued boundaries, in
     }
     assert.ok(Number.isFinite(domain.low) && Number.isFinite(domain.high));
   }
+});
+
+test('the break-even price is where the loop is worth exactly what holding is, before and after unwinding', () => {
+  // As the lab opens: $5,000 of debt has to be covered by the 2.4925 ETH it bought. Selling loses another 0.3%.
+  close(loopBreakEven(calculateLoop(LOOP_DEFAULTS)).price, 5000 / 2.4925);
+  close(loopBreakEven(calculateLoop(LOOP_DEFAULTS), 0.3).price, 5000 / 2.4925 / 0.997);
+  for (const change of [{}, { rounds: 3 }, { days: 365 }, { days: 365, rounds: 5, borrowPercent: 75 }, { days: 730, borrowAPR: 10, interestMode: 'simple' }, { days: 365, supplyAPR: 0, swapCost: 1 }]) {
+    const setup = { ...LOOP_DEFAULTS, ...change }, { price, status } = loopBreakEven(calculateLoop(setup)), after = loopBreakEven(calculateLoop(setup), setup.swapCost).price;
+    assert.equal(status, 'above');
+    const gap = future => { const result = calculateLoop({ ...setup, future }); return result.end.netAssets - result.holdingValue; };
+    const gapAfter = future => { const result = calculateLoop({ ...setup, future }); assert.equal(result.unwind.status, 'complete'); return result.unwind.remaining.netAssets - result.holdingValue; };
+    assert.ok(Math.abs(gap(price)) < 1e-8 && gap(price - 1) < 0 && gap(price + 1) > 0, JSON.stringify(change));
+    assert.ok(Math.abs(gapAfter(after)) < 1e-8 && gapAfter(after - 1) < 0 && gapAfter(after + 1) > 0, JSON.stringify(change) + ' after unwinding');
+  }
+  // More rounds change nothing before time passes: every purchase pays the same swap loss.
+  close(loopBreakEven(calculateLoop({ ...LOOP_DEFAULTS, rounds: 5 })).price, loopBreakEven(calculateLoop(LOOP_DEFAULTS)).price);
+});
+
+test('without a loan, or with a break-even below liquidation, the words name no price', () => {
+  const says = change => loopBreakEvenText(loopBreakEven(calculateLoop({ ...LOOP_DEFAULTS, ...change })));
+  assert.equal(says({}), 'beats holding above $2,006.02/ETH');
+  assert.equal(says({ days: 365, borrowAPR: 10 }), 'beats holding above $2,090.07/ETH');
+  assert.equal(says({ rounds: 0 }), 'matches holding at any ETH price');
+  assert.equal(says({ rounds: 0, days: 365, supplyAPR: 0 }), 'matches holding at any ETH price');
+  assert.equal(says({ rounds: 0, days: 365 }), 'beats holding at any ETH price');
+  // Years of high lending yield: the loop is ahead wherever it has not reached liquidation.
+  const high = { rounds: 5, borrowPercent: 75, days: 1825, supplyAPR: 20, borrowAPR: 1 };
+  assert.equal(says(high), 'beats holding above the liquidation boundary');
+  const { boundaryPrice } = calculateLoop({ ...LOOP_DEFAULTS, ...high }).end, above = calculateLoop({ ...LOOP_DEFAULTS, ...high, future: boundaryPrice * 1.0001 });
+  assert.ok(above.end.status === 'above' && above.end.netAssets > above.holdingValue);
 });
 
 test('distance descriptions identify the selected price and avoid rounding tiny distances to zero', () => {

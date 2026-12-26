@@ -30,6 +30,20 @@ export async function checkLoopPrice({ evaluate, click, fill, text, navigate, re
     assert.equal(await text('loop-net-note'), 'ETH value $14,062.50 minus debt; no borrowed cash remains.');
     assert.equal(await evaluate("/SAME ORIGINAL CAPITAL|Borrowed cash was spent buying ETH/.test(document.getElementById('lending-loops').textContent)"), false);
 
+    // The line under the difference names the price that settles it, and the unwind names its own, a little higher.
+    const needs = async () => [await text('loop-break-even'), await evaluate("(unwind => unwind.checkVisibility() ? [...unwind.children].map(line => line.textContent) : [])(document.getElementById('loop-unwind-versus'))")];
+    assert.deepEqual(await needs(), ['It beats holding above $2,000.00/ETH.', ['$2,187.50 less than holding', 'Beats holding above $2,000.00/ETH']]);
+    await click('loop-reset');
+    assert.deepEqual(await needs(), ['It beats holding above $2,006.02/ETH.', ['$30.05 less than holding', 'Beats holding above $2,012.05/ETH']]);
+    await fill('loop-days', '365'); await fill('loop-borrowAPR', '10');
+    assert.deepEqual(await needs(), ['It beats holding above $2,090.07/ETH.', ['$254.76 less than holding', 'Beats holding above $2,096.36/ETH']]);
+    await fill('loop-slider', '2089'); assert.equal(await text('loop-difference'), '$2.83 less than holding');
+    await fill('loop-slider', '2091'); assert.equal(await text('loop-difference'), '$2.45 more than holding');
+    await fill('loop-slider', '800'); assert.deepEqual(await needs(), ['It beats holding above $2,090.07/ETH.', []], 'A stopped unwind is not compared');
+    await fill('loop-rounds', '0'); assert.deepEqual(await needs(), ['It beats holding at any ETH price.', []]);
+    await fill('loop-days', '0'); assert.deepEqual(await needs(), ['It matches holding at any ETH price.', []]);
+    await lessonLoop();
+
     // A drag sets the typed price, the results and the saved loop, and never moves its own scale.
     await fill('loop-slider', '1166.4');
     assert.deepEqual([await evaluate("document.getElementById('loop-future').value"), await slider(), await pressed()], ['1166', [500, 3500, 1166], []], 'A drag picks whole dollars');

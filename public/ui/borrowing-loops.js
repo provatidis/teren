@@ -4,13 +4,13 @@ import { isLendingLessonExample, linkedSetupNote, lendingPrompt } from '../lib/l
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { renderLoopMoneyFlow } from '../lib/loop-money-flow.js';
-import { loopPriceDomain } from '../models/loop-risk.js';
+import { loopPriceDomain, loopBreakEven } from '../models/loop-risk.js';
 import { LOOP_MODEL, LOOP_DEFAULTS, LOOP_LIMITS, calculateLoop, validateLoop, loopAtPrice } from '../models/borrowing-loop-v1.js';
 import { calculateLoopComparison, validReferenceBorrowPercent } from '../models/loop-comparison.js';
 import { readLoopDraft, saveLoopDraft } from '../data/loop-state.js';
 import { loopHash, readLoopHash } from '../lib/loop-links.js';
 import { healthLabel, loanStatus, boundaryDistance } from '../lib/lending-presentation.js';
-import { loopTokens, loopMoney, loopComparison, loopUnwindLabels, loopRoundLabel, loopPriceContext } from '../lib/loop-presentation.js';
+import { loopTokens, loopMoney, loopComparison, loopBreakEvenText, loopUnwindLabels, loopRoundLabel, loopPriceContext } from '../lib/loop-presentation.js';
 import { fmt, compactUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { phoneOrder, onPhone } from '../lib/phone-order.js';
@@ -30,6 +30,7 @@ const LINES = {
   status: ({ end }) => loanStatus(end),
   difference: ({ end, holdingValue }) => loopComparison(end.netAssets, holdingValue).label,
   'result-context': ({ input }) => loopPriceContext(input),
+  'break-even': result => 'It ' + loopBreakEvenText(loopBreakEven(result)) + '.',
   exposure: ({ input, startingExposure }) => input.rounds ? 'About ' + fmt(startingExposure) + '× the original ETH before interest' : 'Your original supply, including any assumed interest',
   'worth-key': ({ input, ownCapital }) => (input.rounds ? 'Your loop = assets minus debt, before any liquidation. ' : '') + 'White line = ' + money(ownCapital) + ', where both started.',
   'boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : money(end.boundaryPrice) + '/ETH',
@@ -186,6 +187,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-reference-difference').textContent = loopComparison(setup.end.netAssets, reference.end.netAssets, 'the reference').label;
     const rows = [
       ['Assets minus debt', result => money(result.end.netAssets)],
+      ['ETH price to beat holding', result => (({ status, price }) => ({ above: 'Above ' + money(price), boundary: 'Above liquidation', always: 'Any price', equal: 'None · always the same' })[status])(loopBreakEven(result))],
       ['Supplied ETH', result => loopTokens(result.end.collateralTokens)],
       ['USDC debt', result => money(result.end.debt)],
       ['Health factor', result => healthLabel(result.end.healthFactor)],
@@ -204,10 +206,11 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       row.setAttribute('role', 'row'); heading.setAttribute('role', 'rowheader');
       for (const cell of results) cell.setAttribute('role', 'cell');
       row.append(heading, ...results);
+      row.style.setProperty('--letters', mostLetters(results.flatMap(cell => cell.textContent.split(' '))));
       return row;
     });
-    $('loop-compare-rows').replaceChildren(...cells.slice(0, 6));
-    $('loop-compare-cost-rows').replaceChildren(...cells.slice(6));
+    $('loop-compare-rows').replaceChildren(...cells.slice(0, 7));
+    $('loop-compare-cost-rows').replaceChildren(...cells.slice(7));
     $('loop-round-comparison-takeaway').textContent = input.rounds === comparisonRounds && input.borrowPercent === reference.input.borrowPercent
       ? 'Both use the same construction choices, so their results match. Change a round count or borrowing fraction to explore the difference.'
       : 'More rounds or a higher borrowing fraction can increase both ETH exposure and debt. Change the shared price, time or rates to test both alternatives together.';
@@ -262,6 +265,13 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     $('loop-unwind-debt').textContent = money(preview.remaining.debt);
     $('loop-unwind-cost').textContent = preview.status === 'blocked' ? 'Not run' : money(preview.costs);
     $('loop-unwind-net').textContent = money(preview.remaining.netAssets);
+    // Closing the loan sells ETH at a loss, so it takes a higher price than the headline's.
+    $('loop-unwind-versus').hidden = preview.status !== 'complete';
+    if (preview.status === 'complete') {
+      const after = loopBreakEvenText(loopBreakEven(result, result.input.swapCost));
+      $('loop-unwind-difference').textContent = loopComparison(preview.remaining.netAssets, result.holdingValue).label;
+      $('loop-unwind-break-even').textContent = after[0].toUpperCase() + after.slice(1);
+    }
     $('loop-unwind-details').hidden = preview.steps.length === 0;
     $('loop-unwind-caption').textContent = preview.steps.length === 1 ? 'Show the unwind step' : 'Show the ' + preview.steps.length + ' unwind steps';
     $('loop-unwind-cost-note').hidden = preview.steps.length === 0;

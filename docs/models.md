@@ -234,6 +234,15 @@ For elapsed years `t = days / 365`, the selected growth factor is `1 + APR × t`
 
 At later price `Q`, net assets are `accrued ETH × Q − accrued USDC debt`; holding retains the exact original `C` ETH without supply interest. A separate supply-only reference accrues interest on `C` without borrowing. Health factor and the price boundary use the same collateral-threshold/debt definitions as the single-loan model. Values remain pre-liquidation endpoints, with negative net assets and unpaid obligations retained. The sensitivity chart varies price at fixed accrued balances; it does not show a trading path.
 
+The loop is worth the same as holding at the later price where the ETH beyond the original `C` is worth exactly the debt, and more above it:
+
+```text
+break-even price            = accrued debt / (accrued ETH − C)
+break-even after the unwind = accrued debt / ((1 − f) × (accrued ETH − C))
+```
+
+At zero days both depend only on the swap loss, `P / (1 − f)` and `P / (1 − f)²`, whatever the number of rounds. Without debt there is no such price: supply interest puts the setup ahead of holding at every price, and without interest the two are equal. After years of high lending yield the break-even can fall to the liquidation boundary or below it. The lab then says that the loop beats holding above that boundary. The second price assumes an unwind that repays all debt.
+
 ### One liquidation event
 
 The separate **What would liquidation take?** view applies `single-liquidation-v1` to the loop's already accrued collateral and debt. At a price strictly below the boundary, requested repayment is `debt × repayment fraction`, capped by `collateral value / (1 + bonus fraction)`. The liquidator receives ETH worth repayment plus bonus. Remaining net assets are `remaining ETH × selected price − remaining debt`: the loop has spent its borrowed cash, so none is added back. Net assets fall by the bonus, not by the full collateral seizure. An exact boundary or zero debt does not execute this illustration. Exhausted collateral leaves any unpaid debt visible.

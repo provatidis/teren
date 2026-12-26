@@ -4,6 +4,16 @@ export function loopLiquidation(result, assumptions = LIQUIDATION_DEFAULTS) {
   return liquidateBalances(result.end, result.input.future, result.input.threshold, 0, assumptions);
 }
 
+// The ETH price above which the loop is worth more than holding, at these balances. sellCost: the percentage
+// lost on the ETH sold to repay the debt. The purchased ETH has to be worth the whole debt, so there is one
+// such price for every loop with a debt.
+export function loopBreakEven({ input, end }, sellCost = 0) {
+  const extra = end.collateralTokens - input.collateral;
+  if (end.debt === 0) return { status: extra > 0 ? 'always' : 'equal', price: null };
+  const price = end.debt / (1 - sellCost / 100) / extra;
+  return { status: price > end.boundaryPrice ? 'above' : 'boundary', price };
+}
+
 export function loopPriceDomain(result, reference = null) {
   const { start, future } = result.input;
   const boundaries = [result.end.boundaryPrice, reference?.end.boundaryPrice]
