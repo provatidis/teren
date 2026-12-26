@@ -37,7 +37,7 @@ export async function checkLoopPair({ evaluate, click, fill, text, navigate, rel
     assert.deepEqual([await text('loop-pair-key'), await text('loop-zone-key'), await text('loop-compare-show')],
       ['Both loops = assets minus debt, before any liquidation. White line = $10,000.00, where all three started.', 'Striped = eligible for liquidation. Top: your setup. Bottom: reference.', 'See the comparison ↑']);
     // Under the controls the table keeps only what the two loops' own card does not show.
-    assert.deepEqual([await rows(), await shows('loop-reference-difference')], [['Supplied ETH', 'USDC debt'], false]);
+    assert.deepEqual([await rows(), await shows('loop-reference-difference')], [['ETH price to beat holding', 'Supplied ETH', 'USDC debt'], false]);
 
     // Each loop turns at its own boundary, and a reload keeps both.
     await fill('loop-slider', '1000');
@@ -87,7 +87,25 @@ export async function checkLoopPair({ evaluate, click, fill, text, navigate, rel
 
     // Turned to a wide page, the result, the whole table and its own link come back. The slider keeps a line for each loop.
     await size(1280, 800); await settle();
-    assert.deepEqual([await shows('loop-pair'), await shows('loop-outcome'), await shows('loop-reference-difference'), (await rows()).length, await text('loop-compare-show')], [false, true, true, 6, 'See the comparison ↓']);
+    assert.deepEqual([await shows('loop-pair'), await shows('loop-outcome'), await shows('loop-reference-difference'), (await rows()).length, await text('loop-compare-show')], [false, true, true, 7, 'See the comparison ↓']);
+    // The table names the price each loop needs, and what stands there without one. No figure breaks, on a tablet or with amounts in the millions.
+    const needs = () => evaluate("[...document.querySelectorAll('#loop-compare-rows tr')[1].cells].map(cell => cell.textContent)");
+    assert.deepEqual(await needs(), ['ETH price to beat holding', 'Above $2,000.00', 'Above $2,000.00']);
+    await reference(0); assert.equal((await needs())[2], 'None · always the same');
+    await fill('loop-supplyAPR', '2'); await fill('loop-days', '365'); assert.equal((await needs())[2], 'Any price');
+    await fill('loop-supplyAPR', '50'); await fill('loop-days', '1825'); assert.equal((await needs())[1], 'Above liquidation');
+    await compareLesson(); await reference(1); await fill('loop-borrowAPR', '5'); await fill('loop-days', '365');
+    for (const start of [2000, 123456]) {
+      await fill('loop-start', String(start)); await fill('loop-future', String(start)); if (start > 2000) await fill('loop-collateral', '50');
+      for (const width of [240, 320, 344, 360, 390, 430, 751, 768, 820, 900, 1024]) {
+        await size(width, 800); await settle();
+        const split = await evaluate(`[...document.querySelectorAll('#loop-compare-rows td')].filter(cell => cell.checkVisibility()).flatMap(cell => [...cell.firstChild.data.matchAll(/\\S+/g)].filter(word => {
+          const range = document.createRange(); range.setStart(cell.firstChild, word.index); range.setEnd(cell.firstChild, word.index + word[0].length);
+          return new Set([...range.getClientRects()].map(line => Math.round(line.top))).size > 1; }).map(word => word[0]))`);
+        assert.deepEqual(split, [], width + 'px at $' + start + ': figures broken over two lines');
+      }
+    }
+    await size(1280, 800); await settle();
     assert.deepEqual(await evaluate("[...document.querySelectorAll('.loop-slide-line')].map(line => line.checkVisibility())"), [true, true]);
     await click('loop-compare-show'); await settle();
     assert.equal(await evaluate('document.activeElement.id'), 'loop-round-comparison');

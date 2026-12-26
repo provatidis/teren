@@ -1,5 +1,12 @@
 # Release history
 
+## 1.85.0 · 2026-12-26
+
+- **The borrowing-loop lab says which ETH price the loop needs to beat holding.** One line under the difference from holding names it. As the lab opens, that is $2,006.02, because of the swap loss. After a year it is $1,988.14, or $2,090.07 at a 10% borrow rate. Until now you had to look for it with the slider. With no loan, the line says that supplying beats or matches holding at any price.
+- **The unwind preview is compared with holding too.** Under the net assets after an unwind that repays the debt, two lines give the difference and the price that covers the extra swap loss: $2,012.05 as the lab opens.
+- **Comparing two loop setups has a new row, “ETH price to beat holding”.** Before time passes, more rounds do not change that price. After a year, one round needs $1,988.14 and three rounds need $2,021.16.
+- **Fixed: figures in that comparison table broke over two lines.** This happened to liquidation boundaries on small tablets, and to amounts in the millions on phones. A row with a long figure now has smaller letters.
+
 ## 1.84.0 · 2026-12-26
 
 - **The wstETH lab shows how long to hold before the loop pays off.** Both break-even tables have a third row, “Days held”: the first day the loop catches up with holding, at your rates and discount. As the lab opens that is day 58 before exit costs, day 192 after selling everything, and day 201 when you keep the wstETH.
