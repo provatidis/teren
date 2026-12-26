@@ -88,7 +88,9 @@ net = qR − build swap losses − build flash fee + staking growth + lending gr
 
 The build flash fee is zero in round mode.
 
-When `D > 0`, `days > 0` and `Qt × M − holding > 0`, the constant-equivalent borrow APR that matches holding is `ln((Qt × M − holding) / D) / t`. It is compared with the time-weighted borrow APR. A negative result requires a borrowing subsidy under these assumptions. This value comparison excludes exit costs and does not establish liquidation safety.
+When `D > 0`, `days > 0` and `Qt × M − holding > 0`, the constant-equivalent borrow APR that matches holding is `ln((Qt × M − holding) / D) / t`. It is compared with the time-weighted borrow APR. A negative result requires a borrowing subsidy under these assumptions.
+
+The market discount that matches holding, at the borrow rate as set, is `1 − Dt / ((Qt − q) × Rt)`: at that discount the wstETH beyond the starting amount is worth just the debt. It needs a loan but no time. Below zero, the loop ends behind holding even with no discount, and the lab shows “None”. With no additional lending yield, collateral and debt both grow in proportion to what was borrowed, so exposure moves neither figure. This value comparison excludes exit costs and does not establish liquidation safety.
 
 ## Oracle, boundary and liquidation
 

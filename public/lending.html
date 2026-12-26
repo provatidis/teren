@@ -894,7 +894,14 @@
 </div></div>
               <div id="lst-carry-threshold" class="lst-carry-threshold">
                 <p class="eyebrow">BEFORE EXIT COSTS</p>
-                <dl id="lst-break-even"><div><dt>Borrow APR to match holding</dt><dd id="lst-break-even-value"></dd></div><div><dt>Your average borrow APR</dt><dd id="lst-average-apr"></dd></div></dl>
+                <table id="lst-break-even">
+                  <thead><tr><td></td><th scope="col">Break-even</th><th scope="col">Yours</th></tr></thead>
+                  <tbody>
+                    <tr><th id="lst-break-even-name" scope="row">Borrow APR</th><td id="lst-break-even-value"></td><td id="lst-average-apr"></td></tr>
+                    <tr><th scope="row">Market discount</th><td id="lst-break-even-discount"></td><td id="lst-current-discount"></td></tr>
+                  </tbody>
+                </table>
+                <p id="lst-break-even-line"></p>
                 <button id="lst-check-exit" class="text-button" type="button">Check the result after exit costs →</button>
               </div>
               <p id="lst-rate-summary" class="fine-print"></p>
