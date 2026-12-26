@@ -1,5 +1,11 @@
 # Release history
 
+## 1.84.0 · 2026-12-26
+
+- **The wstETH lab shows how long to hold before the loop pays off.** Both break-even tables have a third row, “Days held”: the first day the loop catches up with holding, at your rates and discount. As the lab opens that is day 58 before exit costs, day 192 after selling everything, and day 201 when you keep the wstETH.
+- The line under each table names the day. It also says when the loop is ahead only for a while because the borrow rate rises later, when it does not catch up within five years, and when the loan can be liquidated first.
+- **Fixed: long figures in the break-even tables ran into each other on phones.** This happened with very short holds, where the break-even borrow rate can be thousands of percent below zero. Rates of 100% or more are now rounded to whole percents.
+
 ## 1.83.0 · 2026-12-26
 
 - **Each exit in the wstETH lab says whether it beats holding.** One line under each amount says how much more or less you end up with. As the lab opens, selling everything leaves 0.056 WETH more than holding and then selling, and keeping wstETH leaves 0.043 more than you started with. After 180 days both leave a little less. Until now that comparison was at the bottom of the page, for one exit at a time.

@@ -1,5 +1,6 @@
 import { readNumber } from '../lib/number-field.js';
 import { LST_MODEL, LST_DEFAULTS, LST_KEYS, validateLST, calculateLST, upgradeLST, targetExposureLimit } from '../models/lst-loop-v2.js';
+import { daysToMatch } from '../models/lst-holding-time.js';
 import { LST_VIEWS, lstHash, readLSTHash } from '../lib/lst-links.js';
 import { readLSTDraft, saveLSTDraft } from '../data/lst-state.js';
 import { readExperimentLocation, saveExperimentLocation } from '../data/experiment-location.js';
@@ -9,7 +10,7 @@ import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
 import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
-import { lstExitCopy, lstExitFacts, lstExitVersusHolding } from '../lib/lst-presentation.js';
+import { lstBreakEvenLine, lstExitCopy, lstExitFacts, lstExitVersusHolding, noDiscount } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
@@ -19,10 +20,10 @@ import { onPhone } from '../lib/phone-order.js';
 const tokens = (value, token = 'WETH') => formatTokenQuantity(value, 4) + ' ' + token;
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + tokens(Math.abs(value));
 
-const breakEvenRate = value => value === null ? 'None' : ((Math.abs(value) >= 10000 ? value.toExponential(2) : fmt(value)) + '%').replace(/^-/, '−');
-// Below zero, no discount is small enough.
-const noDiscount = value => value === null || value < 0;
+// A day or two can put it thousands of percent below zero, where decimals say nothing and do not fit.
+const breakEvenRate = value => value === null ? 'None' : ((Math.abs(value) >= 10000 ? value.toExponential(0) : fmt(value, Math.abs(value) >= 100 ? 0 : 2)) + '%').replace(/^-/, '−');
 const breakEvenDiscount = value => noDiscount(value) ? 'None' : fmt(value) + '%';
+const breakEvenDays = ({ from }) => from === null ? 'None' : fmt(from, 0);
 
 const ORACLES = ['rate', 'market'];
 // What each oracle makes of one wstETH.
@@ -295,11 +296,12 @@ export function initLSTLoops({ arrival } = {}) {
     for (const id of ['lst-average-apr', 'lst-exit-rate-yours']) $(id).textContent = fmt(r.averageBorrowAPR) + '%';
     for (const id of ['lst-break-even-discount', 'lst-exit-discount-before']) $(id).textContent = breakEvenDiscount(r.breakEvenDiscount);
     for (const id of ['lst-current-discount', 'lst-exit-discount-yours']) $(id).textContent = fmt(input.discount) + '%';
+    const held = daysToMatch(r), exitHeld = daysToMatch(r, input.exitMode);
+    for (const id of ['lst-break-even-days', 'lst-exit-days-before']) $(id).textContent = breakEvenDays(held);
+    for (const id of ['lst-current-days', 'lst-exit-days-yours']) $(id).textContent = formatTokenQuantity(input.days, 1);
     $('lst-break-even-line').textContent = p.debt === 0
       ? (r.vsHolding > 0 ? 'With no loan, the additional lending yield puts this ahead of holding.' : 'With no loan, this is the same as holding.')
-      : noDiscount(r.breakEvenDiscount) ? 'Even with no discount, the loop ends behind holding.'
-        : r.breakEvenAPR === null ? 'Above this discount, the loop ends behind holding.'
-          : 'Above either break-even, the loop ends behind holding.' + (input.lendingAPY === 0 ? ' More exposure changes neither.' : '');
+      : lstBreakEvenLine(r, held);
     const rateNote = p.debt === 0 ? '' : r.breakEvenAPR === null ? 'A break-even borrow rate needs a loan and time for interest to accrue.'
       : r.breakEvenAPR < 0 ? 'Matching holding would require a borrowing subsidy at these assumptions.' : '';
     $('lst-break-even-note').hidden = !rateNote;
@@ -324,8 +326,8 @@ export function initLSTLoops({ arrival } = {}) {
     $('lst-exit-threshold').hidden = p.debt === 0 || !['complete', 'shortfall'].includes(r.exit.status) || input.exitMode === 'weth' && r.holdingAfterExit < 0;
     $('lst-exit-rate-after').textContent = breakEvenRate(r.exit.breakEvenAPR);
     $('lst-exit-discount-after').textContent = breakEvenDiscount(r.exit.breakEvenDiscount);
-    $('lst-exit-break-even-line').textContent = (noDiscount(r.exit.breakEvenDiscount) ? 'Even with no discount' : r.exit.breakEvenAPR === null ? 'Above this discount' : 'Above either break-even after costs')
-      + (input.exitMode === 'wsteth' ? ', you end with less wstETH than you started with.' : ', you end with less WETH than holding and then selling.');
+    $('lst-exit-days-after').textContent = breakEvenDays(exitHeld);
+    $('lst-exit-break-even-line').textContent = lstBreakEvenLine(r, exitHeld, input.exitMode);
     $('lst-exit-comparison-note').textContent = r.exit.status === 'complete'
       ? (p.debt > 0 ? 'Both routes clear the debt. ' : 'There is no debt to repay. ') + 'Keeping wstETH avoids selling the retained tokens, which still carry staking exposure and market risk. Its displayed WETH value is a valuation at this price.'
       : 'Neither exit runs under these assumptions. Review the reason below; no collateral moves and no debt is cleared in the preview.';

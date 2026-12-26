@@ -4,6 +4,7 @@ import { LST_DEFAULTS, calculateLST } from '../../public/models/lst-loop-v2.js';
 import { LST_DEFAULTS as LEGACY_DEFAULTS } from '../../public/models/lst-loop-v1.js';
 import { lstHash, readLSTHash } from '../../public/lib/lst-links.js';
 import { fmt } from '../../public/lib/format.js';
+import { daysToMatch } from '../../public/models/lst-holding-time.js';
 import { dragRangeToMax } from './touch-range.js';
 
 export async function checkLSTComparison({ evaluate, click, fill, text, navigate, reload, base, call, downloadFile }) {
@@ -135,47 +136,58 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
     await click('lst-check-exit');
     assert.equal(await evaluate("document.getElementById('lst-view-exit').getAttribute('aria-pressed')"), 'true');
 
-    const above = 'Above either break-even, the loop ends behind holding.', both = above + ' More exposure changes neither.';
+    const none = ' More exposure changes none of these.', both = 'Above either percentage, or before day 58, the loop ends behind holding.' + none, days = result => { const { from } = daysToMatch(result); return from === null ? 'None' : fmt(from, 0); };
     for (const [changes, name, apr, discount, line, note] of [
       [{}, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],
       [{ targetExposure: 8 }, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],
       [{ days: 180 }, 'Borrow APR', ['2.65%', '2.00%'], ['0.32%', '0.00%'], both, ''],
-      [{ discount: 5 }, 'Borrow APR', ['−2.32%', '2.00%'], ['0.80%', '5.00%'], both, 'Matching holding would require a borrowing subsidy at these assumptions.'],
-      [{ borrowAPR: 3.5 }, 'Borrow APR', ['2.81%', '3.50%'], ['None', '0.00%'], 'Even with no discount, the loop ends behind holding.', ''],
+      [{ discount: 5 }, 'Borrow APR', ['−2.32%', '2.00%'], ['0.80%', '5.00%'], 'Above either percentage, the loop ends behind holding. At your discount, it does not catch up within five years.' + none, 'Matching holding would require a borrowing subsidy at these assumptions.'],
+      [{ borrowAPR: 3.5 }, 'Borrow APR', ['2.81%', '3.50%'], ['None', '0.00%'], 'Even with no discount, the loop ends behind holding. It does not catch up within five years.', ''],
+      [{ days: 30 }, 'Borrow APR', ['1.13%', '2.00%'], ['None', '0.00%'], 'Even with no discount, the loop ends behind holding. It catches up on day 58.', ''],
+      [{ days: 1, discount: 5 }, 'Borrow APR', ['−1,924%', '2.00%'], ['None', '5.00%'], 'Even with no discount, the loop ends behind holding. It does not catch up within five years.', 'Matching holding would require a borrowing subsidy at these assumptions.'],
+      [{ rateChange: true, changeDay: 300 }, 'Average borrow APR', ['2.81%', '3.07%'], ['None', '0.00%'], 'Even with no discount, the loop ends behind holding. It is ahead only from day 58 to day 345.', ''],
       [{ rateChange: true, laterAPR: 3, changeDay: 180 }, 'Average borrow APR', ['2.81%', '2.51%'], ['0.30%', '0.00%'], both, ''],
-      [{ lendingAPY: 1 }, 'Borrow APR', null, null, above, ''],
+      [{ lendingAPY: 1 }, 'Borrow APR', null, null, 'Above either percentage, or before day 23, the loop ends behind holding.', ''],
       [{ days: 0, swapCost: 0, buildFlashFee: 0, discount: 1 }, 'Borrow APR', ['None', '2.00%'], ['0.00%', '1.00%'], 'Above this discount, the loop ends behind holding.', 'A break-even borrow rate needs a loan and time for interest to accrue.'],
       [{ targetExposure: 1 }, 'Borrow APR', ['None', '2.00%'], ['None', '0.00%'], 'With no loan, this is the same as holding.', ''],
       [{ targetExposure: 1, lendingAPY: 1 }, 'Borrow APR', ['None', '2.00%'], ['None', '0.00%'], 'With no loan, the additional lending yield puts this ahead of holding.', ''],
     ]) {
       const setup = { ...LST_DEFAULTS, ...changes }, result = calculateLST(setup), figure = value => value === null || value < 0 ? 'None' : fmt(value) + '%';
       await navigate(base + 'lending.html' + lstHash(setup, 'hold'));
-      const shown = await evaluate("({ heads: [...document.querySelectorAll('#lst-break-even thead th')].map(cell => cell.textContent), rows: [...document.querySelectorAll('#lst-break-even tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-break-even-line').textContent, note: document.getElementById('lst-break-even-note').hidden ? '' : document.getElementById('lst-break-even-note').textContent })");
-      assert.deepEqual(shown, { heads: ['Break-even', 'Yours'], rows: [[name, ...(apr ?? [fmt(result.breakEvenAPR) + '%', '2.00%'])], ['Market discount', ...(discount ?? [figure(result.breakEvenDiscount), '0.00%'])]], line, note }, 'The two break-evens for ' + JSON.stringify(changes));
+      const shown = await evaluate("({ heads: [...document.querySelectorAll('#lst-break-even thead th')].map(cell => cell.textContent), rows: [...document.querySelectorAll('#lst-break-even tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-break-even-line').textContent.replaceAll('\\u00a0', ' '), note: document.getElementById('lst-break-even-note').hidden ? '' : document.getElementById('lst-break-even-note').textContent })");
+      assert.deepEqual(shown, { heads: ['Break-even', 'Yours'], rows: [[name, ...(apr ?? [fmt(result.breakEvenAPR) + '%', '2.00%'])], ['Market discount', ...(discount ?? [figure(result.breakEvenDiscount), '0.00%'])], ['Days held', days(result), fmt(setup.days, 0)]], line, note }, 'The break-evens for ' + JSON.stringify(changes));
       assert.equal(shown.rows[1][1], figure(result.breakEvenDiscount), 'The break-even discount is the calculator’s own.');
     }
     // Set the discount to its break-even and the loop ends level with holding.
     await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, discount: calculateLST(LST_DEFAULTS).breakEvenDiscount }, 'hold'));
     assert.match(await text('lst-carry-value'), /^(0|[+−]<0\.0001) WETH/);
-    console.log('PASS: the break-even borrow rate and market discount stand beside your own, with one line for each case');
+    // Hold for the day it shows and the loop is level or ahead. A day less and it is behind.
+    await navigate(base + 'lending.html' + lstHash(LST_DEFAULTS, 'hold'));
+    const day = Number(await text('lst-break-even-days')); assert.equal(day, 58);
+    await fill('lst-days-input', String(day)); assert.match(await text('lst-carry-value'), /^\+/);
+    await fill('lst-days-input', String(day - 1)); assert.match(await text('lst-carry-value'), /^−/); assert.equal(await text('lst-current-days'), '57');
+    await fill('lst-days-input', '');
+    assert.equal(await evaluate("document.getElementById('lst-carry-threshold').hidden"), true);
+    console.log('PASS: the break-even borrow rate, market discount and days held stand beside your own, with one line for each case');
 
-    const exitBox = "(() => { const box = document.getElementById('lst-exit-threshold'); return box.checkVisibility() && { title: box.querySelector('.eyebrow').textContent, heads: [...box.querySelectorAll('thead th')].map(cell => cell.textContent), rows: [...box.querySelectorAll('tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-exit-break-even-line').textContent }; })()";
-    const sold = 'you end with less WETH than holding and then selling.', kept = 'you end with less wstETH than you started with.', costs = 'Above either break-even after costs, ', even = 'Even with no discount, ';
-    for (const [changes, name, rate, discount, line] of [
-      [{}, 'Borrow APR', ['2.81%', '2.46%', '2.00%'], ['0.80%', '0.45%', '0.00%'], costs + sold],
-      [{ exitMode: 'wsteth' }, 'Borrow APR', ['2.81%', '2.43%', '2.00%'], ['0.80%', '0.43%', '0.00%'], costs + kept],
-      [{ days: 180 }, 'Borrow APR', ['2.65%', '1.94%', '2.00%'], ['0.32%', 'None', '0.00%'], even + sold],
-      [{ collateral: .1, exitMode: 'wsteth' }, 'Borrow APR', ['2.81%', '1.23%', '2.00%'], ['0.80%', 'None', '0.00%'], even + kept],
-      [{ discount: 5 }, 'Borrow APR', ['−2.32%', '−2.67%', '2.00%'], ['0.80%', '0.45%', '5.00%'], costs + sold],
-      [{ rateChange: true, laterAPR: 3, changeDay: 180 }, 'Average borrow APR', ['2.81%', '2.46%', '2.51%'], ['0.30%', 'None', '0.00%'], even + sold],
-      [{ days: 0, swapCost: 0, buildFlashFee: 0, exitCost: 0, flashFee: 0, discount: 1 }, 'Borrow APR', ['None', 'None', '2.00%'], ['0.00%', '0.00%', '1.00%'], 'Above this discount, ' + sold],
+    const exitBox = "(() => { const box = document.getElementById('lst-exit-threshold'); return box.checkVisibility() && { title: box.querySelector('.eyebrow').textContent, heads: [...box.querySelectorAll('thead th')].map(cell => cell.textContent), rows: [...box.querySelectorAll('tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-exit-break-even-line').textContent.replaceAll('\\u00a0', ' ') }; })()";
+    const sold = 'you end with less WETH than holding and then selling.', kept = 'you end with less wstETH than you started with.', costs = (end, rest = '') => 'Above either percentage after costs, ' + rest + end, even = 'Even with no discount, ', never = ' You do not catch up within five years.', late = ' At your discount, you do not catch up within five years.';
+    for (const [changes, name, rate, discount, held, line] of [
+      [{}, 'Borrow APR', ['2.81%', '2.46%', '2.00%'], ['0.80%', '0.45%', '0.00%'], ['58', '192', '365'], costs(sold, 'or before day 192, ')],
+      [{ exitMode: 'wsteth' }, 'Borrow APR', ['2.81%', '2.43%', '2.00%'], ['0.80%', '0.43%', '0.00%'], ['58', '201', '365'], costs(kept, 'or before day 201, ')],
+      [{ days: 180 }, 'Borrow APR', ['2.65%', '1.94%', '2.00%'], ['0.32%', 'None', '0.00%'], ['58', '192', '180'], even + sold + ' You catch up on day 192.'],
+      [{ rateChange: true, changeDay: 300 }, 'Average borrow APR', ['2.81%', '2.46%', '3.07%'], ['None', 'None', '0.00%'], ['58', '192', '365'], even + sold + ' You are ahead only from day 192 to day 320.'],
+      [{ collateral: .1, exitMode: 'wsteth' }, 'Borrow APR', ['2.81%', '1.23%', '2.00%'], ['0.80%', 'None', '0.00%'], ['58', '649', '365'], even + kept + ' You catch up on day 649.'],
+      [{ discount: 5 }, 'Borrow APR', ['−2.32%', '−2.67%', '2.00%'], ['0.80%', '0.45%', '5.00%'], ['None', 'None', '365'], costs(sold) + late],
+      [{ rateChange: true, laterAPR: 3, changeDay: 180 }, 'Average borrow APR', ['2.81%', '2.46%', '2.51%'], ['0.30%', 'None', '0.00%'], ['58', 'None', '365'], even + sold + never],
+      [{ days: 0, swapCost: 0, buildFlashFee: 0, exitCost: 0, flashFee: 0, discount: 1 }, 'Borrow APR', ['None', 'None', '2.00%'], ['0.00%', '0.00%', '1.00%'], ['384', '384', '0'], 'Above this discount, ' + sold],
       // The sale cannot cover the debt, and the box shows how far past its break-even the discount is.
-      [{ targetExposure: 9, discount: 12 }, 'Borrow APR', ['−9.98%', '−10.33%', '2.00%'], ['0.80%', '0.45%', '12.00%'], costs + sold],
+      [{ targetExposure: 9, discount: 12 }, 'Borrow APR', ['−9.98%', '−10.33%', '2.00%'], ['0.80%', '0.45%', '12.00%'], ['None', 'None', '365'], costs(sold) + late],
       // No loan, no exit to compare, and a holding sale that cannot cover its own costs.
       [{ targetExposure: 1 }], [{ exitAvailable: false }], [{ oracleMode: 'market', discount: 50 }], [{ collateral: .001, gas: .01 }],
     ]) {
       await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, ...changes }, 'exit'));
-      assert.deepEqual(await evaluate(exitBox), line ? { title: 'BREAK-EVENS AND EXIT COSTS', heads: ['Before', 'After', 'Yours'], rows: [[name, ...rate], ['Market discount', ...discount]], line } : false, 'Break-evens after exit costs for ' + JSON.stringify(changes));
+      assert.deepEqual(await evaluate(exitBox), line ? { title: 'BREAK-EVENS AND EXIT COSTS', heads: ['Before', 'After', 'Yours'], rows: [[name, ...rate], ['Market discount', ...discount], ['Days held', ...held]], line } : false, 'Break-evens after exit costs for ' + JSON.stringify(changes));
     }
     // Each card says how its exit ends against holding, right under the amount.
     const cards = "['weth', 'wsteth'].map(exit => { const line = document.getElementById('lst-exit-' + exit + '-versus'); return [document.getElementById('lst-exit-' + exit + '-value').textContent, line.checkVisibility() && line.previousElementSibling.id === 'lst-exit-' + exit + '-value' ? line.textContent : '']; })";
@@ -202,21 +214,23 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
     // It answers to the costs above it, and to the exit being followed.
     await navigate(base + 'lending.html' + lstHash(LST_DEFAULTS, 'exit'));
     await fill('lst-exitCost', ''); assert.equal(await evaluate(exitBox), false);
-    await fill('lst-exitCost', '1'); assert.deepEqual((await evaluate(exitBox)).rows, [['Borrow APR', '2.81%', '1.75%', '2.00%'], ['Market discount', '0.80%', 'None', '0.00%']]);
-    await fill('lst-exitCost', '0.3'); await click('lst-exit-wsteth'); assert.equal((await evaluate(exitBox)).line, costs + kept);
+    await fill('lst-exitCost', '1'); assert.deepEqual((await evaluate(exitBox)).rows, [['Borrow APR', '2.81%', '1.75%', '2.00%'], ['Market discount', '0.80%', 'None', '0.00%'], ['Days held', '58', '461', '365']]);
+    await fill('lst-exitCost', '0.3'); await click('lst-exit-wsteth'); assert.equal((await evaluate(exitBox)).line, costs(kept, 'or before day 201, '));
     await click('lst-exitAvailable'); assert.equal(await evaluate(exitBox), false);
-    // Three figures and a name fit the box at every width, with their longest amounts.
-    await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, rateChange: true, laterAPR: 60, changeDay: 180, stakingAPY: 30, discount: 12.25 }, 'exit'));
-    for (const width of [320, 375, 430, 431, 600, 751, 768, 820, 900, 901, 1024, 1280]) {
-      await call('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 750 });
-      const fits = await evaluate("(() => { const box = document.getElementById('lst-exit-threshold').getBoundingClientRect(), places = [...document.querySelectorAll('#lst-exit-break-even :is(th, td)')].filter(cell => cell.textContent).map(cell => { const range = document.createRange(); range.selectNodeContents(cell); return range.getBoundingClientRect(); }); return { inside: places.every(place => place.right <= box.right - 10), apart: places.every(a => places.every(b => a === b || b.left <= a.left || Math.abs(a.top - b.top) > 8 || b.left - a.right >= 1)) }; })()");
-      assert.deepEqual(fits, { inside: true, apart: true }, 'The break-evens after exit costs fit at ' + width + 'px');
+    // Every figure fits its box at every width, also the long rates of a short hold.
+    for (const [changes, view, box, table] of [[{ rateChange: true, laterAPR: 60, changeDay: 180, stakingAPY: 30, discount: 12.25 }, 'exit', 'lst-exit-threshold', 'lst-exit-break-even'], ...[['hold', 'lst-carry-threshold', 'lst-break-even'], ['exit', 'lst-exit-threshold', 'lst-exit-break-even']].flatMap(place => [{ days: 1, discount: 5 }, { days: 2, discount: 50 }, { days: 1825, discount: 3 }].map(changes => [changes, ...place]))]) {
+      await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, ...changes }, view));
+      for (const width of [180, 240, 300, 320, 360, 375, 390, 430, 431, 600, 751, 768, 820, 900, 901, 1024, 1280]) {
+        await call('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 750 });
+        const fits = await evaluate("(() => { const box = document.getElementById('" + box + "').getBoundingClientRect(), places = [...document.querySelectorAll('#" + table + " :is(th, td)')].filter(cell => cell.textContent && cell.closest('thead')?.offsetWidth !== 1).map(cell => { const range = document.createRange(); range.selectNodeContents(cell); return range.getBoundingClientRect(); }); return { inside: places.every(place => place.right <= box.right - 8), apart: places.every(a => places.every(b => a === b || b.left <= a.left || Math.abs(a.top - b.top) > 8 || b.left - a.right >= 1)) }; })()");
+        assert.deepEqual(fits, { inside: true, apart: true }, 'The break-evens in ' + view + ' fit at ' + width + 'px for ' + JSON.stringify(changes));
+      }
     }
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
     // Set the discount to the exit's own break-even and it ends level with holding.
     await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, discount: calculateLST(LST_DEFAULTS).exit.breakEvenDiscount }, 'exit'));
     assert.match(await text('lst-exit-outcome'), /Loop minus holding after these exits\s*(0|[+−]<0\.0001) WETH/);
-    console.log('PASS: Exit shows both break-evens before and after its costs, for the exit being followed, and only when there is one to compare');
+    console.log('PASS: Exit shows the break-evens before and after its costs, for the exit being followed, and only when there is one to compare');
 
     const savedInput = { ...LST_DEFAULTS, targetExposure: 3.123456, days: 90.25, exitMode: 'wsteth' };
     await navigate(pairLink(savedInput, 2.123456));
