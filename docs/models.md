@@ -258,7 +258,7 @@ A single loan keeps its borrowed cash, so only the interest has to be covered, b
 single loan: break-even price = accrued borrow interest / accrued supply interest in ETH
 ```
 
-With borrow interest but no supply interest it never beats holding. The comparison of saved experiments lists these prices, before any unwind, as **ETH price to beat holding**.
+With borrow interest but no supply interest it never beats holding. The single-loan lab names this price under **Assets minus debt**. The comparison of saved experiments lists the prices of loans and loops, before any unwind, as **ETH price to beat holding**.
 
 ### One liquidation event
 

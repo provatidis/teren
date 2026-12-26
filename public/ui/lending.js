@@ -8,6 +8,8 @@ import { isLendingLessonExample, linkedSetupNote, loanHash, readLoanHash, lendin
 import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { healthLabel, loanStatus, boundaryStatus, budgetOutcome, boundaryDistance, loanMoney as usd } from '../lib/lending-presentation.js';
 import { moveAfterResponses } from '../models/loan-accounting.js';
+import { loopBreakEven } from '../models/loop-risk.js';
+import { loopBreakEvenText } from '../lib/loop-presentation.js';
 import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
 import { followSetup } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
@@ -33,9 +35,11 @@ export function initLending({ arrival } = {}) {
     'loan-boundary-price': ({ end }) => end.boundaryPrice === null ? 'No debt' : usd(end.boundaryPrice) + '/ETH',
     'loan-state': ({ end }) => loanStatus(end),
     'loan-boundary-distance': ({ input, end }) => boundaryDistance(input.future, end.boundaryPrice),
+    'loan-balances-title': ({ end }) => end.status === 'eligible' ? 'Balances before liquidation' : 'Keep both sides in view',
     'loan-collateral-tokens': ({ end }) => formatTokenQuantity(end.collateralTokens, 6) + ' ETH, including supply interest',
     'loan-interest-debt': ({ borrowInterest }) => 'Includes ' + usd(borrowInterest) + ' of assumed interest',
     'loan-net-note': ({ interestDifference }) => signedUSD(interestDifference) + ' versus holding the original ETH at this price, before costs and any liquidation.',
+    'loan-break-even': result => 'It ' + loopBreakEvenText(loopBreakEven(result)) + '.',
   };
   const amounts = {
     'loan-collateral-value': ({ end }) => usd(end.collateralValue),
@@ -270,7 +274,6 @@ export function initLending({ arrival } = {}) {
     $('loan-boundary').textContent = end.boundaryPrice === null ? 'No boundary while debt is zero.'
       : 'At these balances, the ETH price boundary is ' + usd(end.boundaryPrice) + '. Lower prices would make the position eligible.';
     $('loan-initial-health').textContent = 'Starting health factor: ' + healthLabel(start.healthFactor);
-    $('loan-balances-title').textContent = end.status === 'eligible' ? 'Balances before liquidation' : 'Keep both sides in view';
     $('loan-balance-context').textContent = end.status === 'eligible'
       ? 'Liquidation is possible here. These are the balances before a liquidator acts; explore one event below.'
       : 'Borrowed cash comes with a matching debt. Interest and ETH’s price change the balance.';
