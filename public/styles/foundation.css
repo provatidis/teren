@@ -204,3 +204,23 @@ body:not(.home-page) .app-startup[data-state="loading"] {
   .stat { grid-template-columns: minmax(0, 1fr); }
   .stat strong { text-align: left; }
 }
+/* A phone zoomed to 150%: the labels under a slider keep apart. */
+@media (max-width: 299px) {
+  .range-labels { gap: 6px; }
+  #main-content .withdraw-box .quote-details div { flex-wrap: wrap; gap: 0 10px; }
+}
+/* A phone zoomed to 200% leaves a page 180 to 220px wide: the edges of the page and of its boxes give way to the text. */
+@media (max-width: 239px) {
+  #main-content { padding-inline: 8px; }
+  #main-content .card { padding-inline: 10px; }
+  #main-content .model-details { padding-inline: 8px; }
+  #main-content .eyebrow { letter-spacing: .4px; white-space: normal; }
+  #main-content .token-box { padding-inline: 10px; }
+  .token-label { flex-wrap: wrap; gap: 0 8px; }
+  #main-content .button { max-width: 100%; white-space: normal; }
+  .withdraw-action, li:has(> .activity-time) { flex-wrap: wrap; }
+  #main-content .withdraw-box .quote-details dd { text-align: left; }
+  .stat { padding-inline: 10px; }
+  .stat strong { font-size: clamp(18px, 10.5vw, 22px); }
+  #main-content .card .button { padding-inline: 10px; }
+}

@@ -21,3 +21,8 @@
 }
 /* A small phone zoomed to 150%. */
 @media (max-width: 255px) { .response-table td { padding-inline: 4px; font-size: 13px; } }
+/* A phone zoomed to 200%: the two choices stay side by side, in smaller type. */
+@media (max-width: 239px) {
+  .response-table td { padding-inline: 1px; font-size: clamp(11px, 6vw, 12px); }
+  .response-table thead th { padding-inline: 2px; }
+}

@@ -48,3 +48,7 @@
 /* A phone zoomed to 150%, and a small one, where the four levels take a row each. */
 @media (max-width: 311px) { #example-levels button { padding-inline: 5px; } }
 @media (max-width: 255px) { .example-levels { grid-template-columns: minmax(0, 1fr); } }
+/* A phone zoomed to 150%: the longest stage keeps clear of the edge of its button. */
+@media (max-width: 299px) {
+  #main-content .example-levels button { padding-inline: 2px; font-size: 13px; }
+}

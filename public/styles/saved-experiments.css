@@ -154,3 +154,15 @@
   .is-stacked .experiment-table-actions .button{width:auto;padding:6px 14px;flex-shrink:0}
   .experiment-table-none .experiment-table-name{display:none}
 }
+/* A small phone zoomed to 150%: Compare goes under an experiment's name. */
+@media (max-width: 255px) {
+  .experiment-entry-top { flex-wrap: wrap; gap: 0 12px; }
+  .experiment-entry h3 { flex-basis: 100%; margin-bottom: 0; }
+}
+/* A phone zoomed to 200%: the number saved goes under the title. */
+@media (max-width: 239px) {
+  .saved-experiments > summary { flex-wrap: wrap; gap: 0 8px; }
+  .experiment-entry { padding-inline: 8px; }
+  .experiment-comparison-heading h3 { font-size: clamp(16px, 9vw, 20px); }
+  #main-content .experiment-empty { padding-inline: 8px; }
+}

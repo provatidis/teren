@@ -144,3 +144,8 @@
 /* A phone zoomed to 150%, and a small one. */
 @media(max-width:311px) { .width-result dd { font-size: 15px; } }
 @media(max-width:255px) { .width-result dd { font-size: 14px; } }
+/* A phone zoomed to 200%: the two ranges stay side by side, in smaller type. */
+@media (max-width: 239px) {
+  .width-cards { gap: 6px; }
+  .width-result :is(p, span, dd) { font-size: 12px; }
+}

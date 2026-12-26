@@ -1,27 +1,35 @@
 import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
+import { addExperiment, createExperiment, emptyLibrary, libraryJSON } from '../../public/data/saved-experiments.js';
+import { LST_DEFAULTS } from '../../public/models/lst-loop-v2.js';
 
 // One of each kind of page, and every lab: the lessons share their header, list and figures.
 const PAGES = ['', 'learn', 'break-even-fees', 'concentrated-liquidity', 'position-vs-holding', 'lending-learn', 'health-factor', 'yield-learn', 'liquidity.html#lp-lab',
   'liquidity.html#range-lab', 'liquidity.html#compare-widths', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox', 'liquidity.html#example-library',
   'liquidity.html#saved-experiments', 'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'liquidity.html#pool-lab',
   'lending.html#experiment', 'lending.html#loops', 'lending.html#lst-loops', 'yield.html', 'yield-inspect.html', 'methods.html', 'about.html'];
-// Page Zoom leaves the page narrower: 402px is 322px at 125% and 268px at 150%, and 360px is 240px at 150%.
-const ZOOMED = [[268, 487], [240, 427]], SIZES = [[320, 568], ...ZOOMED];
+// Page Zoom leaves the page narrower: 402px is 322px at 125%, 268px at 150% and 201px at 200%, and 360px is 240px and 180px.
+const ZOOMED = [[268, 487], [240, 427], [201, 365], [180, 327]], SIZES = [[320, 568], ...ZOOMED];
+// The saved list and its comparison are measured with something in them.
+const SAVED = libraryJSON([['Market lender', { discount: 35, oracleMode: 'market' }], ['Rates rise in month three', { targetExposure: 8, rateChange: true, laterAPR: 25, changeDay: 90 }]]
+  .map(([name, inputs], index) => createExperiment({ model: 'lst-loop-v2', inputs: { ...LST_DEFAULTS, ...inputs } }, name, 'Does it last?', { id: '00000000-0000-4000-8000-00000000000' + index, now: '2026-12-26T12:00:00.000Z' })).reduce(addExperiment, emptyLibrary()));
 // What a press or a slider at its end brings up: the widest amounts and the figures behind an answer. "=max" moves a slider.
-const STEPS = [['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
+const STEPS = [['', '#home-example-slider=max'], ['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
   ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input', '#manage-check'],
   ['position-vs-holding', '#applied-reveal', '#applied-applications input', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
-  ['pt-and-yt', '#yl-reveal'], ['liquidity.html#compare-widths', '#width-price-slider=max'], ['liquidity.html#follow-fees', '#width-price-slider=max'],
-  ['lending.html#experiment', '#loan-after-slider=max'], ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold']];
+  ['pt-and-yt', '#yl-reveal'], ['liquidity.html#follow-fees', '#fee-flow-add', '#width-price-slider=max'], ['liquidity.html#compare-widths', '#width-price-slider=max'],
+  ['lending.html#experiment', '#loan-after-slider=max'], ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold'],
+  ['liquidity.html#swap-sandbox', '#lp-tab', '#deposit-button'], ['yield.html', '#split-mode-exit'],
+  ['wsteth-discount', '#lend-reveal', '#lend-application-choices input', '#lend-check'],
+  ['lending.html#saved-experiments', '[data-compare-id]:not(:checked)', '[data-compare-id]:not(:checked)', '#experiments-compare']];
 
 // The page's width past the screen, text too small to read, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
-const MEASURE = `(() => {
+const measure = skipped => `(() => {
   const screen = document.documentElement.clientWidth, items = [], past = [], split = [], over = [], small = [];
   const name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
   for (const element of document.querySelectorAll('body *')) {
     const pieces = [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
-    if (!pieces.length || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('[aria-hidden=true],.sr-only,.skip-link,svg,select')) continue;
+    if (!pieces.length || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('${skipped}')) continue;
     const rects = pieces.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()]; }).filter(rect => rect.width > 1 && rect.height > 1);
     let clipped = false, scrolls = false, cut = Infinity, layer = null;
     for (let box = element; box && box !== document.body; box = box.parentElement) {
@@ -49,6 +57,27 @@ const MEASURE = `(() => {
   }));
   return { slides: document.documentElement.scrollWidth - screen, past, split, over, small };
 })()`;
+// A chart's own labels count only where text is drawn over text: they are small by design, and screen readers skip them.
+const MEASURE = measure('[aria-hidden=true],.sr-only,.skip-link,svg,select'), DRAWN = measure('.sr-only,.skip-link,select');
+// Text that reaches the edge of the box drawn round it, and text under a button or a field.
+const BOXES = `(() => {
+  const edge = [], under = [], name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
+  const layer = element => { for (; element && element !== document.body; element = element.parentElement) if (/sticky|fixed/.test(getComputedStyle(element).position)) return element; return null; };
+  const controls = [...document.querySelectorAll('button,input:not([type=range]),select')].filter(element => element.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(element => ({ element, rect: element.getBoundingClientRect(), layer: layer(element) }));
+  for (const element of document.querySelectorAll('body *')) {
+    const pieces = [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
+    if (!pieces.length || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('.sr-only,.skip-link,svg,select')) continue;
+    const rects = pieces.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()]; }).filter(rect => rect.width > 1 && rect.height > 1);
+    const boxes = []; for (let box = element; box && box !== document.body; box = box.parentElement) boxes.push({ rect: box.getBoundingClientRect(), style: getComputedStyle(box) });
+    if (!rects.length || boxes.some(({ rect, style }) => rect.width <= 1 || rect.height <= 1 || style.clip !== 'auto')) continue;
+    const drawn = boxes.find(({ style }) => /auto|scroll/.test(style.overflowX) || (parseFloat(style.borderLeftWidth) && parseFloat(style.borderRightWidth) && style.borderRightStyle !== 'none'));
+    if (drawn && !/auto|scroll/.test(drawn.style.overflowX) && (Math.max(...rects.map(rect => rect.right)) > drawn.rect.right - 1.5 || Math.min(...rects.map(rect => rect.left)) < drawn.rect.left + 1)) edge.push(name(element));
+    const own = layer(element);
+    for (const control of controls) if (control.layer === own && !control.element.contains(element) && !element.contains(control.element)
+      && rects.some(rect => Math.min(rect.right, control.rect.right) - Math.max(rect.left, control.rect.left) > 2 && Math.min(rect.bottom, control.rect.bottom) - Math.max(rect.top, control.rect.top) > 5)) under.push(name(element) + ' under ' + name(control.element));
+  }
+  return { edge, under };
+})()`;
 const HEADER = `(() => {
   const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height }; };
   const all = selector => [...document.querySelectorAll('.topbar ' + selector)].filter(element => element.checkVisibility()).map(box);
@@ -74,7 +103,7 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
   // Learn opens the lesson someone left, so what is saved is put aside while this runs.
   await navigate(base);
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
-  await evaluate('localStorage.clear(); sessionStorage.clear()');
+  await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('degenerator-experiments-v1', ${JSON.stringify(SAVED)})`);
   const usualFont = await fontWidth(evaluate) < 1.02;
   for (const [page, ...presses] of [...PAGES.map(page => [page]), ...STEPS]) {
     await size(390, 730);
@@ -102,6 +131,7 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
         // The evidence in the fold-outs has addresses and exact token amounts, which may break. Dollars and percentages may not.
         const split = opened ? seen.split.filter(word => /^[+−]?\$|^[^ ]*%/.test(word)) : seen.split;
         if (usualFont) assert.deepEqual([seen.past, split], [[], []], 'Text stays inside its own box, with no word or amount split over two lines' + where);
+        if (usualFont) assert.deepEqual({ ...await evaluate(BOXES), labels: (await evaluate(DRAWN)).over }, { edge: [], under: [], labels: [] }, 'Text keeps clear of the edge of its box, of other controls and of a chart’s labels' + where);
       }
     }
   }
@@ -130,5 +160,5 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
     }
   }
   await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [key, value] of local) localStorage.setItem(key, value); for (const [key, value] of session) sessionStorage.setItem(key, value); })(${JSON.stringify(saved)})`);
-  console.log('PASS: every kind of page zoomed to 150% on a phone, as it opens and after a press, with no sideways sliding, cut text, split amounts or text over text, and its menu whole, touchable and compact');
+  console.log('PASS: every kind of page zoomed to 150% and 200% on a phone, as it opens and after a press, with no sideways sliding, cut text, split amounts, text over text or text over the edge of its box, and its menu whole, touchable and compact');
 }

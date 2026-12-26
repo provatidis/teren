@@ -30,3 +30,8 @@
   .fee-record-flow > div { padding-inline: 8px; }
   .fee-record-flow dd { font-size: 16px; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .fee-record-flow > div { padding-inline: 8px; }
+  .fee-record-flow dd { font-size: clamp(13px, 7vw, 14px); }
+}

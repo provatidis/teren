@@ -206,3 +206,26 @@
   .home-example-values > div { flex: 1 1 calc(50% - 6px); }
 }
 @media (max-width: 255px) { .home-page .home-example-values dd { font-size: 18px; } }
+/* A phone zoomed to 150%: the two names over the chart take a line each. */
+@media (max-width: 299px) {
+  .home-example-plot { margin-top: 38px; }
+  #home-example-level { top: -16px; }
+  #home-example-kind { top: -32px; right: auto; left: 0; white-space: nowrap; }
+  #home-example-level:empty + #home-example-kind { top: -16px; }
+  .home-progress-next { flex-basis: 100%; white-space: normal; text-align: left; }
+  /* What you left open goes under the words before it, with the arrow beside both. */
+  .home-continue { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+  .home-continue strong { grid-area: 2 / 1; }
+  .home-continue > span:last-child { grid-area: 1 / 2 / 3 / 3; }
+}
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .home-topics { grid-template-columns: minmax(0, 1fr); }
+  .home-topic, .home-example { padding-inline: 10px; }
+  .home-choose :is(a, button) { grid-template-columns: minmax(0, 1fr); padding-block: 5px; padding-right: 32px; }
+  /* The result goes under the curve, and the way back under the two ends of the slider. */
+  .home-example-plot { margin-bottom: 22px; }
+  #home-example-chart { bottom: -24px; }
+  .home-example-ends { flex-wrap: wrap; height: auto; }
+  .home-example-ends button { position: static; order: 1; flex-basis: 100%; transform: none; }
+}

@@ -191,3 +191,15 @@
   .fee-flow-source > div { padding-inline: 4px; }
   .fee-flow-source strong { font-size: 13px; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .fee-flow-source > div { padding-inline: 2px; }
+  .fee-flow-source strong { font-size: clamp(11px, 6vw, 12px); }
+  #fee-flow-outcomes { column-gap: 4px; }
+  #fee-flow-outcomes .fee-flow-column { padding-inline: 3px; }
+  #fee-flow-outcomes dd { font-size: clamp(11px, 6vw, 12px); }
+  #fee-flow-outcomes .width-token-key { font-size: 11px; }
+  #fee-flow-outcomes .allocation-swatch { width: 8px; height: 8px; }
+  #fee-flow-quotes .fee-flow-column { padding-inline: 3px; }
+  #fee-flow-quotes p { font-size: 12px; white-space: normal; }
+}

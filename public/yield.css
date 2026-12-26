@@ -188,3 +188,32 @@
   .yield-targets th, .yield-targets td { padding-left: 4px; }
   .yield-targets thead th { font-size: 11px; }
 }
+/* A phone zoomed to 150%: the two buyers stand one under the other, each below the line from the deposit. */
+@media (max-width: 299px) {
+  .yield-branches { grid-template-columns: minmax(0, 1fr); row-gap: 8px; padding-top: 15px; }
+  .yield-branches::after { display: none; }
+  .yield-branches > div { grid-row: auto; grid-template-rows: none; }
+}
+/* A small phone zoomed to 150%: each rate's name takes a row of its own, over its two prices. */
+@media (max-width: 255px) {
+  .exit-rate-row { flex-wrap: wrap; }
+  .exit-prices, .exit-prices :is(caption, thead, tbody) { display: block; }
+  .exit-prices tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .exit-prices tr > :is(th, td) { padding-inline: 0; border-bottom: 0; }
+  .exit-prices tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .exit-prices thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .yield-page .yield-panel { padding-inline: 10px; }
+  .yield-intro h1 { line-height: 1.2; }
+  /* Each comparison's name takes a row of its own, over its two amounts. */
+  .yield-targets table, .yield-targets :is(thead, tbody) { display: block; }
+  .yield-targets tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; border-bottom: 1px solid var(--border); }
+  .yield-targets thead tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yield-targets tr > :last-child { text-align: right; }
+  .yield-targets tr > :is(th, td) { padding: 5px 0; border-bottom: 0; }
+  .yield-targets tr > :not(:last-child), .yield-targets tbody th { text-align: left; }
+  .yield-targets tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .yield-targets thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}

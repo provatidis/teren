@@ -75,3 +75,8 @@
   #position-fee-steps { grid-template-columns: 1fr; gap: 0; }
   .position-fee-sources { flex-direction: column; gap: 10px; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .position-setup { padding-inline: 10px; }
+  .position-form .scenario-field label { flex-wrap: wrap; gap: 0 8px; }
+}

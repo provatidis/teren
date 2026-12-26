@@ -120,3 +120,7 @@
   .case-navigation { flex-wrap: wrap; }
   .case-rates > div { grid-template-columns: minmax(0, 1fr); }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .yield-inspect-page .case-panel { padding-inline: 10px; }
+}

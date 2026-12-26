@@ -58,3 +58,15 @@ summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-
 @media(min-width:751px){
  .learn-sidebar{max-height:calc(100dvh - 48px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;padding:4px;margin-inline:-4px}
 }
+/* A phone zoomed to 150%. */
+@media (max-width: 299px) {
+  .chart-label { font-size: calc(var(--chart-label-size, 12px) * .85); }
+  /* Firefox draws these a little wider: what stood on one line takes two. */
+  #curve-caption { transform: translateY(1.15em); }
+  #width-gap-chart { overflow: visible; margin-bottom: 10px; }
+  :is(#width-gap-low, #width-gap-high) { transform: translateY(.45em); }
+}
+/* A phone zoomed to 200%: a chart is 140px wide there, and its labels still stand apart. */
+@media (max-width: 239px) {
+  .chart-label { font-size: calc(var(--chart-label-size, 12px) * .75); }
+}

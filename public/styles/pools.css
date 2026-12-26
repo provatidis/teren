@@ -52,3 +52,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 .pool-result-heading { gap: 8px;  }
 .pool-price { font-size: 34px;  }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .pool-layout { grid-template-columns: minmax(0, 1fr); }
+}

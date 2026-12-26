@@ -103,3 +103,7 @@
   .matched-card { padding: 12px; }
   .matched-active-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* A phone zoomed to 150%. */
+@media (max-width: 299px) {
+  .matched-active-days button { letter-spacing: -.03em; }
+}
