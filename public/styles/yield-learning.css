@@ -87,3 +87,10 @@
   .yl-branches .yl-claim { padding-inline: 5px; }
   #yl-stage-controls button { flex: 1 1 auto; padding-inline: 2px; font-size: 12px; }
 }
+/* A phone zoomed to 200%: each moment takes a row, so none of its words is split. */
+@media (max-width: 239px) {
+  #yl-stage-controls { flex-direction: column; }
+  .yl-claims .yl-claim { padding-inline: 6px; }
+  .yl-branches .yl-claim { padding-inline: 4px; }
+  .yl-branches .yl-claim dd { font-size: 13px; }
+}

@@ -75,3 +75,8 @@
   #workspace-intro[data-workspace=experiment] > div:first-child { grid-template-columns: 1fr; }
   #workspace-intro[data-workspace=experiment] .eyebrow { grid-area: 2 / 1; justify-self: start; }
 }
+/* A small phone zoomed to 150%: the sandbox's button goes under its title. */
+@media (max-width: 255px) {
+  #swap-sandbox #reset { grid-area: auto / 1 / auto / -1; justify-self: start; }
+  #swap-sandbox h2 { grid-column: 1 / -1; }
+}

@@ -62,3 +62,27 @@
 @media (max-width: 450px) {
   .liquidation-walk { margin-inline: -9px; padding-inline: 10px; }
 }
+/* A phone zoomed to 150%: each balance's name takes a row, and its two amounts stand under it. */
+@media (max-width: 299px) {
+  .loan-scene-balances > div { flex-wrap: wrap; gap: 0 8px; }
+  .liquidation-ledger, .liquidation-ledger :is(thead, tbody) { display: block; }
+  .liquidation-ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; border-bottom: 1px solid var(--border); }
+  .liquidation-ledger tr > :is(th, td) { padding: 6px 0; border-bottom: 0; }
+  .liquidation-ledger tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .liquidation-ledger thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .liquidation-ledger tr > :nth-child(2) { text-align: start; }
+}
+/* A 360px phone zoomed to 150%, and any at 200%: the amounts stand under the name. */
+@media (max-width: 255px) {
+  .loan-scene-balances > div { flex-direction: column; align-items: flex-start; gap: 0; }
+  .loan-scene-balances dd { text-align: left; }
+}
+/* A phone zoomed to 200%: an amount goes under its label. */
+@media (max-width: 239px) {
+  .loan-scene-balances { grid-template-columns: minmax(0, 1fr); }
+  .loan-scene-balances > div { padding-inline: 7px; }
+  .loan-scene-token::before { margin-right: 4px; }
+  .loan-scene-balances dd { font-size: clamp(13.5px, 7.6vw, 17px); }
+  .liquidation-ledger td { font-size: clamp(12.5px, 6.9vw, 14px); }
+  .loan-scene-totals > div { flex-wrap: wrap; gap: 0 12px; }
+}

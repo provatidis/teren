@@ -140,3 +140,10 @@ button.scene-range-bound-label:disabled { text-decoration: none; color: var(--te
   .scene-price-heading > label { flex: 1 1 100%; }
   .scene-price-heading output { text-align: left; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .learn-setup { padding-inline: 8px; }
+  .learn-setup dl > div { flex-direction: column; }
+  .learn-setup dt { flex: none; }
+  .scene-actions .primary { min-width: 0; }
+}

@@ -70,3 +70,9 @@
  .scenario-table td>.mobile-cell-label{flex:1 1 80px}
  .scenario-table td>span:last-child{flex:0 1 auto;max-width:100%;margin-left:auto}
 }
+/* A phone zoomed to 200%: the result keeps its first line, and the way back to it goes under. */
+@media (max-width: 239px) {
+  .quick-result-heading { flex-wrap: wrap; gap: 0 8px; }
+  .scenario-share-card .primary { gap: 8px; }
+  .scenario-controls { padding-block: 8px; }
+}

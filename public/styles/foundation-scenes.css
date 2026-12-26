@@ -59,3 +59,8 @@
 }
 /* A phone zoomed to 150%. */
 @media (max-width: 311px) { .foundation-later-result .foundation-fact > strong { white-space: normal; text-wrap: balance; } }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .foundation-fact, .benchmark-figure .foundation-fact, .foundation-pool .foundation-fact { grid-template-columns: minmax(0, 1fr); }
+  .foundation-fact > strong, .benchmark-figure .foundation-fact > strong { min-width: 0; text-align: left; white-space: normal; }
+}

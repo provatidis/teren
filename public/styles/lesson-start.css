@@ -47,3 +47,9 @@
  .learn-course summary .learn-course-lesson{letter-spacing:0}
  .learn-course-chevron{font-size:13px}
 }
+/* A phone zoomed to 200%: "All lessons" goes under the lesson's number. */
+@media (max-width: 239px) {
+  .learn-course summary { flex-wrap: wrap; row-gap: 0; }
+  .learn-course summary .learn-course-lesson { flex-basis: 100%; }
+  .learn-course-note .learn-entry-links { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

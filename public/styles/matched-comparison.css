@@ -103,3 +103,13 @@
   .matched-card { padding: 12px; }
   .matched-active-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* A phone zoomed to 150%. */
+@media (max-width: 299px) {
+  .matched-active-days button { letter-spacing: -.03em; }
+}
+/* A phone zoomed to 200%: the two pools stay side by side. */
+@media (max-width: 239px) {
+  .matched-summary td strong { font-size: clamp(13px, 7.4vw, 15px); }
+  .matched-summary td span { font-size: clamp(11px, 6.2vw, 12px); letter-spacing: -.02em; }
+  .matched-summary :is(th, td) { padding-inline: 2px; }
+}

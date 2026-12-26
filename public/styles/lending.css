@@ -243,6 +243,7 @@
 /* A phone zoomed to 150%: a label's unit or a boundary's price moves to the next line when it has to. */
 @media (max-width: 311px) {
   .lending-page label, .loan-boundary-line { flex-wrap: wrap; column-gap: 8px; }
+  .lending-page .learn-choice { flex-wrap: nowrap; }
   .loan-accrual-control { flex-wrap: wrap; }
   /* An amount goes under its label, where it has room for letters that can be read. */
   .loan-now .loan-balance-list>div { grid-template-columns: minmax(0, 1fr); }
@@ -298,4 +299,23 @@
   .loan-after-choice > .loan-after-track { grid-area: 1 / 2; margin: 0; }
   .loan-after-choice > .loan-after-state { grid-area: 2 / 2; }
   .loan-after-choice > .loan-after-health { grid-area: 1 / 3 / 3 / 4; }
+}
+/* A small phone zoomed to 150%. */
+@media (max-width: 255px) {
+  .loan-after-move { grid-template-columns: minmax(0, 1fr); }
+  .loan-after-move > strong { text-align: left; }
+  #lending-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #main-content .loan-presets button { flex: 1 1 auto; min-width: max-content; padding-inline: 4px; }
+}
+/* A phone zoomed to 200%: an amount goes under its label. */
+@media (max-width: 239px) {
+  .loan-quick-result { padding-inline: 8px; }
+  .loan-risk { grid-template-columns: minmax(0, 1fr); padding-inline: 8px; }
+  .loan-risk > strong { justify-content: start; }
+  .loan-risk strong > *, .loan-boundary-line strong > * { text-align: left; }
+  .loan-after-board { padding-inline: 8px; }
+  .loan-after-choice { grid-template-columns: minmax(0, 1fr); }
+  .loan-after-choice > .loan-after-health { grid-area: 2 / 1; text-align: left; }
+  .loan-after-head { text-align: left; }
+  .loan-liquidation .loan-balance-list dd:not(.loan-balance-note) { font-size: 18px; }
 }

@@ -143,3 +143,12 @@
 .cl-reference-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 @media(max-width:750px){.cl-reference-totals{grid-template-columns:1fr}.cl-metrics{grid-template-columns:1fr}}
 .cl-explorer-holds{margin:12px 0 0; font-size:13px; font-variant-numeric:tabular-nums; color:var(--text)}
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .cl-position > div { min-width: 0; flex-basis: 100%; }
+  .cl-explorer-heading { flex-wrap: wrap; gap: 0 8px; }
+  #cl-form .scenario-field label { flex-wrap: wrap; gap: 0 8px; }
+  .cl-total { padding-inline: 10px; }
+  .cl-total strong { font-size: 20px; }
+  #main-content .cl-range-presets button { padding-inline: 1px; }
+}

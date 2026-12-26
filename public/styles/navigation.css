@@ -68,3 +68,13 @@
   .topbar .product-nav { gap: 2px; padding: 3px; }
   .topbar .product-nav a { flex: 1 1 auto; padding-inline: 2px; }
 }
+/* A phone zoomed to 200%: the three topics and the three modes still have a row each. */
+@media (max-width: 239px) {
+  .topbar:has(.topic-nav) { padding-inline: 4px; }
+  .topbar .topic-nav { gap: 0; }
+  .topbar .topic-nav :is(a, .topic-current) { padding-inline: 2px; font-size: clamp(11px, 5.9vw, 13px); }
+  .topbar .product-nav { gap: 0; padding: 2px; }
+  header.topbar .product-nav a { min-width: 0; padding-inline: 1px; font-size: clamp(11px, 6.3vw, 14px); }
+  #inspect-tools { gap: 2px; }
+  #inspect-tools a { padding-inline: 2px; font-size: clamp(11.5px, 6.2vw, 12.5px); }
+}

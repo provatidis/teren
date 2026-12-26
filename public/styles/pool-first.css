@@ -105,3 +105,9 @@
   .learning-application-scene .learning-task-goals li { grid-template-columns: 1.3em minmax(0, 1fr); }
   .learning-application-scene .learning-task-goals li > strong { grid-column: 2; text-align: left; }
 }
+/* A phone zoomed to 200%: an amount goes under its label. */
+@media (max-width: 239px) {
+  .benchmark-figure .foundation-fact { grid-template-columns: minmax(0, 1fr); }
+  .benchmark-figure .foundation-fact > strong { min-width: 0; text-align: left; white-space: normal; }
+  .boundary-where { white-space: normal; }
+}

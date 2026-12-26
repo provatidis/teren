@@ -106,3 +106,7 @@
 @media(max-width:359px){.quick-invested{display:none}}
 /* A small phone zoomed to 150%. */
 @media (max-width: 255px) { .scenario-metrics { grid-template-columns: minmax(0, 1fr); } .scenario-presets { flex-wrap: wrap; } }
+/* A phone zoomed to 200%: each token's amounts take the whole width. */
+@media (max-width: 239px) {
+  .scenario-assets { grid-template-columns: minmax(0, 1fr); gap: 8px; flex-basis: 100%; }
+}

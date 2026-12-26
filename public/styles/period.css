@@ -68,3 +68,13 @@
 /* A phone zoomed to 150%, and a small one, where the results take a row each. */
 @media (max-width: 311px) { .period-results strong { font-size: 15px; } .period-milestones button { padding-inline: 4px; } #period-outside-time { font-size: 13px; } }
 @media (max-width: 255px) { .period-results { grid-template-columns: minmax(0, 1fr); } .period-daily-table :is(th, td) { padding-inline: 2px; } .period-daily-milestones { gap: 6px; } .period-daily-milestones button { padding-inline: 0; font-size: 12px; } }
+/* A small phone zoomed to 150%: three days in a row. */
+@media (max-width: 255px) {
+  #main-content .period-daily-milestones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #main-content .card .period-daily-milestones button { padding-inline: 2px; }
+}
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  #main-content .period-details { padding-inline: 8px; }
+  .period-interval { padding-inline: 10px; }
+}

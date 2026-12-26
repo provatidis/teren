@@ -293,3 +293,19 @@
   .loop-flow-balances dd, .loop-flow-token { font-size: 13px; }
   .loop-compare-table tr > td { padding-right: 2px; font-size: 12px; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .loop-metrics strong { font-size: 20px; }
+  .loop-compare-table { font-size: clamp(11px, 6vw, 12px); }
+  .loop-compare-table tr { column-gap: 6px; }
+  .loop-compare-table tr > :is(th, td) { padding-right: 2px; }
+  /* Collateral and debt stay side by side under the wallet, with the arrows between, in smaller type. */
+  .loop-flow-balances { column-gap: 6px; }
+  .loop-flow-balances > div:not([data-pocket=wallet]) { padding-inline: 5px; }
+  .loop-flow-balances > div:not([data-pocket=wallet]) :is(dd, small) { font-size: clamp(11px, 14vw - 14px, 14px); }
+  .loop-flow-route { gap: 1px; font-size: 11px; letter-spacing: -.02em; }
+  .loop-flow-arrow { font-size: 18px; }
+  .loop-flow-traveller { right: 0; }
+  #loop-pair > h2 { font-size: max(14px, 7cqi); }
+  #main-content .loop-card { padding-inline: 10px; }
+}

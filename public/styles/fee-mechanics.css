@@ -46,3 +46,9 @@
   .fee-jit-stages strong { min-height: 0; }
 }
 @media (max-width: 255px) { .fee-scene-prices strong { font-size: 17px; } }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .fee-arbitrage-scene { padding-inline: 8px; }
+  .fee-scene-prices > div { padding-inline: 6px; }
+  .fee-scene-prices strong { font-size: 15px; }
+}

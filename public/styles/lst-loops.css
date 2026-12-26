@@ -188,3 +188,9 @@
   .lst-side > strong { font-size: 13px; }
   .lst-side > .lst-side-health { font-size: 12px; }
 }
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .lst-scene { padding-inline: 8px; }
+  .lst-scene-controls { flex-wrap: wrap; }
+  .lst-scene-controls .button { flex: 1 1 auto; }
+}
