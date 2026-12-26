@@ -1,5 +1,11 @@
 # Release history
 
+## 1.86.0 · 2026-12-26
+
+- **Both liquidity labs show at which ETH prices your fees beat holding.** Those prices are green on the price slider, and one line under it names them. As the full-range lab opens, $100 in fees beats holding from $1,280.00 to $2,880.00, while the lab stands at $4,000. Until now you had to look for these prices with the slider.
+- **The line follows your fees, costs and range.** With no fees left after costs, only the starting price matches holding. With costs above the fees, the position is behind at every price. A range that starts in one token can beat holding at every price on that side. In lesson 5’s experiment the lab does not show the prices, because finding them is the question.
+- **Fixed: the price-range slider jumped on narrow phones.** On a screen 360 pixels wide it moved by 37 pixels when the price reached an edge of the range. It now stays under your finger.
+
 ## 1.85.0 · 2026-12-26
 
 - **The borrowing-loop lab says which ETH price the loop needs to beat holding.** One line under the difference from holding names it. As the lab opens, that is $2,006.02, because of the swap loss. After a year it is $1,988.14, or $2,090.07 at a 10% borrow rate. Until now you had to look for it with the slider. With no loan, the line says that supplying beats or matches holding at any price.

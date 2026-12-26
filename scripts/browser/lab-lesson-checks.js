@@ -121,7 +121,11 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.ok(await evaluate("Boolean(document.querySelector('#scenario-lesson-prompt + .scenario-metrics + #scenario-standing + #scenario-explorer'))"));
   assert.deepEqual(await offScreen(['scenario-lesson-prompt', 'scenario-break-even', 'scenario-match-fees', 'scenario-price-slider', 'scenario-explorer-gap', 'scenario-hold-usdc', 'scenario-lp-usdc']), []);
   assert.deepEqual([await text('scenario-break-even'), await text('scenario-match-fees'), await text('scenario-explorer-gap')], ['$428.93', 'Match holding', '$328.93 behind holding']);
+  // The prices at which it holds are the answer, so this visit neither shows them nor reads them out.
+  const prices = () => evaluate("[document.getElementById('scenario-band').checkVisibility(), document.getElementById('scenario-band-key').checkVisibility(), document.getElementById('scenario-band-key').textContent]");
+  assert.deepEqual(await prices(), [false, false, '']);
   await click('scenario-match-fees');
+  assert.deepEqual(await prices(), [false, false, '']);
   assert.equal(await text('scenario-match-status'), 'Assumed fees set to $428.93. They stay fixed when the price moves.');
   assert.deepEqual([await text('scenario-explorer-gap'), await text('scenario-quick-gap')], ['Level with holding', 'Level with holding']);
   assert.deepEqual(await offScreen(['scenario-match-fees', 'scenario-match-status', 'scenario-price-slider', 'scenario-explorer-gap', 'scenario-lp-usdc']), [], 'After matching, the slider is still on the same screen.');
@@ -150,6 +154,7 @@ export async function checkLabLessons({ evaluate, click, fill, text, navigate, b
   assert.doesNotMatch(shared, /from=/);
   await navigate(shared); await frames();
   assert.equal(await prompt('scenario-lesson-prompt'), null, 'A shared link carries no lesson.');
+  assert.deepEqual(await prices(), [true, true, 'Beats holding from $686.29 to $4,000.00'], 'Outside the lesson the lab names them.');
   assert.deepEqual([await evaluate("document.getElementById('scenario-fees').value"), await text('scenario-quick-gap')], ['428.93', '$339.12 ahead of holding']);
   await fill('scenario-future', '4000');
   assert.equal(await text('scenario-quick-gap'), 'Level with holding', 'Reopened, the exact amount still matches to the cent.');

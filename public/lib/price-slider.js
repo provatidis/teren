@@ -25,6 +25,9 @@ export function priceAt(position, initialPrice, limits) {
   return Math.max(low, Math.min(high, price));
 }
 
+// How far along the slider a price sits, from 0 to 1, between two steps as well.
+export const shareOf = (price, initialPrice) => (Math.log(price / initialPrice) / Math.log(SPAN) + 1) / 2;
+
 // Where a price sits on the slider. A price beyond either end rests at that end;
 // the price itself is never changed to fit.
 export function positionOf(price, initialPrice) {

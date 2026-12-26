@@ -18,6 +18,7 @@ import { validateExperimentDraft } from '../data/saved-experiments.js';
 import { experimentOriginLabel } from '../lib/saved-experiments.js';
 import { exactField } from '../lib/exact-field.js';
 import { pickedPrice } from '../lib/price-slider.js';
+import { showHoldingBand } from '../lib/holding-band.js';
 import { labPrompt } from '../lib/lesson-arrival.js';
 import { showLessonPrompt } from '../lib/lesson-landing.js';
 import { onPhone } from '../lib/phone-order.js';
@@ -104,6 +105,7 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-explorer').value = result.futurePrice;
     $('cl-explorer').setAttribute('aria-valuetext', usd(result.futurePrice) + ', ' + STATE_COPY[result.state].title);
     $('cl-explorer-value').textContent = usd(result.futurePrice);
+    showHoldingBand('cl', result, LIMITS.futurePrice, price => (price - domain.low) / (domain.high - domain.low));
     // What the range holds at this price, beside the control that moves it.
     setText('cl-explorer-holds', STATE_COPY[result.state].title + ' · ' + assetAmounts(result.pooled));
     $('cl-explorer-low').textContent = compactUSD(domain.low);
