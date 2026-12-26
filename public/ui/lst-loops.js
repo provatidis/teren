@@ -9,7 +9,7 @@ import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
 import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
-import { lstExitCopy, lstExitFacts } from '../lib/lst-presentation.js';
+import { lstExitCopy, lstExitFacts, lstExitVersusHolding } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
@@ -242,6 +242,7 @@ export function initLSTLoops({ arrival } = {}) {
       $('lst-exit-comparison-note').textContent = 'Check the highlighted assumptions to compare the exits.';
       for (const destination of ['weth', 'wsteth']) {
         $('lst-exit-' + destination + '-value').textContent = 'Check inputs';
+        $('lst-exit-' + destination + '-versus').hidden = true;
         $('lst-exit-' + destination + '-note').textContent = 'No outcome is shown until the assumptions are valid.';
       }
       $('lst-liquidation').hidden = !['repayPercent', 'bonus'].includes(firstInvalid);
@@ -332,6 +333,9 @@ export function initLSTLoops({ arrival } = {}) {
       const e = r.exits[destination], complete = e.status === 'complete';
       $('lst-exit-' + destination + '-value').textContent = !complete ? 'Exit not run'
         : destination === 'weth' ? tokens(e.cash) : tokens(e.retained, 'wstETH');
+      const versus = $('lst-exit-' + destination + '-versus');
+      versus.textContent = lstExitVersusHolding(r, destination);
+      versus.hidden = !versus.textContent;
       $('lst-exit-' + destination + '-note').textContent = !complete ? 'The position and debt remain in place.'
         : destination === 'weth' ? 'After repayment and costs. No wstETH or loan remains.'
           : 'Market value now: ' + tokens(e.remaining.net) + '. No loan remains; the unsold tokens stay invested.';

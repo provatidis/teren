@@ -134,6 +134,8 @@ Final WETH cash and both debts are zero. Unsold wstETH remains in the wallet, re
 
 The retained-token benchmark is the original `q` wstETH held without an exit transaction. The comparison therefore shows retained tokens minus original tokens, rather than deducting hypothetical sale costs from a holder who has not sold. With no debt, flash borrowing and repayment are skipped; a positive flat exit cost still requires selling enough to fund it. With neither debt nor cost, all collateral is retained.
 
+Each exit card states the difference from its own benchmark, in its own token. The two can disagree near break-even: someone who sells pays the flat cost with or without the loop, while someone who keeps the original tokens pays none.
+
 ### Break-evens after exit costs
 
 Each exit has its own break-even borrow APR and market discount, at which it only matches its benchmark above. With `c = 0` for the full WETH exit, where both sellers pay the flat cost, and `c = g` for the keep-wstETH exit:

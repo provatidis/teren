@@ -177,6 +177,28 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
       await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, ...changes }, 'exit'));
       assert.deepEqual(await evaluate(exitBox), line ? { title: 'BREAK-EVENS AND EXIT COSTS', heads: ['Before', 'After', 'Yours'], rows: [[name, ...rate], ['Market discount', ...discount]], line } : false, 'Break-evens after exit costs for ' + JSON.stringify(changes));
     }
+    // Each card says how its exit ends against holding, right under the amount.
+    const cards = "['weth', 'wsteth'].map(exit => { const line = document.getElementById('lst-exit-' + exit + '-versus'); return [document.getElementById('lst-exit-' + exit + '-value').textContent, line.checkVisibility() && line.previousElementSibling.id === 'lst-exit-' + exit + '-value' ? line.textContent : '']; })";
+    for (const [changes, sale, kept] of [
+      [{}, ['6.2145 WETH', '0.056 WETH more than holding and then selling.'], ['5.043 wstETH', '0.043 wstETH more than you started with.']],
+      [{ days: 180 }, ['6.0633 WETH', '0.0035 WETH less than holding and then selling.'], ['4.9946 wstETH', '0.0054 wstETH less than you started with.']],
+      [{ targetExposure: 1 }, ['6.1585 WETH', 'The same as holding and then selling.'], ['4.9976 wstETH', '0.0024 wstETH less than you started with.']],
+      [{ exitAvailable: false }, ['Exit not run', ''], ['Exit not run', '']],
+    ]) {
+      await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, ...changes }, 'exit'));
+      assert.deepEqual(await evaluate(cards), [sale, kept], 'The exit cards for ' + JSON.stringify(changes));
+    }
+    await navigate(base + 'lending.html' + lstHash(LST_DEFAULTS, 'exit'));
+    await fill('lst-gas', ''); assert.deepEqual(await evaluate(cards), [['Check inputs', ''], ['Check inputs', '']]);
+    await fill('lst-gas', '0.1'); assert.deepEqual((await evaluate(cards)).map(card => card[1]), ['0.056 WETH more than holding and then selling.', '0.0357 wstETH less than you started with.'], 'Only someone who keeps the tokens pays the flat cost alone.');
+    // On a phone both cards fit one screen, and the first is in view where the button in Hold lands.
+    await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 709, deviceScaleFactor: 1, mobile: true });
+    await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, days: 180 }, 'hold')); await click('lst-check-exit');
+    const reach = await evaluate("(() => { const at = id => document.getElementById(id).getBoundingClientRect(); return { landed: at('lst-exit-weth-versus').bottom <= innerHeight, both: at('lst-exit-wsteth-card').bottom - at('lst-exit-weth-card').top <= innerHeight - 66 }; })()");
+    assert.deepEqual(reach, { landed: true, both: true });
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+    console.log('PASS: each exit card says how much more or less it leaves than holding, in view where its button lands on a phone');
+
     // It answers to the costs above it, and to the exit being followed.
     await navigate(base + 'lending.html' + lstHash(LST_DEFAULTS, 'exit'));
     await fill('lst-exitCost', ''); assert.equal(await evaluate(exitBox), false);

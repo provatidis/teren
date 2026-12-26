@@ -969,8 +969,8 @@
           <p class="body-copy">Sell all the wstETH for WETH, or sell only enough to repay and keep the rest.</p>
           <input id="lst-exitMode" type="hidden" value="weth"><p id="lst-exitMode-error" class="field-error" hidden></p>
           <div class="lst-exit-comparison" role="group" aria-label="Exit destination">
-            <article id="lst-exit-weth-card"><h3>Sell all to WETH</h3><strong id="lst-exit-weth-value"></strong><p id="lst-exit-weth-note"></p><button id="lst-exit-weth" type="button" class="button secondary" aria-pressed="true">Follow the WETH exit</button></article>
-            <article id="lst-exit-wsteth-card"><h3>Keep unsold wstETH</h3><strong id="lst-exit-wsteth-value"></strong><p id="lst-exit-wsteth-note"></p><button id="lst-exit-wsteth" type="button" class="button secondary" aria-pressed="false">Follow the wstETH exit</button></article>
+            <article id="lst-exit-weth-card"><h3>Sell all to WETH</h3><strong id="lst-exit-weth-value"></strong><p id="lst-exit-weth-versus" class="lst-exit-versus"></p><p id="lst-exit-weth-note"></p><button id="lst-exit-weth" type="button" class="button secondary" aria-pressed="true">Follow the WETH exit</button></article>
+            <article id="lst-exit-wsteth-card"><h3>Keep unsold wstETH</h3><strong id="lst-exit-wsteth-value"></strong><p id="lst-exit-wsteth-versus" class="lst-exit-versus"></p><p id="lst-exit-wsteth-note"></p><button id="lst-exit-wsteth" type="button" class="button secondary" aria-pressed="false">Follow the wstETH exit</button></article>
           </div>
           <p id="lst-exit-comparison-note" class="fine-print">When an exit can complete, both routes clear the debt. Retained wstETH still carries staking exposure and market risk.</p>
           <div class="lst-two-column"><div id="lst-exit-scene" class="lst-scene" aria-label="Follow the atomic exit"></div><div class="lst-controls">
