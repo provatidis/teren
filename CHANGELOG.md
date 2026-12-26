@@ -1,5 +1,11 @@
 # Release history
 
+## 1.82.0 · 2026-12-26
+
+- **Exit in the wstETH lab shows what exit costs do to both break-evens.** Under the cost fields, the break-even borrow rate and market discount stand before and after exit costs, next to your own figures. As the lab opens, the costs bring them from 2.81% to 2.46% and from 0.80% to 0.45%. After 180 days, a loop that is ahead of holding ends behind it once it pays to exit.
+- **It follows the exit you choose.** Selling everything is compared with holding and then selling. Keeping wstETH is compared with the wstETH you started with. The box is left out when there is no loan or no exit to compare.
+- **Fixed: a line about having no loan was false when the collateral earns lending yield.** Hold & stress said this was the same as holding. It now says that the additional lending yield puts it ahead. The numbers were right.
+
 ## 1.81.0 · 2026-12-26
 
 - **The wstETH lab shows the market discount at which a loop only matches holding.** It stands under the break-even borrow rate, each next to your own figure. As the lab opens, the loop falls behind holding above a 2.81% borrow rate or above a 0.80% discount.
