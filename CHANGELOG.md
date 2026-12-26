@@ -1,5 +1,10 @@
 # Release history
 
+## 1.89.0 · 2026-12-27
+
+- **The single-loan lab names the ETH price above which the loan beats holding.** It stands under the difference from holding at the selected price, in the words of the ETH loop lab. For 5 ETH supplied at $2,000 and 5,000 USDC borrowed, after a year it reads “It beats holding above $2,538.00/ETH.” The lab opens with no time elapsed, where the loan matches holding at any ETH price. If the supply earns nothing, the loan is behind at any price once interest is due.
+- **Fixed: the loan’s results could jump on a phone zoomed to 150%.** At about 260 to 268px wide, the heading over the balances took a second line when the price slider reached liquidation, and moved everything below it by 24px.
+
 ## 1.88.0 · 2026-12-26
 
 - **Comparing saved loans and ETH loops shows which ETH price each needs to beat holding.** The row **ETH price to beat holding** stands in their results too, in the words of the loop lab’s own comparison. From $2,000, after a year and with ETH at $2,200, a loop of four rounds at 70% is further ahead than one of two rounds at 60%, but needs $2,044.14 instead of $2,025.17.

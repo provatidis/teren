@@ -26,7 +26,7 @@ export function loopComparison(value, holding, benchmark = 'holding') {
 // From which ETH price a result is worth more than holding.
 export function loopBreakEvenText({ status, price }) {
   return { above: 'beats holding above ' + loopMoney(price) + '/ETH', boundary: 'beats holding above the liquidation boundary',
-    always: 'beats holding at any ETH price', equal: 'matches holding at any ETH price' }[status];
+    always: 'beats holding at any ETH price', equal: 'matches holding at any ETH price', never: 'is behind holding at any ETH price' }[status];
 }
 
 // When and at which price a result stands.

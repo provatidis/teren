@@ -49,6 +49,15 @@ export async function checkLoanBoard({ evaluate, click, fill, text, navigate, ba
       }
     }
 
+    // At 150% zoom a phone is about this wide. The heading over the balances is longer once liquidation is possible.
+    for (const width of [260, 268].map(plain => Math.ceil(plain * wider))) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 560, deviceScaleFactor: 1, mobile: true });
+      await navigate(base + 'lending.html#experiment'); await click('loan-reset');
+      const seen = await evaluate(`(() => { const slider = document.getElementById('loan-slider'), title = document.getElementById('loan-balances-title'), at = price => { slider.value = price; slider.dispatchEvent(new Event('input', { bubbles: true })); return [title.textContent, document.getElementById('loan-time-slider').getBoundingClientRect().top + scrollY]; }; return [at(2000), at(1000)]; })()`);
+      assert.deepEqual(seen.map(([title]) => title), ['Keep both sides in view', 'Balances before liquidation']);
+      assert.equal(seen[1][1], seen[0][1], width + 'px: the results below the heading moved when liquidation became possible');
+    }
+
     // The field being typed in stays put while it is unfinished, and the results return to the same place.
     await call('Emulation.setDeviceMetricsOverride', { width: 402, height: 730, deviceScaleFactor: 1, mobile: true });
     await navigate(base + 'lending.html#experiment'); await click('loan-reset');

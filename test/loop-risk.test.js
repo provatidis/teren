@@ -99,6 +99,8 @@ test('a single loan beats holding once the ETH its supply earned is worth the in
   assert.deepEqual([{ supplyAPR: 0 }, { borrowAPR: 0 }, { borrow: 0 }, { days: 0 }, { borrow: 0, supplyAPR: 0 }].map(status), ['never', 'always', 'always', 'equal', 'equal']);
   // A high supply rate and a low borrow rate: it is ahead wherever it has not reached liquidation.
   assert.equal(status({ supplyAPR: 10, borrowAPR: 1 }), 'boundary');
+  const says = change => loopBreakEvenText(loopBreakEven(calculateLoan({ ...year, ...change })));
+  assert.deepEqual([{}, { interestMode: 'compound' }, { supplyAPR: 0 }, { days: 0 }].map(says), ['beats holding above $2,500.00/ETH', 'beats holding above $2,538.00/ETH', 'is behind holding at any ETH price', 'matches holding at any ETH price']);
 });
 
 test('without a loan, or with a break-even below liquidation, the words name no price', () => {

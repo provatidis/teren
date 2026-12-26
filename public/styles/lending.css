@@ -89,6 +89,7 @@
 .loan-balance-list dd{margin:0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .loan-balance-list .loan-balance-note{grid-column:1/-1;margin:0;font-size:13px;font-weight:400;white-space:normal;color:var(--muted);line-height:1.7}
 .loan-net dd{color:var(--accent)}
+.loan-balance-list .loan-break-even{color:var(--text)}
 .loan-interest{border-top:1px solid var(--border);padding-top:14px}
 .loan-interest dl{font-size:14px;line-height:1.8;margin:8px 0 0}
 .loan-interest dd{margin:0 0 16px;color:var(--muted)}

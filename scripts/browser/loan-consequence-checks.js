@@ -6,6 +6,16 @@ export async function checkLoanConsequences({ evaluate, click, fill, text, navig
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await navigate(base + 'lending.html#experiment');
   await click('loan-reset');
+  // Which ETH price the loan needs to beat holding. The difference above it changes sign there.
+  assert.equal(await text('loan-break-even'), 'It matches holding at any ETH price.');
+  await fill('loan-days', '365');
+  for (const [price, sign] of [['2530', '−$0.81'], ['2546', '+$0.81']]) {
+    await fill('loan-future', price);
+    assert.deepEqual([(await text('loan-net-note')).split(' ')[0], await text('loan-break-even')], [sign, 'It beats holding above $2,538.00/ETH.']);
+  }
+  await fill('loan-supplyAPR', '0');
+  assert.equal(await text('loan-break-even'), 'It is behind holding at any ETH price.');
+  await click('loan-reset');
   await fill('loan-future', '1200');
   assert.equal(await evaluate("document.getElementById('loan-liquidation').open"), true);
   assert.equal(await text('loan-balances-title'), 'Balances before liquidation');
