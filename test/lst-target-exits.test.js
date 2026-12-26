@@ -7,6 +7,7 @@ import { LST_DRAFT_KEY, readLSTDraft, saveLSTDraft } from '../public/data/lst-st
 import { createExperiment, addExperiment, emptyLibrary, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
 import { experimentView, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
 import { experimentComparison } from '../public/lib/experiment-comparison.js';
+import { lstExitVersusHolding } from '../public/lib/lst-presentation.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const input = changes => ({ ...LST_DEFAULTS, ...changes });
@@ -148,6 +149,24 @@ test('each exit has its own break-even rate and discount, at which it only match
   // Both sellers pay the flat cost. Someone who keeps the tokens pays it alone.
   const flat = calculateLST(input({ gas: .05 })).exits, small = calculateLST(input({ gas: 0 })).exits;
   near(flat.weth.breakEvenDiscount, small.weth.breakEvenDiscount); assert.ok(flat.wsteth.breakEvenDiscount < small.wsteth.breakEvenDiscount);
+});
+
+test('each exit says how it ends against holding, and says nothing when it cannot', () => {
+  for (const [changes, sale, kept] of [
+    [{}, '0.056 WETH more than holding and then selling.', '0.043 wstETH more than you started with.'],
+    [{ days: 180 }, '0.0035 WETH less than holding and then selling.', '0.0054 wstETH less than you started with.'],
+    // Selling pays the flat cost either way. Keeping the original tokens pays nothing.
+    [{ days: 200 }, '0.0028 WETH more than holding and then selling.', '0.0001 wstETH less than you started with.'],
+    [{ targetExposure: 1 }, 'The same as holding and then selling.', '0.0024 wstETH less than you started with.'],
+    [{ targetExposure: 1, gas: 0 }, 'The same as holding and then selling.', 'The same as you started with.'],
+    [{ discount: calculateLST(input()).exits.weth.breakEvenDiscount - .0001 }, '<0.0001 WETH more than holding and then selling.', '0.0024 wstETH less than you started with.'],
+    [{ exitAvailable: false }, '', ''], [{ targetExposure: 9, discount: 12 }, '', ''], [{ oracleMode: 'market', discount: 50 }, '', ''],
+  ]) for (const exitMode of ['weth', 'wsteth']) {
+    const r = calculateLST(input({ ...changes, exitMode }));
+    assert.deepEqual([lstExitVersusHolding(r, 'weth'), lstExitVersusHolding(r, 'wsteth')], [sale, kept], JSON.stringify(changes));
+  }
+  const r = calculateLST(input());
+  assert.equal(lstExitVersusHolding({ ...r, holdingAfterExit: -.001 }, 'weth'), '', 'no comparison with a sale that cannot cover its own costs');
 });
 
 test('without debt a retained exit skips flash borrowing, but funds a nonzero withdrawal cost', () => {

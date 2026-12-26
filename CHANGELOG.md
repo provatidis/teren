@@ -1,5 +1,10 @@
 # Release history
 
+## 1.83.0 · 2026-12-26
+
+- **Each exit in the wstETH lab says whether it beats holding.** One line under each amount says how much more or less you end up with. As the lab opens, selling everything leaves 0.056 WETH more than holding and then selling, and keeping wstETH leaves 0.043 more than you started with. After 180 days both leave a little less. Until now that comparison was at the bottom of the page, for one exit at a time.
+- The two can disagree close to break-even. Selling has its flat cost with or without the loop, while keeping the wstETH you started with costs nothing.
+
 ## 1.82.0 · 2026-12-26
 
 - **Exit in the wstETH lab shows what exit costs do to both break-evens.** Under the cost fields, the break-even borrow rate and market discount stand before and after exit costs, next to your own figures. As the lab opens, the costs bring them from 2.81% to 2.46% and from 0.80% to 0.45%. After 180 days, a loop that is ahead of holding ends behind it once it pays to exit.

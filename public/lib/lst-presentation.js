@@ -16,6 +16,15 @@ export function lstExitCopy(result) {
   }[e.status];
 }
 
+// What an exit leaves next to its own benchmark: selling the original tokens at the same costs, or simply keeping them.
+export function lstExitVersusHolding(result, destination) {
+  const sale = destination === 'weth', exit = result.exits[destination], holding = sale ? result.holdingAfterExit : result.input.collateral;
+  if (exit.status !== 'complete' || holding < 0) return '';
+  const gap = (sale ? exit.cash : exit.retained) - holding, than = sale ? 'holding and then selling.' : 'you started with.';
+  if (Math.abs(gap) <= 1e-10 * Math.max(1, holding)) return 'The same as ' + than;
+  return (sale ? weth : wsteth)(Math.abs(gap)) + (gap > 0 ? ' more than ' : ' less than ') + than;
+}
+
 export function lstExitFacts(result) {
   const r = result, e = r.exit;
   if (e.status !== 'complete') return [

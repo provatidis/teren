@@ -87,6 +87,7 @@
 .lst-exit-comparison h3 { margin: 0 0 12px; font-size: 18px; }
 .lst-exit-comparison strong { font-size: 25px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
 .lst-exit-comparison p { font-size: 14px; line-height: 1.7; color: var(--muted); flex: 1; }
+.lst-exit-comparison .lst-exit-versus { flex: none; margin: 4px 0 0; color: var(--text); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 .lst-exit-comparison .button { width: 100%; white-space: normal; line-height: 1.5; min-height: 44px; }
 .lst-exit-comparison button[aria-pressed=true] { background: var(--accent); color: var(--bg); }
 .lst-scene { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 22px; min-width: 0; }
