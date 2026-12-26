@@ -145,4 +145,5 @@ button.scene-range-bound-label:disabled { text-decoration: none; color: var(--te
   .learn-setup { padding-inline: 8px; }
   .learn-setup dl > div { flex-direction: column; }
   .learn-setup dt { flex: none; }
+  .scene-actions .primary { min-width: 0; }
 }

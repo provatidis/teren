@@ -302,6 +302,8 @@
 }
 /* A small phone zoomed to 150%. */
 @media (max-width: 255px) {
+  .loan-after-move { grid-template-columns: minmax(0, 1fr); }
+  .loan-after-move > strong { text-align: left; }
   #lending-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #main-content .loan-presets button { flex: 1 1 auto; min-width: max-content; padding-inline: 4px; }
 }
@@ -312,8 +314,7 @@
   .loan-risk > strong { justify-content: start; }
   .loan-risk strong > *, .loan-boundary-line strong > * { text-align: left; }
   .loan-after-board { padding-inline: 8px; }
-  .loan-after-move, .loan-after-choice { grid-template-columns: minmax(0, 1fr); }
-  .loan-after-move > strong { text-align: left; }
+  .loan-after-choice { grid-template-columns: minmax(0, 1fr); }
   .loan-after-choice > .loan-after-health { grid-area: 2 / 1; text-align: left; }
   .loan-after-head { text-align: left; }
   .loan-liquidation .loan-balance-list dd:not(.loan-balance-note) { font-size: 18px; }

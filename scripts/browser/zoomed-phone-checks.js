@@ -15,12 +15,13 @@ const SAVED = libraryJSON([['Market lender', { discount: 35, oracleMode: 'market
   .map(([name, inputs], index) => createExperiment({ model: 'lst-loop-v2', inputs: { ...LST_DEFAULTS, ...inputs } }, name, 'Does it last?', { id: '00000000-0000-4000-8000-00000000000' + index, now: '2026-12-26T12:00:00.000Z' })).reduce(addExperiment, emptyLibrary()));
 // What a press or a slider at its end brings up: the widest amounts and the figures behind an answer. "=max" moves a slider.
 const STEPS = [['', '#home-example-slider=max'], ['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
-  ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input', '#manage-check'],
-  ['position-vs-holding', '#applied-reveal', '#applied-applications input', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
+  ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input[value=far-ahead]', '#manage-check'],
+  ['position-vs-holding', '#applied-reveal', '#applied-applications input[value=catches]', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
   ['pt-and-yt', '#yl-reveal'], ['liquidity.html#follow-fees', '#fee-flow-add', '#width-price-slider=max'], ['liquidity.html#compare-widths', '#width-price-slider=max'],
   ['lending.html#experiment', '#loan-after-slider=max'], ['lending.html#loops', '#loop-compare-toggle'], ['lending.html#lst-loops', '#lst-view-hold'],
   ['liquidity.html#swap-sandbox', '#lp-tab', '#deposit-button'], ['yield.html', '#split-mode-exit'],
-  ['wsteth-discount', '#lend-reveal', '#lend-application-choices input', '#lend-check'],
+  ['wsteth-discount', '#lend-reveal', '#lend-application-choices input[value=boundary]', '#lend-check'],
+  ['borrowing', '#lend-reveal', '#lend-application-choices input[value=liquidatable]', '#lend-check'],
   ['lending.html#saved-experiments', '[data-compare-id]:not(:checked)', '[data-compare-id]:not(:checked)', '#experiments-compare']];
 
 // The page's width past the screen, text too small to read, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.
@@ -61,12 +62,20 @@ const measure = skipped => `(() => {
 const MEASURE = measure('[aria-hidden=true],.sr-only,.skip-link,svg,select'), DRAWN = measure('.sr-only,.skip-link,select');
 // Text that reaches the edge of the box drawn round it, and text under a button or a field.
 const BOXES = `(() => {
-  const edge = [], under = [], name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
+  const edge = [], under = [], out = [], name = element => (element.id ? '#' + element.id : element.tagName.toLowerCase()) + ' "' + element.textContent.trim().slice(0, 30) + '"';
   const layer = element => { for (; element && element !== document.body; element = element.parentElement) if (/sticky|fixed/.test(getComputedStyle(element).position)) return element; return null; };
   const controls = [...document.querySelectorAll('button,input:not([type=range]),select')].filter(element => element.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(element => ({ element, rect: element.getBoundingClientRect(), layer: layer(element) }));
+  const framed = style => parseFloat(style.borderLeftWidth) && parseFloat(style.borderRightWidth) && style.borderRightStyle !== 'none' && style.borderRightColor !== 'rgba(0, 0, 0, 0)';
   for (const element of document.querySelectorAll('body *')) {
+    if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('.sr-only,.skip-link,svg,option')) continue;
+    const style = getComputedStyle(element);
+    if ((framed(style) || element.tagName === 'BUTTON') && style.position !== 'absolute') {
+      let card = element.parentElement; while (card && getComputedStyle(card).overflowX === 'visible' && !framed(getComputedStyle(card))) card = card.parentElement;
+      const box = element.getBoundingClientRect(), around = card?.getBoundingClientRect();
+      if (around && getComputedStyle(card).overflowX === 'visible' && (box.right > around.right + .6 || box.left < around.left - .6)) out.push(name(element));
+    }
     const pieces = [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
-    if (!pieces.length || !element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || element.closest('.sr-only,.skip-link,svg,select')) continue;
+    if (!pieces.length || element.closest('select')) continue;
     const rects = pieces.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()]; }).filter(rect => rect.width > 1 && rect.height > 1);
     const boxes = []; for (let box = element; box && box !== document.body; box = box.parentElement) boxes.push({ rect: box.getBoundingClientRect(), style: getComputedStyle(box) });
     if (!rects.length || boxes.some(({ rect, style }) => rect.width <= 1 || rect.height <= 1 || style.clip !== 'auto')) continue;
@@ -76,7 +85,7 @@ const BOXES = `(() => {
     for (const control of controls) if (control.layer === own && !control.element.contains(element) && !element.contains(control.element)
       && rects.some(rect => Math.min(rect.right, control.rect.right) - Math.max(rect.left, control.rect.left) > 2 && Math.min(rect.bottom, control.rect.bottom) - Math.max(rect.top, control.rect.top) > 5)) under.push(name(element) + ' under ' + name(control.element));
   }
-  return { edge, under };
+  return { edge, under, out };
 })()`;
 const HEADER = `(() => {
   const box = element => { const rect = element.getBoundingClientRect(); return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height }; };
@@ -105,12 +114,15 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('degenerator-experiments-v1', ${JSON.stringify(SAVED)})`);
   const usualFont = await fontWidth(evaluate) < 1.02;
+  // Every page at fault is named in one run: another computer's font can't be tried here.
+  const faults = [];
+  const need = (met, message) => { if (!met) faults.push(message); };
   for (const [page, ...presses] of [...PAGES.map(page => [page]), ...STEPS]) {
     await size(390, 730);
     await navigate(base + page);
     await settled();
     for (const press of presses) {
-      const [selector, end] = press.split('=');
+      const [, selector, end] = press.match(/^(.*?)(?:=(max|min))?$/);
       assert.ok(await evaluate(`(() => {
         const control = [...document.querySelectorAll('${selector}')].find(element => element.checkVisibility() && !element.disabled);
         if (control && ${!!end}) { control.value = control.${end}; control.dispatchEvent(new Event('input', { bubbles: true })); } else control?.click();
@@ -125,16 +137,23 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
         await size(width, height);
         await settled(3);
         const seen = await evaluate(MEASURE), where = ' (' + [page || 'home', ...presses].join(' ') + ' at ' + width + 'px' + (opened ? ', fold-outs open' : '') + ')';
-        assert.ok(seen.slides <= 0, 'The page does not slide sideways' + where + ': ' + seen.slides + 'px ' + seen.past);
-        assert.deepEqual(seen.small, [], 'No text is too small to read' + where);
-        if (usualFont || !opened) assert.deepEqual(seen.over, [], 'No text is drawn over other text' + where);
+        need(seen.slides <= 0, 'The page slides sideways' + where + ': ' + seen.slides + 'px ' + seen.past);
+        need(!seen.small.length, 'Text is too small to read' + where + ': ' + seen.small);
+        if (usualFont || !opened) need(!seen.over.length, 'Text is drawn over other text' + where + ': ' + seen.over);
         // The evidence in the fold-outs has addresses and exact token amounts, which may break. Dollars and percentages may not.
         const split = opened ? seen.split.filter(word => /^[+−]?\$|^[^ ]*%/.test(word)) : seen.split;
-        if (usualFont) assert.deepEqual([seen.past, split], [[], []], 'Text stays inside its own box, with no word or amount split over two lines' + where);
-        if (usualFont) assert.deepEqual({ ...await evaluate(BOXES), labels: (await evaluate(DRAWN)).over }, { edge: [], under: [], labels: [] }, 'Text keeps clear of the edge of its box, of other controls and of a chart’s labels' + where);
+        if (!usualFont) continue;
+        need(!seen.past.length, 'Text runs past its own box' + where + ': ' + seen.past);
+        need(!split.length, 'A word or amount is split over two lines' + where + ': ' + split);
+        const { edge, under, out } = await evaluate(BOXES), labels = (await evaluate(DRAWN)).over;
+        need(!edge.length, 'Text touches the edge of its box' + where + ': ' + edge);
+        need(!out.length, 'A box sticks out of its card' + where + ': ' + out);
+        need(!under.length, 'Text is under a control' + where + ': ' + under);
+        need(!labels.length, 'Text is drawn over a chart’s label' + where + ': ' + labels);
       }
     }
   }
+  assert.ok(!faults.length, 'Every page fits when zoomed. ' + faults.length + ' faults:\n' + faults.join('\n'));
 
   // Zoomed, the topics take a row of their own under the logo, and only the modes stay while the page scrolls.
   // 312px is the narrowest page that keeps them beside it. A wider font needs a little more room.

@@ -76,4 +76,5 @@
 /* A phone zoomed to 200%. */
 @media (max-width: 239px) {
   #main-content .period-details { padding-inline: 8px; }
+  .period-interval { padding-inline: 10px; }
 }

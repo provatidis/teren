@@ -55,4 +55,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
 /* A phone zoomed to 200%. */
 @media (max-width: 239px) {
   .pool-layout { grid-template-columns: minmax(0, 1fr); }
+  .pool-empty { padding-inline: 12px; }
+  .pool-empty > p:first-child { font-size: 19px; }
 }

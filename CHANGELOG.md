@@ -4,7 +4,7 @@
 
 - **Pages fit when you zoom to 200% on a phone.** On an iPhone 402px wide, about four in ten pages and labs used to slide sideways at 200%. On a phone 360px wide, nearly all did. None does now. Boxes have narrower edges, things that stood side by side go under each other, and a few labels are smaller. Two setups or two choices being compared still stand side by side.
 - **No text or button covers other text at 200%, and words and amounts stay whole.** In the yield lab, the descriptions of PT and YT were printed over each other and some “Sell early” prices were off the screen. Only formulas, addresses and exact token amounts in the fold-outs may still break.
-- **The same at 150%, where some of this was missed.** On Home, “Same as holding” was printed over “Uniswap v2-style pool”, and a buyer’s price in the yield lab crossed the edge of its box. A few chart and slider labels touched each other.
+- **The same at 150%, where some of this was missed.** On Home, “Same as holding” was printed over “Uniswap v2-style pool”, a buyer’s price in the yield lab crossed the edge of its box, and in the first wstETH lesson a table of balances did too. A few chart and slider labels touched each other.
 - No wording or model changed, and nothing moves on phones 360px and wider at normal size, on tablets or on computers.
 
 ## 1.80.2 · 2026-12-26
