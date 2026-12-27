@@ -172,8 +172,9 @@ test('lesson 4: a lower PT quote goes with a higher YT quote, the seller keeps w
   assert.ok(high.ytSale < SPLIT_DEFAULTS.budget);
   assert.equal((high.ytSale + high.ytInterest - SPLIT_DEFAULTS.budget).toFixed(2), '140.75');
   assert.equal(high.ytTotal, high.ytSale + high.ytInterest);
-  assert.equal(lesson.takeaway, 'You paid 1,000 USDC and sold for 854.17, so the two swaps alone show a loss. ' +
-    'Add the 286.58 USDC of interest you earned while you held the YT and you finish 140.75 USDC ahead.');
+  assert.equal((SPLIT_DEFAULTS.budget - low.ytSale - low.ytInterest).toFixed(2), '413.56');
+  assert.equal(lesson.takeaway, 'You paid 1,000 USDC. At the 15% offer you sell for 854.17, so the two swaps alone show a loss. ' +
+    'Add the 286.58 USDC of interest you earned while you held the YT and you finish 140.75 USDC ahead. At the 5% offer you would finish 413.56 USDC behind.');
   assert.equal(lesson.applicationContext, 'You sell your YT at the 15% quote. The buyer holds it to day 90, and the deposit earns less interest than they expected.');
   assert.equal(lesson.application.question, 'Whose payout is smaller as a result?');
   assert.equal(high.remainingDays, 45);

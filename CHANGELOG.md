@@ -1,5 +1,17 @@
 # Release history
 
+## 1.94.0 · 2026-12-27
+
+The 25 lessons were reread from a newcomer’s side. Six things in the text and one in a drawing changed.
+
+- **The lending lessons say what a liquidation takes.** They named it without saying what happens. **Borrow without counting it as profit** now says that someone else repays some or all of your debt and takes ETH of yours worth that much, plus a bonus, and that this ETH does not come back if the price recovers. **Supply and collateral** and **Repay or add collateral** say it in short.
+- **Selling yield early names the offer its result belongs to.** “You finish 140.75 USDC ahead” is the 15% offer. At the 5% offer you would finish 413.56 USDC behind, and the lesson now says so.
+- **Three cards start at their caution.** In **Prices, interest and time**, **Repeat and change conditions** and **Getting out of a loop** the card held one caution under a heading that belonged to something else, such as “After one year at $2,000.00 per ETH”. The headings are gone.
+- **Basic words are explained where they first appear.** Lesson 1 on liquidity says what a pool is and who the 0.3% fee is for, and the wstETH lesson says what WETH is. Two lessons no longer mention flash loans before anything has said what they are.
+- **Two results are stated within their limits.** The recorded position passed holding “on price alone”; without the $0.23 of fees it already had it would still have been $0.11 behind. The narrower range multiplies the fee and the gap to holding alike only while the price is inside both ranges.
+- **Fees and your claim.** Lesson 5 says that fees join the claim “in this kind of pool”, since in a pool with ranges they stay apart. The full-range lab counts them beside the claim and now says that a real v2 pool would not.
+- **Fees are striped on the claim’s bar again.** In lessons 5 and 7 they had the claim’s own color since 1.66.0, so the bar did not show where they began.
+
 ## 1.93.1 · 2026-12-27
 
 - **The wstETH lab says what more exposure does change.** Under the break-evens it said “More exposure changes none of these.” That holds for the three break-evens, but could be read as if exposure did not matter. It now goes on: “, but makes the gain or loss larger and the health factor lower.” In the opening example, going from 3× to 8× raises the gain over a year from 0.0992 to 0.3472 WETH and lowers the health factor from 1.42 to 1.08.

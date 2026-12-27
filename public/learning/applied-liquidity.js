@@ -254,13 +254,13 @@ function holdingLesson(period) {
       choices: [['further', 'It falls further behind.'], ['stays', `It stays ${behind} behind.`], ['catches', 'It catches up.']],
       correct: 'catches', listed: true,
       feedback: {
-        catches: `It catches up, and goes past: ${ahead} ahead of holding. Above its range the claim is the same ${above} at both checks, and its fees are the same. Holding’s ${r.startWeth} WETH lost value as ETH fell from ${top} to ${back}, so holding came down past the claim. The claim earned nothing in those ${between} hours. The lead changed hands on price alone.`,
+        catches: `It catches up, and goes past: ${ahead} ahead of holding. Above its range the claim is the same ${above} at both checks, and its fees are the same. Holding’s ${r.startWeth} WETH lost value as ETH fell from ${top} to ${back}, so holding came down past the claim. The claim earned nothing in those ${between} hours. It is ahead only because of the ${usd(eighth.feesUSD)} of fees it already had: without them it would still be ${usd(-eighth.principalGapUSD)} behind.`,
         further: `A fall in ETH costs holding. It barely touches this claim: above its range the claim is ${above}, and the only WETH beside it is ${fmt(weth(eighth.earned1), 6)} of fees. Holding has ${r.startWeth} WETH. Holding came down past the claim, which is now ${ahead} ahead.`,
         stays: `The claim does stay as it was: ${above} and ${usd(eighth.feesUSD)} of fees. Holding does not. Its ${r.startWeth} WETH lost value as ETH fell, and holding came down past the claim, which is now ${ahead} ahead.`,
       },
     },
     hint: 'Above its range the claim is all USDC. Which side still moves with ETH’s price?',
-    accomplishment: 'You saw a real claim fall behind holding, then pass it on a price move alone.',
+    accomplishment: 'You saw a real claim fall behind holding, then pass it when ETH fell, thanks to fees it had already earned.',
     answer: {
       title: `All ${word(views.length)} checks`,
       figure: { kind: 'chart', start: EIGHTH, tiles, marked: [EIGHTH, NINTH],

@@ -12,13 +12,13 @@ test('the card after a lending figure keeps a line only where the page has not s
   // explanation that said one of those again is gone; every caution stays.
   assert.deepEqual(card('supply'), ['Borrowers pay interest to use ETH from the pool. As a supplier, you receive part of that interest.', null,
     'Even without debt, the token’s price can fall, the protocol can have problems, or funds may be unavailable when you want to withdraw.']);
-  assert.deepEqual(card('borrow'), [null, 'The liquidation rule counts 80% of your ETH’s value against what you owe.',
+  assert.deepEqual(card('borrow'), [null, 'The liquidation rule counts 80% of your ETH’s value against what you owe. In a liquidation, someone else repays some or all of your debt and takes ETH of yours worth that much, plus a bonus. That ETH does not come back if the price recovers.',
     'Keeping the borrowed USDC in your wallet does not repay the loan. Interest can keep adding to what you owe.']);
   assert.deepEqual(card('conditions'), [null, null,
     'This example uses simple interest. On a protocol like Aave, debt compounds: you also pay interest on earlier interest, so it grows faster than shown here.']);
   assert.deepEqual(card('respond'), [null,
     'Repaying takes $1,000 off the debt. Adding collateral adds $1,000 of ETH, and the liquidation rule counts 80% of it. Both use outside money; a higher health factor does not make either action a profit.',
-    'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.']);
+    'If the loan can already be liquidated, someone may repay some of your debt and take ETH from you, plus a bonus, before your response goes through.']);
   assert.deepEqual(card('build'), ['The extra ETH is financed by debt. This is leverage: more price exposure from the same starting money.', null,
     'The USDC was spent on ETH. Counting both would count the same money twice.']);
   assert.deepEqual(card('stress'), [null, null, 'Borrow interest can push the loan toward liquidation even if ETH’s price stays flat.']);

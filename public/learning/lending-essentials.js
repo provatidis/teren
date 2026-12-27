@@ -29,9 +29,9 @@ export const LENDING_LESSONS = [
     applicationContext: 'After the year you have 5.1 ETH supplied. You turn collateral on and borrow nothing. ETH’s price then falls by half.',
     applicationQuestion: 'What happens to your supplied ETH?',
     applications: [['keep', 'You keep all 5.1 ETH, worth half as much. No debt, so no liquidation.'], ['sold', 'Part of it is sold. Collateral is liquidated when its price falls.'], ['protected', 'You keep all 5.1 ETH at its old value. The pool carries the price risk.']],
-    applicationFeedback: 'Collateral only backs a loan you choose to take. With no debt there is no health factor and nothing to liquidate, so all 5.1 ETH stays yours. Its dollar value still follows ETH’s price: $5,100 after the fall.',
+    applicationFeedback: 'Collateral only backs a loan you choose to take. A liquidation takes collateral to repay a debt. You owe nothing, so all 5.1 ETH stays yours. Its dollar value still follows ETH’s price: $5,100 after the fall.',
     applicationFeedbackByChoice: {
-      keep: 'Collateral only backs a loan you choose to take. With no debt there is no health factor and nothing to liquidate, so all 5.1 ETH stays yours. Its dollar value still follows ETH’s price: $5,100 after the fall.',
+      keep: 'Collateral only backs a loan you choose to take. A liquidation takes collateral to repay a debt. You owe nothing, so all 5.1 ETH stays yours. Its dollar value still follows ETH’s price: $5,100 after the fall.',
       sold: 'A liquidation repays a debt with collateral. You have borrowed nothing, so there is no debt to repay and nothing can be taken. You keep all 5.1 ETH.',
       protected: 'Supplying does not fix ETH’s price. You keep all 5.1 ETH, and its dollar value halves with the price: $5,100, down from $10,200.',
     },
@@ -61,7 +61,7 @@ export const LENDING_LESSONS = [
     },
     accomplishment: 'You counted the debt beside the borrowed cash and distinguished borrowing limits from liquidation rules.',
     // The one line the page had not said yet: what the 80% counts. The question below turns on it.
-    explanation: 'The liquidation rule counts 80% of your ETH’s value against what you owe.',
+    explanation: 'The liquidation rule counts 80% of your ETH’s value against what you owe. In a liquidation, someone else repays some or all of your debt and takes ETH of yours worth that much, plus a bonus. That ETH does not come back if the price recovers.',
     pitfall: 'Keeping the borrowed USDC in your wallet does not repay the loan. Interest can keep adding to what you owe.',
     // The reader decides where the loan stands before seeing the boundary. The
     // panel with the price room holds the answer, so it follows the feedback.
@@ -147,7 +147,7 @@ export const LENDING_LESSONS = [
     },
     accomplishment: 'You distinguished less debt from more ETH exposure.',
     explanation: 'Repaying takes $1,000 off the debt. Adding collateral adds $1,000 of ETH, and the liquidation rule counts 80% of it. Both use outside money; a higher health factor does not make either action a profit.',
-    pitfall: 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.',
+    pitfall: 'If the loan can already be liquidated, someone may repay some of your debt and take ETH from you, plus a bonus, before your response goes through.',
     // Both choices are already made at $1,500, and the lab runs the same second
     // fall. Its link asks which loan becomes eligible first, which the lesson
     // does not, and it follows the answer.

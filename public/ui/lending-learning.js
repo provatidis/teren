@@ -54,16 +54,15 @@ export function initLendingLearning() {
   const stressLesson = () => chapter === 'loops' && lesson?.id === 'stress';
   // Every lending lesson has a figure, with one prediction before it and one question after it.
   const fresh = () => ({ prediction: '', application: '', revealed: false, seed: newChoiceSeed() });
+  // The card's heading. A lesson whose card holds only its caution has none: the outcome under the figure has said it.
   function questionOutcome() {
+    if (!lesson.takeaway && !lesson.explanation) return '';
     const input = example.input;
     if (chapter === 'lst') return 'After the ' + input.discount + '% market discount';
     if (lesson.id === 'supply') return 'After one year with collateral off';
     if (lesson.id === 'borrow') return 'After borrowing ' + fmt(input.borrow, 0) + ' USDC';
-    if (lesson.id === 'conditions') return 'After one year at ' + usd(input.start) + ' per ETH';
     if (lesson.id === 'respond') return 'With ' + usd(input.budget) + ' per choice';
-    if (lesson.id === 'build') return 'After borrowing, buying and supplying the ETH';
-    if (lesson.id === 'stress') return 'With ETH at ' + usd(input.future);
-    return 'At the first repayment';
+    return 'After borrowing, buying and supplying the ETH';
   }
   function updatePredictionFeedback() {
     // The lesson states its result in full. A note, where there is one, says
@@ -167,7 +166,9 @@ export function initLendingLearning() {
       : conditions ? 'Change one condition and compare what backs the debt.'
       : responses ? 'Compare two choices using the same extra budget.' : 'Take one action, then look at what changed.';
     $('lend-flow-instruction').hidden = discount;
-    $('lend-observe-title').textContent = questionOutcome();
+    const outcome = questionOutcome();
+    $('lend-observe-title').textContent = outcome; $('lend-observe-title').hidden = !outcome;
+    $('lend-observe').setAttribute('aria-labelledby', outcome ? 'lend-observe-title' : 'lend-pitfall-title');
     $('lend-observe-title').after(predictionFeedbackElement);
     lessonScene = null; loopScene = null;
     if (foundationLesson() || stress || discount) {
@@ -252,7 +253,7 @@ export function initLendingLearning() {
     }
     reveal();
     if (sceneFirst) { focusSceneOutcome($('lend-money-flow')); return; }
-    const title = $('lend-observe-title');
+    const title = $('lend-observe-title').hidden ? $('lend-pitfall').parentElement : $('lend-observe-title');
     title.tabIndex = -1; title.focus({ preventScroll: true });
     title.scrollIntoView({ block: 'start', behavior: 'instant' });
   }

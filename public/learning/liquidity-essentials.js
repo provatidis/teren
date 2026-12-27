@@ -2,11 +2,11 @@ export const COURSE = { id: 'liquidity-essentials-v1', title: 'Liquidity essenti
 export const LESSONS = [
   {
     id: 'swap-impact', completion: 'You connected trade size and pool depth to the price a swap receives.', protocol: 'Uniswap v2-style', title: 'I see a price. Is it the price I get?', short: 'Swaps & price impact',
-    intro: 'Sell ETH to a pool for USDC. Watch its balances change, then try a larger trade.',
+    intro: 'A pool holds ETH and USDC that people supply for others to trade. Sell it some ETH, watch its balances change, then try a larger trade.',
     // The question and its choices name the lesson's own amounts: see tradePrediction.
     prediction: 'You sell ETH to the pool. Will it pay you less, the same, or more than the starting pool price?',
     predictions: [['less', 'Less'], ['same', 'The same'], ['more', 'More']],
-    explanation: 'Each ETH you sell moves the pool price down a little, so the next one sells for less. The pool also takes a 0.3% fee from each swap, and these averages include it.',
+    explanation: 'Each ETH you sell moves the pool price down a little, so the next one sells for less. The pool also takes a 0.3% fee from each swap for the people who supply its tokens, and these averages include it.',
   },
   {
     id: 'pool-share', completion: 'You separated your share of the pool from the tokens behind it.', protocol: 'Uniswap v2-style', title: 'I added to a pool. How much of it is mine?', short: 'Providing liquidity',

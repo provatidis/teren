@@ -96,7 +96,7 @@ export async function checkLendingScenes({ evaluate, click, text, navigate, relo
       assert.deepEqual(await evaluate("['lend-application-evidence', 'lend-answer-evidence'].map(id => document.getElementById(id).hidden)"), [true, true]);
       assert.doesNotMatch(await text('lend-assessment'), /1,875|6\.25|7,200/);
       // The card says what the 80% counts, the one thing the page had not said, and nothing the outcome and caption said.
-      assert.equal(await text('lend-explanation'), 'The liquidation rule counts 80% of your ETH’s value against what you owe.');
+      assert.equal(await text('lend-explanation'), 'The liquidation rule counts 80% of your ETH’s value against what you owe. In a liquidation, someone else repays some or all of your debt and takes ETH of yours worth that much, plus a bonus. That ETH does not come back if the price recovers.');
       assert.deepEqual(await evaluate("[document.getElementById('lend-takeaway').hidden, document.querySelector('#lend-observe .eyebrow'), document.getElementById('lend-observe').firstElementChild.id]"), [true, null, 'lend-observe-title']);
       await choose('application', 'solvent'); await click('lend-check');
       assert.equal(await evaluate("document.getElementById('lend-application-choices-feedback').dataset.state"), 'different');

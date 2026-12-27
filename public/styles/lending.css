@@ -113,6 +113,8 @@
 .lending-lesson .learn-metric strong{font-size:24px;overflow-wrap:anywhere}
 .lending-lesson .learn-metric .label,.lending-lesson .learn-metric-note{font-size:14px}
 .lending-lesson :is(button,summary),#lend-title,#lend-observe-title{scroll-margin-top:24px}
+/* A card without its heading starts at the caution. */
+#lend-observe-title[hidden]~.learn-pitfall{margin-top:0}
 @media(max-width:1000px){.loan-layout{grid-template-columns:280px minmax(0,1fr)}}
 @media(max-width:750px){
  .topic-switch{margin-bottom:18px;font-size:13px}.topic-switch a,.topic-current{padding:6px 16px}

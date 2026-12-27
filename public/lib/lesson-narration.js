@@ -32,7 +32,7 @@ export function lessonFinding(id, outcome) {
   if (id === 'fee-break-even') {
     const gap = r.breakEvenFees, after = gap - s.fees;
     // Fees are not paid out beside the claim: they land in the pool the claim is a share of.
-    return feeStanding(after) + '. Traders pay fees into the pool, so your share of them is part of your claim. '
+    return feeStanding(after) + '. In this kind of pool, the fees traders pay stay in the pool, so your share of them is part of your claim. '
       + (level(gap) ? 'There was no gap to cover, so all ' + usd(s.fees) + ' is a lead.'
         : level(after) ? usd(s.fees) + ' covers the ' + usd(gap) + ' gap exactly.'
           : after > 0 ? usd(s.fees) + ' covers part of the ' + usd(gap) + ' gap.'

@@ -181,8 +181,11 @@ test('the labs keep the names lesson 4 gives the two sides, and say what a posit
   assert.ok(page.includes('Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.'));
   // Each lab says it for itself, right above the lines that add claim, fees and costs up.
   for (const lab of ['scenario', 'cl']) assert.match(page, new RegExp(`<p id="${lab}-meaning" class="body-copy">Your claim is the ETH and USDC you could withdraw\\. Your position is that claim plus fees, minus costs\\.[^<]*</p>\\s*<div id="${lab}-economics"`));
-  // Lesson 5 counts fees inside the claim. The labs keep them apart, so both say so beside the fee inputs.
-  assert.equal(page.match(/The lab counts them as cash, apart from your claim\./g).length, 2);
+  // Lesson 5 counts fees inside the claim, as a v2 pool does. The labs keep them apart, so both say so beside the fee
+  // inputs. In a range pool they are apart; in the full-range lab they would not be, so it says that too.
+  const feeHelp = id => new RegExp(`<p id="${id}"[^>]*>([^<]*)<`).exec(page)[1];
+  assert.equal(feeHelp('scenario-fee-help'), 'Total fees you assume, after any protocol share. The lab counts them as cash beside your claim. In a real v2 pool they would be part of it.');
+  assert.equal(feeHelp('cl-fee-help'), 'Total fees you assume for each position, after any protocol share. The lab counts them as cash, apart from your claim.');
   assert.ok((await source('lib/lp-economics.js')).includes("['Your claim before fees', '+ Assumed fees', '− Costs', 'Your position after fees & costs', 'Holding']"));
 });
 

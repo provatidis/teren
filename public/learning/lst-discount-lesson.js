@@ -55,7 +55,7 @@ export function checkLSTDiscountUnderstanding(id, application) {
 export const LST_DISCOUNT_LESSON = {
   id: 'discount', short: 'A discount on wstETH', title: 'wstETH trades at a discount. What do I lose?',
   intro: 'wstETH wraps stETH, Lido’s staked ETH. In this example, 1 wstETH unwraps into ' + amount(startingInput.rate) +
-    ' stETH. Withdrawing ETH through Lido takes time. If you want WETH now, you sell at the price a buyer offers. You started with ' +
+    ' stETH. Withdrawing ETH through Lido takes time. If you want WETH now, you sell at the price a buyer offers. WETH is ETH in token form and is worth the same. You started with ' +
     amount(startingInput.collateral) + ' wstETH and borrowed WETH to buy ' + amount(before.collateral - startingInput.collateral) +
     ' more. Your lender shows a health factor of ' + fmt(before.healthFactor) + '.',
   setup: {
@@ -66,7 +66,7 @@ export const LST_DISCOUNT_LESSON = {
       ['Starting market price', weth(before.marketPrice) + ' per wstETH'],
     ],
     action: 'Buyers now offer ' + discount.input.discount + '% less. Your lender keeps valuing each wstETH at its staking conversion value of ' + weth(before.oraclePrice) + '.',
-    assumptions: 'No time passes. The token balances stay fixed. Assume zero trading costs, flash-loan fees and gas.',
+    assumptions: 'No time passes. The token balances stay fixed. Assume zero trading costs, fees and gas.',
   },
   question: 'Buyers now offer ' + percent(discount.input.discount) + ' less for your wstETH. Your lender still values each one at ' +
     weth(after.oraclePrice) + '. What falls?',

@@ -80,7 +80,7 @@ export async function checkLoanResponseLesson({ evaluate, click, fill, text, nav
   assert.equal(await evaluate("document.getElementById('lend-answer-evidence').hidden"), true);
   assert.doesNotMatch(await text('lend-observe') + await text('lend-application-context'), /exposed/);
   // One caution on the card. The recovery after a partial liquidation is optional reading.
-  assert.equal(await text('lend-pitfall'), 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.');
+  assert.equal(await text('lend-pitfall'), 'If the loan can already be liquidated, someone may repay some of your debt and take ETH from you, plus a bonus, before your response goes through.');
   assert.match(await text('lend-explanation'), /^Repaying takes \$1,000 off the debt\..*does not make either action a profit\.$/);
   assert.match(await evaluate("document.getElementById('lend-deeper-copy').textContent"), /After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\./);
   await choose('application', 'repaid'); await click('lend-check');

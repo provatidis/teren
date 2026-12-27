@@ -99,7 +99,7 @@ test('a loan can exceed its borrowing limit before it becomes eligible for liqui
   // The general case is optional reading. On the card it sat above a question whose own loan can be liquidated.
   const borrow = LENDING_LESSONS.find(lesson => lesson.id === 'borrow');
   assert.match(borrow.deeper[0], /not current Aave market parameters\. A price fall can take the debt past the borrowing limit without yet making the loan eligible for liquidation\.$/);
-  assert.equal(borrow.explanation, 'The liquidation rule counts 80% of your ETH’s value against what you owe.');
+  assert.equal(borrow.explanation, 'The liquidation rule counts 80% of your ETH’s value against what you owe. In a liquidation, someone else repays some or all of your debt and takes ETH of yours worth that much, plus a bonus. That ETH does not come back if the price recovers.');
 });
 
 test('the maximum-borrowing question takes its figures from the model and leaves the observed loan unchanged', () => {
@@ -216,7 +216,7 @@ test('a further fall takes more dollars from the loan that added ETH than from t
   assert.deepEqual(readLoanHash(new URL(evidence.explore.href, 'https://teren.sh/lending.html').hash).input, example.input);
   assert.match(evidence.note, /then lets ETH move again/);
   // One caution on the card. The recovery after a partial liquidation is optional reading, with the paragraph on liquidation.
-  assert.equal(lesson.pitfall, 'If the loan is already eligible for liquidation, a liquidator may act before your response goes through.');
+  assert.equal(lesson.pitfall, 'If the loan can already be liquidated, someone may repay some of your debt and take ETH from you, plus a bonus, before your response goes through.');
   assert.match(lesson.deeper[2], /reduces net assets\. After a partial liquidation, a price recovery raises the value of the ETH you still hold\. It does not return the ETH already taken\. Experiment shows/);
   assert.equal(checkLendingUnderstanding('respond', 'added-eth').passed, true);
   assert.deepEqual(example, before);
