@@ -75,21 +75,52 @@ export function initLending({ arrival } = {}) {
   // ETH's second move, after a response at the price above. It starts where the response was made and starts over
   // when that price changes. It explores the comparison only: the loan, its draft and its links stay as they are.
   const CHOICES = ['unchanged', 'repay', 'add'];
-  let responded = null, after = null, afterScale = null;
+  let responded = null, after = null, afterScale = null, afterRoomFor = null;
+  const holds = loan => formatTokenQuantity(loan.collateralTokens, 4) + ' ETH · ' + usd(loan.debt) + ' debt';
+  function afterScaleAt(future) {
+    const [least, most] = LOAN_LIMITS.future;
+    return { low: Math.max(least, future * 0.5), high: Math.min(most, future * 1.5) };
+  }
+  // Each line keeps the room of its longest version at every price the two sliders reach, so neither moves the other
+  // or the results. The room holds for the whole of a drag, so a drag does not measure it again.
+  function keepAfterRoom({ input }) {
+    const { low, high } = priceScale, key = JSON.stringify([{ ...input, future: null }, low, high]);
+    if (key === afterRoomFor) return;
+    afterRoomFor = key;
+    const chosen = [input.start, ...Array.from({ length: 14 }, (_, step) => low + (high - low) * step / 13)].filter(price => price >= low && price <= high);
+    const ends = chosen.flatMap(future => {
+      const result = calculateLoan({ ...input, future }), scale = afterScaleAt(future);
+      return [scale.low, scale.high].map(price => moveAfterResponses(result, price));
+    });
+    // The two prices share one size.
+    const chosenPrices = [low, high].map(usd), laterPrices = [low, high].flatMap(price => Object.values(afterScaleAt(price))).map(usd);
+    for (const [id, prices] of [['loan-choose-price', chosenPrices], ['loan-after-price', laterPrices]]) {
+      $(id).parentElement.style.setProperty('--letters', mostLetters([...chosenPrices, ...laterPrices]));
+      keepRoom($(id), ...longest(prices));
+    }
+    for (const name of CHOICES) {
+      const loans = ends.map(end => end[name]);
+      // “< 1.00” and “> 1.00”, right beside the boundary, are wider than the numbers around them.
+      keepRoom($('loan-response-' + name), ...longest([...loans.map(loan => healthLabel(loan.healthFactor)), ...(loans.some(loan => loan.healthFactor < 1) && loans.some(loan => loan.healthFactor > 1) ? ['< 1.00'] : [])]));
+      keepRoom($('loan-response-' + name + '-holds'), ...longest(loans.map(holds)));
+      keepRoom($('loan-response-' + name + '-state'), ...longest(loans.map(boundaryStatus)));
+    }
+    keepRoom($('loan-after-money'), ...longest(ends.map(end => budgetOutcome(input.budget, end.addGain))));
+  }
   function renderAfter(result) {
     const { future, budget } = result.input;
     responded = result;
     if (after?.from !== future) after = { from: future, price: future };
-    const [least, most] = LOAN_LIMITS.future;
-    const { low, high } = afterScale = { low: Math.max(least, future * 0.5), high: Math.min(most, future * 1.5) };
+    const { low, high } = afterScale = afterScaleAt(future);
     const slider = $('loan-after-slider');
     slider.min = low; slider.max = high; slider.value = after.price;
     slider.setAttribute('aria-valuetext', usd(after.price) + ' per ETH');
-    const prices = [low, high].map(usd);
+    const choice = $('loan-choose-slider');
+    choice.min = priceScale.low; choice.max = priceScale.high; choice.value = future;
+    choice.setAttribute('aria-valuetext', usd(future) + ' per ETH');
+    $('loan-choose-price').textContent = usd(future);
     $('loan-after-price').textContent = usd(after.price);
-    $('loan-after-price').parentElement.style.setProperty('--letters', mostLetters(prices));
-    keepRoom($('loan-after-price'), ...longest(prices));
-    $('loan-response-at').textContent = 'You choose at ' + usd(future) + ', the ETH price set above.';
+    keepAfterRoom(result);
     for (const button of document.querySelectorAll('[data-loan-after]')) {
       const price = afterPreset(button);
       button.disabled = price < low || price > high;
@@ -97,28 +128,27 @@ export function initLending({ arrival } = {}) {
     }
     // The bars share the slider's line, where the middle of its 28px thumb stops 14px from each end.
     const along = price => 'calc(14px + (100% - 28px) * ' + (high > low ? (price - low) / (high - low) : 0) + ')';
-    const now = moveAfterResponses(result, after.price), ends = [low, high].map(price => moveAfterResponses(result, price));
+    const now = moveAfterResponses(result, after.price);
     for (const name of CHOICES) {
       const loan = now[name], row = document.querySelector('[data-choice=' + name + ']'), boundary = loan.boundaryPrice;
       row.dataset.state = loan.status;
       $('loan-response-' + name).textContent = healthLabel(loan.healthFactor);
-      // “< 1.00” and “> 1.00”, right beside the boundary, are wider than the numbers around them.
-      keepRoom($('loan-response-' + name), ...longest([...ends.map(end => healthLabel(end[name].healthFactor)), ...(boundary >= low && boundary <= high ? ['< 1.00'] : [])]));
-      $('loan-response-' + name + '-holds').textContent = formatTokenQuantity(loan.collateralTokens, 4) + ' ETH · ' + usd(loan.debt) + ' debt';
+      $('loan-response-' + name + '-holds').textContent = holds(loan);
       $('loan-response-' + name + '-state').textContent = boundaryStatus(loan);
-      keepRoom($('loan-response-' + name + '-state'), ...longest(ends.map(end => boundaryStatus(end[name]))));
       row.querySelector('.loan-after-zone').style.width = boundary === null || boundary < low ? '0' : boundary > high ? '100%' : along(boundary);
       row.querySelector('.loan-after-mark').style.left = along(after.price);
     }
     // With no budget there is no choice to compare.
     $('loan-after-money').parentElement.hidden = budget === 0;
     $('loan-after-money').textContent = budgetOutcome(budget, now.addGain);
-    keepRoom($('loan-after-money'), ...longest(ends.map(end => budgetOutcome(budget, end.addGain))));
   }
   const afterPreset = button => Number((responded.input.future * Number(button.dataset.loanAfter)).toPrecision(12));
   function moveAfter(price) {
     after.price = price;
     renderAfter(responded);
+    sayChoices(price);
+  }
+  function sayChoices(price) {
     announce('Health factor at ' + usd(price) + '. ' + CHOICES.map(name => document.querySelector('[data-choice=' + name + '] h3').textContent + ': ' + $('loan-response-' + name).textContent).join('. ') + '.');
   }
   const liquidationKeys = Object.keys(LIQUIDATION_LIMITS);
@@ -221,7 +251,6 @@ export function initLending({ arrival } = {}) {
     for (const id of ['loan-outcomes', 'loan-explained', 'loan-liquidation']) $(id).hidden = invalidLoan;
     $('loan-accrual-figure').classList.toggle('is-unseen', invalidLoan);
     $('loan-response-results').hidden = invalid;
-    $('loan-response-at').hidden = invalidLoan;
     $('loan-share').disabled = invalid;
     $('loan-save').disabled = invalid;
     $('loan-share-url').hidden = true;
@@ -341,7 +370,7 @@ export function initLending({ arrival } = {}) {
     const places = { price: section('loan-conditions-title'), loan: $('loan-borrow').closest('.scenario-field'), time: $('loan-accrual'),
       health: $('loan-risk'), balances: section('loan-balances-title'), responses: section('loan-responses-title') };
     const beside = { price: document.querySelector('#lending-experiment .loan-condition-fields'), loan: places.loan,
-      time: document.querySelector('#loan-accrual .loan-accrual-control'), responses: $('loan-response-results') }[arrival.place];
+      time: document.querySelector('#loan-accrual .loan-accrual-control'), responses: $('loan-after-slider').closest('.loan-after-move') }[arrival.place];
     const prompt = lendingPrompt(arrival.ask);
     if (arrival.place === 'loan') $('loan-setup').open = true;
     if (prompt && beside) showLessonPrompt($('loan-lesson-prompt'), prompt, beside);
@@ -351,6 +380,15 @@ export function initLending({ arrival } = {}) {
   for (const key of liquidationKeys) $('liquidation-' + key).addEventListener('input', () => render(true));
   $('loan-collateralEnabled').addEventListener('change', () => render(true));
   $('loan-slider').addEventListener('input', () => { $('loan-future').value = pickedPrice(Number($('loan-slider').value), priceScale); render(true, { keepScale: true }); });
+  // The same price, beside the choices it is for. What it changes stands above, and some of it opens or closes there:
+  // the page follows, so the slider stays under the reader's finger.
+  $('loan-choose-slider').addEventListener('input', () => {
+    const slider = $('loan-choose-slider'), { top } = slider.getBoundingClientRect();
+    $('loan-future').value = pickedPrice(Number(slider.value), priceScale); render(true, { keepScale: true });
+    const moved = slider.getBoundingClientRect().top - top;
+    if (moved) scrollBy({ top: moved, behavior: 'instant' });
+    sayChoices(after.price);
+  });
   $('loan-after-slider').addEventListener('input', () => moveAfter(pickedPrice(Number($('loan-after-slider').value), afterScale)));
   for (const button of document.querySelectorAll('[data-loan-after]')) button.addEventListener('click', () => moveAfter(afterPreset(button)));
   // A drag picks whole days. A typed part of a day stays as typed.

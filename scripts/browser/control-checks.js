@@ -88,12 +88,13 @@ export async function checkControls({ evaluate, navigate, call, base }) {
     }
     assert.deepEqual(SLIDERS.filter(id => !seen.has(id)), [], 'Every kind of slider was measured.');
 
-    // A slider stays where it was taken: no text above it may grow or shrink while it is dragged.
+    // A slider stays on the screen where it was taken: no text above it may grow or shrink while it is dragged,
+    // unless the page scrolls along, as it does for the loan's price beside “Repay or add collateral?”.
     // The two liquidity labs keep to this in the site's usual font only; a wider one wraps their returns at some prices.
     const usualFontOnly = await fontWidth(evaluate) < 1.02 ? [] : ['scenario-price-slider', 'cl-explorer'];
     const drift = () => evaluate(`[...document.querySelectorAll('input[type=range]')].filter(input => input.checkVisibility() && !${JSON.stringify(usualFontOnly)}.includes(input.id)).map(input => {
       const low = Number(input.min), high = Number(input.max), was = input.value, places = new Set();
-      const put = value => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); places.add(Math.round(input.getBoundingClientRect().top + scrollY)); };
+      const put = value => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); places.add(Math.round(input.getBoundingClientRect().top)); };
       for (let step = 0; step <= 40; step++) put(low + (high - low) * step / 40);
       put(was);
       return [input.id, Math.max(...places) - Math.min(...places)];
