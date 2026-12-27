@@ -11,7 +11,8 @@ export async function checkSetupBoxes({ evaluate, navigate, call, base }) {
   const at = selector => `const card = document.querySelector('${selector}'), foot = card.querySelector('.more-settings'), button = foot.firstElementChild; ${still}`;
   const run = (selector, code) => evaluate(`(async () => { ${at(selector)} ${code} })()`);
   const SEEN = `const a = card.getBoundingClientRect(), b = button.getBoundingClientRect(), left = card.scrollHeight - card.clientHeight - card.scrollTop;
-    return { left, shown: !foot.hidden, off: foot.hidden ? 0 : Math.max(Math.abs(b.bottom - a.bottom), Math.abs(b.left - a.left), Math.abs(b.right - a.right)), high: b.height, sideways: card.scrollWidth - card.clientWidth }`;
+    const from = a.left + card.clientLeft, to = from + card.clientWidth; // a scrollbar that stays in view stands beside the foot
+    return { left, shown: !foot.hidden, off: foot.hidden ? 0 : Math.max(Math.abs(b.bottom - a.bottom), Math.abs(b.left - from), Math.abs(b.right - to)), high: b.height, sideways: card.scrollWidth - card.clientWidth }`;
   await navigate(base + 'about.html');
   const saved = await evaluate('Object.entries(localStorage)'); await evaluate('localStorage.clear()');
   try {
