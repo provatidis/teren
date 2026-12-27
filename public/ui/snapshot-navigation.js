@@ -2,6 +2,8 @@ export function initSnapshotNavigation({ menu, activate = () => {} }) {
   const section = document.getElementById('pool-lab');
   const panels = { pool: document.getElementById('pool-source'), position: document.getElementById('position-lab') };
   let currentSource = 'position';
+  // In the next frame every controller has started: see lab-navigation.js.
+  const scrollToSection = () => requestAnimationFrame(() => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
   function show(source) {
     for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== source;
     menu.mark({ source });
@@ -22,9 +24,7 @@ export function initSnapshotNavigation({ menu, activate = () => {} }) {
       activate();
       currentSource = location.hash === '#position-lab' ? 'position' : 'pool';
       show(currentSource);
-      const scroll = () => requestAnimationFrame(() => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
-      if (document.readyState === 'loading' || document.readyState === 'interactive') document.addEventListener('DOMContentLoaded', scroll, { once: true });
-      else scroll();
+      scrollToSection();
     } else if (initial) show('pool');
   }
   window.addEventListener('hashchange', () => restoreLocation());
@@ -34,11 +34,7 @@ export function initSnapshotNavigation({ menu, activate = () => {} }) {
       activate();
       currentSource = key;
       show(key);
-      if (scroll) {
-        const perform = () => requestAnimationFrame(() => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', perform, { once: true });
-        else perform();
-      }
+      if (scroll) scrollToSection();
     },
   };
 }

@@ -8,15 +8,6 @@ export function initLabNavigation({ menu, activate = () => {} }) {
 
   let selectedLab = 'full';
 
-  // Pool restoration and other deferred controllers can change the height above a lab.
-  // Resolve the initial deep-link scroll after all page controllers have initialized.
-  let pageReady = document.readyState === 'complete';
-  let pendingScroll = null;
-  document.addEventListener('DOMContentLoaded', () => {
-    pageReady = true;
-    if (pendingScroll) { requestAnimationFrame(pendingScroll); pendingScroll = null; }
-  }, { once: true });
-
   function selectLab(mode, { updateURL = true, scroll = false, immediate = false, reveal = true } = {}) {
     if (!Object.hasOwn(labs, mode)) throw new Error('Choose a supported liquidity lab.');
     if (reveal) activate();
@@ -31,8 +22,10 @@ export function initLabNavigation({ menu, activate = () => {} }) {
       const performScroll = () => labs[mode].panel.scrollIntoView({
         block: 'start', behavior: immediate || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       });
-      if (pageReady) requestAnimationFrame(performScroll);
-      else pendingScroll = performScroll;
+      // Pool restoration and other controllers can change the height above a lab. They all start in one
+      // go with this one, so the next frame comes after them. DOMContentLoaded has often passed by then:
+      // waiting for it left a linked setup at the top of the page.
+      requestAnimationFrame(performScroll);
     }
   }
 

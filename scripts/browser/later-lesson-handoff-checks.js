@@ -89,6 +89,23 @@ export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, na
     assert.equal(await evaluate("document.querySelectorAll('.from-lesson:not([hidden])').length"), 0, plain);
   }
 
+  // A link with a setup lands on its lab, also when the page has been read (DOMContentLoaded) but has not finished loading
+  // as the lab starts. Three lesson links and every shared setup used to stay at the top of the page then.
+  const early = await call('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(document, 'readyState', { get: () => 'interactive' });" });
+  try {
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+      for (const [link, lab] of [[managementAnswerEvidence('range-width').explore[0].href, 'range-lab'], [managementAnswerEvidence('range-management').explore[0].href, 'range-lab'],
+        [range.replace('from=period-vs-holding', 'from=claim-tokens'), 'range-lab'], ['liquidity.html#scenario=cp50-v1&investment=5000&start=2000&future=4000&fees=0', 'lp-lab'], ['liquidity.html#pool-lab', 'pool-lab']]) {
+        await open(link);
+        // Its own place is where asking for the lab once more leaves the page.
+        const place = await evaluate("(() => { const at = scrollY; document.getElementById('" + lab + "').scrollIntoView({ block: 'start', behavior: 'instant' }); return [Math.round(at), Math.round(scrollY)]; })()");
+        assert.ok(place[0] > 0 && Math.abs(place[0] - place[1]) <= 2, 'The page lands on its lab at ' + width + 'px: ' + link + ' ' + place.join(' against '));
+      }
+    }
+  } finally { await call('Page.removeScriptToEvaluateOnNewDocument', { identifier: early.identifier }); }
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+
   // A reload reopens the example without its prompt. Further edits still belong
   // to that example alone. An ordinary link in the same tab can still be edited.
   const keys = ['teren-liquidity-draft-v1', 'teren-width-comparison-v1', 'teren-experiment-location-v1'];
@@ -134,5 +151,6 @@ export async function checkLaterLessonHandoffs({ evaluate, click, fill, text, na
   }
   console.log('PASS: full-range, range and fee lesson edits stay separate from personal setups through reload and Back');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
+  console.log('PASS: a link with a setup lands on its lab at 390 and 1280px while the page is still loading');
   console.log('PASS: recorded lessons open the replay at their check with its tokens in view; two later lessons hand a question to the range lab and to Follow the fees');
 }
