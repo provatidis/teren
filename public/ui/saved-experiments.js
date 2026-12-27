@@ -1,7 +1,7 @@
 import { isFullModel, isRangeModel } from '../models/liquidity-models.js';
 import { EXPERIMENTS_KEY, MAX_LIBRARY_BYTES, emptyLibrary, readLibrary, writeLibrary, libraryJSON, parseLibrary, createExperiment, addExperiment, editExperiment, removeExperiment, mergeLibraries } from '../data/saved-experiments.js';
 import { experimentView, defaultExperimentName, experimentFamily, experimentSummary, experimentCard } from '../lib/saved-experiments.js';
-import { experimentComparison, comparisonNote, comparisonScope } from '../lib/experiment-comparison.js';
+import { experimentComparison, comparisonNote, comparisonScope, equalFeesNote } from '../lib/experiment-comparison.js';
 import { experimentTable, fitExperimentTable } from '../lib/experiment-table.js';
 import { usd } from '../lib/format.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
@@ -216,7 +216,7 @@ export function initSavedExperiments({ labs, onOpen = () => {} }) {
       if (entry.origin) box.append(sourceLine(entry));
       return box;
     })));
-    const table = experimentTable(names, [{ title: 'Results', rows: results }, { title: 'What differs', kind: 'is-setting', rows: differs }],
+    const table = experimentTable(names, [{ title: 'Results', rows: results, note: equalFeesNote(entries) }, { title: 'What differs', kind: 'is-setting', rows: differs }],
       { caption: 'Saved experiments compared', open: index => openExperiment(entries[index]) });
     $('experiments-comparison-table').replaceChildren(table, ...folds);
     fitting.disconnect(); for (const item of $('experiments-comparison-table').querySelectorAll('.experiment-table')) fitting.observe(item);

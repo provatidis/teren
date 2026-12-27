@@ -11,7 +11,12 @@ html{scroll-padding-top:calc(var(--header-stuck-height, var(--header-height)) + 
 @media(min-width:751px){.learn-sidebar{top:calc(var(--header-height) + 24px);max-height:calc(100dvh - var(--header-height) - 48px);overflow-y:auto}}
 /* On a wide screen a lab's setup stays beside the results it drives, below the header.
    Where the setup is taller than the window it scrolls on its own. */
-@media(min-width:751px){:is(.scenario-layout,.cl-layout,.loan-layout,.loop-layout)>:first-child{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;max-height:calc(100dvh - var(--header-height) - 40px);overflow-y:auto}}
+@media(min-width:751px){:is(.scenario-layout,.cl-layout,.loan-layout,.loop-layout)>:first-child{position:sticky;top:calc(var(--header-height) + 24px);align-self:start;max-height:calc(100dvh - var(--header-height) - 40px);overflow-y:auto;scroll-padding-bottom:64px}}
+/* The foot of a setup that goes on below its card's edge. It takes no room of its own, and only its words take a click.
+   The shadow closes a hairline that Safari leaves under it when the card stands at a fraction of a pixel. */
+.more-settings{position:sticky;bottom:0;z-index:2;height:0;pointer-events:none}
+.more-settings::before{content:"";position:absolute;bottom:calc(-1 * var(--edge));left:var(--side);right:var(--side);height:88px;background:linear-gradient(to top,var(--card) 52%,transparent);box-shadow:0 2px var(--card)}
+.more-settings .text-button{position:absolute;bottom:calc(-1 * var(--edge));left:var(--side);right:var(--side);height:44px;padding:0 0 2px;color:var(--accent);font-size:14px;text-align:center;pointer-events:auto}
 @media(max-width:360px){.topbar{padding:12px}}
 
 @media(max-width:750px){

@@ -113,10 +113,10 @@
 .experiment-table .is-note{color:var(--muted)}
 .is-stacked .experiment-table-value{white-space:normal;overflow-wrap:anywhere}
 .experiment-table .is-warn .experiment-table-value{color:#e5bd85}
-.experiment-table .is-empty .experiment-table-value,.experiment-table-none td{color:var(--muted);font-weight:400}
+.experiment-table .is-empty .experiment-table-value,.experiment-table-remark td{color:var(--muted);font-weight:400}
 .experiment-table .experiment-table-actions>*{border-bottom:0;padding-top:16px}
 .experiment-table-actions .button{min-height:44px;padding:8px 14px;font-size:13px}
-.experiment-table-none td{font-size:14px}
+.experiment-table-remark td{font-size:14px;line-height:1.5}
 .experiment-comparison-same{margin:0;columns:2;column-gap:32px}
 .experiment-comparison-same>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--border);break-inside:avoid;font-size:14px;line-height:1.5}
 .experiment-comparison-same dt{color:var(--muted)}
@@ -144,7 +144,7 @@
   .experiment-table .experiment-table-actions{border-bottom:0;padding:12px 0 4px}
   .experiment-table .experiment-table-actions>*{padding:0}
   .experiment-table-actions .button{width:100%;padding:6px 4px;line-height:1.25}
-  .experiment-table-none td{grid-column:1/-1}
+  .experiment-table-remark td{grid-column:1/-1}
   .experiment-comparison-same{columns:1}
   .experiment-table.is-stacked tr{grid-template-columns:minmax(0,1fr)}
   .experiment-table.is-stacked thead{position:absolute;top:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -153,7 +153,7 @@
   .experiment-table.is-stacked .experiment-table-value{max-width:100%;margin-left:auto;text-align:right;font-size:15px;white-space:normal;overflow-wrap:anywhere}
   .is-stacked .experiment-table-actions td{align-items:center;flex-wrap:nowrap}
   .is-stacked .experiment-table-actions .button{width:auto;padding:6px 14px;flex-shrink:0}
-  .experiment-table-none .experiment-table-name{display:none}
+  .experiment-table-remark .experiment-table-name{display:none}
 }
 /* A small phone zoomed to 150%: Compare goes under an experiment's name. */
 @media (max-width: 255px) {

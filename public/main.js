@@ -16,6 +16,7 @@ import { initSandbox } from './ui/sandbox.js';
 import { initLessonArrival } from './ui/lesson-arrival.js';
 import { initLabNavigation } from './ui/lab-navigation.js';
 import { initFullRangeLab } from './ui/full-range.js';
+import { markMoreSettings } from './lib/more-settings.js';
 import { initRangeLab } from './ui/range.js';
 import { initPoolSnapshots } from './ui/pools.js';
 import { initSavedExperiments } from './ui/saved-experiments.js';
@@ -32,6 +33,7 @@ const navigation = initLabNavigation({ menu, activate: () => { workspaces.select
 const snapshots = initSnapshotNavigation({ menu, activate: () => workspaces.select('inspect') });
 initSandbox({ arrival });
 const fullRangeLab = initFullRangeLab({ navigation, arrival });
+for (const id of ['scenario-controls', 'cl-setup-details']) markMoreSettings(document.getElementById(id));
 const rangeLab = initRangeLab({ navigation, arrival });
 initLearnReturn({ fullRangeLab, rangeLab, navigation });
 initPoolSnapshots({ fullRangeLab, rangeLab });

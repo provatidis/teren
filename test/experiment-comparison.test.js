@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { experimentComparison, comparisonNote, comparisonScope } from '../public/lib/experiment-comparison.js';
-import { experimentFacts } from '../public/lib/saved-experiments.js';
+import { experimentComparison, comparisonNote, comparisonScope, equalFeesNote } from '../public/lib/experiment-comparison.js';
+import { experimentFacts, experimentView } from '../public/lib/saved-experiments.js';
 import { validateExperimentDraft } from '../public/data/saved-experiments.js';
 import { LST_DEFAULTS } from '../public/models/lst-loop-v2.js';
 import { LST_DEFAULTS as LST_V1 } from '../public/models/lst-loop-v1.js';
@@ -100,4 +100,40 @@ test('the line above the results says what the setups share and when they are no
   ]) assert.equal(comparisonNote(entries), note);
   assert.doesNotMatch(comparisonScope([lst(), lst()]), /reference/);
   assert.match(comparisonScope([loop({}, { comparison: { rounds: 1, borrowPercent: null } }), loop()]), /Each column shows the main setup\.$/);
+});
+
+test('the note on equal fees shows only when one range lies inside another and nothing but the ranges sets the fees apart', () => {
+  const note = 'These setups assume the same fees. In the same pool, a narrower range earns more while ETH stays inside it, so equal fees can make the wider one look better.';
+  const fees = { fees: 100, futurePrice: 2100 }, apr = { feeMode: 'apr', feeAPR: 20, feeDays: 30, futurePrice: 2100 }, wide = { lowerPrice: 1000, upperPrice: 3000 };
+  for (const entries of [
+    [full(fees), range(fees)], [range(fees), full(fees)], [range(fees), range({ ...fees, ...wide })], [range(fees), range({ ...fees, upperPrice: 2300 })],
+    [range(fees), range({ ...fees, ...wide }), full(fees)], [full(apr), range(apr)], [full({ ...fees, futurePrice: 2600 }), range(fees)],
+    // Costs do not change what a range earns.
+    [full({ ...fees, openingCost: 20 }), range(fees)],
+  ]) assert.equal(equalFeesNote(entries), note);
+  for (const entries of [
+    [full({ ...fees, fees: 5 }), range(fees)], [full({ ...fees, fees: 0 }), range({ ...fees, fees: 0 })], [full(apr), range({ ...apr, feeAPR: 21 })], [full(apr), range({ ...apr, feeDays: 31 })],
+    [full(fees), range({ ...fees, investment: 6000 })], [full({ ...fees, initialPrice: 1900 }), range(fees)], [range(fees), range({ ...fees, futurePrice: 2500 })], [full(fees), full({ ...fees, futurePrice: 2500 })],
+    [range({ ...fees, lowerPrice: 1500, upperPrice: 1900 }), range({ ...fees, lowerPrice: 1800, upperPrice: 2400 })], [loan(), loop()], [lst(), lst({ targetExposure: 2 })],
+  ]) assert.equal(equalFeesNote(entries), null);
+});
+
+test('the note on equal fees is true: with the same budget, the range inside always holds more liquidity', () => {
+  // Liquidity from the starting tokens, on whichever side of the price holds more of the range.
+  const liquidity = (entry, low, high) => {
+    const { eth, usdc } = experimentView(entry).initial, at = Math.sqrt(Math.min(Math.max(2000, low), high)), below = at - Math.sqrt(low), above = 1 / at - 1 / Math.sqrt(high);
+    return below > above * 2000 ? usdc / below : eth / above;
+  };
+  const all = Math.sqrt(experimentView(full()).initial.eth * experimentView(full()).initial.usdc);
+  for (const low of [500, 1200, 1800, 2100]) for (const high of [2150, 2600, 5000]) for (const a of [0, .1, .4]) for (const b of [.5, .8, 1]) {
+    const from = low + (high - low) * a, to = low + (high - low) * b, outer = liquidity(range({ lowerPrice: low, upperPrice: high }), low, high), inner = liquidity(range({ lowerPrice: from, upperPrice: to }), from, to);
+    assert.ok(outer > all, `${low}–${high} against the full range`);
+    if (a > 0 || b < 1) assert.ok(inner > outer, `${from}–${to} inside ${low}–${high}`);
+  }
+});
+
+test('loans and loops show the liquidation boundary with their results', () => {
+  const seen = experimentComparison([loop({ future: 2200, days: 365, rounds: 4, borrowPercent: 70 }), loan({ future: 2200, days: 365, borrow: 5000 }), loop({ rounds: 0 })]);
+  assert.deepEqual(texts(seen.results)['Liquidation boundary (ETH price)'], ['$1,648.41', '$1,288.07', 'No debt']);
+  assert.equal(texts(seen.more)['Liquidation boundary (ETH price)'], undefined);
 });

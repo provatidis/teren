@@ -1,5 +1,13 @@
 # Release history
 
+## 1.90.0 · 2026-12-27
+
+- **Comparing saved pools warns when equal fees decide the result.** With $1,000 and $100 in fees each, the full range beats holding from $611.15 to $4,188.85 and a $1,800–$2,200 range only from $1,535.56 to $2,518.16, so the full range looks safer. In one pool, though, the narrower range holds about 20 times the liquidity for the same money and earns more while ETH stays inside it. A note under those prices now says so. It shows when the setups share a budget, a starting price and their fees, and one range lies inside another.
+- **On a computer, a lab’s setup says when more settings wait below.** The setup scrolls inside its own card when it is taller than the window. In the price-range lab this hid the future price and the fees, with no sign of them. **More settings ↓** now stands at the foot of the card and leads on. The full-range, single-loan and ETH loop labs have it too.
+- **The wstETH loop lab opens with what wstETH is and where a gain comes from.**
+- **On a phone, the loan’s short result names the ETH price it uses:** “Health factor 0.96 at $1,200”. The price can come from an example, while the field in view still shows the starting price.
+- **Comparing saved loans and ETH loops shows the liquidation boundary with the results.** It was folded under **More figures**.
+
 ## 1.89.0 · 2026-12-27
 
 - **The single-loan lab names the ETH price above which the loan beats holding.** It stands under the difference from holding at the selected price, in the words of the ETH loop lab. For 5 ETH supplied at $2,000 and 5,000 USDC borrowed, after a year it reads “It beats holding above $2,538.00/ETH.” The lab opens with no time elapsed, where the loan matches holding at any ETH price. If the supply earns nothing, the loan is behind at any price once interest is due.

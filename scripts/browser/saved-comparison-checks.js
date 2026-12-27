@@ -18,6 +18,7 @@ const SETS = {
     ['Five years', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, future: 2200, days: 1825, rounds: 5, borrowPercent: 75, supplyAPR: 10, borrowAPR: 6 } }]],
   targets: [['3× target', lst({ days: 730, borrowAPR: 6 })], ['5× target', lst({ days: 730, borrowAPR: 6, targetExposure: 5 })]],
   pools: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2600 } }], ['Wide range', range({ futurePrice: 2600, lowerPrice: 1200, upperPrice: 3200, fees: 180 })], ['Narrow range', range({ futurePrice: 2600, fees: 420 })]],
+  fees: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100 } }], ['Wide range', range({ lowerPrice: 1000, upperPrice: 3000, fees: 100 })], ['Narrow range', range({ fees: 100 })]],
   sides: [['Starts above its range', range({ lowerPrice: 1500, upperPrice: 1800, fees: 50 })], ['No fees yet', range({ fees: 0 })], ['Costs above fees', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, openingCost: 150 } }]],
   large: [['Range $1,267.06–$5,068.25 · ETH → $9,876,543.21', range({ investment: 1e9, initialPrice: price, lowerPrice: price / 2, upperPrice: price * 2, futurePrice: 9876543.21, fees: 123456789.12 })],
     ['A deliberately long name that uses all of the eighty characters a name may have', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, investment: 1e9, initialPrice: price, futurePrice: 1200, openingCost: 1234567.89 } }],
@@ -33,7 +34,7 @@ const READ = `(async () => {
   const text = document.createRange(), stackedNow = table => table.classList.contains('is-stacked') && getComputedStyle(table).display === 'block';
   for (const table of area.querySelectorAll('.experiment-table')) {
     const names = [...table.querySelectorAll('thead th')].slice(1), stacked = stackedNow(table), edge = table.getBoundingClientRect();
-    for (const row of table.querySelectorAll('tbody tr:not(.experiment-table-title, .experiment-table-none)')) {
+    for (const row of table.querySelectorAll('tbody tr:not(.experiment-table-title, .experiment-table-remark)')) {
       let last = -Infinity, line = null;
       [...row.querySelectorAll('td')].forEach((cell, index) => {
         const value = cell.querySelector('.experiment-table-value, button'), say = what => wrong.push(what + ': ' + value.textContent.slice(0, 30));
@@ -56,6 +57,10 @@ const READ = `(async () => {
         }
       });
     }
+  }
+  for (const remark of area.querySelectorAll('.experiment-table-remark')) {
+    text.selectNodeContents(remark); const box = text.getBoundingClientRect(), edge = remark.closest('table').getBoundingClientRect();
+    if (box.left < edge.left - 1 || box.right > edge.right + 1 || box.width < edge.width * .6) wrong.push('the remark does not run along the table');
   }
   const stacked = stackedNow(main); let under = null;
   // The hidden names belong at the table, or a screen reader that reaches them moves the page away from it.
@@ -85,6 +90,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     await click('experiments-compare'); await settle();
   };
   const row = label => evaluate(`Array.from(Array.from(document.querySelectorAll('#experiments-comparison-table > .experiment-table tbody th')).find(name => name.textContent === ${JSON.stringify(label)})?.parentElement.querySelectorAll('.experiment-table-value') ?? [], value => value.innerText.replace(/\\s+/g, ' '))`);
+  const remark = () => evaluate(`(() => { const row = document.querySelector('#experiments-comparison-table > .experiment-table .experiment-table-remark'); return row && [row.previousElementSibling.querySelector('th').textContent, row.textContent]; })()`);
   try {
     await evaluate(`localStorage.setItem('${KEY}', ${JSON.stringify(libraryJSON(library))})`);
     await size(402); await navigate(base + 'lending.html#saved-experiments'); await compare('loops');
@@ -104,7 +110,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
         await compare(set); const seen = await evaluate(READ), where = `${set} at ${width}px`;
         assert.deepEqual(seen.wrong, [], where);
         // Two prices in one value take more lines on a small phone. They do not cost the table its columns.
-        if (seen.stacked) assert.ok(width < (['pools', 'sides'].includes(set) ? 320 : 402) || set === 'large', where + ' has room for columns.');
+        if (seen.stacked) assert.ok(width < (['pools', 'fees', 'sides'].includes(set) ? 320 : 402) || set === 'large', where + ' has room for columns.');
         else assert.ok(seen.under >= 0 && seen.under <= 12, `${where}: the names stay under the top bar, now ${seen.under}px from it.`);
       }
     }
@@ -112,13 +118,19 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     assert.deepEqual(await row('Difference vs holding'), ['−$177.31', '−$45.94', '+$50.88']);
     assert.deepEqual(await row('ETH price to beat holding'), ['$1,593.45 to $2,450.87', '$1,530.84 to $2,531.77', '$1,280.00 to $2,880.00']);
     assert.match(await text('experiments-comparison-scope'), /^Assumed fee income and any entered costs are included and stay the same at every ETH price;/);
-    await compare('sides');
+    assert.equal(await remark(), null, 'Different fees need no note.');
+    // Equal fees favor the widest range in the row above, so the note stands right under it.
+    await compare('fees');
+    assert.deepEqual(await row('ETH price to beat holding'), ['$1,826.96 to $2,180.87', '$1,628.61 to $2,409.50', '$1,280.00 to $2,880.00']);
+    assert.deepEqual(await remark(), ['ETH price to beat holding', 'These setups assume the same fees. In the same pool, a narrower range earns more while ETH stays inside it, so equal fees can make the wider one look better.']);
+    await compare('sides'); assert.equal(await remark(), null);
     assert.deepEqual(await row('ETH price to beat holding'), ['None', 'None Matches at $2,000.00', 'Above $1,695.30']);
     await compare('loans'); assert.deepEqual(await row('ETH price to beat holding'), ['Above $2,015.29', 'Above $2,010.57', 'Above $2,509.28']);
+    assert.equal((await row('Liquidation boundary (ETH price)')).length, 3, 'The boundary stands with the results, not under “More figures”.');
     await compare('years'); assert.deepEqual(await row('ETH price to beat holding'), ['Above liquidation $1,425.42', 'Any price', 'None']);
     // The same library on the liquidity page, where the card is narrower on a small phone.
     await navigate(base + 'liquidity.html#saved-experiments');
-    for (const width of [402, 320]) for (const set of ['pools', 'sides']) {
+    for (const width of [402, 320]) for (const set of ['pools', 'fees', 'sides']) {
       await size(width); await settle(); await compare(set); const seen = await evaluate(READ);
       assert.deepEqual([seen.wrong, seen.stacked], [[], false], `${set} on the liquidity page at ${width}px`);
     }
@@ -135,7 +147,7 @@ export async function checkSavedComparison({ evaluate, click, text, navigate, ba
     await click('experiments-compare'); await settle();
     await evaluate("document.querySelectorAll('.experiment-table-actions button')[1].click()"); await settle();
     assert.equal(await evaluate("document.getElementById('lst-discount-input').value"), '20', 'Each button opens the setup above it.');
-    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, the ETH prices at which each pool, loan and loop beats holding, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
+    console.log('PASS: saved experiments stand side by side with results first and only the settings that differ, the ETH prices at which each pool, loan and loop beats holding, a note where equal fees favor the wider range, in columns that fit from 268px to 1280px or one under another, under names that stay in view');
   } finally {
     await evaluate(before === null ? `localStorage.removeItem('${KEY}')` : `localStorage.setItem('${KEY}', ${JSON.stringify(before)})`);
     await evaluate("localStorage.removeItem('teren-lst-loop-draft-v1')");
