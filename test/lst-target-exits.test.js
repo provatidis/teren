@@ -238,19 +238,35 @@ test('the line under the days slider keeps room for every discount', () => {
   }
 });
 
+test('where the line says so, more exposure moves no break-even, enlarges the gain or loss and lowers the health factor', () => {
+  let said = 0;
+  for (const stakingAPY of [1, 3, 8]) for (const borrowAPR of [0.5, 2, 6]) for (const discount of [0, 0.4, 5]) for (const days of [30, 365, 1500]) for (const oracleMode of ['rate', 'market']) for (const changes of [{}, { swapCost: 0, buildFlashFee: 0 }, { rateChange: true, laterAPR: 5, changeDay: 200 }]) {
+    const at = targetExposure => calculateLST(input({ stakingAPY, borrowAPR, discount, days, oracleMode, ...changes, targetExposure })), less = at(2), more = at(3);
+    if (![less, more].every(r => lstBreakEvenLine(r, daysToMatch(r)).includes('More exposure changes'))) continue;
+    said++;
+    const name = JSON.stringify(more.input);
+    near(more.breakEvenAPR, less.breakEvenAPR, 1e-9); near(more.breakEvenDiscount, less.breakEvenDiscount, 1e-9);
+    assert.deepEqual(daysToMatch(more), daysToMatch(less), name);
+    assert.equal(Math.sign(more.vsHolding), Math.sign(less.vsHolding), name);
+    assert.ok(Math.abs(more.vsHolding) > Math.abs(less.vsHolding), name);
+    assert.ok(more.end.healthFactor < less.end.healthFactor, name);
+  }
+  assert.ok(said > 100, 'said in ' + said + ' setups');
+});
+
 test('the line under the break-evens names the day in each case', () => {
   const sold = 'you end with less WETH than holding and then selling.', kept = 'you end with less wstETH than you started with.';
   for (const [changes, before, after] of [
-    [{}, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or before day 192, ' + sold],
-    [{ exitMode: 'wsteth', days: 180 }, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these.', 'Even with no discount, ' + kept + ' You catch up on day 201.'],
+    [{}, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', 'Above either percentage after costs, or before day 192, ' + sold],
+    [{ exitMode: 'wsteth', days: 180 }, 'Above either percentage, or before day 58, the loop ends behind holding. More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', 'Even with no discount, ' + kept + ' You catch up on day 201.'],
     [{ days: 30 }, 'Even with no discount, the loop ends behind holding. It catches up on day 58.', 'Even with no discount, ' + sold + ' You catch up on day 192.'],
     [{ rateChange: true, changeDay: 300 }, 'Even with no discount, the loop ends behind holding. It is ahead only from day 58 to day 345.', 'Even with no discount, ' + sold + ' You are ahead only from day 192 to day 320.'],
-    [{ rateChange: true, changeDay: 300, days: 310 }, 'Above either percentage, or outside days 58–345, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or outside days 192–320, ' + sold],
+    [{ rateChange: true, changeDay: 300, days: 310 }, 'Above either percentage, or outside days 58–345, the loop ends behind holding. More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', 'Above either percentage after costs, or outside days 192–320, ' + sold],
     [{ borrowAPR: 3 }, 'Even with no discount, the loop ends behind holding. It does not catch up within five years.', 'Even with no discount, ' + sold + ' You do not catch up within five years.'],
-    [{ discount: 5 }, 'Above either percentage, the loop ends behind holding. At your discount, it does not catch up within five years. More exposure changes none of these.', 'Above either percentage after costs, ' + sold + ' At your discount, you do not catch up within five years.'],
-    [{ discount: 3 }, 'Above either percentage, or before day 1,221, the loop ends behind holding. More exposure changes none of these.', 'Above either percentage after costs, or before day 1,355, ' + sold],
+    [{ discount: 5 }, 'Above either percentage, the loop ends behind holding. At your discount, it does not catch up within five years. More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', 'Above either percentage after costs, ' + sold + ' At your discount, you do not catch up within five years.'],
+    [{ discount: 3 }, 'Above either percentage, or before day 1,221, the loop ends behind holding. More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', 'Above either percentage after costs, or before day 1,355, ' + sold],
     [{ lendingAPY: 1 }, 'Above either percentage, or before day 23, the loop ends behind holding.', 'Above either percentage after costs, or before day 75, ' + sold],
-    [{ swapCost: 0, buildFlashFee: 0 }, 'Above either percentage, the loop ends behind holding. More exposure changes neither.', 'Above either percentage after costs, or before day 134, ' + sold],
+    [{ swapCost: 0, buildFlashFee: 0 }, 'Above either percentage, the loop ends behind holding. More exposure changes neither, but makes the gain or loss larger and the health factor lower.', 'Above either percentage after costs, or before day 134, ' + sold],
     [{ targetExposure: 9.5, rateChange: true, borrowAPR: 40, laterAPR: 0, changeDay: 60, days: 10 }, 'Even with no discount, the loop ends behind holding. The loan can be liquidated before it catches up.', 'Even with no discount, ' + sold + ' The loan can be liquidated before you catch up.'],
     // Ahead twice: no single day would be true, so none is named.
     [{ lendingAPY: 8.9, borrowAPR: 13.88, laterAPR: 4.59, rateChange: true, changeDay: 1656, targetExposure: 3.78 }, 'Above either percentage, the loop ends behind holding.', null],
