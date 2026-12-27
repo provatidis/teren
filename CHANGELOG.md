@@ -1,5 +1,9 @@
 # Release history
 
+## 1.94.1 · 2026-12-28
+
+- **A link with a setup always lands on its lab.** Links into the full-range and price-range labs that carry a setup could leave the reader at the top of the page. It happened when the page had been read but was still loading as the lab started: the lab then waited for an event that had already passed. In a test that was 22 of 60 openings, and none of 80 after the fix. It affected three lesson links and every shared setup link. The pool and position pages had the same wait, where the browser’s own jump to the address hid it.
+
 ## 1.94.0 · 2026-12-27
 
 The 25 lessons were reread from a newcomer’s side. Six things in the text and one in a drawing changed.
