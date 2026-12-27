@@ -1,5 +1,9 @@
 # Release history
 
+## 1.91.1 · 2026-12-27
+
+- **The price-range lab explains “your claim”.** It used the words from its first sentence on without saying what they mean. It now has the full-range lab’s own explanation in the same place, right above the breakdown of claim, fees and costs: “Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs.”
+
 ## 1.91.0 · 2026-12-27
 
 - **Both liquidity labs open on the same numbers.** The full-range lab opened with ETH at $4,000 and $100 in fees, the price-range lab with ETH at $2,100 and none, so going from one to the other looked like a comparison and was not one. Both now start with $5,000 at $2,000 and value it at $2,500 without fees: the full-range position ends $34.83 behind holding, the $1,800–$2,200 range $478.41 behind. The full-range figure is also the one the price-range lab gives under **Compare with a v2-style 50/50 position**. The green stretch on the full-range slider appears once fees are entered. Setups you have changed, saved or shared keep their own numbers.
