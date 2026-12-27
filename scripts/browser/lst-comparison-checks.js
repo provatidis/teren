@@ -166,9 +166,30 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
     const day = Number(await text('lst-break-even-days')); assert.equal(day, 58);
     await fill('lst-days-input', String(day)); assert.match(await text('lst-carry-value'), /^\+/);
     await fill('lst-days-input', String(day - 1)); assert.match(await text('lst-carry-value'), /^−/); assert.equal(await text('lst-current-days'), '57');
+    // The line under the days slider gives that day and the one after exit costs, whatever the days chosen. Between the two, the steps disagree.
+    const ahead = () => evaluate("(line => line.checkVisibility() ? document.getElementById('lst-ahead-line').textContent.replaceAll('\u00a0', ' ') : null)(document.getElementById('lst-ahead'))");
+    assert.equal(await ahead(), 'Ahead of holding from day 58. After exit costs, from day 192.');
+    assert.equal(await evaluate("document.getElementById('lst-ahead').previousElementSibling.id"), 'lst-days-error', 'It stands under the slider');
+    await fill('lst-days-input', '100');
+    assert.deepEqual([await text('lst-carry-value'), await text('lst-exit-weth-versus'), await ahead()], ['+0.0135 WETH', '0.0288 WETH less than holding and then selling.', 'Ahead of holding from day 58. After exit costs, from day 192.']);
+    // An unfinished field empties the line, which keeps its room.
+    const room = () => evaluate("document.getElementById('lst-ahead').getBoundingClientRect().height"), before = await room();
     await fill('lst-days-input', '');
     assert.equal(await evaluate("document.getElementById('lst-carry-threshold').hidden"), true);
-    console.log('PASS: the break-even borrow rate, market discount and days held stand beside your own, with one line for each case');
+    assert.ok(before > 0); assert.deepEqual([await ahead(), await room()], ['', before]);
+    await fill('lst-days-input', '365');
+    for (const [changes, line] of [
+      [{ exitMode: 'wsteth' }, 'Ahead of holding from day 58. After exit costs, from day 201.'], [{ exitCost: 5 }, 'Ahead of holding from day 58. After exit costs, not within five years.'],
+      [{ borrowAPR: 3 }, 'Not ahead of holding within five years.'], [{ exitAvailable: false }, 'Ahead of holding from day 58, before exit costs.'],
+      [{ collateral: .001, gas: .01 }, 'Ahead of holding from day 58, before exit costs.'], [{ targetExposure: 1 }, null],
+    ]) {
+      await navigate(base + 'lending.html' + lstHash({ ...LST_DEFAULTS, ...changes }, 'hold'));
+      assert.equal(await ahead(), line, 'Under the days slider for ' + JSON.stringify(changes));
+    }
+    await navigate(base + 'lending.html' + lstHash(LST_DEFAULTS, 'hold')); await click('lst-compare-toggle');
+    assert.equal(await ahead(), null, 'One line cannot speak for two targets');
+    await click('lst-compare-toggle'); assert.match(await ahead(), /^Ahead of holding from day 58\./);
+    console.log('PASS: the break-even borrow rate, market discount and days held stand beside your own, with one line for each case, and the days slider names the day before and after exit costs');
 
     const exitBox = "(() => { const box = document.getElementById('lst-exit-threshold'); return box.checkVisibility() && { title: box.querySelector('.eyebrow').textContent, heads: [...box.querySelectorAll('thead th')].map(cell => cell.textContent), rows: [...box.querySelectorAll('tbody tr')].map(row => [...row.cells].map(cell => cell.textContent)), line: document.getElementById('lst-exit-break-even-line').textContent.replaceAll('\\u00a0', ' ') }; })()";
     const sold = 'you end with less WETH than holding and then selling.', kept = 'you end with less wstETH than you started with.', costs = (end, rest = '') => 'Above either percentage after costs, ' + rest + end, even = 'Even with no discount, ', never = ' You do not catch up within five years.', late = ' At your discount, you do not catch up within five years.';

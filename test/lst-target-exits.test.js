@@ -7,7 +7,7 @@ import { LST_DRAFT_KEY, readLSTDraft, saveLSTDraft } from '../public/data/lst-st
 import { createExperiment, addExperiment, emptyLibrary, libraryJSON, parseLibrary } from '../public/data/saved-experiments.js';
 import { experimentView, experimentSummary, defaultExperimentName } from '../public/lib/saved-experiments.js';
 import { experimentComparison } from '../public/lib/experiment-comparison.js';
-import { lstBreakEvenLine, lstExitVersusHolding } from '../public/lib/lst-presentation.js';
+import { lstAheadLine, lstAheadVersions, lstBreakEvenLine, lstExitVersusHolding } from '../public/lib/lst-presentation.js';
 import { daysToMatch } from '../public/models/lst-holding-time.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
@@ -203,6 +203,39 @@ test('the day the loop catches up is the first whole day it is level with holdin
   const doomed = input({ targetExposure: 9.5, rateChange: true, borrowAPR: 40, laterAPR: 0, changeDay: 60, days: 10 });
   assert.equal(daysToMatch(calculateLST(doomed)).status, 'liquidated');
   assert.ok(gaps(doomed, 831)[0] > 0 && calculateLST({ ...doomed, days: 831 }).firstRateBoundary < 60);
+});
+
+test('the line under the days slider names both days, before exit costs and after them', () => {
+  const line = (changes, exit = true) => { const r = calculateLST(input(changes)); return lstAheadLine(daysToMatch(r), exit ? daysToMatch(r, r.input.exitMode) : null).replaceAll('\u00a0', ' '); };
+  const risk = 'the loan can be liquidated before it catches up.';
+  for (const [changes, expected] of [
+    [{}, 'Ahead of holding from day 58. After exit costs, from day 192.'],
+    [{ days: 30 }, 'Ahead of holding from day 58. After exit costs, from day 192.'],
+    [{ exitMode: 'wsteth' }, 'Ahead of holding from day 58. After exit costs, from day 201.'],
+    [{ discount: 3 }, 'Ahead of holding from day 1,221. After exit costs, from day 1,355.'],
+    [{ exitCost: 5 }, 'Ahead of holding from day 58. After exit costs, not within five years.'],
+    [{ discount: 5 }, 'Not ahead of holding within five years.'],
+    [{ swapCost: 0, buildFlashFee: 0 }, 'Ahead of holding from the start. After exit costs, from day 134.'],
+    [{ rateChange: true, changeDay: 300 }, 'Ahead of holding only from day 58 to day 345. After exit costs, only from day 192 to day 320.'],
+    [{ targetExposure: 9.5, rateChange: true, borrowAPR: 40, laterAPR: 0, changeDay: 60, days: 10 }, 'T' + risk.slice(1)],
+    // Ahead twice: no single day would be true, so none is named.
+    [{ lendingAPY: 8.9, borrowAPR: 13.88, laterAPR: 4.59, rateChange: true, changeDay: 1656, targetExposure: 3.78 }, ''],
+  ]) assert.equal(line(changes), expected, JSON.stringify(changes));
+  assert.equal(line({}, false), 'Ahead of holding from day 58, before exit costs.', 'With no exit to compare it says which costs are left out');
+  const from = day => ({ status: 'from', from: day, to: 1825 }), none = { from: null, to: null };
+  assert.equal(lstAheadLine(from(58), { status: 'liquidated', ...none }), 'Ahead of holding from day\u00a058. After exit costs, ' + risk);
+  assert.equal(lstAheadLine(from(58), { status: 'several', ...none }), 'Ahead of holding from day\u00a058, before exit costs.');
+});
+
+test('the line under the days slider keeps room for every discount', () => {
+  for (const changes of [{}, { exitMode: 'wsteth' }, { exitCost: 5 }, { lendingAPY: 1 }, { rateChange: true, changeDay: 300 }, { rateChange: true, laterAPR: 9, changeDay: 1200, stakingAPY: 8, borrowAPR: 4, lendingAPY: 1, exitCost: 5 }]) {
+    const { input: setup, start } = calculateLST(input(changes)), at = discount => [null, setup.exitMode].map(exit => daysToMatch({ input: { ...setup, discount }, start }, exit));
+    const room = Math.max(...lstAheadVersions(Array.from({ length: 25 }, (_, step) => at(50 * (step / 24) ** 3)), 1825, setup.rateChange && setup.laterAPR > setup.borrowAPR).map(text => text.length));
+    for (let step = 0; step <= 200; step++) {
+      const text = lstAheadLine(...at(50 * (step / 200) ** 2.5));
+      assert.ok(text.length <= room, JSON.stringify(changes) + ': ' + text);
+    }
+  }
 });
 
 test('the line under the break-evens names the day in each case', () => {

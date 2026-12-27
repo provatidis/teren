@@ -1,5 +1,10 @@
 # Release history
 
+## 1.93.0 · 2026-12-27
+
+- **The wstETH lab names both break-even days under the days slider.** With the opening setup it reads “Ahead of holding from day 58. After exit costs, from day 192.” Between those days **Hold & stress** showed the loop ahead and **Exit** showed it behind: at day 100, 0.0135 WETH ahead before exit costs and 0.0288 WETH behind after selling everything. The day after exit costs stood in **Exit** only.
+- The line follows the rates, the discount, the exit costs and the exit chosen. It says so when the loop does not catch up within five years, or can be liquidated first. It keeps its room, so nothing below it moves while either slider is dragged.
+
 ## 1.92.0 · 2026-12-27
 
 - **The single-loan lab’s ETH price can be changed beside the choice it is for.** “Repay or add collateral?” makes both choices at the ETH price set further up, on a phone almost three screens away. “You choose at” is now a slider right above “Then ETH moves to”, and moves the price at the top along. With the opening loan and $500 at $1,200, leaving the loan alone gives a health factor of 0.96, repaying 1.07 and adding ETH 1.04.

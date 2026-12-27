@@ -157,10 +157,11 @@ export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
       const seen = await evaluate(`(() => {
         const $ = id => document.getElementById(id), box = element => element.getBoundingClientRect(), phone = innerWidth <= 750;
         const parts = [$('lst-days'), $('lst-carry-preview'), $('lst-discount'), $('lst-zone-line'), $('lst-oracle-choice'), $('lst-balance-label').parentElement, $('lst-net'), $('lst-difference'), $('lst-health')].filter(part => part.checkVisibility());
-        const beside = phone ? parts.slice(0, 5) : parts, places = new Set();
+        const beside = [...(phone ? parts.slice(0, 5) : parts), $('lst-ahead')], places = new Set();
         for (const slider of [$('lst-days'), $('lst-discount')]) {
           const low = Number(slider.min), reach = Number(slider.max) - low, was = slider.value;
-          for (const value of [...Array.from({ length: 25 }, (_, step) => low + reach * step / 24), was]) {
+          // The days under the first slider change most at small discounts.
+          for (const value of [...Array.from({ length: 25 }, (_, step) => low + reach * step / 24), .5, 3, 4.2, 4.3, was]) {
             slider.value = value; slider.dispatchEvent(new Event('input', { bubbles: true }));
             places.add(beside.map(part => Math.round(box(part).top + scrollY) + ':' + Math.round(box(part).height)).join());
           }
@@ -175,6 +176,18 @@ export async function checkLSTBoard({ evaluate, click, navigate, base, call }) {
       assert.ok(seen.reach <= seen.room, at + 'both sliders and their results take ' + seen.reach + 'px of ' + seen.room);
       if (width > 320) assert.ok(seen.choice <= seen.room, at + 'the result, the discount and the choice of oracle take ' + seen.choice + 'px of ' + seen.room);
       assert.deepEqual([seen.order, seen.wide], [true, false], at + 'the order or the width');
+    }
+    // A line that wraps at one discount only shows at some widths, and which ones depends on the computer's font.
+    await navigate(base + 'lending.html#lst-loops'); await click('lst-reset'); await click('lst-view-hold');
+    await evaluate("window.wider = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.wider]; true");
+    for (const spacing of [0, 0.03, 0.06]) for (let width = 300; width <= 480; width += 12) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: true });
+      const heights = await evaluate(`(() => {
+        window.wider.replaceSync('#lst-ahead * { letter-spacing: ${spacing}em !important; }');
+        const slider = document.getElementById('lst-discount'), at = value => { slider.value = value; slider.dispatchEvent(new Event('input', { bubbles: true })); return Math.round(document.getElementById('lst-ahead').getBoundingClientRect().height); };
+        return [...new Set([.5, 2, 3, 4, 4.2, 4.3, 5, 50, 0].map(at))];
+      })()`);
+      assert.equal(heights.length, 1, width + 'px with ' + spacing + 'em wider letters: the line under the days slider takes ' + heights.join(' and ') + 'px');
     }
     console.log('PASS: the wstETH loop keeps both sliders and their results on one screen, still at every time and discount');
   } finally {
