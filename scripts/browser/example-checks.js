@@ -33,7 +33,7 @@ export async function checkExamples({ evaluate, click, fill, text, navigate, bas
   assert.equal(await text('position-principal'), '$47,793.97');
   assert.equal(await evaluate("document.querySelector('[data-example-level=\"4\"]').getAttribute('aria-pressed')"), 'true');
   assert.equal(await evaluate("document.getElementById('example-library').open"), true);
-  assert.deepEqual(await evaluate("['cl-investment','cl-start','cl-future','cl-lower','cl-upper','cl-fees','cl-full-fees'].map(id=>document.getElementById(id).value)"), ['5000','2000','2100','1800','2200','0','0']);
+  assert.deepEqual(await evaluate("['cl-investment','cl-start','cl-future','cl-lower','cl-upper','cl-fees','cl-full-fees'].map(id=>document.getElementById(id).value)"), ['5000','2000','2500','1800','2200','0','0']);
   await click('position-apply');
   assert.equal(await text('cl-value'), '$47,793.97');
   assert.match(await text('cl-origin'), /1382030/);

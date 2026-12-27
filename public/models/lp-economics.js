@@ -1,5 +1,7 @@
 // Hypothetical USD cash flows. APR is an assumed period average on starting
 // deployed capital, including any time outside the range; it is not a forecast.
+// Both labs open on the same budget, prices and fees, so going from one to the other compares like with like.
+export const OPENING = Object.freeze({ investment: 5000, initialPrice: 2000, futurePrice: 2500, fees: 0 });
 export const ECONOMICS_DEFAULTS = Object.freeze({
   feeMode: 'cash', feeAPR: 0, feeDays: 0,
   openingCost: 0, collectionCost: 0, closingCost: 0,

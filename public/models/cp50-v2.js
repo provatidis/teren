@@ -1,8 +1,8 @@
 import * as legacy from './cp50-v1.js';
-import { ECONOMICS_DEFAULTS, ECONOMICS_LIMITS, validateEconomics, withEconomics, breakEvenInput } from './lp-economics.js';
+import { OPENING, ECONOMICS_DEFAULTS, ECONOMICS_LIMITS, validateEconomics, withEconomics, breakEvenInput } from './lp-economics.js';
 
 export const MODEL = 'cp50-v2';
-export const DEFAULT_SCENARIO = Object.freeze({ ...legacy.DEFAULT_SCENARIO, ...ECONOMICS_DEFAULTS, feeDays: 30 });
+export const DEFAULT_SCENARIO = Object.freeze({ ...legacy.DEFAULT_SCENARIO, ...OPENING, ...ECONOMICS_DEFAULTS, feeDays: 30 });
 export const LIMITS = Object.freeze({ ...legacy.LIMITS, ...ECONOMICS_LIMITS });
 export const upgradeScenario = input => ({ ...ECONOMICS_DEFAULTS, ...input });
 export function validateScenario(input) {

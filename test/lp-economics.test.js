@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import * as full from '../public/models/cp50-v2.js';
 import * as range from '../public/models/cl-range-v2.js';
 import * as fullOld from '../public/models/cp50-v1.js';
@@ -18,7 +19,7 @@ import { validateLearnReturn } from '../public/data/learn-return-drafts.js';
 import { saveExperimentLocation, readExperimentLocation } from '../public/data/experiment-location.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(b)), `${a} ≠ ${b}`);
-const fullCase = patch => full.calculateScenario({ ...full.DEFAULT_SCENARIO, ...patch });
+const fullCase = patch => full.calculateScenario({ ...full.DEFAULT_SCENARIO, futurePrice: 4000, fees: 100, ...patch });
 const rangeCase = patch => range.calculateRange({ ...range.DEFAULT_RANGE, ...patch });
 
 test('fees and costs reconcile to the original token basket, with a hand-worked full-range outcome', () => {
@@ -134,4 +135,18 @@ test('fee target uses saved duration and costs; cash without a period never inve
   assert.equal(feeTarget(noTime).daily, null); assert.equal(noTime.breakEvenAPR, null);
   const extreme = rangeCase({ investment: 1e9, feeMode: 'apr', feeAPR: 10000, feeDays: 3650 });
   assert.equal(extreme.feeIncome, 1e12); assert.ok(Number.isFinite(extreme.lpValue));
+});
+
+test('both liquidity labs open on the same budget, prices and fees, in the page as in the models', async () => {
+  const wide = full.DEFAULT_SCENARIO, narrow = range.DEFAULT_RANGE, same = ['investment', 'initialPrice', 'futurePrice', 'fees', 'feeMode', 'feeAPR', 'feeDays', 'openingCost', 'collectionCost', 'closingCost'];
+  for (const key of same) assert.equal(narrow[key], wide[key], key);
+  assert.deepEqual([wide.investment, wide.initialPrice, wide.futurePrice, wide.fees, narrow.lowerPrice, narrow.upperPrice, narrow.fullRangeFees], [5000, 2000, 2500, 0, 1800, 2200, 0]);
+  // Worked out from the tokens: half the budget in each, and above the range every ETH sold on the way from $2,000 to $2,200.
+  const w = full.calculateScenario(wide), n = range.calculateRange(narrow), root = Math.sqrt, liquidity = 5000 / (2000 * (1 / root(2000) - 1 / root(2200)) + root(2000) - root(1800));
+  close(w.holdValue, 1.25 * 2500 + 2500); close(w.lpValue, 5000 * root(1.25)); close(n.lpValue, liquidity * (root(2200) - root(1800)));
+  assert.deepEqual([w, n].map(result => result.difference.toFixed(2)), ['-34.83', '-478.41']);
+  assert.equal(n.fullRange.lpValue, w.lpValue, 'The range lab’s own full-range reference is the other lab’s position.');
+  const page = await readFile(new URL('../public/liquidity.html', import.meta.url), 'utf8'), typed = id => Number(page.match(new RegExp(`<input id="${id}"[^>]* value="([^"]*)"`))[1]);
+  for (const [prefix, setup] of [['scenario', wide], ['cl', narrow]]) assert.deepEqual(['investment', 'start', 'future', 'fees'].map(name => typed(prefix + '-' + name)), [setup.investment, setup.initialPrice, setup.futurePrice, setup.fees]);
+  assert.deepEqual(['cl-lower', 'cl-upper', 'cl-explorer'].map(typed), [narrow.lowerPrice, narrow.upperPrice, narrow.futurePrice]);
 });

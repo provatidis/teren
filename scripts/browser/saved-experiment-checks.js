@@ -26,7 +26,7 @@ export async function checkSavedExperiments({ evaluate, click, fill, text, navig
   await navigate(base + 'liquidity.html#lp-lab');
   assert.equal(await text('experiments-count'),'0 saved');
   await fill('scenario-investment','');assert.equal(await evaluate("document.getElementById('scenario-save').disabled"),true);
-  await fill('scenario-investment','5000');await fill('scenario-fees','0');
+  await fill('scenario-investment','5000');await fill('scenario-future','4000');await fill('scenario-fees','0');
   await click('scenario-save');await fill('experiment-name','   ');await click('experiment-save-confirm');
   assert.match(await text('experiment-dialog-error'),/name/);assert.equal((await library()),null);
   await click('experiment-save-cancel');await waitFor(evaluate,"document.activeElement.id==='scenario-save'");assert.equal(await evaluate('document.activeElement.id'),'scenario-save');

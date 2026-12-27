@@ -85,7 +85,7 @@
           <form id="scenario-form">
             <div class="scenario-field"><label for="scenario-investment">Initial investment <span>USD</span></label><input id="scenario-investment" type="text" inputmode="decimal" data-number autocomplete="off" value="5000" required aria-describedby="scenario-investment-error"><p id="scenario-investment-error" class="field-error" hidden></p></div>
             <div class="scenario-field"><label for="scenario-start">Starting ETH price <span>USD</span></label><input id="scenario-start" type="text" inputmode="decimal" data-number autocomplete="off" value="2000" required aria-describedby="scenario-start-error"><p id="scenario-start-error" class="field-error" hidden></p></div>
-            <div class="scenario-field"><label for="scenario-future">Future ETH price <span>USD</span></label><input id="scenario-future" type="text" inputmode="decimal" data-number autocomplete="off" value="4000" required aria-describedby="scenario-future-error"><p id="scenario-future-error" class="field-error" hidden></p></div>
+            <div class="scenario-field"><label for="scenario-future">Future ETH price <span>USD</span></label><input id="scenario-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2500" required aria-describedby="scenario-future-error"><p id="scenario-future-error" class="field-error" hidden></p></div>
             <div class="scenario-presets" aria-label="Future price presets"><button type="button" data-price-multiple="0.5" aria-pressed="false">−50%</button><button type="button" data-price-multiple="1" aria-pressed="false">Unchanged</button><button type="button" data-price-multiple="2" aria-pressed="true">+100%</button></div>
             <div class="lp-fee-mode scenario-field">
               <label for="scenario-fee-mode">Assume fee income as</label>
@@ -135,7 +135,7 @@
               </p>
               </div>
               </details>
-<div class="scenario-field" id="scenario-cash-field"><label for="scenario-fees">Assumed fee income <span>USD · optional</span></label><input id="scenario-fees" type="text" inputmode="decimal" data-number autocomplete="off" value="100" aria-describedby="scenario-fee-help scenario-fees-error"><p id="scenario-fees-error" class="field-error" hidden></p><p id="scenario-fee-help" class="fine-print">Total fees you assume, after any protocol share. The lab counts them as cash, apart from your claim.</p></div>
+<div class="scenario-field" id="scenario-cash-field"><label for="scenario-fees">Assumed fee income <span>USD · optional</span></label><input id="scenario-fees" type="text" inputmode="decimal" data-number autocomplete="off" value="0" aria-describedby="scenario-fee-help scenario-fees-error"><p id="scenario-fees-error" class="field-error" hidden></p><p id="scenario-fee-help" class="fine-print">Total fees you assume, after any protocol share. The lab counts them as cash, apart from your claim.</p></div>
             <p id="scenario-error" class="form-error" role="status"></p>
           </form>
           <button id="scenario-reset" class="text-button" type="button">Reset scenario</button>
@@ -223,7 +223,7 @@
               </p>
               <p id="cl-initial-note" class="fine-print"></p>
             </div>
-            <div class="scenario-field"><label for="cl-future">Future ETH price <span>USD</span></label><input id="cl-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2100" required aria-describedby="cl-future-error"><p id="cl-future-error" class="field-error" hidden></p></div>
+            <div class="scenario-field"><label for="cl-future">Future ETH price <span>USD</span></label><input id="cl-future" type="text" inputmode="decimal" data-number autocomplete="off" value="2500" required aria-describedby="cl-future-error"><p id="cl-future-error" class="field-error" hidden></p></div>
             <details id="cl-fee-details" class="cl-fee-details"><summary>Fees &amp; costs <span>Optional</span></summary>
               <p id="cl-fee-help" class="fine-print">Total fees you assume for each position, after any protocol share. The lab counts them as cash, apart from your claim.</p>
               <div class="lp-fee-mode scenario-field">
@@ -294,7 +294,7 @@
             <div id="cl-standing" class="lab-standing"><strong id="cl-gap"></strong></div>
             <div class="cl-price-explorer">
               <div class="cl-explorer-heading"><label for="cl-explorer">Explore the future price</label><strong id="cl-explorer-value"></strong></div>
-              <div class="price-slide"><span class="price-slide-line" aria-hidden="true"><span id="cl-band" hidden></span></span><input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2100" aria-describedby="cl-band-key cl-explorer-help"></div>
+              <div class="price-slide"><span class="price-slide-line" aria-hidden="true"><span id="cl-band" hidden></span></span><input id="cl-explorer" type="range" min="1000" max="3000" step="any" value="2500" aria-describedby="cl-band-key cl-explorer-help"></div>
               <div class="range-labels"><span id="cl-explorer-low"></span><span>Future ETH price</span><span id="cl-explorer-high"></span></div>
               <p id="cl-band-key" class="price-slide-key"></p>
               <p id="cl-explorer-holds" class="cl-explorer-holds" aria-live="polite"></p>

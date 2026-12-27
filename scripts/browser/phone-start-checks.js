@@ -46,8 +46,8 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     assert.deepEqual(await missing(['#workspace-title', '#scenario-setup-summary', '#scenario-hold-value', '#scenario-lp-value', '#scenario-fees-included', '#scenario-price-slider', '#scenario-explorer-gap']), []);
     assert.deepEqual(await order(full), full);
     assert.equal(await words('#scenario-setup-summary'), 'Edit prices, fees & costs Invested $5,000.00');
-    assert.equal(await words('#scenario-fees-included'), 'Position includes $100.00 assumed fees · $0.00 costs');
-    assert.equal(await words('#scenario-explorer-gap'), '$328.93 behind holding');
+    assert.equal(await words('#scenario-fees-included'), 'Position includes $0.00 assumed fees · $0.00 costs');
+    assert.equal(await words('#scenario-explorer-gap'), '$34.83 behind holding');
     // The slider moves the token amounts, so both are seen together: from the results to the last amount is less than a screen.
     const reach = (first, last) => evaluate(`document.querySelector('${last}').getBoundingClientRect().bottom - document.querySelector('${first}').getBoundingClientRect().top < innerHeight - document.querySelector('.topbar').getBoundingClientRect().height`);
     assert.equal(await reach('.scenario-totals', '.scenario-assets'), true);
@@ -55,10 +55,12 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     const together = (first, last) => evaluate(`(() => { const top = document.querySelector('${first}'); top.scrollIntoView({ block: 'start', behavior: 'instant' }); const end = document.querySelector('${last}').getBoundingClientRect().bottom - top.getBoundingClientRect().top;
       const room = innerHeight - document.querySelector('.topbar').getBoundingClientRect().bottom; scrollTo(0, 0); return end <= room; })()`);
     assert.equal(await together('.scenario-totals', '#scenario-break-even'), true);
-    assert.deepEqual([await words('#scenario-hold-return'), await words('#scenario-lp-return')], ['+50.00% vs. investment', '+43.42% vs. investment']);
+    assert.deepEqual([await words('#scenario-hold-return'), await words('#scenario-lp-return')], ['+12.50% vs. investment', '+11.80% vs. investment']);
     for (const hidden of ['#example-start', '#experiment-entry', '#workspace-subtitle', '#scenario-form']) assert.equal(await shown(hidden), false, hidden);
-    // Back at the starting price the position is ahead only by the assumed fees, and the line beside it says so.
+    // Back at the starting price the position matches holding; assumed fees then put it ahead by exactly those fees.
     await click('scenario-explorer-start');
+    assert.deepEqual([await text('scenario-lp-value'), await text('scenario-hold-value'), await text('scenario-explorer-gap')], ['$5,000.00', '$5,000.00', 'Level with holding']);
+    await fill('scenario-fees', '100');
     assert.deepEqual([await text('scenario-lp-value'), await text('scenario-hold-value'), await text('scenario-explorer-gap')], ['$5,100.00', '$5,000.00', '$100.00 ahead of holding']);
     await click('scenario-setup-summary'); await settle();
     assert.deepEqual(await missing(['#scenario-investment']), [], 'One tap reaches the first field.');
@@ -88,7 +90,10 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
     // The range lab: results side by side, the slider and what the claim holds.
     await clear(); await open('liquidity.html#range-lab');
     assert.deepEqual(await missing(['#cl-setup-summary', '#cl-hold-value', '#cl-value', '#cl-gap', '#cl-explorer', '#cl-explorer-holds']), []);
-    assert.equal(await words('#cl-gap'), '$31.16 behind holding');
+    assert.equal(await words('#cl-gap'), '$478.41 behind holding');
+    // Both labs open on the same numbers, so this lab's full-range reference is what the other lab shows.
+    assert.deepEqual(await evaluate("[['cl-future', 'scenario-future'], ['cl-investment', 'scenario-investment'], ['cl-start', 'scenario-start'], ['cl-fees', 'scenario-fees']].map(ids => new Set(ids.map(id => document.getElementById(id).value)).size)"), [1, 1, 1, 1]);
+    assert.equal(await evaluate("document.getElementById('cl-full-value').textContent === document.getElementById('scenario-lp-value').textContent"), true);
     assert.deepEqual(await order(range), range);
     assert.equal(await together('#cl-gap', '#cl-break-even'), true);
     const notes = async point => { await evaluate(`document.querySelector('#range-lab [data-range-price=${point}]').click()`); return words('#cl-state-note'); };
@@ -162,7 +167,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
         return places.size; })()`), 1, route + ' at ' + width);
     }
     // A quick change stands below the results here too, and leads back up to its message and what it changed.
-    await phone(1440, 790); await open('liquidity.html#experiment');
+    await phone(1440, 790); await clear(); await open('liquidity.html#experiment');
     await evaluate("document.querySelector('.quick-changes').open = true; document.querySelector('[data-experiment=break-even]').click()"); await settle();
     assert.equal(await evaluate('document.activeElement.id'), 'scenario-results');
     assert.equal(await words('#scenario-explorer-gap'), 'Level with holding');
@@ -196,7 +201,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
         assert.equal(await shown('#scenario-setup-summary'), false);
         assert.equal(await shown('#scenario-form'), true);
         assert.equal(await shown('#example-start'), true);
-        assert.equal(await words('#scenario-hold-return'), '+50.00% vs. initial investment');
+        assert.equal(await words('#scenario-hold-return'), '+12.50% vs. initial investment');
       }
     };
     await clear();

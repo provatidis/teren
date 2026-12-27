@@ -9,7 +9,7 @@ import { DEFAULT_RANGE } from '../../public/models/cl-range-v2.js';
 const KEY = 'degenerator-experiments-v1';
 const lst = inputs => ({ model: 'lst-loop-v2', inputs: { ...LST_DEFAULTS, ...inputs } });
 const loan = { collateral: 5, start: 2000, future: 1400, days: 90 }, price = 2534.123456;
-const range = inputs => ({ model: 'cl-range-v2', inputs: { ...DEFAULT_RANGE, ...inputs } });
+const range = inputs => ({ model: 'cl-range-v2', inputs: { ...DEFAULT_RANGE, futurePrice: 2100, ...inputs } });
 const SETS = {
   loops: [['Calm year', lst({})], ['Discount 20%', lst({ discount: 20 })], ['Market <b>lender</b>', lst({ discount: 35, oracleMode: 'market' }), 'What if the lender follows the market?']],
   loans: [['One loan', { model: 'collateral-loan-v2', inputs: { ...LOAN_DEFAULTS, ...loan, borrow: 5000 } }],
@@ -17,11 +17,11 @@ const SETS = {
   years: [['Supply earns nothing', { model: 'collateral-loan-v2', inputs: { ...LOAN_DEFAULTS, ...loan, days: 365, borrow: 5000, supplyAPR: 0 } }], ['No loan', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, days: 365, rounds: 0 } }],
     ['Five years', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, ...loan, future: 2200, days: 1825, rounds: 5, borrowPercent: 75, supplyAPR: 10, borrowAPR: 6 } }]],
   targets: [['3× target', lst({ days: 730, borrowAPR: 6 })], ['5× target', lst({ days: 730, borrowAPR: 6, targetExposure: 5 })]],
-  pools: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2600 } }], ['Wide range', range({ futurePrice: 2600, lowerPrice: 1200, upperPrice: 3200, fees: 180 })], ['Narrow range', range({ futurePrice: 2600, fees: 420 })]],
-  fees: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100 } }], ['Wide range', range({ lowerPrice: 1000, upperPrice: 3000, fees: 100 })], ['Narrow range', range({ fees: 100 })]],
-  sides: [['Starts above its range', range({ lowerPrice: 1500, upperPrice: 1800, fees: 50 })], ['No fees yet', range({ fees: 0 })], ['Costs above fees', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, openingCost: 150 } }]],
+  pools: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2600, fees: 100 } }], ['Wide range', range({ futurePrice: 2600, lowerPrice: 1200, upperPrice: 3200, fees: 180 })], ['Narrow range', range({ futurePrice: 2600, fees: 420 })]],
+  fees: [['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, fees: 100 } }], ['Wide range', range({ lowerPrice: 1000, upperPrice: 3000, fees: 100 })], ['Narrow range', range({ fees: 100 })]],
+  sides: [['Starts above its range', range({ lowerPrice: 1500, upperPrice: 1800, fees: 50 })], ['No fees yet', range({ fees: 0 })], ['Costs above fees', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 2100, fees: 100, openingCost: 150 } }]],
   large: [['Range $1,267.06–$5,068.25 · ETH → $9,876,543.21', range({ investment: 1e9, initialPrice: price, lowerPrice: price / 2, upperPrice: price * 2, futurePrice: 9876543.21, fees: 123456789.12 })],
-    ['A deliberately long name that uses all of the eighty characters a name may have', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, investment: 1e9, initialPrice: price, futurePrice: 1200, openingCost: 1234567.89 } }],
+    ['A deliberately long name that uses all of the eighty characters a name may have', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, investment: 1e9, initialPrice: price, futurePrice: 1200, fees: 100, openingCost: 1234567.89 } }],
     ['Narrow', range({ investment: 1e9, initialPrice: price, lowerPrice: 2400, upperPrice: 2600, futurePrice: 1200, fees: 0 })]],
 };
 // Everything a reader could trip over in the tables on screen, in one reading.
