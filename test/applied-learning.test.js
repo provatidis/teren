@@ -218,6 +218,8 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   const step = periodIntervalView(returning, 7);
   assert.deepEqual([step.secondsInRange, step.earned0, step.earned1, step.durationSeconds], [0, 0n, 0n, 7524]);
   assert.deepEqual([eighth.state, eighth.principal.amount0, usd(eighth.price), usd(eighth.gapUSD)], ['above', seventh.principal.amount0, '$2,677.18', '$0.12']);
+  // Ahead with its fees, behind without them: the fall alone does not put the claim ahead.
+  assert.deepEqual([usd(eighth.feesUSD), usd(-eighth.principalGapUSD)], ['$0.23', '$0.11']);
   // Above the range the only WETH on the claim's side is in its fees, the same at both checks. The fall costs holding cents and those fees a tenth of one.
   assert.deepEqual([fmt(weth(seventh.earned1), 6), fmt(weth(eighth.earned1), 6), seventh.principal.amount1, eighth.principal.amount1], ['0.000025', '0.000025', 0n, 0n]);
   assert.ok(seventh.feesUSD - eighth.feesUSD < 0.002 && seventh.holdingUSD - eighth.holdingUSD > 0.6);
@@ -227,12 +229,12 @@ test('lesson 3 sets the same claim against holding at the seventh check, then as
   assert.deepEqual(labels(holding.application), ['It falls further behind.', 'It stays $0.51 behind.', 'It catches up.']);
   assert.equal(holding.application.correct, 'catches'); assert.equal(holding.application.listed, true);
   assert.deepEqual(holding.application.feedback, {
-    catches: 'It catches up, and goes past: $0.12 ahead of holding. Above its range the claim is the same 5,022.53 USDC at both checks, and its fees are the same. Holding’s 0.0149 WETH lost value as ETH fell from $2,719.90 to $2,677.18, so holding came down past the claim. The claim earned nothing in those two hours. The lead changed hands on price alone.',
+    catches: 'It catches up, and goes past: $0.12 ahead of holding. Above its range the claim is the same 5,022.53 USDC at both checks, and its fees are the same. Holding’s 0.0149 WETH lost value as ETH fell from $2,719.90 to $2,677.18, so holding came down past the claim. The claim earned nothing in those two hours. It is ahead only because of the $0.23 of fees it already had: without them it would still be $0.11 behind.',
     further: 'A fall in ETH costs holding. It barely touches this claim: above its range the claim is 5,022.53 USDC, and the only WETH beside it is 0.000025 of fees. Holding has 0.0149 WETH. Holding came down past the claim, which is now $0.12 ahead.',
     stays: 'The claim does stay as it was: 5,022.53 USDC and $0.23 of fees. Holding does not. Its 0.0149 WETH lost value as ETH fell, and holding came down past the claim, which is now $0.12 ahead.',
   });
   assert.equal(holding.hint, 'Above its range the claim is all USDC. Which side still moves with ETH’s price?');
-  assert.equal(holding.accomplishment, 'You saw a real claim fall behind holding, then pass it on a price move alone.');
+  assert.equal(holding.accomplishment, 'You saw a real claim fall behind holding, then pass it when ETH fell, thanks to fees it had already earned.');
   // With the answer: all seventeen checks, a note on the eighth and ninth, and the verdict for the whole record.
   assert.equal(holding.answer.title, 'All seventeen checks');
   assert.deepEqual([holding.answer.figure.kind, holding.answer.figure.start, holding.answer.figure.until, holding.answer.figure.marked], ['chart', 7, undefined, [7, 8]]);

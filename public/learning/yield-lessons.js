@@ -302,7 +302,7 @@ export const YIELD_LESSONS = [
     },
     finding: 'More: ' + sold + ' at ' + percent(highExit.exitApy) + ', against ' + cash(lowQuote.ytSale) + ' at 5%. One PT and its YT together still redeem for 1 USDC, so a lower price for PT leaves a higher one for YT. In this example the ' + earnedBefore + ' of interest you earned before the sale stays yours at either quote.',
     // Stays visible under the figure once the outcome shows.
-    takeaway: 'You paid ' + cash(original.budget) + ' and sold for ' + fmt(highQuote.ytSale, 2) + ', so the two swaps alone show a loss. Add the ' + earnedBefore + ' of interest you earned while you held the YT and you finish ' + cash(highQuote.ytTotal - original.budget) + ' ahead.',
+    takeaway: 'You paid ' + cash(original.budget) + '. At the ' + percent(highExit.exitApy) + ' offer you sell for ' + fmt(highQuote.ytSale, 2) + ', so the two swaps alone show a loss. Add the ' + earnedBefore + ' of interest you earned while you held the YT and you finish ' + cash(highQuote.ytTotal - original.budget) + ' ahead. At the 5% offer you would finish ' + cash(original.budget - lowQuote.ytTotal) + ' behind.',
     scene: { title: 'Compare two offers on day 45', outcome: 1, stages: [
       saleStage('5% implied APY', lowQuote, 'This is the first offer on day 45. Both sale prices are shown before trading costs.'),
       saleStage('15% implied APY', highQuote, 'A buyer who expects more interest over the remaining 45 days may pay you more for YT. The new offer leaves your earlier interest unchanged.'),

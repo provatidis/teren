@@ -141,7 +141,7 @@ export async function checkLessonFeedback({ evaluate, click, fill, text, navigat
       }
       await click('lend-reveal');
       assert.deepEqual(await balances(), explored, 'Continuing to the card preserves the explored loop step.');
-      assert.match(await text('lend-observe-title'), lesson === 'build' ? /After borrowing, buying and supplying/ : /At the first repayment/);
+      assert.match(await text('lend-observe-title'), lesson === 'build' ? /After borrowing, buying and supplying/ : /^$/);
       await reload();
       assert.deepEqual(await balances(), outcome, 'Reload restores the same diagram as the revealed explanation.');
       await navigate(base + 'supply-and-collateral'); await navigate(route);

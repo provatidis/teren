@@ -30,7 +30,7 @@
 /* Fees sit on the end of the claim's bar as a striped segment, as in the lab charts. */
 .benchmark-figure .scene-token-track { display: flex; }
 .benchmark-figure .scene-token-fill { flex: none; }
-.benchmark-figure .benchmark-fees { background: repeating-linear-gradient(135deg, #e5bd85 0 3px, #49381f 3px 6px); }
+.benchmark-figure .benchmark-fees, .benchmark-figure [data-benchmark=claim] .benchmark-fees { background: repeating-linear-gradient(135deg, #e5bd85 0 3px, #49381f 3px 6px); }
 .benchmark-figure [data-benchmark=claim] .benchmark-fees { border-radius: 0 4px 4px 0; }
 .benchmark-figure [data-benchmark=claim] .scene-token-fill:has(+ .benchmark-fees) { border-radius: 4px 0 0 4px; }
 .benchmark-figure .benchmark-gap { height: 10px; margin: 4px 0 6px; }

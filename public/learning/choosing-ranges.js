@@ -73,13 +73,13 @@ export const MANAGEMENT_LESSONS = Object.freeze([
       choices: [['narrow', 'The narrow claim.'], ['wide', 'The wider claim.'], ['same', 'Both by the same amount.']],
       correct: width.application,
       feedback: {
-        narrow: `The narrow claim: ${gapNarrow} behind holding, against ${gapWide} for the wider one. That is the same ${times} to 1 as the fees. With more working at each price, the narrow claim takes more of every trade, so on the way up it sells more of its ETH: ${fmt(width.sold.narrow, 2)} ETH against ${fmt(width.sold.wide, 2)}. A larger share of the fees comes with a larger gap for those fees to cover. And at ${dollars(narrow.upperPrice)} the narrow claim has no ETH left and stops earning, while the wider claim trades on to ${dollars(wide.upperPrice)}.`,
+        narrow: `The narrow claim: ${gapNarrow} behind holding, against ${gapWide} for the wider one. Inside both ranges that is the same ${times} to 1 as the fees. With more working at each price, the narrow claim takes more of every trade, so on the way up it sells more of its ETH: ${fmt(width.sold.narrow, 2)} ETH against ${fmt(width.sold.wide, 2)}. A larger share of the fees comes with a larger gap for those fees to cover. And at ${dollars(narrow.upperPrice)} the narrow claim has no ETH left and stops earning, while the wider claim trades on to ${dollars(wide.upperPrice)}.`,
         wide: `Covering more prices keeps the wider claim trading for longer. Inside both ranges it takes less of each trade, so it sells less ETH on the way up and ends less far behind: ${gapWide}, against ${gapNarrow} for the narrow claim.`,
         same: `The price move is the same for both. What each claim trades on the way is not. The narrow claim takes ${times} times as much of each trade, so it sells more ETH on the way up and ends ${gapNarrow} behind holding, against ${gapWide}.`,
       },
     },
     hint: 'The swaps on the way up bought ETH from both claims. Which claim did they buy more from?',
-    accomplishment: 'You saw a narrower range multiply the fee and the gap to holding alike.',
+    accomplishment: 'You saw that, inside both ranges, the narrower one multiplies the fee and the gap to holding alike.',
     deeper: [
       `Uniswap calls what a claim has working at each price its liquidity, and shares fees inside a range in proportion to it. The wider range covers five times as many dollars of price, and the ratio comes out at ${times}, not 5, because the formulas work on the square root of the price.`,
       `The ${times} is a ratio between these two claims. How many dollars either one earns depends on the trading and on everyone else’s liquidity, and this lesson does not estimate it.`,

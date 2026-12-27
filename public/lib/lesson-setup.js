@@ -66,6 +66,6 @@ export function lendingLessonSetup(id, { input: s, result: r }) {
       ['Debt still owed', fmt(r.end.debt, 2) + ' USDC'], ['ETH price', usd(s.future)]],
     actionLabel: 'Your goal',
     action: 'Close the loan using only this ETH. Each withdrawal must leave enough collateral to back the debt still owed.',
-    assumptions: 'ETH’s price stays fixed and USDC stays at $1. Each swap costs ' + s.swapCost + '% when building and closing the loop. No outside funds or flash loan.',
+    assumptions: 'ETH’s price stays fixed and USDC stays at $1. Each swap costs ' + s.swapCost + '% when building and closing the loop. No outside funds.',
   };
 }

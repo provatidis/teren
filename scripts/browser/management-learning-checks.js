@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 const LESSONS = [
   { id: 'range-width', number: 1, title: 'Does a tighter range always win?', otherPrediction: 'same', prediction: 'narrow', wrong: 'same', right: 'narrow',
     outcome: /The narrow claim earns more: \$4\.85 for every \$1 the wider claim earns\./, note: /“Both earn the same” would be true in a pool without ranges/,
-    wrongFeedback: /ends \$50\.10 behind holding, against \$10\.34\.$/, rightFeedback: /The narrow claim: \$50\.10 behind holding, against \$10\.34 for the wider one\. That is the same 4\.85 to 1 as the fees\./,
-    done: 'You saw a narrower range multiply the fee and the gap to holding alike.', next: 'Next: Fee tiers and APR →' },
+    wrongFeedback: /ends \$50\.10 behind holding, against \$10\.34\.$/, rightFeedback: /The narrow claim: \$50\.10 behind holding, against \$10\.34 for the wider one\. Inside both ranges that is the same 4\.85 to 1 as the fees\./,
+    done: 'You saw that, inside both ranges, the narrower one multiplies the fee and the gap to holding alike.', next: 'Next: Fee tiers and APR →' },
   { id: 'fee-tiers', number: 2, title: 'Does a higher fee pay you more?', otherPrediction: 'pool-b', prediction: 'pool-a', wrong: 'same', right: 'less',
     outcome: /In pool A: \$12, against \$6 in pool B\. Twelve times the trading at a sixth of the fee/, note: /“In pool B” would be true if pool B saw more than a sixth of pool A’s trading\. On this day it saw a twelfth\.$/,
     wrongFeedback: /your share falls from 0\.1% to 0\.05% and the same swaps pay you \$6\.$/, rightFeedback: /Less: \$6\. The pool collects the same \$12,000, now split over twice the liquidity/,

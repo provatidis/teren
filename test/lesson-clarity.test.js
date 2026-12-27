@@ -223,7 +223,7 @@ test('lesson 5 asks where the fees leave the claim, in the lesson’s own number
     assert.equal(outcome.prediction, after > 0 ? 'closer' : 'ahead');
     // The verdict gives the cents the answers left out.
     const finding = lessonFinding('fee-break-even', outcome);
-    assert.ok(finding.startsWith(where(after) + '. Traders pay fees into the pool, so your share of them is part of your claim. ' + usd(setup.fees)
+    assert.ok(finding.startsWith(where(after) + '. In this kind of pool, the fees traders pay stay in the pool, so your share of them is part of your claim. ' + usd(setup.fees)
       + (after > 0 ? ' covers part of the ' + usd(gap) + ' gap.' : ' covers the ' + usd(gap) + ' gap and leaves ' + usd(-after) + ' over.')), finding);
     assert.match(finding, /Holding is tokens in a wallet: it earns no fees\.$/);
     // Each note names a condition under which that answer would be the right one.

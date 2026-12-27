@@ -83,8 +83,7 @@ export async function checkLoanConditionLesson({ evaluate, click, fill, text, na
   await click('condition-mode-price'); await key('condition-price', 'End'); await click('lend-reveal');
   assert.equal(await mode(), 'price', 'Continuing preserves the explored comparison.');
   assert.equal(await evaluate("document.getElementById('condition-price').value"), '3000');
-  assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
-  assert.equal(await text('lend-observe-title'), 'After one year at $2,000.00 per ETH');
+  assert.equal(await evaluate("document.activeElement === document.querySelector('#lend-observe .learn-pitfall')"), true, 'The card holds only its caution, so it starts there.');
   // The figure's own line says what a health factor below 1 allows. The card keeps one caution and repeats nothing.
   assert.match(await evaluate("document.querySelector('.condition-scene').textContent"), /Equal bars = health factor 1\. Below 1, the loan can be liquidated\. Dashed marks = comparison start\./);
   assert.deepEqual(await evaluate("['lend-takeaway', 'lend-explanation'].map(id => document.getElementById(id).hidden)"), [true, true]);

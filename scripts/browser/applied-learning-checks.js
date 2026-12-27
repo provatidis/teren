@@ -22,8 +22,8 @@ const LESSONS = [
     otherPrediction: 'same', prediction: 'less', wrong: 'stays', right: 'catches',
     outcome: /Less, by \$0\.75\..*Its fees so far are \$0\.23, all earned in the 4 hours 7 minutes ETH spent inside the range\. With them the claim is \$0\.51 behind\./s, note: /“The same”: close\. It is \$0\.75 on \$5,022\./,
     wrongFeedback: /The claim does stay as it was: 5,022\.53 USDC and \$0\.23 of fees\. Holding does not\..*which is now \$0\.12 ahead\.$/s,
-    rightFeedback: /It catches up, and goes past: \$0\.12 ahead of holding\..*The lead changed hands on price alone\.$/s,
-    done: 'You saw a real claim fall behind holding, then pass it on a price move alone.', next: 'Try your own range →',
+    rightFeedback: /It catches up, and goes past: \$0\.12 ahead of holding\..*only because of the \$0\.23 of fees it already had: without them it would still be \$0\.11 behind\.$/s,
+    done: 'You saw a real claim fall behind holding, then pass it when ETH fell, thanks to fees it had already earned.', next: 'Try your own range →',
     links: [['Inspect the step from the seventh check to the eighth ↗', '#historical-case=range-return&check=8'], ['What if ETH had fallen 10%? Try it in the lab ↗', 'lab']] },
 ];
 const KEY = 'passiko-applied-liquidity-v1';

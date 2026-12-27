@@ -85,9 +85,8 @@ export async function checkLoopStressLesson({ evaluate, click, fill, text, navig
   // After that it leads on to the card and leaves an explored figure in place.
   await click('stress-mode-time'); await key('stress-time', 'End'); await click('lend-reveal');
   assert.equal(await mode(), 'time', 'Continuing preserves the explored comparison.');
-  assert.equal(await evaluate('document.activeElement.id'), 'lend-observe-title');
+  assert.equal(await evaluate("document.activeElement === document.querySelector('#lend-observe .learn-pitfall')"), true, 'The card holds only its caution, so it starts there.');
   assert.equal(await evaluate("document.getElementById('stress-time').value"), '365');
-  assert.equal(await text('lend-observe-title'), 'With ETH at $1,500.00');
   await evaluate("document.querySelector('#lend-money-flow .scene-prediction-show').click()");
   assert.equal(await mode(), 'price');
   assert.equal(await evaluate("document.getElementById('stress-price').value"), '1500');

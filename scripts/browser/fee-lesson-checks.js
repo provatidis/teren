@@ -39,7 +39,7 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
   assert.match(await gapBar(), /^23\.3\d+%$/, 'The fees fill their share of the gap.');
   assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.fee-scene .scene-shortcut'), button => [button.textContent, button.getAttribute('aria-pressed')])"),
     [['The question · $100', 'true'], ['Match holding', 'false']]);
-  assert.match(await text('learn-prediction-feedback'), /\$328\.93 behind holding\. Traders pay fees into the pool, so your share of them is part of your claim\. \$100\.00 covers part of the \$428\.93 gap\. Holding is tokens in a wallet: it earns no fees\./);
+  assert.match(await text('learn-prediction-feedback'), /\$328\.93 behind holding\. In this kind of pool, the fees traders pay stay in the pool, so your share of them is part of your claim\. \$100\.00 covers part of the \$428\.93 gap\. Holding is tokens in a wallet: it earns no fees\./);
   assert.deepEqual(await evaluate("[document.querySelector('.scene-prediction').dataset.folded, document.querySelector('.scene-prediction-recap span').textContent]"), ['true', 'Your prediction for $100.00 in fees']);
   assert.equal(await text('fee-invite'), 'Now drag the fees. How much does your claim need to match holding?');
   assert.deepEqual(await evaluate(`(order => order.map((id, i) => i === 0 || Boolean(document.querySelector(order[i - 1]).compareDocumentPosition(document.querySelector(id)) & Node.DOCUMENT_POSITION_FOLLOWING)))(
@@ -145,11 +145,13 @@ export async function checkFeeLesson({ evaluate, click, fill, text, navigate, re
           // with room for a font that wraps differently.
           together: slider.bottom - bars.top <= innerHeight - header - 24,
           afterSlider: document.getElementById('fee-amount').closest('.scene-price-control').nextElementSibling === feedback, verdict: feedback.textContent,
-          fees: [...document.querySelectorAll('.benchmark-figure .benchmark-fees')].map(played), hold: played(document.querySelector('[data-benchmark=hold] .scene-token-fill')) };
+          fees: [...document.querySelectorAll('.benchmark-figure .benchmark-fees')].map(played),
+          striped: [...document.querySelectorAll('.benchmark-figure .benchmark-fees')].map(fill => getComputedStyle(fill).backgroundImage.startsWith('repeating-linear-gradient')), hold: played(document.querySelector('[data-benchmark=hold] .scene-token-fill')) };
       })()`);
       assert.ok(reveal.onScreen, `${width}px: the figure stays on screen while the fees arrive: ` + JSON.stringify(reveal));
       assert.ok(reveal.gap < 170 && reveal.together, `${width}px: the slider sits right under the bars it moves, on one screen with them: ` + JSON.stringify(reveal));
       assert.ok(reveal.fees.length === 2 && reveal.fees.every(bar => bar && bar.moved && bar.delay >= 300 && bar.duration >= 700), 'The revealed fees play on the claim and on the gap: ' + JSON.stringify(reveal.fees));
+      assert.deepEqual(reveal.striped, [true, true], 'Fees are striped on the claim and on the gap, so they stand apart from the claim itself.');
       assert.ok(!reveal.hold || !reveal.hold.moved, 'Holding does not move.');
       assert.equal(await evaluate(figureTop), placed, 'The slider and the verdict appear without moving the figure.');
       assert.match(reveal.verdict, /differs from your prediction[\s\S]*\$328\.93 behind holding\./);
