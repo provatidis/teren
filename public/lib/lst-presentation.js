@@ -46,6 +46,34 @@ export function lstBreakEvenLine(result, held, destination = null) {
     + (own || result.input.lendingAPY !== 0 || liquidated ? '' : status === 'always' ? ' More exposure changes neither.' : ' More exposure changes none of these.');
 }
 
+// The line under the days slider: from when the loop is ahead of holding, before exit costs and after them. after is null when no exit can be compared.
+// Ahead twice, no single day would be true, so none is named.
+export function lstAheadLine(held, after) {
+  const day = value => 'day\u00a0' + fmt(value, 0), risk = 'he loan can be liquidated before it catches up.';
+  const when = ({ status, from, to }) => status === 'from' ? 'from ' + day(from) : status === 'always' ? 'from the start'
+    : status === 'window' ? 'only from ' + day(from) + ' to ' + day(to) : '';
+  if (held.status === 'liquidated') return 'T' + risk;
+  if (held.status === 'never') return 'Not ahead of holding within five years.';
+  if (!when(held)) return '';
+  const later = !after ? '' : after.status === 'never' ? 'not within five years.' : after.status === 'liquidated' ? 't' + risk : when(after) && when(after) + '.';
+  return 'Ahead of holding ' + when(held) + (later ? '. After exit costs, ' + later : ', before exit costs.');
+}
+
+// The versions of that line a reach of discounts can bring, for the room it keeps. pairs: before and after exit costs at some of those discounts.
+// Between two of them the days can be later than at either: up to the lab's last day before the loop never catches up or, with a borrow rate
+// that rises, up to the end of a stretch ahead that closes.
+export function lstAheadVersions(pairs, lastDay, rises = false) {
+  const kinds = list => {
+    const has = status => list.some(one => one.status === status), most = (status, key) => Math.max(...list.filter(one => one.status === status).map(one => one[key]));
+    const found = [...new Set(list.map(({ status }) => status))];
+    if (rises && has('from') && has('never') && !has('window')) found.push('window');
+    const closing = has('window') && !has('from') ? most('window', 'to') : lastDay;
+    return found.map(status => ({ status, from: status === 'from' && !has('never') ? most('from', 'from') : closing, to: closing }));
+  };
+  const after = pairs.map(([, one]) => one).filter(Boolean);
+  return kinds(pairs.map(([held]) => held)).flatMap(held => (after.length ? kinds(after) : [null]).map(one => lstAheadLine(held, one)));
+}
+
 export function lstExitFacts(result) {
   const r = result, e = r.exit;
   if (e.status !== 'complete') return [

@@ -94,6 +94,8 @@ The market discount that matches holding, at the borrow rate as set, is `1 − D
 
 **Days held** is the first whole day, from 0 to the lab’s limit of 1,825, on which the loop is level with holding or ahead at the rates and discount as set. The lab evaluates the comparison on each day, because a borrow rate that changes can put the loop behind again; the line under the table then gives the first and last day ahead. “None” means no such day within five years, or that the assumed rates reach the liquidation boundary before it. Starting level, with no costs at all, does not count as catching up. In rare setups with additional lending yield the loop is ahead, behind and ahead again: the first day is shown and the line names none.
 
+The line under the days slider gives that day together with the one [after exit costs](#break-evens-after-exit-costs), for the exit selected in Exit. Between the two, Hold & stress shows the loop ahead of holding while leaving then ends behind it: at day 100 of the opening example, 0.0135 WETH ahead before exit costs and 0.0288 WETH behind after selling everything. The line names no day after exit costs when no exit can be compared, and is not shown without a loan or while two targets are compared.
+
 ## Oracle, boundary and liquidation
 
 The oracle price is either `M` (follows the endpoint market discount) or `Rt` (tracks conversion value). These are deliberately simplified alternatives, not descriptions of specific live feeds. Actual market feeds, exchange-rate oracles, caps and update delays require their own adapters. A conversion-rate oracle can leave health unchanged while the market exit loses value.

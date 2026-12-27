@@ -10,7 +10,7 @@ import { showLessonPrompt, landOnLessonPlace } from '../lib/lesson-landing.js';
 import { createLSTScene } from '../lib/lst-scene.js';
 import { healthLabel, loanStatus } from '../lib/lending-presentation.js';
 import { counted, fmt, usd, formatTokenQuantity } from '../lib/format.js';
-import { lstBreakEvenLine, lstExitCopy, lstExitFacts, lstExitVersusHolding, noDiscount } from '../lib/lst-presentation.js';
+import { lstAheadLine, lstAheadVersions, lstBreakEvenLine, lstExitCopy, lstExitFacts, lstExitVersusHolding, noDiscount } from '../lib/lst-presentation.js';
 import { validateLSTComparison, calculateLSTComparison } from '../models/lst-comparison.js';
 import { createLSTComparisonView } from '../lib/lst-comparison-view.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
@@ -163,6 +163,22 @@ export function initLSTLoops({ arrival } = {}) {
     for (const [name, text] of Object.entries(LINES)) keepRoom($('lst-' + name), ...longest([result, ...reach].map(text)));
     $('lst-oracle-choice').style.setProperty('--letters', mostLetters([result, ...reach].flatMap(one => Object.values(oraclePrices(one)))));
   }
+  // Under the days slider. Its days depend on the discount, never on the days chosen, so it keeps room for every discount the other slider reaches.
+  // One line cannot speak for two targets, so it leaves while they are compared.
+  let aheadRoomFor = null;
+  function renderAhead(r, held, after, comparing) {
+    const { input, start } = r, shown = start.debt > 0 && !comparing;
+    $('lst-ahead').hidden = !shown;
+    $('lst-ahead-line').textContent = shown ? lstAheadLine(held, input.exitAvailable && !(input.exitMode === 'weth' && r.holdingAfterExit < 0) ? after : null) : '';
+    const setup = JSON.stringify({ ...input, days: null, discount: null });
+    if (!shown || setup === aheadRoomFor) return;
+    aheadRoomFor = setup;
+    const top = Number($('lst-discount').max), last = Number($('lst-days').max);
+    // Most of what changes the line happens at small discounts.
+    const pairs = Array.from({ length: 25 }, (_, step) => ({ input: { ...input, discount: top * (step / 24) ** 3 }, start }))
+      .map(one => [daysToMatch(one), input.exitAvailable ? daysToMatch(one, input.exitMode) : null]);
+    keepRoom($('lst-ahead-line'), ...longest(lstAheadVersions(pairs, last, input.rateChange && input.laterAPR > input.borrowAPR)));
+  }
   function chart(result) {
     const { input, end } = result;
     if (end.debt === 0) {
@@ -227,6 +243,7 @@ export function initLSTLoops({ arrival } = {}) {
     displayView();
     for (const id of ['lst-build-scene', 'lst-hold-results', 'lst-accounting', 'lst-chart-details', 'lst-exit-scene', 'lst-exit-outcome']) $(id).hidden = !!firstInvalid;
     $('lst-carry-threshold').hidden = !!firstInvalid;
+    if (firstInvalid) $('lst-ahead-line').textContent = '';
     $('lst-break-even-note').hidden = !!firstInvalid;
     if (firstInvalid) {
       $('lst-exit-threshold').hidden = true;
@@ -297,6 +314,7 @@ export function initLSTLoops({ arrival } = {}) {
     for (const id of ['lst-break-even-discount', 'lst-exit-discount-before']) $(id).textContent = breakEvenDiscount(r.breakEvenDiscount);
     for (const id of ['lst-current-discount', 'lst-exit-discount-yours']) $(id).textContent = fmt(input.discount) + '%';
     const held = daysToMatch(r), exitHeld = daysToMatch(r, input.exitMode);
+    renderAhead(r, held, exitHeld, !!pair);
     for (const id of ['lst-break-even-days', 'lst-exit-days-before']) $(id).textContent = breakEvenDays(held);
     for (const id of ['lst-current-days', 'lst-exit-days-yours']) $(id).textContent = formatTokenQuantity(input.days, 1);
     $('lst-break-even-line').textContent = p.debt === 0

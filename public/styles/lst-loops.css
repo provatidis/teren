@@ -60,6 +60,7 @@
 .lst-slide.is-pair > .lst-slide-line { display: block; inset: 15px 12px auto; background: var(--accent); }
 .lst-slide.is-pair > .lst-slide-line.is-reference { inset: 25px 12px auto; background: #a9c7f5; }
 .lst-zone-key { margin: -2px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+#lst-ahead { margin-top: -10px; }
 .lst-zone-key[data-comparing=true] { margin: -4px 0 12px; line-height: 1.5; }
 /* Each choice of oracle carries its price, in smaller letters where a long one would not fit its line. */
 .lst-oracle-choice { margin: 0 0 18px; }
