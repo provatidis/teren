@@ -43,7 +43,8 @@ export function lstBreakEvenLine(result, held, destination = null) {
   return 'Above either percentage' + (own ? ' after costs' : '')
     + (status === 'from' ? ', or before ' + day(held.from) : status === 'window' ? ', or outside days\u00a0' + fmt(held.from, 0) + '–' + fmt(held.to, 0) : '') + ',' + end + liquidated
     + (status === 'never' ? ' At your discount, ' + (own ? 'y' : 'i') + never : '')
-    + (own || result.input.lendingAPY !== 0 || liquidated ? '' : status === 'always' ? ' More exposure changes neither.' : ' More exposure changes none of these.');
+    + (own || result.input.lendingAPY !== 0 || liquidated ? ''
+      : ' More exposure changes ' + (status === 'always' ? 'neither' : 'none of these') + ', but makes the gain or loss larger and the health factor lower.');
 }
 
 // The line under the days slider: from when the loop is ahead of holding, before exit costs and after them. after is null when no exit can be compared.

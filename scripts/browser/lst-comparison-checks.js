@@ -136,7 +136,7 @@ export async function checkLSTComparison({ evaluate, click, fill, text, navigate
     await click('lst-check-exit');
     assert.equal(await evaluate("document.getElementById('lst-view-exit').getAttribute('aria-pressed')"), 'true');
 
-    const none = ' More exposure changes none of these.', both = 'Above either percentage, or before day 58, the loop ends behind holding.' + none, days = result => { const { from } = daysToMatch(result); return from === null ? 'None' : fmt(from, 0); };
+    const none = ' More exposure changes none of these, but makes the gain or loss larger and the health factor lower.', both = 'Above either percentage, or before day 58, the loop ends behind holding.' + none, days = result => { const { from } = daysToMatch(result); return from === null ? 'None' : fmt(from, 0); };
     for (const [changes, name, apr, discount, line, note] of [
       [{}, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],
       [{ targetExposure: 8 }, 'Borrow APR', ['2.81%', '2.00%'], ['0.80%', '0.00%'], both, ''],

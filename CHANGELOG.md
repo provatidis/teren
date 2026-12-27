@@ -1,5 +1,9 @@
 # Release history
 
+## 1.93.1 · 2026-12-27
+
+- **The wstETH lab says what more exposure does change.** Under the break-evens it said “More exposure changes none of these.” That holds for the three break-evens, but could be read as if exposure did not matter. It now goes on: “, but makes the gain or loss larger and the health factor lower.” In the opening example, going from 3× to 8× raises the gain over a year from 0.0992 to 0.3472 WETH and lowers the health factor from 1.42 to 1.08.
+
 ## 1.93.0 · 2026-12-27
 
 - **The wstETH lab names both break-even days under the days slider.** With the opening setup it reads “Ahead of holding from day 58. After exit costs, from day 192.” Between those days **Hold & stress** showed the loop ahead and **Exit** showed it behind: at day 100, 0.0135 WETH ahead before exit costs and 0.0288 WETH behind after selling everything. The day after exit costs stood in **Exit** only.
