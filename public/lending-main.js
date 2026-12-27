@@ -2,6 +2,7 @@ import { initSavedExperiments } from './ui/saved-experiments.js';
 import { initPageAccess } from './ui/page-access.js';
 import { initMotion } from './ui/motion.js';
 import { initLending } from './ui/lending.js';
+import { markMoreSettings } from './lib/more-settings.js';
 import { initBorrowingLoops } from './ui/borrowing-loops.js';
 import { initLoopLiquidation } from './ui/loop-liquidation.js';
 import { initLSTLoops } from './ui/lst-loops.js';
@@ -20,6 +21,7 @@ initMotion();
 const arrival = initLendingArrival();
 const loanLab = initLending({ arrival });
 const loopLab = initBorrowingLoops({ initLiquidation: initLoopLiquidation, arrival });
+for (const card of document.querySelectorAll('.loan-layout > :first-child, .loop-layout > :first-child')) markMoreSettings(card);
 const lstLab = initLSTLoops({ arrival });
 const LABS = {
   loan: { title: 'Lending lab', tab: 'Lending lab', evidence: 'AAVE V3-STYLE · HYPOTHETICAL',

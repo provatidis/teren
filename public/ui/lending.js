@@ -260,7 +260,7 @@ export function initLending({ arrival } = {}) {
     const result = current || calculateLoan({ ...input, budget: 0 });
     const { start, end } = result;
     $('loan-risk').dataset.state = end.status;
-    $('loan-quick-health').textContent = end.healthFactor === null ? 'No debt' : 'Health factor ' + healthLabel(end.healthFactor);
+    $('loan-quick-health').textContent = end.healthFactor === null ? 'No debt' : 'Health factor ' + healthLabel(end.healthFactor) + ' at\u00a0' + usd(result.input.future).replace(/\.00$/, '');
     $('loan-quick-state').textContent = loanStatus(end);
     $('loan-quick-result').dataset.state = end.status;
     if (save) announce($('loan-quick-health').textContent + '. ' + loanStatus(end) + '.');

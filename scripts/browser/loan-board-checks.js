@@ -79,7 +79,7 @@ export async function checkLoanBoard({ evaluate, click, fill, text, navigate, ba
     // One message once a change settles.
     await fill('loan-borrow', '7000');
     await evaluate('new Promise(resolve => setTimeout(resolve, 700))');
-    assert.equal(await text('loan-announcement'), 'Health factor 1.14. Above the liquidation boundary.');
+    assert.equal(await text('loan-announcement'), 'Health factor 1.14 at\u00a0$2,000. Above the liquidation boundary.');
     console.log('PASS: the loan keeps both sliders and what they change on one screen, still at every price and time, with a short result only while the full one is out of view');
   } finally {
     await evaluate(`${JSON.stringify(saved)}.forEach(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value))`);

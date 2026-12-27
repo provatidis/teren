@@ -17,14 +17,14 @@ function cell(name, className) {
   label.setAttribute('aria-hidden', 'true'); box.append(label); return box;
 }
 
-// groups: [{ title, kind, rows: [{ label, cells: [{ text, words, warn, note, tone, empty }] }] }]. open(index) adds a button under each setup.
+// groups: [{ title, kind, note, rows: [{ label, cells: [{ text, words, warn, note, tone, empty }] }] }]. A group's note runs the whole width under its rows. open(index) adds a button under each setup.
 export function experimentTable(names, groups, { caption, open = null }) {
   const table = part('table', 'table', 'experiment-table'); table.style.setProperty('--count', names.length);
   table.append(node('caption', 'sr-only', caption));
   const head = part('thead', 'rowgroup'), heading = part('tr', 'row');
   heading.append(corner('columnheader', 'Figure'), ...names.map(name => part('th', 'columnheader', '', name)));
   head.append(heading); table.append(head);
-  for (const { title, kind = '', rows } of groups) {
+  for (const { title, kind = '', rows, note = rows.length ? null : 'No setting differs.' } of groups) {
     const body = part('tbody', 'rowgroup', kind);
     if (title) {
       const row = part('tr', 'row', 'experiment-table-title'), name = part('th', 'rowheader', '', title);
@@ -41,8 +41,8 @@ export function experimentTable(names, groups, { caption, open = null }) {
       }));
       body.append(row);
     }
-    if (!rows.length) {
-      const row = part('tr', 'row', 'experiment-table-none'), box = part('td', 'cell', '', 'No setting differs.');
+    if (note) {
+      const row = part('tr', 'row', 'experiment-table-remark'), box = part('td', 'cell', '', note);
       box.colSpan = names.length + 1; row.append(box); body.append(row);
     }
     table.append(body);

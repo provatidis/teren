@@ -78,7 +78,8 @@ const results = {
     ['ETH price to beat holding', holdingBandValue(holdingBand(r), liquidityModel(entry.model).LIMITS.futurePrice)]],
   lending: (entry, { result: r, net }) => [['Assets minus debt · before liquidation', usd(net)], ['Difference vs holding', signedUSD(net - r.holdingValue)],
     ['ETH price to beat holding', aheadAbove(r)],
-    ['USDC debt', usd(r.end.debt)], ['Health factor', health(r.end)]],
+    ['USDC debt', usd(r.end.debt)], ['Health factor', health(r.end)],
+    ['Liquidation boundary (ETH price)', r.end.boundaryPrice === null ? 'No debt' : usd(r.end.boundaryPrice)]],
   correlated: (entry, { result: r }) => [['Assets minus debt · before liquidation (WETH)', token(r.end.net)], ['Difference vs holding (WETH)', signedToken(r.vsHolding)],
     ['WETH debt', token(r.end.debt)], ['Health factor', health(r.end)],
     ['Liquidation boundary reached', boundaryDay(r) ?? { text: ['eligible', 'boundary'].includes(r.end.status) ? 'At the end' : 'Not reached', empty: true }]],
@@ -90,8 +91,7 @@ const more = {
     ['Impermanent loss before fees', percent(r.impermanentLoss)], ['Total fees needed to match holding', usd(r.breakEvenFees)],
     ['Required average fee APR', r.breakEvenAPR == null ? null : fmt(r.breakEvenAPR, 4) + '%'],
     ['Endpoint range status', isRangeModel(entry.model) ? STATE_COPY[r.state].title : null], ['Separate v2-style 50/50 position', isRangeModel(entry.model) ? usd(r.fullRange.lpValue) : null]],
-  lending: (entry, { result: r }) => [['Liquidation boundary (ETH price)', r.end.boundaryPrice === null ? 'No debt' : usd(r.end.boundaryPrice)],
-    ['Borrowed cash in wallet', r.borrowedCash === undefined || r.unwind ? null : usd(r.borrowedCash)],
+  lending: (entry, { result: r }) => [['Borrowed cash in wallet', r.borrowedCash === undefined || r.unwind ? null : usd(r.borrowedCash)],
     ['Unwind preview', r.unwind ? unwind[r.unwind.status] : null], ['Debt after preview', r.unwind ? usd(r.unwind.remaining.debt) : null]],
   correlated(entry, { result: r }) {
     const exit = (value, p) => value.exit.status === 'complete' ? (p.exitMode === 'wsteth' ? token(value.exit.retained) + ' wstETH' : token(value.exit.cash) + ' WETH') : 'Not run · ' + value.exit.status;
@@ -149,6 +149,16 @@ export function comparisonNote(entries, differs = experimentComparison(entries).
   if (!equal(['collateral', 'rate'])) return 'Different starting wstETH or conversion rates. Each loop is compared with holding its own tokens, so this is not a ranking.';
   const construction = ['How to build', 'Target wstETH exposure', 'Borrowing rounds', 'Borrow against each new supply', 'Loss on each build swap', 'Build flash loan fee', 'Reference target'];
   return differs.every(row => construction.includes(row.label)) ? 'Same starting wstETH and conditions. Only the construction differs.' : 'Same starting wstETH, different conditions.';
+}
+// The same fees for the same budget suit a wide range: in one pool the narrower range has more liquidity, so more of the fees.
+export function equalFeesNote(entries) {
+  if (experimentFamily(entries[0].model) !== 'liquidity') return null;
+  const views = entries.map(experimentView), [first] = entries, fees = views.map(({ result: r }) => r.feeIncome ?? r.fees);
+  if (!(fees[0] > 0) || fees.some(fee => fee !== fees[0]) || entries.some(entry => ['investment', 'initialPrice'].some(key => entry.inputs[key] !== first.inputs[key]))) return null;
+  const ranges = entries.map(entry => isRangeModel(entry.model) ? [entry.inputs.lowerPrice, entry.inputs.upperPrice] : [0, Infinity]);
+  const inside = ([low, high], [from, to]) => low >= from && high <= to && (low > from || high < to);
+  return ranges.some(one => ranges.some(other => inside(one, other)))
+    ? 'These setups assume the same fees. In the same pool, a narrower range earns more while ETH stays inside it, so equal fees can make the wider one look better.' : null;
 }
 export function comparisonScope(entries) {
   const family = experimentFamily(entries[0].model), reference = entries.some(entry => entry.comparison);
