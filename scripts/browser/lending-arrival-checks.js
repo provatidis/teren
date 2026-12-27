@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fontWidth } from './font-width.js';
 
 // Every lesson link into the three lending labs: where it lands, the question it brings, and what stays in the address.
 const NOTE = 'Opens the lesson’s starting balances and conditions in a separate tab.';
@@ -18,7 +19,7 @@ const LESSONS = [
   { route: 'lesson=respond', first: { place: '.loan-responses', heading: 'Repay or add collateral?' },
     answer: { text: 'Make each choice at $1,500, then let ETH fall again ↗', title: 'See it in the lab', note: 'The lab makes each choice at the price you set, then lets ETH move again. It shows the price at which each loan becomes eligible for liquidation.', show: 'responses', ask: 'respond',
       prompt: 'loan-lesson-prompt', label: 'From Repay or add collateral:', copy: 'At $1,500, spend the same $1,000 each way. Then let ETH fall again. Which of the two becomes eligible for liquidation first?',
-      before: '#loan-response-results', control: 'loan-after-slider', reset: 'loan-reset' } },
+      before: '.loan-after-move:has(#loan-after-slider)', control: 'loan-after-slider', reset: 'loan-reset' } },
   { route: 'loop-lesson=build', first: { place: '#loop-outcome', heading: 'Your loop compared with holding' } },
   { route: 'loop-lesson=stress', first: { place: '#loop-outcome', heading: 'Your loop compared with holding' } },
   { route: 'loop-lesson=unwind', first: { place: '#loop-unwind-visual-summary', heading: 'Follow your unwind visually' },
@@ -151,6 +152,12 @@ export async function checkLendingArrivals({ evaluate, navigate, reload, fill, c
     await fill('loan-after-slider', '1100');
     assert.deepEqual([await text('loan-response-repay-state'), await text('loan-response-add-state'), await hidden('loan-lesson-prompt')],
       ['Above the boundary at $1,000.00', 'Eligible for liquidation below $1,102.94', false], 'The second fall answers “which of the two first”, and the question stays');
+    const wider = await fontWidth(evaluate);
+    await phone(Math.ceil(390 * wider), Math.ceil(730 * wider));
+    await open(answerLink('lesson=respond').href); await evaluate('new Promise(resolve => setTimeout(resolve, 300))');
+    const places = await evaluate("[document.querySelector('.topbar').getBoundingClientRect().bottom, document.getElementById('loan-lesson-prompt').getBoundingClientRect().top, document.querySelector('[data-choice=add]').getBoundingClientRect().bottom, innerHeight]");
+    assert.ok(places[0] <= places[1] && places[2] <= places[3], 'On a phone the question, its slider and all three results share the screen: ' + places);
+    await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
 
     await open(answerLink('loop-lesson=unwind').href);
     assert.deepEqual(await evaluate("[document.getElementById('loop-unwind-visual').open, document.getElementById('loop-future').value, /Start · 1 \\/ 11/.test(document.getElementById('loop-unwind-flow').textContent)]"), [true, '1500', true],

@@ -1,5 +1,11 @@
 # Release history
 
+## 1.92.0 · 2026-12-27
+
+- **The single-loan lab’s ETH price can be changed beside the choice it is for.** “Repay or add collateral?” makes both choices at the ETH price set further up, on a phone almost three screens away. “You choose at” is now a slider right above “Then ETH moves to”, and moves the price at the top along. With the opening loan and $500 at $1,200, leaving the loan alone gives a health factor of 0.96, repaying 1.07 and adding ETH 1.04.
+- **Neither slider moves the other or the results.** Each line keeps room for its longest version at every price the two reach. Below the liquidation boundary “What would liquidation take?” opens further up the page, and the page follows, so the slider stays under the finger.
+- **The lesson’s question stands right above the slider it is about.** Coming from “Repay or add collateral” the question, that slider and all three results fit on a phone’s screen of 390 by 730px.
+
 ## 1.91.1 · 2026-12-27
 
 - **The price-range lab explains “your claim”.** It used the words from its first sentence on without saying what they mean. It now has the full-range lab’s own explanation in the same place, right above the breakdown of claim, fees and costs: “Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs.”

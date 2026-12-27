@@ -12,7 +12,7 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
   const pressed = () => evaluate("[...document.querySelectorAll('[data-loan-after][aria-pressed=true]')].map(button => button.textContent)");
   try {
     await click('loan-reset'); await fill('loan-future', '1500'); await fill('loan-budget', '1000');
-    assert.equal(await text('loan-response-at'), 'You choose at $1,500.00, the ETH price set above.');
+    assert.deepEqual([await text('loan-choose-price'), await evaluate("document.getElementById('loan-choose-slider').value"), await text('loan-choose-note')], ['$1,500.00', '1500', 'This also changes the ETH price set above.']);
     assert.deepEqual([await text('loan-after-price'), await pressed()], ['$1,500.00', ['Unchanged']], 'ETH starts where the choice is made');
     assert.deepEqual(await choices(), [
       ['1.20', '5 ETH · $5,000.00 debt', 'Above the boundary at $1,250.00'],
@@ -50,6 +50,21 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
     await fill('loan-future', '2000'); await press(0.8); await click('loan-reset');
     assert.deepEqual([await text('loan-after-price'), await pressed()], ['$2,000.00', ['Unchanged']], 'Reset takes the later price back too');
 
+    // The first slider is the lab's own ETH price, beside the choices: it sets the field and the results above, the saved draft and what the budget buys.
+    await fill('loan-budget', '1000'); await press(0.7); await fill('loan-choose-slider', '1200');
+    assert.deepEqual([await text('loan-choose-price'), await text('loan-after-price'), await pressed()], ['$1,200.00', '$1,200.00', ['Unchanged']], 'A new first price starts the later one over');
+    assert.deepEqual(await evaluate("[document.getElementById('loan-future').value, document.getElementById('loan-slider').value, document.getElementById('loan-health').textContent, document.getElementById('loan-state').textContent, JSON.parse(localStorage.getItem('teren-lending-draft-v1')).input.future]"), ['1200', '1200', '0.96', 'Eligible for liquidation', 1200]);
+    assert.deepEqual(await choices(), [
+      ['0.96', '5 ETH · $5,000.00 debt', 'Eligible for liquidation below $1,250.00'],
+      ['1.20', '5 ETH · $4,000.00 debt', 'Above the boundary at $1,000.00'],
+      ['1.12', '5.8333 ETH · $5,000.00 debt', 'Above the boundary at $1,071.43'],
+    ], 'Below the boundary either choice brings this loan back above it');
+    await evaluate('new Promise(resolve => setTimeout(resolve, 700))');
+    assert.equal(await text('loan-announcement'), 'Health factor at $1,200.00. Leave unchanged: 0.96. Repay USDC debt: 1.20. Add ETH collateral: 1.12.');
+    await fill('loan-future', '1800');
+    assert.deepEqual([await text('loan-choose-price'), await evaluate("document.getElementById('loan-choose-slider').value")], ['$1,800.00', '1800'], 'It follows the price set above');
+    await click('loan-reset');
+
     // Budgets with nothing to compare, and one that clears the debt.
     await fill('loan-budget', '0');
     assert.equal(await evaluate("document.querySelector('.loan-after-money').checkVisibility()"), false);
@@ -58,7 +73,7 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
     await fill('loan-budget', '');
     assert.equal(await evaluate("document.getElementById('loan-response-results').checkVisibility()"), false);
     await fill('loan-budget', '1000'); await fill('loan-future', '');
-    assert.equal(await evaluate("document.getElementById('loan-response-at').checkVisibility()"), false, 'An unfinished price is not repeated below');
+    assert.equal(await evaluate("document.getElementById('loan-choose-slider').checkVisibility()"), false, 'An unfinished price has no slider below');
     // The slider and the buttons stay inside the prices the model accepts.
     await click('loan-reset'); await fill('loan-collateral', '1'); await fill('loan-borrow', '100'); await fill('loan-future', '10000000');
     assert.deepEqual(await evaluate("[document.getElementById('loan-after-slider').max, document.querySelector('[data-loan-after=\"1.3\"]').disabled]"), ['10000000', true]);
@@ -113,6 +128,15 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
           const first = at(1500); return [750, 990, 1000, 1100, 1110, 1250, 1255, 2250].filter(price => at(price).some((top, index) => top !== first[index]));
         })()`);
         assert.deepEqual([await evaluate('document.documentElement.clientWidth'), moved], [width, []], width + 'px with ' + spacing + 'em wider letters: something moved at these prices');
+        // Below the boundary “What would liquidation take?” opens further up: the page follows, so the first slider stays under the finger.
+        const first = await evaluate(`(() => {
+          const slider = document.getElementById('loan-choose-slider'), parts = [...document.querySelectorAll('.loan-after-board *')].filter(part => part.checkVisibility() && !part.closest('[aria-hidden]'));
+          document.getElementById('loan-liquidation').open = false; slider.scrollIntoView({ block: 'center', behavior: 'instant' });
+          const at = price => { slider.value = price; slider.dispatchEvent(new Event('input', { bubbles: true })); return parts.map(part => part.getBoundingClientRect().top); };
+          const start = at(2000), moved = [500, 990, 1000, 1110, 1240, 1250, 1260, 1500, 3500].filter(price => at(price).some((top, index) => Math.abs(top - start[index]) > 1.5));
+          const opened = document.getElementById('loan-liquidation').open; at(1500); return [moved, opened];
+        })()`);
+        assert.deepEqual(first, [[], true], width + 'px with ' + spacing + 'em wider letters: something moved under the first slider at these prices');
       }
     }
 
@@ -123,7 +147,7 @@ export async function checkLoanAfter({ evaluate, click, fill, text, navigate, ba
     assert.deepEqual([await strip('#loan-liquidation'), await strip('#loan-after-slider'), await strip('[data-choice=add]'), await strip('.loan-method')], [true, false, false, true]);
     await fill('loan-budget', '');
     assert.equal(await strip('#loan-budget'), true, 'With no comparison to contradict, the short result stays');
-    console.log('PASS: after repaying or adding collateral, ETH moves again: each choice keeps what it bought, all three share a screen with the slider, and nothing moves');
+    console.log('PASS: after repaying or adding collateral, ETH moves again: each choice keeps what it bought, all three share a screen with the slider, the price of the choice can change right there, and nothing moves');
   } finally {
     await evaluate(`${JSON.stringify(saved)}.forEach(([key, value]) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value))`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
