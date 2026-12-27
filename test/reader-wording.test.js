@@ -179,6 +179,8 @@ test('the labs keep the names lesson 4 gives the two sides, and say what a posit
   assert.match(page, /<h3>Holding in your wallet<\/h3>/);
   assert.match(page, /<h3>Your claim in the pool<\/h3>/);
   assert.ok(page.includes('Your claim is the ETH and USDC you could withdraw. Your position is that claim plus fees, minus costs. Compare it with holding the same starting tokens.'));
+  // Each lab says it for itself, right above the lines that add claim, fees and costs up.
+  for (const lab of ['scenario', 'cl']) assert.match(page, new RegExp(`<p id="${lab}-meaning" class="body-copy">Your claim is the ETH and USDC you could withdraw\\. Your position is that claim plus fees, minus costs\\.[^<]*</p>\\s*<div id="${lab}-economics"`));
   // Lesson 5 counts fees inside the claim. The labs keep them apart, so both say so beside the fee inputs.
   assert.equal(page.match(/The lab counts them as cash, apart from your claim\./g).length, 2);
   assert.ok((await source('lib/lp-economics.js')).includes("['Your claim before fees', '+ Assumed fees', '− Costs', 'Your position after fees & costs', 'Holding']"));

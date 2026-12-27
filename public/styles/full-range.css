@@ -105,6 +105,7 @@
 .scenario-explorer .fine-print{margin:10px 0 0}
 #scenario-results > .lab-prompt, #cl-results > .lab-prompt{margin:16px 0}
 #scenario-results > #scenario-meaning{margin:0 0 20px}
+#cl-results > #cl-meaning{margin:20px 0}
 .chip-button{border:1px solid var(--border-strong); background:var(--surface); color:var(--text); border-radius:6px; padding:7px 12px; font-size:var(--type-control, 12px); min-height:44px}
 .chip-button:hover:not(:disabled){background:var(--hover)}
 .chip-button:disabled{color:var(--muted); border-color:var(--border); opacity:.7}

@@ -24,7 +24,7 @@ export async function checkPhoneStarts({ evaluate, navigate, click, fill, text, 
   const wider = await fontWidth(evaluate);
   const phone = (width, height) => size(Math.ceil(width * wider), Math.ceil(height * wider));
   const full = ['.scenario-totals', '#scenario-explorer-gap', '#scenario-fees-included', '#scenario-price-slider', '.scenario-assets', '#scenario-explorer-start', '#scenario-explorer-help', '.scenario-metrics', '#scenario-verdict', '#scenario-meaning', '#scenario-economics', '.scenario-figure', '.quick-changes'];
-  const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '.cl-metrics', '#cl-reference', '#cl-economics'];
+  const range = ['.cl-state-line', '.cl-totals', '#cl-gap', '#cl-explorer', '#cl-explorer-holds', '.cl-price-presets', '#cl-state-note', '.cl-metrics', '#cl-reference', '#cl-meaning', '#cl-economics'];
   const yieldParts = ['.yield-path', '#split-rates', '#split-try-rate', '#split-reading', '#yield-plot-panel', '[aria-labelledby=split-title]', '#comparison'];
   try {
     // An iPhone 17 shows 402 by 730 above Safari's bar.
