@@ -9,7 +9,7 @@ import { holdingBandText, holdingBandValue } from '../public/lib/holding-band.js
 import { shareOf, positionOf, SLIDER_STEPS } from '../public/lib/price-slider.js';
 
 const close = (a, b, message) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), message ?? `${a} ≠ ${b}`);
-const fullCase = patch => full.calculateScenario({ ...full.DEFAULT_SCENARIO, ...patch });
+const fullCase = patch => full.calculateScenario({ ...full.DEFAULT_SCENARIO, futurePrice: 4000, fees: 100, ...patch });
 const rangeCase = patch => range.calculateRange({ ...range.DEFAULT_RANGE, ...patch });
 const fullLine = patch => holdingBandText(holdingBand(fullCase(patch)), full.LIMITS.futurePrice);
 const rangeLine = patch => holdingBandText(holdingBand(rangeCase(patch)), range.LIMITS.futurePrice);

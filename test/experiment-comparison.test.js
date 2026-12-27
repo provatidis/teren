@@ -13,7 +13,7 @@ import { DEFAULT_RANGE } from '../public/models/cl-range-v2.js';
 
 const entry = (model, defaults) => (changes = {}, more = {}) => validateExperimentDraft({ model, inputs: { ...defaults, ...changes }, ...more });
 const lst = entry('lst-loop-v2', LST_DEFAULTS), loan = entry('collateral-loan-v2', LOAN_DEFAULTS), loop = entry('borrowing-loop-v1', LOOP_DEFAULTS);
-const full = entry('cp50-v2', DEFAULT_SCENARIO), range = entry('cl-range-v2', DEFAULT_RANGE);
+const full = entry('cp50-v2', { ...DEFAULT_SCENARIO, futurePrice: 4000, fees: 100 }), range = entry('cl-range-v2', DEFAULT_RANGE);
 const texts = rows => Object.fromEntries(rows.map(({ label, cells }) => [label, cells.map(cell => cell.text)]));
 
 test('the settings that differ are the ones changed, and every other setting is listed once as the same', () => {

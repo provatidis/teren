@@ -14,7 +14,7 @@ const SETUPS = [
   ['Calm year', lst({})],
   ['Four rounds', { model: 'borrowing-loop-v1', inputs: { ...LOOP_DEFAULTS, collateral: 5, start: 2000, future: 1400, days: 90, rounds: 4, borrowPercent: 70 } }],
   ['A deliberately long name that uses all of the eighty characters a name may have', { model: 'cl-range-v2', inputs: { ...DEFAULT_RANGE, investment: 1e9, initialPrice: price, lowerPrice: price / 2, upperPrice: price * 2, futurePrice: 9876543.21, fees: 123456789.12 } }],
-  ['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, openingCost: 12 } }],
+  ['Full range', { model: 'cp50-v2', inputs: { ...DEFAULT_SCENARIO, futurePrice: 4000, fees: 100, openingCost: 12 } }],
 ];
 const FRAMES = 'new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 30))))';
 // What else is drawn over the list, such as a result that stayed behind from the lab above it.

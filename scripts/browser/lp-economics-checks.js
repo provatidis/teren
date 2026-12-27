@@ -7,7 +7,7 @@ export async function checkLPEconomics({ evaluate, click, fill, text, navigate, 
   for (const width of [1440, 390, 320]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 950, deviceScaleFactor: 1, mobile: width < 750 });
     await navigate(base + 'liquidity.html#lp-lab'); await click('scenario-reset');
-    await mode('scenario', 'apr'); await fill('scenario-investment', '10000');
+    await fill('scenario-fees', '100'); await mode('scenario', 'apr'); await fill('scenario-investment', '10000');
     await fill('scenario-future', '8000'); await fill('scenario-fee-apr', '36.5'); await fill('scenario-fee-days', '100');
     await evaluate("document.getElementById('scenario-cost-details').open=true");
     await fill('scenario-opening-cost', '40'); await fill('scenario-collection-cost', '10'); await fill('scenario-closing-cost', '50');

@@ -1,5 +1,9 @@
 # Release history
 
+## 1.91.0 · 2026-12-27
+
+- **Both liquidity labs open on the same numbers.** The full-range lab opened with ETH at $4,000 and $100 in fees, the price-range lab with ETH at $2,100 and none, so going from one to the other looked like a comparison and was not one. Both now start with $5,000 at $2,000 and value it at $2,500 without fees: the full-range position ends $34.83 behind holding, the $1,800–$2,200 range $478.41 behind. The full-range figure is also the one the price-range lab gives under **Compare with a v2-style 50/50 position**. The green stretch on the full-range slider appears once fees are entered. Setups you have changed, saved or shared keep their own numbers.
+
 ## 1.90.0 · 2026-12-27
 
 - **Comparing saved pools warns when equal fees decide the result.** With $1,000 and $100 in fees each, the full range beats holding from $611.15 to $4,188.85 and a $1,800–$2,200 range only from $1,535.56 to $2,518.16, so the full range looks safer. In one pool, though, the narrower range holds about 20 times the liquidity for the same money and earns more while ETH stays inside it. A note under those prices now says so. It shows when the setups share a budget, a starting price and their fees, and one range lies inside another.

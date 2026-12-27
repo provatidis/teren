@@ -19,6 +19,8 @@ export async function checkPolish({ evaluate, navigate, call, base }) {
   })()`);
   await navigate(base + 'liquidity.html#lp-lab');
   await evaluate("document.getElementById('scenario-reset').click()");
+  assert.equal(await evaluate("[...document.querySelectorAll('[data-price-multiple]')].some(button => button.getAttribute('aria-pressed') === 'true')"), false, 'The opening price is none of the three.');
+  await edit('scenario-future', '4000');
   assert.equal(await evaluate("document.querySelector('[data-price-multiple=\"2\"]').getAttribute('aria-pressed')"), 'true');
   await edit('scenario-future', '');
   assert.equal(await evaluate("[...document.querySelectorAll('[data-price-multiple]')].some(button => button.getAttribute('aria-pressed') === 'true')"), false);

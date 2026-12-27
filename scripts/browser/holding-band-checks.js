@@ -36,6 +36,8 @@ export async function checkHoldingBand({ evaluate, navigate, click, fill, text, 
     for (const [width, height] of [[1280, 800], [390, 844], [360, 740]]) {
       await size(width, height);
       await navigate(base + 'about.html'); await navigate(base + 'liquidity.html#lp-lab'); await settle();
+      assert.deepEqual([await line('full'), await marked('full')], ['Matches holding only at $2,000.00', false], 'Without fees no price beats holding.');
+      await fill('scenario-fees', '100');
       assert.deepEqual([await line('full'), await marked('full')], ['Beats holding from $1,280.00 to $2,880.00', true]);
       await near('full');
       await navigate(base + 'liquidity.html#range-lab'); await settle();
@@ -46,7 +48,7 @@ export async function checkHoldingBand({ evaluate, navigate, click, fill, text, 
       // A wider font than the site's own takes other lines, so only the usual one is held still on a phone.
       if (width > 750 || usualFont) {
         assert.deepEqual(await drag('range'), [], width + 'px, price range');
-        await evaluate('localStorage.clear()'); await navigate(base + 'about.html'); await navigate(base + 'liquidity.html#lp-lab'); await settle();
+        await evaluate('localStorage.clear()'); await navigate(base + 'about.html'); await navigate(base + 'liquidity.html#lp-lab'); await settle(); await fill('scenario-fees', '100');
         assert.deepEqual(await drag('full'), [], width + 'px, full range');
       }
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, width + 'px slides sideways.');
@@ -60,8 +62,8 @@ export async function checkHoldingBand({ evaluate, navigate, click, fill, text, 
     }
     // The slider's own description names the prices too, and Match holding makes the chosen price one end.
     await click('scenario-reset'); await click('scenario-match-fees');
-    assert.equal(await line('full'), 'Beats holding from $686.29 to $4,000.00');
-    assert.match(await evaluate("document.getElementById('scenario-price-slider').getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent).join(' ')"), /^Beats holding from \$686\.29 to \$4,000\.00 Each price shows/);
+    assert.equal(await line('full'), 'Beats holding from $1,555.73 to $2,500.00');
+    assert.match(await evaluate("document.getElementById('scenario-price-slider').getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id).textContent).join(' ')"), /^Beats holding from \$1,555\.73 to \$2,500\.00 Each price shows/);
   } finally {
     await navigate(base + 'about.html');
     await evaluate(`localStorage.clear(); for (const [key, value] of ${JSON.stringify(saved)}) localStorage.setItem(key, value)`);

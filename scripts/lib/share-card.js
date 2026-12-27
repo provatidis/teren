@@ -36,13 +36,15 @@ function home() {
 const lab = ({ caption, chart, at, results, ...words }) => ({ ...words, kind: 'lab',
   panel: plot(caption, chart, at) + `<div class="asks a${results.length}">` + results.map(([label, key]) => `<div>${key ? `<u class="${key}"></u>` : ''}<span>${label}</span>${OPEN}</div>`).join('') + '</div>' });
 
+// The curves part more clearly after a doubling with some fees than at the lab's own opening price.
+const DOUBLED = { ...DEFAULT_SCENARIO, futurePrice: 4000, fees: 100 };
 function liquidity() {
-  const [low, high] = [-SLIDER_STEPS, SLIDER_STEPS].map(step => priceAt(step, DEFAULT_SCENARIO.initialPrice, LIMITS.futurePrice));
-  const results = Array.from({ length: 81 }, (_, i) => calculateScenario({ ...DEFAULT_SCENARIO, futurePrice: low + (high - low) * i / 80 }));
+  const [low, high] = [-SLIDER_STEPS, SLIDER_STEPS].map(step => priceAt(step, DOUBLED.initialPrice, LIMITS.futurePrice));
+  const results = Array.from({ length: 81 }, (_, i) => calculateScenario({ ...DOUBLED, futurePrice: low + (high - low) * i / 80 }));
   const least = Math.min(...results.map(result => result.lpValue)), most = Math.max(...results.map(result => result.holdValue));
   const [hold, pool] = ['holdValue', 'lpValue'].map(key => results.map((result, i) => [i / 80 * 100, height(result[key], least, most)]));
   return lab({ corner: 'Liquidity lab', title: 'Change price, range or fees. Compare with holding.', caption: 'Move the ETH price',
-    chart: svg([['gap', line([...hold, ...pool.toReversed()]) + 'Z'], ['dash', line(hold)], ['mint', line(pool)]]), at: (DEFAULT_SCENARIO.futurePrice - low) / (high - low) * 100,
+    chart: svg([['gap', line([...hold, ...pool.toReversed()]) + 'Z'], ['dash', line(hold)], ['mint', line(pool)]]), at: (DOUBLED.futurePrice - low) / (high - low) * 100,
     results: [['Holding', 'key dashed'], ['Your position', 'key']],
     alt: 'A slider for the ETH price, under a chart of holding and your position.' });
 }

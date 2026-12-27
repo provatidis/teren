@@ -1,9 +1,9 @@
 import * as legacy from './cl-range-v1.js';
 import { calculateScenario } from './cp50-v2.js';
-import { ECONOMICS_DEFAULTS, ECONOMICS_LIMITS, validateEconomics, withEconomics, breakEvenInput } from './lp-economics.js';
+import { OPENING, ECONOMICS_DEFAULTS, ECONOMICS_LIMITS, validateEconomics, withEconomics, breakEvenInput } from './lp-economics.js';
 
 export const MODEL = 'cl-range-v2';
-export const DEFAULT_RANGE = Object.freeze({ ...legacy.DEFAULT_RANGE, ...ECONOMICS_DEFAULTS, feeDays: 30 });
+export const DEFAULT_RANGE = Object.freeze({ ...legacy.DEFAULT_RANGE, ...OPENING, ...ECONOMICS_DEFAULTS, feeDays: 30 });
 export const LIMITS = Object.freeze({ ...legacy.LIMITS, ...ECONOMICS_LIMITS });
 export const upgradeRange = input => ({ ...ECONOMICS_DEFAULTS, ...input });
 export function validateRange(input) {

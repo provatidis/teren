@@ -552,6 +552,11 @@ try {
   assert.equal(await evaluate('location.hash'), initialHash, 'Skipping preserves shared scenario fragments.');
   assert.equal(await text('portfolio'), '$40,000.00');
   assert.equal(await evaluate("document.querySelector('.brand').href"), base, 'Home link returns to topic selection inside the project path');
+  assert.equal(await text('scenario-hold-value'), '$5,625.00');
+  assert.equal(await text('scenario-lp-value'), '$5,590.17');
+  assert.equal(await text('scenario-break-even'), '$34.83');
+  assert.equal(await text('scenario-lp-eth'), '1.118034 ETH');
+  await fill('scenario-future', '4000'); await fill('scenario-fees', '100');
   assert.equal(await text('scenario-hold-value'), '$7,500.00');
   assert.equal(await text('scenario-lp-value'), '$7,171.07');
   assert.equal(await text('scenario-break-even'), '$428.93');
@@ -566,6 +571,8 @@ try {
   assert.equal(await evaluate("document.getElementById('scenario-results').hidden"), true);
   assert.equal(await evaluate("document.getElementById('scenario-comparison-card').hidden"), true);
   await click('scenario-reset');
+  assert.deepEqual(await evaluate("['scenario-future', 'scenario-fees'].map(id => document.getElementById(id).value)"), ['2500', '0'], 'Resetting returns to the opening numbers.');
+  await fill('scenario-fees', '100');
   await evaluate("document.querySelector('#scenario-comparisons tr:first-child button').click()");
   assert.equal(await text('scenario-hold-value'), '$3,750.00');
   assert.equal(await text('scenario-lp-value'), '$3,635.53');
@@ -690,7 +697,7 @@ try {
   assert.match(await text('scenario-share-status'), /Copy the link/);
   await navigate(base + 'liquidity.html#scenario=cp50-v99&investment=5000&start=2000&future=4000&fees=100');
   assert.match(await text('scenario-link-status'), /unsupported/);
-  assert.equal(await text('scenario-hold-value'), '$7,500.00');
+  assert.equal(await text('scenario-hold-value'), '$5,625.00');
   assert.equal(await text('eth-reserve'), '101.0000');
   await navigate(base + 'liquidity.html');
   console.log('PASS: shared links restore assumptions without overwriting saved balances; clipboard fallback and invalid links');
@@ -804,7 +811,7 @@ try {
   assert.match(await text('cl-share-status'), /Copy the link/);
   await navigate(base + 'liquidity.html#scenario=cl-range-v1&investment=5000&start=2000&future=2100&lower=1800&upper=2200&fees=0');
   assert.match(await text('cl-link-status'), /missing/);
-  assert.equal(await evaluate("document.getElementById('cl-future').value"), '2100');
+  assert.equal(await evaluate("document.getElementById('cl-future').value"), '2500', 'A broken link leaves the opening numbers.');
   await navigate(base + 'liquidity.html');
   console.log('PASS: range reference math, exact edges, slider stability, independent fees, validation, keyboard tabs, preserved setups, CSV/PNG downloads, snapshot seeding and shared range restoration');
   await checkPositions({ base, call, evaluate, click, fill, text, reload, navigate, downloadFile, profile });
@@ -925,7 +932,7 @@ try {
   assert.equal(await text('portfolio'), '$40,000.00');
   console.log('PASS: damaged data, blocked storage, and full storage do not break the app');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
-  await fill('scenario-future', '1000');
+  await fill('scenario-future', '1000'); await fill('scenario-fees', '100');
   assert.equal(await text('scenario-hold-value'), '$3,750.00');
   assert.equal(await text('scenario-lp-value'), '$3,635.53');
   await click('scenario-reset');
