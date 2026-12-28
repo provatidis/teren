@@ -11,6 +11,12 @@ export function renderPredictionFeedback(element, choices, selected, actual, fin
   element.replaceChildren(title, ' ', detail);
 }
 
+// A line can end between a sign and its amount: after "−" everywhere, after "+" in Firefox.
+export function wholeAmounts(text) {
+  return text.split(/([+−]\$[\d,]+(?:\.\d+)?)/).map((part, i) => i % 2
+    ? Object.assign(document.createElement('span'), { className: 'money-figure', textContent: part }) : part);
+}
+
 export function learningChapter(chapter, lesson, completed, total) {
   document.getElementById('learn-current-lesson').textContent = 'LESSON ' + lesson + ' OF ' + total;
   document.getElementById('learn-current-chapter').textContent = chapter;

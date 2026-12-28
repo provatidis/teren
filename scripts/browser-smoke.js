@@ -59,6 +59,8 @@ import { checkExperimentFlow } from './browser/flow-checks.js';
 import { checkPolish } from './browser/polish-checks.js';
 import { checkControls } from './browser/control-checks.js';
 import { checkZoomedPhone } from './browser/zoomed-phone-checks.js';
+import { checkWholeAmounts } from './browser/whole-amount-checks.js';
+import { checkFirefoxHelp } from './browser/firefox-checks.js';
 import { checkReplay, checkMobileReplay } from './browser/replay-checks.js';
 import { checkNavigation, checkMobileNavigation } from './browser/navigation-checks.js';
 import { checkWorkspaces } from './browser/workspace-checks.js';
@@ -371,6 +373,16 @@ try {
     await checkZoomedPhone({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors on a zoomed page');
     if (process.env.BROWSER_CHECKS === 'zoomed') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'amounts') {
+    await checkWholeAmounts({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors while the amounts are measured');
+    if (process.env.BROWSER_CHECKS === 'amounts') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'firefox') {
+    await checkFirefoxHelp({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors while the arrow keys move the sliders');
+    if (process.env.BROWSER_CHECKS === 'firefox') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'startup') {
     await checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup });

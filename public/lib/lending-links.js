@@ -53,13 +53,15 @@ export function lessonLabPath(place, ask) {
 }
 
 // What a lesson's link asks of the lab. search: what is left of the address once it is read.
+// fbclid goes too, the tag Facebook adds to a link. From an address with it, Firefox tells the next
+// page only the site it came from, and a lesson could not lead back to the setup in this lab.
 export function readLessonArrival(search = location.search) {
   const params = new URLSearchParams(search);
   const one = key => params.getAll(key).length === 1 ? params.get(key) : null;
-  const marked = params.has('show') || params.has('ask');
+  const marked = ['show', 'ask', 'fbclid'].some(name => params.has(name));
   const place = one('from') === 'lesson' && labOf(one('show')) ? one('show') : null;
   const ask = place && Object.hasOwn(ASKS, one('ask') ?? '') && ASKS[one('ask')].place === place ? one('ask') : null;
-  params.delete('show'); params.delete('ask');
+  for (const name of ['show', 'ask', 'fbclid']) params.delete(name);
   const rest = params.toString();
   return { lab: place ? labOf(place) : null, place, ask, marked, search: rest ? '?' + rest : '' };
 }

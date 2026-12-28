@@ -23,6 +23,7 @@
 #scenario-controls:focus{outline:none}
 #scenario-results:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .mobile-cell-label{display:none}
+.money-figure{white-space:nowrap}
 .evidence-badge{display:inline-flex;align-items:center;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:20px;padding:6px 11px;font-size:12px;line-height:1.6;white-space:normal}
 .lab-heading>.small-badge{max-width:250px}
 @media(max-width:750px){
@@ -39,7 +40,6 @@
  .lab-quick-result{display:block;position:sticky;top:calc(var(--header-height) + 8px);z-index:21;padding:8px 14px;margin:0 -6px 18px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);box-shadow:0 6px 18px #0004}
  .quick-result-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
  .quick-result-heading strong{min-width:0;font-size:16px;font-weight:500;line-height:1.5;overflow-wrap:normal}
- .quick-result-heading .money-figure{white-space:nowrap}
  .quick-result-heading .text-button{color:var(--accent);font-size:12px;flex-shrink:0;padding:0;min-height:44px}
  .lab-quick-result p{font-size:12px;line-height:1.6;color:var(--muted);margin:3px 0 0;overflow-wrap:anywhere}
  .scenario-section .scenario-field input,.scenario-section .scenario-presets button,.scenario-section .cl-range-presets button{scroll-margin-top:calc(var(--lab-feedback-height,0px) + 36px)}
@@ -52,9 +52,11 @@
  .comparison-card .scenario-table tr,.cl-comparisons .scenario-table tr{display:block;border:1px solid var(--border);border-radius:10px;padding:6px 16px;background:var(--surface)}
  .comparison-card .scenario-table tr.selected-scenario,.cl-comparisons .scenario-table tr.selected-scenario{border-color:var(--accent);background:var(--highlight)}
  .comparison-card .scenario-table tbody th,.cl-comparisons .scenario-table tbody th{display:block;padding:8px 0;border-bottom:1px solid var(--border)}
- .comparison-card .scenario-table td,.cl-comparisons .scenario-table td{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;white-space:normal;text-align:right;border-bottom:0;font-size:14px}
+ .comparison-card .scenario-table td,.cl-comparisons .scenario-table td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;padding:8px 0;white-space:normal;text-align:right;border-bottom:0;font-size:14px}
  .comparison-card .scenario-row-button,.cl-comparisons .scenario-row-button{font-size:15px;min-height:44px;width:100%;white-space:normal}
- .scenario-table td>span:last-child{min-width:0;overflow-wrap:anywhere}
+ /* A row's name wraps before its amount does, and a value too long for the row goes under it. */
+ .scenario-table td>.mobile-cell-label{flex:1 1 80px}
+ .scenario-table td>span:last-child{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;overflow-wrap:anywhere}
  .mobile-cell-label{display:block;color:var(--muted);font-size:12px;text-align:left}
  .comparison-card .table-scroll-hint,.cl-comparisons .table-scroll-hint{display:none}
 }
@@ -64,11 +66,9 @@
  #experiment-workspace .quick-result-heading strong{line-height:1.25}
  #experiment-workspace .lab-quick-result p{line-height:1.4}
 }
-/* A narrow or zoomed phone: a row's name wraps before its amount does, and a value too long for the row goes under it. */
+/* A narrow or zoomed phone. */
 @media(max-width:340px){
- :is(.comparison-card,.cl-comparisons) .scenario-table td{flex-wrap:wrap;gap:0 10px}
- .scenario-table td>.mobile-cell-label{flex:1 1 80px}
- .scenario-table td>span:last-child{flex:0 1 auto;max-width:100%;margin-left:auto}
+ :is(.comparison-card,.cl-comparisons) .scenario-table td{column-gap:10px}
 }
 /* A phone zoomed to 200%: the result keeps its first line, and the way back to it goes under. */
 @media (max-width: 239px) {
