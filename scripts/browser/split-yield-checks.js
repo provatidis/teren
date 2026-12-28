@@ -62,7 +62,7 @@ export async function checkSplitYield({ evaluate, click, fill, text, navigate, r
     assert.equal(await evaluate("document.getElementById('home-experiment').href"), sharedLink);
     await navigate(sharedLink);
     assert.equal(await value('split-switch'), '10');
-    assert.equal(await text('yield-notice'), 'Shared yield setup loaded.');
+    assert.equal(await text('split-storage'), 'Working setup kept in this browser. Copy a link to keep or share it.', 'A copied link to the setup this browser has opens as the reader’s own.');
     await evaluate("document.getElementById('split-settings').open = true");
     await fill('split-price', '1');
     assert.equal(await visible('yield-plot-panel'), false);

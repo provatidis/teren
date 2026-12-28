@@ -1,5 +1,10 @@
 # Release history
 
+## 1.94.3 · 2026-12-28
+
+- **The yield lab says whose setup is on screen.** “Shared yield setup loaded.” also greeted the reader’s own setup from Home, and again after a reload. That line is gone. Beside **Copy setup link** the lab now says, as the liquidity labs do, that a setup came from a link or that it is the reader’s own, kept in this browser. The sentences for a lesson’s example and for the recorded sDAI month moved there unchanged, and so did the one for a browser that cannot save.
+- **Its sliders stay under the finger.** The line stood above the lab and went away with the first change, which pulled the slider up by 56px. In the yield lab, the price-range lab and the width comparison, a message about a link that cannot be read did the same, by up to 77px. It still goes with the first change, but its room stays until the page is opened again.
+
 ## 1.94.2 · 2026-12-28
 
 - **The liquidity labs say whose setup a link opened.** Every link was answered with “Shared range scenario loaded. Your saved swap sandbox is unchanged.”, also a lesson’s link and the reader’s own setup from Home. The full-range lab and the width comparison had lines like it. Those are gone. Beside the save and share buttons, all three now say what the lending labs say: a lesson’s setup is a lesson’s, someone’s link is “Setup opened from a link. Editing it updates your working setup.”, and the reader’s own is kept in this browser.

@@ -103,7 +103,7 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
       await evaluate("document.getElementById('home-example-lab').click()"); await loaded; await settle(evaluate); await settle(evaluate);
       const seen = () => evaluate(`(() => { const box = id => document.getElementById(id).getBoundingClientRect(), reading = box('split-reading');
         return { top: Math.round(document.querySelector('.yield-path').getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom), shown: reading.top > 0 && reading.bottom <= innerHeight,
-          reading: document.getElementById('split-reading').textContent, notice: document.getElementById('yield-notice').hidden, search: location.search, focus: document.activeElement.id }; })()`);
+          reading: document.getElementById('split-reading').textContent, notice: document.getElementById('yield-notice').hidden && document.getElementById('split-storage').textContent === '', search: location.search, focus: document.activeElement.id }; })()`);
       const at = await seen();
       assert.ok(at.top >= 0 && at.top <= 16, width + 'px: the chart’s panel starts ' + at.top + 'px under the header');
       assert.deepEqual([at.shown, at.reading, at.notice, at.search, at.focus], [true, 'At maturity, YT has earned 57.00 USDC after fees, 43.00 USDC short of the purchase price. PT can now redeem the 1,000 USDC principal.', true, '?from=home', 'path-title'], width + 'px');

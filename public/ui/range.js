@@ -186,8 +186,8 @@ export function initRangeLab({ navigation, arrival }) {
     $('cl-card-preview').hidden = true;
     $('cl-image-status').textContent = '';
     $('cl-share-wrap').hidden = true;
-    $('cl-link-status').textContent = '';
-    $('cl-link-status').hidden = true;
+    // The message goes with the first change. Its room stays, so the slider below it does too.
+    $('cl-link-status').style.visibility = 'hidden';
     const fieldError = feedback.validate(input);
     try {
       if (fieldError) throw new Error(fieldError);
@@ -337,6 +337,7 @@ export function initRangeLab({ navigation, arrival }) {
     selectLab('range', { scroll: true });
   }
   function loadShared() {
+    $('cl-link-status').hidden = true;
     const model = new URLSearchParams(location.hash.replace(/^#/, '')).get('scenario');
     if (model && !isRangeModel(model)) { render(); return; }
     try {
@@ -348,6 +349,7 @@ export function initRangeLab({ navigation, arrival }) {
       source = null; fillInputs(DEFAULT_RANGE); render();
       $('cl-link-status').textContent = error.message + ' Showing the default range scenario.';
       $('cl-link-status').hidden = false;
+      $('cl-link-status').style.visibility = '';
     }
   }
   fillInputs(DEFAULT_RANGE);
