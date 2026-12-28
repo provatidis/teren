@@ -1,5 +1,5 @@
 import { readNumber } from '../lib/number-field.js';
-import { followSetup } from '../lib/setup-address.js';
+import { followSetup, KEPT_SETUP, LINKED_SETUP } from '../lib/setup-address.js';
 import { DEPOSIT, SPLIT_DEFAULTS, SPLIT_MODEL, splitDeposit, splitInputErrors } from '../models/split-yield-v1.js';
 import { readSplitDraft, readSplitSetup, saveSplitDraft, splitHash } from '../data/split-yield-state.js';
 import { saveExperimentLocation } from '../data/experiment-location.js';
@@ -84,9 +84,11 @@ export function initSplitYield() {
   let shareable = '';
   let copyRequest = 0;
 
+  // Why the lab opened with something else than the reader asked for.
   function notice(message) {
     setText('yield-notice', message);
     $('yield-notice').hidden = !message;
+    $('yield-notice').style.visibility = '';
   }
   function setStage(next) {
     stage = next;
@@ -157,6 +159,8 @@ export function initSplitYield() {
       shareable = splitHash(input, exit);
     }
     if (!edited) return;
+    // The message goes with the first change. Its room stays, so the slider below it does too.
+    $('yield-notice').style.visibility = 'hidden';
     copyRequest++;
     $('split-link-label').hidden = true;
     setText('split-action-status', '');
@@ -167,7 +171,7 @@ export function initSplitYield() {
     if (example) return;
     const saved = saveSplitDraft(shareable, undefined, { exitDay: exitDay.valueAsNumber, exitApy: readNumber(exitApy) });
     saveExperimentLocation(SPLIT_MODEL, shareable);
-    notice(saved ? '' : 'This browser could not save your changes. Copy the setup link to keep them.');
+    setText('split-storage', saved ? KEPT_SETUP : 'This browser could not save your changes. Copy the setup link to keep them.');
   }
 
   // Returns what the address asked for: a setup of its own, and the early-sale comparison.
@@ -177,8 +181,10 @@ export function initSplitYield() {
     let exit = draft.exit ?? null, sale = draft.sale ?? null;
     let jumpToExit = location.hash === '#early-exit';
     if (jumpToExit) exit ??= sale ?? defaultYieldExit(inputs.days);
-    let message = draft.status === 'invalid' ? 'Your previous setup could not be read. Showing the original example.'
-      : draft.status === 'unavailable' ? 'Local saving is unavailable. You can explore and copy a setup link.' : '';
+    let message = draft.status === 'invalid' ? 'Your previous setup could not be read. Showing the original example.' : '';
+    // Whose setup is on screen. An example's edits are never the reader's own.
+    let whose = draft.status === 'unavailable' ? 'Local saving is unavailable. You can explore and copy a setup link.'
+      : draft.inputs && !example ? KEPT_SETUP : '';
     let shared = null;
     try {
       shared = readSplitSetup(location.hash);
@@ -188,9 +194,12 @@ export function initSplitYield() {
         inputs = shared.inputs;
         exit = shared.exit;
         jumpToExit = Boolean(exit);
-        message = example === 'case' ? 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.'
+        message = '';
+        whose = example === 'case' ? 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.'
           : example ? 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.'
-          : arriving && fromHome ? '' : 'Shared yield setup loaded.';
+          // Home's link and a reload name the setup this browser already has.
+          : draft.inputs && splitHash(inputs, exit) === splitHash(draft.inputs, draft.exit) ? KEPT_SETUP
+          : arriving && fromHome ? '' : LINKED_SETUP;
       }
     } catch {
       message = 'This yield setup link could not be read. Showing ' + (draft.inputs ? 'your last saved setup.' : 'the original example.');
@@ -200,6 +209,7 @@ export function initSplitYield() {
     $('split-link-label').hidden = true;
     setText('split-action-status', '');
     notice(message);
+    setText('split-storage', whose);
     render();
     return { shared: Boolean(shared), jumpToExit };
   }

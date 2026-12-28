@@ -229,6 +229,11 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
       { page: '#compare-widths', link: '#width=cl-width-v1&capital=5000&start=2000&price=2090&a=8&b=24',
         from: 'fee-tiers', top: 'width-notice', foot: 'width-save-status', slider: 'width-price-slider', field: 'width-price', kept: KEPT_WIDTHS, lesson: 'Lesson setup. Copy a link to keep your changes.' },
     ];
+    // How far the slider moves on the page at the first change. Scrolling to make up for a move does not count: not every browser does it.
+    const firstChange = slider => evaluate(`(async () => { const slider = document.getElementById('${slider}'), frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      slider.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame(); const at = () => slider.getBoundingClientRect().top + scrollY, top = at();
+      slider.value = Number(slider.value) + (slider.max - slider.min) / 50; slider.dispatchEvent(new Event('input', { bubbles: true })); await frame(); return Math.round(at() - top); })()`);
+    const shows = id => evaluate(`(e => e.textContent !== '' && e.checkVisibility({ visibilityProperty: true }))(document.getElementById('${id}'))`);
     for (const lab of labs) {
       const says = async () => [await text(lab.top), await text(lab.foot)];
       await clear('liquidity.html' + lab.page);
@@ -246,17 +251,53 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
       assert.match(await text(lab.top), /missing.*Showing the default/); assert.equal(await text(lab.foot), '', lab.page + ' says nothing was opened by a link it cannot read');
       for (const width of [390, 1280]) {
         await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 700 });
-        await navigate(base + 'liquidity.html' + lab.link);
-        const moved = await evaluate(`(async () => { const slider = document.getElementById('${lab.slider}'), frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          slider.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame(); const { top } = slider.getBoundingClientRect();
-          slider.value = Number(slider.value) + (slider.max - slider.min) / 50; slider.dispatchEvent(new Event('input', { bubbles: true })); await frame(); return Math.round(slider.getBoundingClientRect().top - top); })()`);
-        assert.equal(moved, 0, lab.page + ' keeps its slider in place at the first change, at ' + width + 'px');
-        assert.notEqual(await text(lab.foot), LINKED, 'The changed setup is the reader’s.');
+        for (const link of [lab.link, broken]) {
+          await navigate(base + 'liquidity.html' + link);
+          assert.equal(await firstChange(lab.slider), 0, lab.page + ' keeps its slider in place at the first change, at ' + width + 'px: ' + link);
+          assert.equal(await text(lab.foot), lab.kept, 'The changed setup is the reader’s.');
+          assert.equal(await shows(lab.top), false, 'A message about the link goes with the first change.');
+        }
       }
       await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     }
     console.log('PASS: both liquidity labs and the width comparison say whose setup a link opened, and the first change moves nothing under the slider');
+
+    // 9. The yield lab says it too, in the same place.
+    const yieldLink = '#yield=pendle-split-v1&ytPrice=0.03&days=60&firstApy=5&secondApy=15&switchDay=30&budget=1000';
+    const saysYield = async () => [await shows('yield-notice') ? await text('yield-notice') : '', await text('split-storage')];
+    const openYield = async address => { await navigate(base + 'yield.html' + address); return saysYield(); };
+    await clear('yield.html');
+    assert.deepEqual(await saysYield(), ['', ''], 'A first visit has no setup to speak of.');
+    assert.deepEqual(await openYield('?from=home' + yieldLink), ['', ''], 'Home’s example is nobody’s link.');
+    await fill('split-days', '200');
+    assert.deepEqual(await saysYield(), ['', KEPT]); await reload(); assert.deepEqual(await saysYield(), ['', KEPT], 'Home’s example is the reader’s once it is changed.');
+    assert.deepEqual(await openYield(''), ['', KEPT], 'A later visit opens with the last setup.');
+    await navigate(base); await follow('#home-experiment');
+    assert.equal(await value('split-days'), '200'); assert.deepEqual(await saysYield(), ['', KEPT], 'The yield lab opened from Home');
+    const LESSON_YIELD = 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.', MONTH = 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.';
+    for (const [from, line] of [['lesson', LESSON_YIELD], ['case', MONTH]]) {
+      assert.deepEqual(await openYield('?from=' + from + yieldLink), ['', line]);
+      assert.equal(await firstChange('split-switch'), 0); assert.deepEqual(await saysYield(), ['', line], 'An example stays one.');
+    }
+    assert.deepEqual(await openYield(yieldLink), ['', LINKED]);
+    assert.deepEqual(await openYield('#yield=bad'), ['This yield setup link could not be read. Showing your last saved setup.', KEPT]);
+    for (const width of [390, 1280]) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 700 });
+      for (const [address, slider] of [[yieldLink, 'split-switch'], [yieldLink + '&exitDay=30&exitApy=12', 'split-exit-day'], ['#yield=bad', 'split-switch']]) {
+        await openYield(address);
+        assert.equal(await firstChange(slider), 0, 'The yield lab keeps ' + slider + ' in place at the first change, at ' + width + 'px: ' + address);
+        assert.deepEqual(await saysYield(), ['', KEPT]);
+      }
+      // A browser that refuses to save is told of beside the link that keeps the setup.
+      await openYield(yieldLink);
+      await evaluate("Storage.prototype.setItem = () => { throw new Error('Full'); }");
+      assert.equal(await firstChange('split-switch'), 0);
+      assert.deepEqual(await saysYield(), ['', 'This browser could not save your changes. Copy the setup link to keep them.']);
+    }
+    console.log('PASS: the yield lab says whose setup is on screen beside its share button, and the first change moves nothing under its sliders');
   } finally {
+    // A new page saves again: the last check blocks that on its own.
+    await navigate(base);
     await evaluate(`${JSON.stringify(before)}.forEach(([key, item]) => item === null ? localStorage.removeItem(key) : localStorage.setItem(key, item)); sessionStorage.clear()`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   }

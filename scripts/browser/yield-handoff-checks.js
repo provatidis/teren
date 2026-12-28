@@ -28,7 +28,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     const prompt = $('yield-lesson-prompt'), notice = $('yield-notice');
     return { search: location.search, hash: location.hash, y: Math.round(scrollY), height: innerHeight, fits: document.documentElement.scrollWidth <= innerWidth,
       header: box(document.querySelector('header')).bottom, focus: document.activeElement.id || document.activeElement.tagName,
-      notice: notice.hidden ? null : notice.textContent,
+      notice: notice.hidden ? null : notice.textContent, whose: $('split-storage').textContent,
       prompt: prompt.hidden ? null : { label: $('yield-lesson-prompt-label').textContent, copy: $('yield-lesson-prompt-copy').textContent, ...box(prompt),
         between: prompt.previousElementSibling.id === 'path-title' && prompt.nextElementSibling.id === 'split-basis' && !$('split-basis').checkVisibility() && $('split-basis').nextElementSibling.matches('.yield-path-controls') },
       split: box($('split-title').parentElement), buyers: box(document.querySelector('.yield-branches')),
@@ -106,7 +106,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
         assert.equal(seen.focus, 'split-title', 'lesson 1' + at);
         assert.ok(seen.split.top >= seen.header && seen.split.top <= seen.header + 24 && (small || seen.buyers.bottom <= seen.height), 'lesson 1' + at + ': what both buyers pay is on the landing screen');
       }
-      assert.equal(seen.notice, 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.');
+      assert.deepEqual([seen.notice, seen.whose], [null, 'Lesson example. Explore in this tab, or copy a setup link to keep your changes.']);
       assert.deepEqual([seen.heading, seen.legend], ['Will the interest cover the cost of YT?', 'Interest earned after fees']);
       // Lessons 2 and 3 land on the panel with the slider: its heading under the site header, the result as at maturity.
       for (const id of ['buyers', 'timing']) {
@@ -169,7 +169,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
       assert.deepEqual([seen.prompt, seen.search, seen.y, seen.rates], [null, '?from=lesson', 0, ANSWER.rates], search + ' opens the lesson’s case at the top');
     }
     seen = await plain('?show=path&ask=falling');
-    assert.deepEqual([seen.prompt, seen.search, seen.y, seen.notice], [null, '', 0, 'Shared yield setup loaded.'], 'Without the lesson marker this is an ordinary shared setup');
+    assert.deepEqual([seen.prompt, seen.search, seen.y, seen.notice, seen.whose], [null, '', 0, null, 'Setup opened from a link. Editing it updates your working setup.'], 'Without the lesson marker this is an ordinary shared setup');
     // A lesson link whose setup cannot be read lands nowhere and asks nothing.
     await open(answer.origin + answer.pathname + '?from=lesson&show=path&ask=falling#yield=pendle-split-v1&ytPrice=broken');
     seen = await screen();
@@ -209,7 +209,7 @@ export async function checkYieldHandoffs({ evaluate, navigate, reload, fill, cli
     for (const [width, height] of [[390, 844], [320, 568]]) {
       await phone(width, height); await open(month.href);
       const seen = await screen(), at = ' at ' + width;
-      assert.deepEqual([seen.search, seen.notice, seen.prompt?.label, seen.prompt?.copy, seen.prompt?.between, seen.rates, seen.budget, seen.fits],
+      assert.deepEqual([seen.search, seen.whose, seen.prompt?.label, seen.prompt?.copy, seen.prompt?.between, seen.rates, seen.budget, seen.fits],
         ['?from=case', 'Example from the recorded sDAI month. Explore in this tab, or copy a setup link to keep your changes.', 'From A month of sDAI:', ANSWER.copy, true, '5% APY for 13 days, then 15% for 17 days.', '100', true], 'the month' + at);
       assert.ok(seen.panel.top >= seen.header && seen.panel.top <= seen.header + 24 && seen.prompt.top > seen.panel.top, 'the month' + at + ': the heading stays above the question');
       assert.match(seen.reading.text, /^At maturity, YT has earned 7\.87 USDC after fees, 3\.47 USDC above the purchase price\./, 'the month' + at);

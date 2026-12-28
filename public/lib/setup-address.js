@@ -1,4 +1,5 @@
-// What a lab says of a setup it did not find in this browser.
+// What a lab says of the reader's own setup, and of one it did not find in this browser.
+export const KEPT_SETUP = 'Working setup kept in this browser. Copy a link to keep or share it.';
 export const LINKED_SETUP = 'Setup opened from a link. Editing it updates your working setup.';
 
 // Only the address waits during a long drag. The results and local draft still

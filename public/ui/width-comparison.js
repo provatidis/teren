@@ -213,7 +213,8 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       else if (example) $('width-save-status').textContent = 'Lesson setup. Copy a link to keep your changes.';
       if (persist && feeFlow.isValid()) {
         const flow = feeFlow.getState();
-        $('width-notice').textContent = '';
+        // The message goes with the first change. Its room stays, so the slider below it does too.
+        $('width-notice').style.visibility = 'hidden';
         if (isWidthHash(location.hash)) {
           const hash = widthFlowHash(current, flow);
           // Switching between Compare widths and Follow the fees gives the
@@ -266,6 +267,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
   }
   function restore() {
     if (!isWidthHash(location.hash)) return;
+    $('width-notice').style.visibility = '';
     try {
       const parsed = widthFlowFromHash(location.hash), shared = parsed.inputs;
       if (shared) {

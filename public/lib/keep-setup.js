@@ -2,7 +2,7 @@ import { saveExperimentLocation } from '../data/experiment-location.js';
 import { readLiquidityDraft, saveLiquidityDraft } from '../data/liquidity-draft.js';
 import { liquidityModel } from '../models/liquidity-models.js';
 import { linkedLab, readSharedScenario } from './link-router.js';
-import { followSetup, LINKED_SETUP } from './setup-address.js';
+import { followSetup, KEPT_SETUP, LINKED_SETUP } from './setup-address.js';
 
 // Keeps a liquidity lab's setup for the reader: in this browser, behind Home's link, and in
 // the address while it names a setup of this lab. Only a change is kept, so opening a
@@ -27,7 +27,7 @@ export function keepSetup({ model, hash, draft, status }) {
     if (linked()) followSetup(known);
     if (example) return;
     saveExperimentLocation(model, known);
-    status.textContent = saveLiquidityDraft(draft()) ? 'Working setup kept in this browser. Copy a link to keep or share it.'
+    status.textContent = saveLiquidityDraft(draft()) ? KEPT_SETUP
       : 'Browser saving is unavailable. Copy a setup link to keep this setup.';
   }
   // The setup on screen was opened, not made here. kept: it is the one this browser has.
@@ -35,7 +35,7 @@ export function keepSetup({ model, hash, draft, status }) {
     known = hash();
     example = linked() && history.state?.terenLessonLab === family;
     status.textContent = example ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
-      : kept ? 'Working setup kept in this browser. Copy a link to keep or share it.' : fromLink() ? LINKED_SETUP : '';
+      : kept ? KEPT_SETUP : fromLink() ? LINKED_SETUP : '';
   }
   opened();
   return {

@@ -93,7 +93,8 @@
 .yield-text-button:hover { background: var(--surface); }
 .yield-try-rate { padding: 0; font-size: 14px; font-weight: inherit; text-align: left; }
 .yield-try-rate:hover { background: none; text-decoration: underline; }
-.yield-actions label { flex-basis: 100%; }
+.yield-actions label, .yield-actions p { flex-basis: 100%; }
+.yield-actions p { margin: 0; color: var(--muted); font-size: 14px; }
 .yield-notice { color: var(--text); padding: 10px 14px; border-left: 3px solid var(--border-strong); }
 .yield-assumptions p { max-width: 80ch; }
 .yield-targets a, .yield-assumptions a { color: var(--accent); text-decoration: underline; }
