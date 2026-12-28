@@ -1,5 +1,10 @@
 # Release history
 
+## 1.94.2 · 2026-12-28
+
+- **The liquidity labs say whose setup a link opened.** Every link was answered with “Shared range scenario loaded. Your saved swap sandbox is unchanged.”, also a lesson’s link and the reader’s own setup from Home. The full-range lab and the width comparison had lines like it. Those are gone. Beside the save and share buttons, all three now say what the lending labs say: a lesson’s setup is a lesson’s, someone’s link is “Setup opened from a link. Editing it updates your working setup.”, and the reader’s own is kept in this browser.
+- **The price slider stays under the finger.** In the price-range lab that line stood above the results and went away with the first change, which pulled the slider up by 65px on a phone and 41px on a laptop while it was being dragged.
+
 ## 1.94.1 · 2026-12-28
 
 - **A link with a setup always lands on its lab.** Links into the full-range and price-range labs that carry a setup could leave the reader at the top of the page. It happened when the page had been read but was still loading as the lab started: the lab then waited for an event that had already passed. In a test that was 22 of 60 openings, and none of 80 after the fix. It affected three lesson links and every shared setup link. The pool and position pages had the same wait, where the browser’s own jump to the address hid it.

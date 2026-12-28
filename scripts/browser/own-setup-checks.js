@@ -215,6 +215,47 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     assert.equal(await text('width-notice'), '');
     await reload(); assert.deepEqual([await text('fee-flow-ledger-count'), await value('width-a')], ['(2)', '12']);
     console.log('PASS: leaving Follow the fees with an unfinished entry keeps its batches and widths');
+
+    // 8. Beside its save and share buttons, a lab says whose setup is on screen. Nothing above the results has
+    // to go away with the first change, so the slider under the reader's finger stays where it is.
+    const LINKED = 'Setup opened from a link. Editing it updates your working setup.';
+    const KEPT = 'Working setup kept in this browser. Copy a link to keep or share it.', KEPT_WIDTHS = 'Comparison kept in this browser. Share the link to reopen it elsewhere.';
+    const LESSON = 'Lesson setup. Copy a link or save a named experiment to keep your changes.';
+    const labs = [
+      { page: '#range-lab', link: '#scenario=cl-range-v2&investment=5000&start=2000&future=2090&fees=0&lower=1900&upper=2100&fullfees=0&feeMode=cash&feeAPR=0&days=30&openCost=0&collectCost=0&closeCost=0',
+        from: 'range-width', top: 'cl-link-status', foot: 'cl-storage', slider: 'cl-explorer', field: 'cl-future', kept: KEPT, lesson: LESSON },
+      { page: '#lp-lab', link: '#scenario=cp50-v2&investment=5000&start=2000&future=2090&fees=0&feeMode=cash&feeAPR=0&days=30&openCost=0&collectCost=0&closeCost=0',
+        from: 'lesson-3', top: 'scenario-link-status', foot: 'scenario-storage', slider: 'scenario-price-slider', field: 'scenario-future', kept: KEPT, lesson: LESSON },
+      { page: '#compare-widths', link: '#width=cl-width-v1&capital=5000&start=2000&price=2090&a=8&b=24',
+        from: 'fee-tiers', top: 'width-notice', foot: 'width-save-status', slider: 'width-price-slider', field: 'width-price', kept: KEPT_WIDTHS, lesson: 'Lesson setup. Copy a link to keep your changes.' },
+    ];
+    for (const lab of labs) {
+      const says = async () => [await text(lab.top), await text(lab.foot)];
+      await clear('liquidity.html' + lab.page);
+      await fill(lab.field, '2150');
+      await navigate(base + 'liquidity.html?from=' + lab.from + lab.link);
+      assert.deepEqual(await says(), ['', lab.lesson], lab.page + ' opened from a lesson');
+      await navigate(base + 'liquidity.html' + lab.link);
+      assert.deepEqual(await says(), ['', LINKED], lab.page + ' opened from someone’s link');
+      await navigate(base); await follow('#home-experiment');
+      assert.equal(await value(lab.field), '2150');
+      assert.deepEqual(await says(), ['', lab.kept], lab.page + ' opened from Home');
+      await reload(); assert.deepEqual(await says(), ['', lab.kept], lab.page + ' after a reload');
+      const broken = lab.link.replace('start=2000', 'start=');
+      await navigate(base + 'liquidity.html' + broken);
+      assert.match(await text(lab.top), /missing.*Showing the default/); assert.equal(await text(lab.foot), '', lab.page + ' says nothing was opened by a link it cannot read');
+      for (const width of [390, 1280]) {
+        await call('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 700 });
+        await navigate(base + 'liquidity.html' + lab.link);
+        const moved = await evaluate(`(async () => { const slider = document.getElementById('${lab.slider}'), frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          slider.scrollIntoView({ block: 'center', behavior: 'instant' }); await frame(); const { top } = slider.getBoundingClientRect();
+          slider.value = Number(slider.value) + (slider.max - slider.min) / 50; slider.dispatchEvent(new Event('input', { bubbles: true })); await frame(); return Math.round(slider.getBoundingClientRect().top - top); })()`);
+        assert.equal(moved, 0, lab.page + ' keeps its slider in place at the first change, at ' + width + 'px');
+        assert.notEqual(await text(lab.foot), LINKED, 'The changed setup is the reader’s.');
+      }
+      await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    }
+    console.log('PASS: both liquidity labs and the width comparison say whose setup a link opened, and the first change moves nothing under the slider');
   } finally {
     await evaluate(`${JSON.stringify(before)}.forEach(([key, item]) => item === null ? localStorage.removeItem(key) : localStorage.setItem(key, item)); sessionStorage.clear()`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });

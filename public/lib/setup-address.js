@@ -1,3 +1,6 @@
+// What a lab says of a setup it did not find in this browser.
+export const LINKED_SETUP = 'Setup opened from a link. Editing it updates your working setup.';
+
 // Only the address waits during a long drag. The results and local draft still
 // follow every movement. Flush on release so an immediate reload sees the edit.
 const releases = ['pointerup', 'pointercancel', 'change'];

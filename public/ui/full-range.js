@@ -346,7 +346,6 @@ export function initFullRangeLab({ navigation, arrival }) {
       const shared = isFullModel(decoded?.model) ? decoded.scenario : null;
       if (shared) { startingSource = null; fillInputs(shared); }
       render();
-      if (shared) $('scenario-link-status').textContent = 'Shared scenario loaded. Your saved swap sandbox is unchanged.';
       return Boolean(shared);
     } catch (error) {
       startingSource = null;

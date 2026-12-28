@@ -1,5 +1,5 @@
 import { readNumber } from '../lib/number-field.js';
-import { followSetup } from '../lib/setup-address.js';
+import { followSetup, LINKED_SETUP } from '../lib/setup-address.js';
 import { calculateWidthComparison, centeredBounds, DEFAULT_WIDTHS, WIDTH_LIMITS, WIDTH_MODEL, widthPriceDomain } from '../models/range-width.js';
 import { isWidthHash } from '../lib/width-links.js';
 import { widthFlowHash, widthFlowFromHash } from '../lib/width-flow-links.js';
@@ -35,6 +35,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
   const saved = readWidthDraft();
   const references = new Map();
   let current = null, domain = null, example = false;
+  const KEPT = 'Comparison kept in this browser. Share the link to reopen it elsewhere.';
   function fill(input) {
     for (const [key, id] of Object.entries(fields)) $(id).value = input[key];
   }
@@ -225,7 +226,7 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
         if (example) return;
         const savedOK = saveWidthDraft(current, undefined, flow);
         saved.inputs = input; saved.status = savedOK ? 'saved' : 'unavailable';
-        $('width-save-status').textContent = savedOK ? 'Comparison kept in this browser. Share the link to reopen it elsewhere.' : 'This browser could not save the comparison. Use the share link to keep it.';
+        $('width-save-status').textContent = savedOK ? KEPT : 'This browser could not save the comparison. Use the share link to keep it.';
       }
     } catch (error) {
       current = null; feeFlow.update(null); $('width-inputs').open = true;
@@ -258,6 +259,11 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
     try { await navigator.clipboard.writeText(url.href); $('width-share-status').textContent = 'Comparison link copied.'; }
     catch { $('width-share-status').textContent = 'Copy this link to keep both widths and the shared assumptions.'; $('width-share-url').focus(); $('width-share-url').select(); }
   });
+  // Home's link and a reload name the comparison this browser already has.
+  function isKept({ inputs, flow }) {
+    const own = readWidthDraft();
+    return own.status === 'saved' && JSON.stringify([own.inputs, own.flow ?? null]) === JSON.stringify([inputs, flow ?? null]);
+  }
   function restore() {
     if (!isWidthHash(location.hash)) return;
     try {
@@ -265,14 +271,14 @@ export function initWidthComparison({ rangeLab, feeFlow, arrival }) {
       if (shared) {
         example = history.state?.terenLessonLab === 'fees';
         feeFlow.restore(parsed.flow);
-        $('width-save-status').textContent = '';
       } else if (['#follow-fees', '#fee-mechanics'].includes(location.hash)) feeFlow.restore({ ...(feeFlow.getState() || DEFAULT_FEE_FLOW), enabled: true });
       fill(shared || current || saved.inputs || DEFAULT_WIDTHS); render();
-      $('width-notice').textContent = shared ? 'Shared hypothetical comparison loaded.'
+      if (shared && !example) $('width-save-status').textContent = isKept(parsed) ? KEPT : LINKED_SETUP;
+      $('width-notice').textContent = shared ? ''
         : saved.status === 'invalid' ? 'The previous local comparison could not be read. Showing the default setup; editing it will replace that local copy.'
           : saved.status === 'unavailable' ? 'Local storage is unavailable. You can still explore and share a link.' : '';
     } catch (error) {
-      feeFlow.restore(null); fill(DEFAULT_WIDTHS); render(); $('width-notice').textContent = error.message + ' Showing the default setup.';
+      feeFlow.restore(null); fill(DEFAULT_WIDTHS); $('width-save-status').textContent = ''; render(); $('width-notice').textContent = error.message + ' Showing the default setup.';
     }
   }
   feeFlow.restore(saved.flow || null);

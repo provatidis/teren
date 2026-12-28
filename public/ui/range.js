@@ -343,7 +343,6 @@ export function initRangeLab({ navigation, arrival }) {
       const shared = readSharedScenario(location.hash);
       if (isRangeModel(shared?.model)) { source = null; fillInputs(shared.scenario); }
       render();
-      if (shared) { $('cl-link-status').textContent = 'Shared range scenario loaded. Your saved swap sandbox is unchanged.'; $('cl-link-status').hidden = false; }
       return isRangeModel(shared?.model);
     } catch (error) {
       source = null; fillInputs(DEFAULT_RANGE); render();
