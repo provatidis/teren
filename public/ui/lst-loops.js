@@ -137,6 +137,7 @@ export function initLSTLoops({ arrival } = {}) {
       $('lst-view-' + name).setAttribute('aria-pressed', String(name === view));
     }
   }
+  const KEPT = 'Working setup kept in this browser. Save a named experiment or copy its link to keep a variation.';
   function persist(input) {
     const lessonExample = isLendingLessonExample();
     if (active()) {
@@ -149,7 +150,7 @@ export function initLSTLoops({ arrival } = {}) {
       return;
     }
     const saved = saveLSTDraft(input, view, undefined, comparison);
-    $('lst-storage').textContent = saved ? 'Working setup kept in this browser. Save a named experiment or copy its link to keep a variation.' : 'Browser saving is unavailable. Copy the link to keep this setup.';
+    $('lst-storage').textContent = saved ? KEPT : 'Browser saving is unavailable. Copy the link to keep this setup.';
   }
   // Each line keeps the room it needs across both sliders, so a drag moves nothing around it.
   let roomsFor = null;
@@ -467,12 +468,17 @@ export function initLSTLoops({ arrival } = {}) {
       $('lst-share-status').textContent = 'Copy the selected link.';
     }
   });
+  // Home's link and a reload name the setup this browser already has.
+  function isKept(link) {
+    const own = readLSTDraft();
+    return own.status === 'ready' && lstHash(own.input, own.view, own.comparison) === lstHash(link.input, link.view, link.comparison);
+  }
   function loadRoute() {
     const link = readLSTHash(location.hash);
     $('lst-route-note').hidden = link.status !== 'invalid';
     if (link.status === 'ready') {
       write(link.input); writeComparison(link.comparison); view = link.view; render(false, true);
-      $('lst-storage').textContent = linkedSetupNote();
+      $('lst-storage').textContent = linkedSetupNote(isKept(link) && KEPT);
     }
     return link;
   }
@@ -481,6 +487,7 @@ export function initLSTLoops({ arrival } = {}) {
   render();
   if (stored.status === 'invalid') $('lst-storage').textContent = 'The saved working copy could not be read. Defaults are shown; the stored copy is unchanged until you edit.';
   else if (stored.status === 'unavailable') $('lst-storage').textContent = 'Browser saving is unavailable. Copy a link to keep your setup.';
+  else if (stored.status === 'ready' && !isLendingLessonExample()) $('lst-storage').textContent = KEPT;
   const initial = loadRoute();
   // A lesson's link names the part of the lab its subject is on: the market discount, with its health
   // factor on the same screen (above the slider on a phone, under it elsewhere), or one liquidation. Its answer

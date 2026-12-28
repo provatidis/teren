@@ -11,7 +11,7 @@ import { moveAfterResponses } from '../models/loan-accounting.js';
 import { loopBreakEven } from '../models/loop-risk.js';
 import { loopBreakEvenText } from '../lib/loop-presentation.js';
 import { counted, signedUSD, formatTokenQuantity } from '../lib/format.js';
-import { followSetup } from '../lib/setup-address.js';
+import { followSetup, KEPT_SETUP } from '../lib/setup-address.js';
 import { pickedPrice } from '../lib/price-slider.js';
 import { createLoanInterestScene } from '../lib/loan-interest-scene.js';
 import { keepRoom, longest, mostLetters } from '../lib/steady-lines.js';
@@ -332,6 +332,11 @@ export function initLending({ arrival } = {}) {
       ? 'Working setup kept in this browser.' + (resumable ? ' Home can resume these inputs.' : '') + ' Save a named experiment to keep alternatives.'
       : 'Browser saving is unavailable. Copy a setup link to keep this setup.';
   }
+  // Home's link and a reload name the loan this browser already has.
+  function isKept({ input, liquidation = LIQUIDATION_DEFAULTS }) {
+    const own = readLoanDraft();
+    return own.status === 'ready' && loanHash(own.input, readLiquidationDraft()) === loanHash(input, liquidation);
+  }
   function restoreLocation() {
     const shared = readLoanHash(location.hash);
     $('loan-route-note').hidden = shared.status !== 'invalid';
@@ -340,7 +345,7 @@ export function initLending({ arrival } = {}) {
       writeInputs(shared.input);
       writeLiquidation(shared.liquidation || LIQUIDATION_DEFAULTS);
       render();
-      $('loan-storage').textContent = linkedSetupNote();
+      $('loan-storage').textContent = linkedSetupNote(isKept(shared) && KEPT_SETUP);
     }
   }
   function focusField(key) {
@@ -359,7 +364,7 @@ export function initLending({ arrival } = {}) {
   $('loan-storage').textContent = isLendingLessonExample() ? linkedSetupNote()
     : stored.status === 'unavailable'
     ? 'The previous draft could not be read. Default inputs are shown; copy a link to keep your work.'
-    : 'Working setup kept in this browser. Copy a link to keep or share it.';
+    : stored.status === 'ready' ? KEPT_SETUP : '';
   restoreLocation();
   if (matchMedia('(max-width: 750px)').matches) $('loan-setup').open = false;
   // A lesson's link names the part of the lab its subject is on. Its answer links also bring a

@@ -30,8 +30,8 @@ export function keepSetup({ model, hash, draft, status }) {
     status.textContent = saveLiquidityDraft(draft()) ? KEPT_SETUP
       : 'Browser saving is unavailable. Copy a setup link to keep this setup.';
   }
-  // The setup on screen was opened, not made here. kept: it is the one this browser has.
-  function opened({ kept = !linked() || isKept() } = {}) {
+  // The setup on screen was opened, not made here. kept: it is the one this browser has. A first visit has none.
+  function opened({ kept = isKept() } = {}) {
     known = hash();
     example = linked() && history.state?.terenLessonLab === family;
     status.textContent = example ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
