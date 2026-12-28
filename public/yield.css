@@ -3,6 +3,8 @@
 @import url("./styles/mode-navigation.css");
 @import url("./styles/navigation.css");
 
+/* After the jump to the comparison, Safari's own correction of a scrolled page moves the controls with the next change. */
+html:has(.yield-page) { overflow-anchor: none; }
 .yield-page { line-height: 1.55; }
 .yield-page .product-nav a { font-size: 14px; }
 .yield-page .topbar { position: sticky; z-index: 4; background: var(--bg); }

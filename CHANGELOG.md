@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.6 · 2026-12-28
+
+The whole site was tried in Safari on an iPad and an iPhone simulator. It showed two faults in the layout. No words, results or models changed.
+
+- **Lesson answers stay in their boxes when a phone is turned upright.** Safari could keep the height the boxes had sideways. In a test of 24 lessons that happened in six, and the second line of an answer ran over the next box.
+- **The yield lab stays still after “Compare holding or selling ↓”.** In Safari the next changes could move the page up by 21 or 43px, and a slider then left the finger.
+- **A link to that comparison opens on it.** On a phone, `/yield#comparison` stopped 445px short of its place in Chrome and went past the title in Safari. The same rule puts the title in view in both.
+
 ## 1.94.5 · 2026-12-28
 
 The whole site was compared in Firefox and Chrome for the first time since 1.72.49. One fault was in both browsers, five in Firefox. No words, results or models changed.

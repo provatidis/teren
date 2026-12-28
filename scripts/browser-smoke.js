@@ -61,6 +61,7 @@ import { checkControls } from './browser/control-checks.js';
 import { checkZoomedPhone } from './browser/zoomed-phone-checks.js';
 import { checkWholeAmounts } from './browser/whole-amount-checks.js';
 import { checkFirefoxHelp } from './browser/firefox-checks.js';
+import { checkSafariHelp } from './browser/safari-checks.js';
 import { checkReplay, checkMobileReplay } from './browser/replay-checks.js';
 import { checkNavigation, checkMobileNavigation } from './browser/navigation-checks.js';
 import { checkWorkspaces } from './browser/workspace-checks.js';
@@ -383,6 +384,11 @@ try {
     await checkFirefoxHelp({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors while the arrow keys move the sliders');
     if (process.env.BROWSER_CHECKS === 'firefox') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'safari') {
+    await checkSafariHelp({ evaluate, navigate, click, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors while a phone is turned');
+    if (process.env.BROWSER_CHECKS === 'safari') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'startup') {
     await checkStartup({ evaluate, click, fill, text, navigate, base, call, nextEvent, waitForStartup });
