@@ -1,6 +1,7 @@
 import { loanModel, loanModelForInput } from '../models/loan-models.js';
 import { LIQUIDATION_MODEL, LIQUIDATION_LIMITS, validateLiquidation } from '../models/loan-explanations.js';
 import { LEARNING_ROUTES } from './entry-links.js';
+import { LINKED_SETUP } from './setup-address.js';
 
 export function isLendingLessonExample() {
   return new URLSearchParams(location.search).get('from') === 'lesson';
@@ -9,7 +10,7 @@ export function isLendingLessonExample() {
 export function linkedSetupNote() {
   return isLendingLessonExample()
     ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
-    : 'Setup opened from a link. Editing it updates your working setup.';
+    : LINKED_SETUP;
 }
 
 // A lesson link can name the part of a lab its subject is on ("show"), and the
