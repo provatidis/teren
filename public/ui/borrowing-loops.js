@@ -407,6 +407,12 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
     for (let parent = target.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
     requestAnimationFrame(() => { target.focus({ preventScroll: true }); target.scrollIntoView({ block: ['loop-outcome', 'loop-round-comparison', 'loop-pair'].includes(id) ? 'start' : 'center', behavior: 'instant' }); });
   }
+  const KEPT = 'Working loop kept in this browser, separately from your single loan. Copy a link to keep or share it.';
+  // Home's link and a reload name the loop this browser already has.
+  function isKept(shared) {
+    const own = readLoopDraft(), link = loop => loopHash(loop.input, loop.comparisonRounds, loop.comparisonBorrowPercent, loop.liquidation);
+    return own.status === 'ready' && link(own) === link(shared);
+  }
   function restore() {
     const shared = readLoopHash(location.hash);
     $('loop-route-note').hidden = shared.status !== 'invalid';
@@ -415,7 +421,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
       comparisonRounds = shared.comparisonRounds; comparisonBorrowPercent = shared.comparisonBorrowPercent ?? null;
       $('loop-reference-borrow').value = comparisonBorrowPercent ?? shared.input.borrowPercent;
       write(shared.input); render();
-      $('loop-storage').textContent = linkedSetupNote();
+      $('loop-storage').textContent = linkedSetupNote(isKept(shared) && KEPT);
     }
   }
   $('loop-reference-borrow').value = comparisonBorrowPercent ?? stored.input.borrowPercent;
@@ -423,7 +429,7 @@ export function initBorrowingLoops({ initLiquidation, arrival }) {
   $('loop-storage').textContent = isLendingLessonExample() ? linkedSetupNote()
     : stored.status === 'unavailable'
     ? 'The previous loop draft could not be read. Defaults are shown; copy a link to keep your setup.'
-    : 'Working loop kept in this browser, separately from your single loan. Copy a link to keep or share it.';
+    : stored.status === 'ready' ? KEPT : '';
   restore();
   // A lesson's link names the part of the lab its subject is on. A lesson about
   // getting out opens the unwind walkthrough itself, open, with its first step on

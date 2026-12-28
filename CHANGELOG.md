@@ -1,5 +1,10 @@
 # Release history
 
+## 1.94.4 · 2026-12-28
+
+- **No lab speaks of a kept setup before there is one.** On a first visit both liquidity labs, the single loan and the borrowing loop said “Working setup kept in this browser” while nothing had been saved. They now say nothing until the first change, as the width comparison, the wstETH lab and the yield lab already did.
+- **The lending labs recognize the reader’s own setup.** Opened from Home, or reloaded with a setup in the address, the loan, the loop and the wstETH lab called it “Setup opened from a link.” They now say it is kept in this browser. Someone else’s link and a lesson’s example read as before.
+
 ## 1.94.3 · 2026-12-28
 
 - **The yield lab says whose setup is on screen.** “Shared yield setup loaded.” also greeted the reader’s own setup from Home, and again after a reload. That line is gone. Beside **Copy setup link** the lab now says, as the liquidity labs do, that a setup came from a link or that it is the reader’s own, kept in this browser. The sentences for a lesson’s example and for the recorded sDAI month moved there unchanged, and so did the one for a browser that cannot save.

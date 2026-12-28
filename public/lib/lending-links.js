@@ -7,10 +7,11 @@ export function isLendingLessonExample() {
   return new URLSearchParams(location.search).get('from') === 'lesson';
 }
 
-export function linkedSetupNote() {
+// kept: what the lab says of the reader's own setup, when the link names that one.
+export function linkedSetupNote(kept) {
   return isLendingLessonExample()
     ? 'Lesson setup. Copy a link or save a named experiment to keep your changes.'
-    : LINKED_SETUP;
+    : kept || LINKED_SETUP;
 }
 
 // A lesson link can name the part of a lab its subject is on ("show"), and the

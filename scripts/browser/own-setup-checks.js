@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // What the reader types is what the lab uses, and what they set up is still there when
 // they come back. Fields are typed key by key: setting a value from a script skips the
 // browser's own reading of the text, which is where "3,000" used to become 3.
-const LOCAL_KEYS = ['teren-split-yield-v1', 'teren-split-yield-exit-v1', 'teren-width-comparison-v1', 'teren-lending-draft-v1', 'teren-loop-draft-v1', 'teren-liquidity-draft-v1', 'teren-experiment-location-v1', 'degenerator-experiments-v1', 'defi-sandbox-v1'];
+const LOCAL_KEYS = ['teren-split-yield-v1', 'teren-split-yield-exit-v1', 'teren-width-comparison-v1', 'teren-lending-draft-v1', 'teren-liquidation-draft-v1', 'teren-loop-draft-v1', 'teren-lst-loop-draft-v1', 'teren-liquidity-draft-v1', 'teren-experiment-location-v1', 'degenerator-experiments-v1', 'defi-sandbox-v1'];
 
 export async function checkOwnSetups({ evaluate, click, fill, text, navigate: open, reload, base, call, nextEvent }) {
   const navigate = url => open(url, { revisit: true });
@@ -237,6 +237,7 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
     for (const lab of labs) {
       const says = async () => [await text(lab.top), await text(lab.foot)];
       await clear('liquidity.html' + lab.page);
+      assert.deepEqual(await says(), ['', ''], lab.page + ' has no setup to speak of on a first visit');
       await fill(lab.field, '2150');
       await navigate(base + 'liquidity.html?from=' + lab.from + lab.link);
       assert.deepEqual(await says(), ['', lab.lesson], lab.page + ' opened from a lesson');
@@ -295,6 +296,28 @@ export async function checkOwnSetups({ evaluate, click, fill, text, navigate: op
       assert.deepEqual(await saysYield(), ['', 'This browser could not save your changes. Copy the setup link to keep them.']);
     }
     console.log('PASS: the yield lab says whose setup is on screen beside its share button, and the first change moves nothing under its sliders');
+
+    // 10. The three lending labs. None of them speaks of a kept setup before there is one.
+    const HOME = ' Home can resume these inputs. Save a named experiment to keep alternatives.', KEPT_LST = 'Working setup kept in this browser. Save a named experiment or copy its link to keep a variation.';
+    for (const lab of [
+      { page: '#experiment', foot: 'loan-storage', field: 'loan-future', edited: 'Working setup kept in this browser.' + HOME, kept: KEPT },
+      { page: '#loops', foot: 'loop-storage', field: 'loop-future', edited: 'Working loop kept in this browser.' + HOME, kept: 'Working loop kept in this browser, separately from your single loan. Copy a link to keep or share it.' },
+      { page: '#lst-loops', foot: 'lst-storage', field: 'lst-days', edited: KEPT_LST, kept: KEPT_LST },
+    ]) {
+      const says = async () => (await text(lab.foot)).trim();
+      await clear('lending.html' + lab.page);
+      assert.equal(await says(), '', lab.page + ' has no setup to speak of on a first visit');
+      await fill(lab.field, '700'); assert.equal(await says(), lab.edited);
+      const theirs = await evaluate("JSON.parse(localStorage.getItem('teren-experiment-location-v1')).hash");
+      await fill(lab.field, '900');
+      await navigate(base + 'lending.html' + lab.page); assert.deepEqual([await value(lab.field), await says()], ['900', lab.kept], lab.page + ' on a later visit');
+      await navigate(base); await follow('#home-experiment');
+      assert.deepEqual([await value(lab.field), await says()], ['900', lab.kept], lab.page + ' opened from Home');
+      await reload(); assert.equal(await says(), lab.kept, lab.page + ' after a reload');
+      await navigate(base + 'lending.html' + theirs); assert.deepEqual([await value(lab.field), await says()], ['700', LINKED], lab.page + ' opened from someone’s link');
+      await navigate(base + 'lending.html?from=lesson' + theirs); assert.equal(await says(), LESSON, lab.page + ' opened from a lesson');
+    }
+    console.log('PASS: the lending labs say whose setup is on screen, and nothing before the reader has one');
   } finally {
     // A new page saves again: the last check blocks that on its own.
     await navigate(base);
