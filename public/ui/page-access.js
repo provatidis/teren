@@ -1,5 +1,8 @@
+import { initSliderKeys } from '../lib/slider-keys.js';
+
 // The app uses fragments for shared scenarios; keyboard navigation must preserve them.
 export function initPageAccess() {
+  initSliderKeys();
   // Native anchors and scrollIntoView share the measured sticky-header offset.
   const header = document.querySelector('.topbar');
   const feedback = [...document.querySelectorAll('.lab-quick-result')];

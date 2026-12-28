@@ -1,5 +1,16 @@
 # Release history
 
+## 1.94.5 · 2026-12-28
+
+The whole site was compared in Firefox and Chrome for the first time since 1.72.49. One fault was in both browsers, five in Firefox. No words, results or models changed.
+
+- **Amounts stay on one line.** On phones 344 to 380px wide, the comparison tables of the two liquidity labs broke amounts inside, such as “$3,535.5” over “3”. From 751 to 900px, an upright tablet, the recorded fees under “Could fees cover this?” did the same. The row’s name now wraps instead, and those records stand below each other where three do not fit.
+- **Learn opens the lesson on screen after Back.** In Firefox, after Back from a lending lesson in another chapter, Learn led to the lesson just left.
+- **The arrow keys move every slider in Firefox.** On ten sliders one press moved $1, or one day out of five years. It now moves a hundredth of the slider, as in Chrome and Safari.
+- **A lending setup opened from a Facebook link survives Learn.** Facebook adds a tag to links, and Firefox then hides the address from the next page. The lab drops the tag.
+- **The swap sandbox starts whole after a reload.** Firefox kept USDC selected while the amount went back to 1.
+- **A plus sign stays with its amount** in the worked steps of the impermanent-loss lesson.
+
 ## 1.94.4 · 2026-12-28
 
 - **No lab speaks of a kept setup before there is one.** On a first visit both liquidity labs, the single loan and the borrowing loop said “Working setup kept in this browser” while nothing had been saved. They now say nothing until the first change, as the width comparison, the wstETH lab and the yield lab already did.

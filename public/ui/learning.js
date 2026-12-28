@@ -14,7 +14,7 @@ import { checkLessonUnderstanding, essentialQuestionRevisions } from '../models/
 import { checkLiquidityChallenge } from '../models/liquidity-challenge.js';
 import { lessonApplicationCopy } from '../lib/lesson-application-copy.js';
 import { newChoiceSeed, validChoiceSeed } from '../lib/learning-choices.js';
-import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningPitfall, learningChapter, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback, wholeAmounts } from '../lib/learning-elements.js';
 import { initLessonStart, showSaving } from '../lib/lesson-start.js';
 import { POOL_PITFALLS } from '../learning/pool-pitfalls.js';
 import { lessonAddress, pageLesson } from '../lib/lesson-pages.js';
@@ -234,7 +234,7 @@ export function initLearning() {
     $('learn-worked-steps').replaceChildren(...steps.map(([title, text]) => {
       const step = document.createElement('li');
       const heading = document.createElement('strong'); heading.textContent = title;
-      const paragraph = document.createElement('p'); paragraph.textContent = text;
+      const paragraph = document.createElement('p'); paragraph.append(...wholeAmounts(text));
       step.append(heading, '\n', paragraph); return step;
     }));
     $('learn-misconception-title').textContent = reading.misconception.title;

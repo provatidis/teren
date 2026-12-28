@@ -1,5 +1,6 @@
 import { LOOP_DEFAULTS, LOOP_LIMITS, validateLoop } from '../models/borrowing-loop-v1.js';
 import { draftStorage } from './draft-storage.js';
+import { keepInTab } from './tab-storage.js';
 import { parseLendingProgress } from './lending-state.js';
 import { validReferenceRounds, validReferenceBorrowPercent } from '../models/loop-comparison.js';
 import { LIQUIDATION_LIMITS, validateLiquidation } from '../models/single-liquidation-v1.js';
@@ -68,6 +69,6 @@ export function readLendingChapter(getStorage = () => globalThis.sessionStorage)
 }
 
 export function saveLendingChapter(chapter, getStorage = () => globalThis.sessionStorage) {
-  try { getStorage().setItem(CHAPTER_KEY, ['loops', 'lst'].includes(chapter) ? chapter : 'essentials'); return true; }
+  try { keepInTab(getStorage(), CHAPTER_KEY, ['loops', 'lst'].includes(chapter) ? chapter : 'essentials'); return true; }
   catch { return false; }
 }

@@ -5,7 +5,7 @@
 .fee-context-body p { margin: 12px 0; }
 .fee-context-target, .fee-context-daily, .fee-context-earned { font-weight: 600; }
 .fee-context-window { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-.fee-context-records { margin: 20px 0; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; }
+.fee-context-records { container-type: inline-size; margin: 20px 0; padding: 0 14px; border: 1px solid var(--border); border-radius: 10px; }
 .fee-context-record { padding: 16px 0; border-top: 1px solid var(--border); }
 .fee-context-record-title { font-size: 15px; margin: 0; }
 .fee-context-provenance { color: var(--muted); font-size: 13px; }
@@ -21,6 +21,11 @@
 .fee-record-flow dd { margin: 8px 0 0; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fee-record-flow .fee-record-detail { font-size: 13px; font-weight: 400; color: var(--muted); }
 @media (max-width: 750px) {
+  .fee-record-flow { grid-template-columns: 1fr; }
+  .fee-record-flow > div + div::before { content: '↓'; left: calc(50% - 5px); top: -25px; }
+}
+/* Beside the setup on a tablet: three amounts in a row do not fit. */
+@container (max-width: 480px) {
   .fee-record-flow { grid-template-columns: 1fr; }
   .fee-record-flow > div + div::before { content: '↓'; left: calc(50% - 5px); top: -25px; }
 }

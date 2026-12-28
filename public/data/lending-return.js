@@ -1,3 +1,5 @@
+import { keepInTab } from './tab-storage.js';
+
 // Where Experiment leads from a lending lesson: back to the lab the reader came from, with the
 // setup its address named. Kept for this tab only, until the reader comes from somewhere else.
 // The lab checks the setup again when it opens.
@@ -19,7 +21,7 @@ export function saveLendingReturn(lab, search, hash, getStorage = () => globalTh
   const named = lendingReturn({ lab, address: mark + hash });
   const value = named ?? lendingReturn({ lab, address: LABS[lab] });
   if (!value) return false;
-  try { getStorage().setItem(LENDING_RETURN_KEY, JSON.stringify(value)); return true; }
+  try { keepInTab(getStorage(), LENDING_RETURN_KEY, JSON.stringify(value)); return true; }
   catch { return false; }
 }
 
