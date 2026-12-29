@@ -1,5 +1,6 @@
 import { follow } from './follow.js';
 import assert from 'node:assert/strict';
+import { lessonRoute } from '../../public/lib/lesson-pages.js';
 
 // Two frames for the page to act, then until a recorded case has loaded: the lesson takes its place only then.
 const settle = evaluate => evaluate(`new Promise(resolve => {
@@ -107,6 +108,37 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     assert.deepEqual((await seen('#app-content', 'learn-lesson-title')).slice(0, 10), ['LEARN BY DOING', 'Liquidity essentials', LIQUIDITY, 'Start lesson 1 ↓', 'Essentials', 'Range choices', 'Real positions', 'Open any lesson', SAVES, 'All lessons']);
     await size(390); await settle(evaluate);
     assert.deepEqual((await seen('#app-content', 'learn-lesson-title')).slice(1, 5), [LIQUIDITY, 'LESSON 1 OF 7', 'All lessons', '⌄']);
+
+    // A turned page matches one opened that way: the list open beside a lesson and folded above it, the open
+    // lesson in sight in it, and the recorded case's chart on the canvas for that width.
+    const stand = title => evaluate(`(() => {
+      const course = document.querySelector('.learn-course'), sidebar = course.closest('.learn-sidebar').getBoundingClientRect(), here = course.querySelector('[aria-current=step]'), row = here.getBoundingClientRect();
+      const chart = document.getElementById('applied-chart');
+      return { open: course.open, inSight: here.checkVisibility() && row.top >= sidebar.top - 1 && row.bottom <= sidebar.bottom + 1, chart: chart && [chart.getAttribute('viewBox'), Math.round(chart.getBoundingClientRect().height)], focus: document.activeElement.id };
+    })()`);
+    for (const [route, title] of [['fee-tiers', 'manage-title'], ['position-vs-holding', 'applied-title'], ['break-even-fees', 'learn-lesson-title'], ['health-factor', 'lend-title'], ['yield-timing', 'yl-title']]) {
+      if (!lessonRoute(route)) throw new Error('No such lesson: ' + route);
+      const opened = {};
+      for (const [way, width, height] of [['upright', 390, 844], ['sideways', 844, 390]]) { await size(width, height); await open(route); opened[way] = [await seen('#app-content', title), await stand(title)]; }
+      assert.deepEqual([opened.upright[1].open, opened.sideways[1].open], [false, true], route);
+      // Still sideways, and part way into the lesson: the line being read stays on the screen.
+      await evaluate(`scrollTo({ top: scrollY + 400, behavior: 'instant' })`); await settle(evaluate);
+      await evaluate(`window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(p, legend, label, h3)')].find(line => line.checkVisibility() && line.getBoundingClientRect().top > document.querySelector('.topbar').getBoundingClientRect().bottom)`);
+      await size(390, 844); await settle(evaluate);
+      const upright = await stand(title), line = await evaluate('lineRead.getBoundingClientRect().top');
+      assert.deepEqual([await seen('#app-content', title), upright.open, upright.chart], [opened.upright[0], false, opened.upright[1].chart], route + ' turned upright');
+      assert.ok(line > 0 && line < 500, `${route}: the line being read is ${line}px down after the turn`);
+      await size(844, 390); await settle(evaluate);
+      const sideways = await stand(title);
+      assert.deepEqual([await seen('#app-content', title), sideways.open, sideways.inSight, sideways.chart], [opened.sideways[0], true, true, opened.sideways[1].chart], route + ' turned sideways');
+    }
+    // The keyboard's place on a lesson goes to the row when the list folds, and stays when it does not.
+    await size(844, 390); await open('fee-tiers'); await evaluate("document.querySelector('#learn-course [aria-current=step]').focus()");
+    await size(390); await settle(evaluate);
+    assert.ok(await evaluate("document.activeElement.matches('#learn-course > summary')"), 'The row takes the keyboard’s place from a lesson folded away.');
+    await evaluate("document.querySelector('#learn-course > summary').click(); document.querySelector('#learn-course [aria-current=step]').focus()");
+    await size(844, 390); await settle(evaluate);
+    assert.ok(await evaluate("document.activeElement.matches('#learn-course [aria-current=step]')"), 'A lesson still listed keeps the keyboard’s place.');
 
     // The liquidity list shows the chapter you are in, marks it, and leaves the other two to their links.
     for (const [route, row, chapter, other] of [
