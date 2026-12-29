@@ -12,6 +12,15 @@ const SCENES = [
   ['sell-yield-early', 'yl-scene-slider', ['yl-scene-slider-scope', 'yl-scene-caption']],
 ];
 
+// The buttons that change a figure above them hold still too: each view, and each step of a scene that is stepped through.
+const PRESSED = [
+  ['health-factor', '.condition-modes button'],
+  ['loop-price-fall', '.stress-modes button'],
+  ['supply-and-collateral', '.scene-step-group button'],
+  ['borrowing-loop', '.scene-step-group button'],
+  ['unwind-a-loop', '.scene-step-group button'],
+];
+
 export async function checkSteadyLessons({ evaluate, click, navigate, base, call }) {
   await navigate(base + 'about.html');
   const saved = await evaluate('Object.entries(localStorage)');
@@ -38,7 +47,20 @@ export async function checkSteadyLessons({ evaluate, click, navigate, base, call
       assert.ok(seen.said > 1, at + 'the sentence follows the slider');
       assert.equal(seen.wide, false, at + 'the page is wider than the screen');
     }
-    console.log('PASS: nothing under a lesson’s slider moves while it is dragged, on phones, a tablet and a computer');
+    for (const width of [320, 375, 390, 402, 768, 1440]) for (const [route, buttons] of PRESSED) {
+      await call('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: width < 750 });
+      await navigate(base + 'about.html'); await evaluate('localStorage.clear(); sessionStorage.clear()');
+      await navigate(base + route);
+      const moved = await evaluate(`(() => {
+        const list = document.querySelector('.scene-jump'); if (list) list.open = true;
+        const buttons = [...document.querySelectorAll('${buttons}')], held = list ? [...document.querySelectorAll('.scene-actions button')] : buttons;
+        const stand = () => held.map(button => Math.round(button.getBoundingClientRect().top + scrollY)).join(), first = stand();
+        return [buttons.length, buttons.map(button => { button.click(); return [button.textContent, stand()]; }).filter(([, now]) => now !== first), first];
+      })()`);
+      assert.ok(moved[0] > 1, route + ' has its buttons');
+      assert.deepEqual(moved[1], [], `${route} at ${width}: a press moves the buttons from ${moved[2]}`);
+    }
+    console.log('PASS: nothing under a lesson’s slider moves while it is dragged, and no view or step moves its own buttons, on phones, a tablet and a computer');
   } finally {
     await evaluate(`localStorage.clear(); ${JSON.stringify(saved)}.forEach(([key, value]) => localStorage.setItem(key, value))`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });

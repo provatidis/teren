@@ -174,7 +174,11 @@ export function createActionPlayer({ id, stages, onShow, replayLabel = 'Replay a
   const actions = sceneNode('div', undefined, 'scene-actions');
   const previous = sceneNode('button', '← Back', 'text-button');
   const replay = sceneNode('button', replayLabel, 'text-button');
-  const next = sceneNode('button', '', 'button primary');
+  const next = sceneNode('button', undefined, 'button primary');
+  // The button keeps the room of its longest label, so the others stay put when a label takes two lines.
+  const nextLabels = stages.map((_, i) => i === stages.length - 1 ? 'Start again ↺' : (stages[i + 1].playLabel || 'Show ' + stages[i + 1].label) + ' →');
+  const nextRoom = sceneNode('span', undefined, 'steady-line'), nextLabel = sceneNode('span');
+  nextRoom.append(nextLabel); next.append(nextRoom); keepRoom(nextLabel, ...new Set(nextLabels));
   for (const [button, suffix] of [[previous, 'previous'], [replay, 'replay'], [next, 'next']]) {
     button.type = 'button'; button.id = id + '-' + suffix;
   }
@@ -207,7 +211,7 @@ export function createActionPlayer({ id, stages, onShow, replayLabel = 'Replay a
     previous.disabled = index === 0;
     replay.disabled = index === 0;
     replay.textContent = stage.replayLabel || replayLabel;
-    next.textContent = index === stages.length - 1 ? 'Start again ↺' : (stages[index + 1].playLabel || 'Show ' + stages[index + 1].label) + ' →';
+    nextLabel.textContent = nextLabels[index];
     onShow(stage, animate && index > 0);
     if (announce) status.textContent = selected.textContent + '. ' + stage.copy;
   }

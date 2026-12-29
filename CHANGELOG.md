@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.9 · 2026-12-29
+
+Lessons hold still when a button is pressed or a phone is turned. No words, results or models changed.
+
+- **The line being read stays in place when a large phone is turned.** The browser lets go of it when the layout changes. All 25 lessons were turned at four depths. Turned upright, 54 of 100 turns moved the line by more than 150px. Turned sideways, 36 of 100 left it under the header. It now goes back to where it was, unless the page ends first. 1.94.7 folded the list on a turn but did not cure this.
+- **The ETH price and Time buttons stay under the finger.** In “Repeat and change conditions” a sentence above them was longer for Time, and pushed both down 44px on most phones. The sentence now stands below them.
+- **The step buttons in “Getting out of a loop” stay in place.** On most phones an amount broke onto a second line at some steps and moved them up to 30px. Each amount now keeps the room of its longest version, on one line. So does the button that names the next step, in all four lessons with steps and in the loop lab.
+
 ## 1.94.8 · 2026-12-29
 
 - **The Lending and Yield trading lists show the open lesson.** On a short screen the list has its own scroll, and only the Liquidity pages moved it to the lesson just opened. On a phone on its side, 10 of the 12 other lessons opened with their own entry out of sight. In a 600px-high laptop window it was three. All 25 lessons now open with theirs in view. No words, results or models changed.

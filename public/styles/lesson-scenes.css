@@ -71,6 +71,8 @@
 .scene-player { margin: 18px 0; }
 .scene-step-label { min-height: 1.7em; font-size: 14px; line-height: 1.7; font-weight: 600; margin: 0 0 10px; }
 .scene-actions { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.scene-actions .steady-line { align-items: center; }
+.scene-actions .steady-line > span { font-size: 14px; }
 .scene-actions button { min-height: 48px; font-size: 14px; line-height: 1.5; }
 .scene-actions .primary { justify-self: end; min-width: 160px; width: auto; }
 .scene-actions button:disabled { opacity: .45; cursor: default; }

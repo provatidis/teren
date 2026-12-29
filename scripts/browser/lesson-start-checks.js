@@ -116,21 +116,45 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
       const chart = document.getElementById('applied-chart');
       return { open: course.open, inSight: here.checkVisibility() && row.top >= sidebar.top - 1 && row.bottom <= sidebar.bottom + 1, chart: chart && [chart.getAttribute('viewBox'), Math.round(chart.getBoundingClientRect().height)], focus: document.activeElement.id };
     })()`);
+    // The top line on the screen, once the page has stood still, and where it stands below the header after a turn.
+    const note = () => evaluate(`new Promise(done => setTimeout(() => {
+      const edge = document.querySelector('.topbar').getBoundingClientRect().bottom, below = line => line.getBoundingClientRect().top - edge;
+      window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(h2, h3, p, legend, label, figcaption, dt, button)')].filter(line => line.checkVisibility() && line.getBoundingClientRect().height && below(line) >= 0).sort((a, b) => below(a) - below(b))[0];
+      window.lineStood = below(lineRead); done();
+    }, 250))`);
+    const kept = async what => {
+      const now = await evaluate(`({ stood: lineStood, stands: lineRead.getBoundingClientRect().top - document.querySelector('.topbar').getBoundingClientRect().bottom, ended: scrollY >= document.documentElement.scrollHeight - innerHeight - 2, seen: innerHeight })`);
+      // A line far down a tall screen comes into view on a low one, and the end of the page can stop a line short of its place.
+      const place = Math.min(now.stood, now.seen / 2);
+      assert.ok(Math.abs(now.stands - place) <= 3 || (now.stood > now.seen / 3 && now.stands >= 0 && now.stands < now.seen) || (now.ended && now.stands > now.stood && now.stands < now.seen), what + ': the line being read moved: ' + JSON.stringify(now));
+    };
     for (const [route, title] of [['fee-tiers', 'manage-title'], ['position-vs-holding', 'applied-title'], ['break-even-fees', 'learn-lesson-title'], ['health-factor', 'lend-title'], ['yield-timing', 'yl-title']]) {
       if (!lessonRoute(route)) throw new Error('No such lesson: ' + route);
       const opened = {};
       for (const [way, width, height] of [['upright', 390, 844], ['sideways', 844, 390]]) { await size(width, height); await open(route); opened[way] = [await seen('#app-content', title), await stand()]; }
       assert.deepEqual([opened.upright[1].open, opened.sideways[1].open], [false, true], route);
-      // Still sideways, and part way into the lesson: the line being read stays on the screen.
-      await evaluate(`scrollTo({ top: scrollY + 400, behavior: 'instant' })`); await settle(evaluate);
-      await evaluate(`window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(p, legend, label, h3)')].find(line => line.checkVisibility() && line.getBoundingClientRect().top > document.querySelector('.topbar').getBoundingClientRect().bottom)`);
+      // Still sideways, and part way into the lesson.
+      await evaluate(`scrollTo({ top: scrollY + 400, behavior: 'instant' })`); await note();
       await size(390, 844); await settle(evaluate);
-      const upright = await stand(), line = await evaluate('lineRead.getBoundingClientRect().top');
+      const upright = await stand();
       assert.deepEqual([await seen('#app-content', title), upright.open, upright.chart], [opened.upright[0], false, opened.upright[1].chart], route + ' turned upright');
-      assert.ok(line > 0 && line < 500, `${route}: the line being read is ${line}px down after the turn`);
+      await kept(route + ' turned upright'); await note();
       await size(844, 390); await settle(evaluate);
       const sideways = await stand();
       assert.deepEqual([await seen('#app-content', title), sideways.open, sideways.inSight, sideways.chart], [opened.sideways[0], true, true, opened.sideways[1].chart], route + ' turned sideways');
+      await kept(route + ' turned sideways');
+    }
+    // The line being read stays where it was, near the start of a lesson and deep inside one.
+    for (const route of ['wsteth-discount', 'fee-tiers', 'pt-and-yt', 'supply-and-collateral']) for (const depth of [150, 500, 700]) for (const [from, to] of [[[844, 390], [390, 844]], [[390, 844], [844, 390]]]) {
+      await size(...from); await open(route);
+      await evaluate(`scrollTo({ top: scrollY + ${depth}, behavior: 'instant' })`); await note();
+      await size(...to); await settle(evaluate); await kept(`${route}, ${depth}px in, turned to ${to[0]}px`);
+    }
+    // Safari goes to the top of the page as a phone is turned upright, where the header is at its tallest.
+    for (const [route, depth] of [['pt-and-yt', 300], ['wsteth-discount', 500]]) {
+      await size(844, 390); await open(route);
+      await evaluate(`scrollTo({ top: scrollY + ${depth}, behavior: 'instant' }); matchMedia('(max-width: 750px)').addEventListener('change', () => scrollTo({ top: 0, behavior: 'instant' }), { once: true })`); await note();
+      await size(390, 844); await settle(evaluate); await kept(`${route}, sent to the top by a turn`);
     }
     // Every lesson opened on a short screen, a phone on its side or a low laptop window, is in sight in its list.
     for (const [width, height] of [[844, 390], [1280, 600]]) {

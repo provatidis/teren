@@ -1,5 +1,6 @@
 import { loopTokens } from './loop-presentation.js';
 import { formatTokenQuantity } from './format.js';
+import { keepRoom, longest } from './steady-lines.js';
 
 const node = (tag, copy, className) => {
   const element = document.createElement(tag);
@@ -10,17 +11,29 @@ const node = (tag, copy, className) => {
 
 // The arrows describe an action; the cards show its completed ledger balances.
 // A debt card is an obligation, never the source of borrowed tokens.
-export function createLoopFlowDiagram(id = 'loop-flow') {
+// Each amount stands in the room of the longest it takes in these stages, so the buttons below hold still.
+const usdc = value => formatTokenQuantity(value, 2) + ' USDC';
+const AMOUNTS = { cash: p => usdc(p.cash), eth: p => loopTokens(p.walletETH), supplied: p => loopTokens(p.collateralTokens), debt: p => usdc(p.debt) };
+
+export function createLoopFlowDiagram(id, stages) {
   const element = node('dl', undefined, 'loop-flow-balances');
-  const values = {}, cards = {}, routes = {};
+  const amounts = {}, cards = {}, routes = {};
+  const amount = (key, className) => {
+    const room = node('span', undefined, 'steady-line'), line = node('span', '', className);
+    room.append(line); keepRoom(line, ...longest(stages.map(stage => AMOUNTS[key](stage.position))));
+    amounts[key] = line;
+    return room;
+  };
   const walletCue = node('span', undefined, 'loop-flow-wallet-cue');
   walletCue.id = id + '-wallet-cue';
   for (const [key, label] of [['wallet', 'Your wallet'], ['supplied', 'ETH backing the loan'], ['debt', 'Debt']]) {
     const card = node('div'), term = node('dt', label), value = node('dd');
     card.dataset.pocket = key;
-    value.id = id + '-' + key;
-    if (key === 'wallet') { value.className = 'loop-flow-wallet'; term.append(' ', walletCue); }
-    else {
+    if (key === 'wallet') {
+      value.className = 'loop-flow-wallet'; value.id = id + '-wallet'; term.append(' ', walletCue);
+      value.append(amount('cash', 'loop-flow-token loop-flow-usdc'), ' ', amount('eth', 'loop-flow-token loop-flow-eth'));
+    } else {
+      value.append(amount(key)); amounts[key].id = id + '-' + key;
       term.append(' ', node('small', key === 'supplied' ? 'Collateral' : 'USDC owed'));
       const route = node('span', undefined, 'loop-flow-route');
       route.id = id + '-route-' + key;
@@ -31,7 +44,7 @@ export function createLoopFlowDiagram(id = 'loop-flow') {
       routes[key] = { element: route, label, arrow };
     }
     card.append(term, ' ', value); element.append('\n', card);
-    values[key] = value; cards[key] = card;
+    cards[key] = card;
   }
   return {
     element,
@@ -44,12 +57,7 @@ export function createLoopFlowDiagram(id = 'loop-flow') {
       for (const key of Object.keys(cards)) {
         cards[key].dataset.changed = String(action !== 'start' && stage.changes[key] !== 'Unchanged');
       }
-      values.wallet.replaceChildren(
-        node('span', formatTokenQuantity(p.cash, 2) + ' USDC', 'loop-flow-token loop-flow-usdc'), ' ',
-        node('span', loopTokens(p.walletETH), 'loop-flow-token loop-flow-eth'),
-      );
-      values.supplied.textContent = loopTokens(p.collateralTokens);
-      values.debt.textContent = formatTokenQuantity(p.debt, 2) + ' USDC';
+      for (const [key, line] of Object.entries(amounts)) line.textContent = AMOUNTS[key](p);
       const cues = {
         start: p.cash || p.walletETH ? 'Starting wallet balances' : 'No tokens in the wallet',
         borrow: 'Borrowed USDC arrives →',

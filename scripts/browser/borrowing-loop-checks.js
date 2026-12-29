@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 
+// The amounts in the wallet, without the hidden copies that keep room for longer ones.
+export const shownAmounts = (evaluate, id) => evaluate(`[...document.querySelectorAll('#${id} .steady-line > :not([aria-hidden])')].map(line => line.textContent).join(' ')`);
+
 export async function checkBorrowingLoops({ evaluate, click, fill, text, navigate, base, call }) {
+  const wallet = () => shownAmounts(evaluate, 'loop-flow-wallet');
   const checkPresetValidation = async () => {
     const selected = type => evaluate(`Array.from(document.querySelectorAll('[data-loop-${type}][aria-pressed=true]')).map(button=>button.getAttribute('data-loop-${type}'))`);
     const saved = await evaluate("localStorage.getItem('teren-loop-draft-v1')");
@@ -202,13 +206,13 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('loop-flow-debt'), '0 USDC');
       assert.equal(await evaluate("document.querySelectorAll('.scene-jump [data-stage]').length"), 4);
       await moveFlow('ArrowRight');
-      assert.match(await text('loop-flow-wallet'), /5,000 USDC/);
+      assert.match(await wallet(), /5,000 USDC/);
       assert.equal(await text('loop-flow-debt'), '5,000 USDC');
       assert.match(await text('loop-flow-debt-change'), /\+5,000 USDC owed/);
       assert.equal(await text('loop-flow-supplied-change'), 'Unchanged');
       assert.equal(await evaluate("document.getElementById('loop-flow-route-debt').dataset.active"), 'false', 'Borrowed tokens must not appear to come from the debt card.');
       await moveFlow('ArrowRight');
-      assert.match(await text('loop-flow-wallet'), /2.5 ETH/);
+      assert.match(await wallet(), /2.5 ETH/);
       assert.equal(await text('loop-flow-supplied'), '5 ETH');
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $10,000.00');
       assert.equal(await text('loop-flow-wallet-change'), '5,000 USDC → 2.5 ETH');
@@ -221,10 +225,10 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('loop-flow-supplied-change'), '+2.5 ETH moved in');
       assert.equal(await evaluate("document.getElementById('loop-flow-route-supplied').dataset.direction"), 'down');
       assert.equal(await evaluate("document.getElementById('loop-flow-route-supplied').dataset.active"), 'true');
-      const beforeReplay = await text('loop-flow-wallet');
+      const beforeReplay = await wallet();
       await click('loop-flow-replay');
       assert.equal(await flowIndex(), '3');
-      assert.equal(await text('loop-flow-wallet'), beforeReplay);
+      assert.equal(await wallet(), beforeReplay);
       await moveFlow('Home');
       assert.equal(await text('loop-flow-debt'), '0 USDC');
       assert.equal(await text('loop-flow-wallet-change'), 'Starting balance');
@@ -233,7 +237,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       await click('loop-flow-next'); await click('loop-flow-next'); await click('loop-flow-next');
       assert.ok(await evaluate("document.getElementById('loop-flow-next').checkVisibility()"));
       await click('loop-flow-previous');
-      assert.match(await text('loop-flow-wallet'), /2.5 ETH/);
+      assert.match(await wallet(), /2.5 ETH/);
       assert.equal(await text('loop-flow-wallet-change'), '5,000 USDC → 2.5 ETH');
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $10,000.00');
       assert.equal(await evaluate("document.querySelector('.loop-flow-balances').dataset.motion"), 'false', 'Revisiting an earlier stage is not an animated undo.');
@@ -242,38 +246,38 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
       assert.equal(await text('loop-flow-debt'), '8,735.01 USDC');
       assert.equal(await text('loop-flow-supplied'), '9.354403 ETH');
       await moveFlow('ArrowRight');
-      assert.match(await text('loop-flow-wallet'), /3.70027 ETH/);
+      assert.match(await wallet(), /3.70027 ETH/);
       assert.equal(await text('loop-flow-debt'), '8,735.01 USDC');
       assert.match(await text('loop-flow-health'), /1.04/);
       assert.equal(await evaluate("document.getElementById('loop-flow-route-supplied').dataset.direction"), 'up');
       await moveFlow('ArrowRight');
-      assert.match(await text('loop-flow-wallet'), /7,378.34 USDC/);
+      assert.match(await wallet(), /7,378.34 USDC/);
       assert.equal(await text('loop-flow-debt'), '8,735.01 USDC');
       assert.match(await text('loop-flow-costs'), /\$22.20/);
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $9,951.59');
       await moveFlow('ArrowRight');
       assert.equal(await text('loop-flow-debt'), '1,356.67 USDC');
-      assert.equal(await text('loop-flow-wallet'), '0 USDC 0 ETH');
+      assert.equal(await wallet(), '0 USDC 0 ETH');
       assert.match(await text('loop-flow-health'), /6.67/);
       assert.equal(await evaluate("document.getElementById('loop-flow-route-debt').dataset.active"), 'true');
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $9,951.59');
       await moveFlow('ArrowRight'); await moveFlow('ArrowRight');
       assert.equal(await text('loop-flow-debt'), '1,356.67 USDC');
-      assert.match(await text('loop-flow-wallet'), /1,356.67 USDC/);
+      assert.match(await wallet(), /1,356.67 USDC/);
       assert.match(await text('loop-flow-costs'), /\$26.28/);
       await moveFlow('ArrowRight');
       assert.equal(await text('loop-flow-debt'), '0 USDC');
-      assert.equal(await text('loop-flow-wallet'), '0 USDC 0 ETH');
+      assert.equal(await wallet(), '0 USDC 0 ETH');
       assert.equal(await text('loop-flow-supplied'), '4.973756 ETH');
       assert.match(await text('loop-flow-health'), /No debt/);
       await moveFlow('End');
-      assert.match(await text('loop-flow-wallet'), /4.973756 ETH/);
+      assert.match(await wallet(), /4.973756 ETH/);
       assert.equal(await text('loop-flow-supplied'), '0 ETH');
       assert.equal(await text('loop-flow-net'), 'Assets minus debt: $9,947.51');
       assert.match(await text('loop-flow-selected'), /Withdraw rest · 8 \/ 8/);
       await click('loop-flow-previous');
       assert.equal(await text('loop-flow-supplied'), '4.973756 ETH');
-      assert.equal(await text('loop-flow-wallet'), '0 USDC 0 ETH');
+      assert.equal(await wallet(), '0 USDC 0 ETH');
       await click('loop-flow-next');
       assert.ok(await evaluate("document.getElementById('loop-flow-next').checkVisibility()"));
       await moveFlow('Home');
@@ -426,7 +430,7 @@ export async function checkBorrowingLoops({ evaluate, click, fill, text, navigat
         await tapNext(); assert.equal(await flowIndex(), String(stage));
       }
       assert.equal(await text('loop-flow-debt'), '0 USDC');
-      assert.match(await text('loop-flow-wallet'), /4.973756 ETH/);
+      assert.match(await wallet(), /4.973756 ETH/);
       assert.equal(await text('lend-progress'), progressBefore);
       assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'), false);
     } finally { await call('Emulation.setTouchEmulationEnabled', { enabled: false }); }
