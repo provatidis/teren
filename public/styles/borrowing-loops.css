@@ -120,7 +120,9 @@
 .loop-flow-balances dt > small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .loop-flow-balances dd { margin: 12px 0 0; font-size: 19px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .loop-flow-balances [data-pocket=debt] dd { color: #e5bd85; }
-.loop-flow-balances .loop-flow-wallet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* The two amounts stand side by side where the longest of both fit, and under each other where they do not. */
+.loop-flow-balances .loop-flow-wallet { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.loop-flow-wallet > .steady-line { flex: 1 1 calc(50% - 6px); min-width: max-content; }
 .loop-flow-wallet-cue { display: block; min-height: 3em; margin-top: 4px; color: var(--muted); font-weight: 400; font-size: 14px; line-height: 1.5; }
 .loop-flow-token { display: flex; align-items: baseline; gap: 8px; font-size: 17px; }
 .loop-flow-token::before { content: ''; flex: 0 0 10px; width: 10px; height: 10px; border: 2px solid var(--text); }
@@ -300,7 +302,7 @@
   #loop-pair .loop-side { padding-inline: 8px; }
   #loop-pair > .loop-comparison { font-size: 17px; }
   .loop-price > .loan-presets button { flex-basis: calc(50% - 3px); min-width: 0; }
-  .loop-flow-balances .loop-flow-wallet { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .loop-flow-wallet > .steady-line { flex-basis: 100%; min-width: 0; }
 }
 @media (max-width: 255px) {
   .loop-flow-balances dd, .loop-flow-token { font-size: 13px; }

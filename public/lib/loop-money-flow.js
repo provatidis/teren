@@ -11,7 +11,7 @@ export function renderLoopMoneyFlow(container, result, lesson = 'build', predict
   const isUnwind = lesson === 'unwind';
   const intro = node('p', flow.intro, 'fine-print');
   const copy = node('p', undefined, 'loop-flow-copy'); copy.id = id + '-copy';
-  const diagram = createLoopFlowDiagram(id);
+  const diagram = createLoopFlowDiagram(id, stages);
   const health = node('p', undefined, 'loop-flow-health'); health.id = id + '-health'; health.hidden = !isUnwind && !options.allRounds;
   const details = node('details', undefined, 'loop-flow-details');
   details.append(node('summary', 'Balance details and assumptions'));

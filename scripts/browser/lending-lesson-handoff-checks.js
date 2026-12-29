@@ -95,7 +95,7 @@ export async function checkLendingLessonHandoffs({ evaluate, navigate, reload, f
       const summary = document.getElementById('loop-unwind-visual-summary').getBoundingClientRect();
       const first = Array.from(walk.querySelectorAll('button')).find(button => /^Show /.test(button.textContent));
       return { view: document.body.dataset.lendingView, focus: document.activeElement.id, open: walk.open,
-        onScreen: summary.top >= 0 && summary.top < innerHeight / 2, firstAction: first.textContent, steps: document.getElementById('loop-unwind-caption').textContent,
+        onScreen: summary.top >= 0 && summary.top < innerHeight / 2, firstAction: first.querySelector('span:not([aria-hidden]) > span:not([aria-hidden])').textContent, steps: document.getElementById('loop-unwind-caption').textContent,
         left: document.getElementById('loop-unwind-eth').textContent, walkthrough: document.getElementById('loop-unwind-flow').textContent.length > 100 };
     })()`);
     const landed = { view: 'loops', focus: 'loop-lesson-prompt', open: true, onScreen: true, firstAction: 'Show withdrawal →', steps: 'Show the 3 unwind steps', left: '3.51354 ETH', walkthrough: true };

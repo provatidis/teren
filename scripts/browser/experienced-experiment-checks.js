@@ -1,3 +1,4 @@
+import { shownAmounts } from './borrowing-loop-checks.js';
 import assert from 'node:assert/strict';
 import { lessonRoute } from '../../public/lib/lesson-pages.js';
 
@@ -48,7 +49,7 @@ export async function checkExperiencedExperiments({ evaluate, click, fill, text,
     assert.match(await text('lab-build-selected'), /1 \/ 10/);
     await click('lab-build-next'); await click('lab-build-next');
     assert.equal(await text('lab-build-debt'), '5,000 USDC');
-    assert.match(await text('lab-build-wallet'), /2.4925 ETH/);
+    assert.equal(await shownAmounts(evaluate, 'lab-build-wallet'), '0 USDC 2.4925 ETH');
     assert.match(await text('lab-build-copy'), /swap costs \$15.00/);
     await summary('loop-unwind-visual'); await settle(evaluate);
     assert.equal(await evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length"), true, 'Lab and lesson player IDs stay distinct.');

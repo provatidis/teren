@@ -118,7 +118,8 @@ export function createLoopStressScene(input, prediction) {
     if (mode === 'price') price.show(input.start);
     else time.show(0);
   }
-  element.append(prediction, '\n', figure.element, '\n', assumptions, '\n', modes,
+  // What the chosen view assumes stands below the buttons: it is longer for time, and would push them down.
+  element.append(prediction, '\n', figure.element, '\n', modes, '\n', assumptions,
   '\n', price.element, '\n', time.element, '\n', interestRoom,
   '\n', steadySentence(copy, [...[.5, 1, 1.5].map(part => consequence('price', input.start * part)), ...[0, LOOP_STRESS_TIME.days].map(days => consequence('time', days))], 'scene-say'),
   '\n', node('p', 'Balances are before any liquidation. Each selection is a separate endpoint, not a price history. USDC = $1; the liquidation threshold stays at ' + fmt(input.threshold, 0) + '%. Holding has no debt or loan liquidation boundary.', 'fine-print'));

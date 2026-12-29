@@ -1,4 +1,5 @@
 import { showMenuEntry } from './learning-elements.js';
+import { keepReadingPlace } from './reading-place.js';
 
 // The start of a lesson page. A wide screen shows every way in above the lessons. On a phone
 // one row names the open lesson and opens the list, and the other ways in wait in that list.
@@ -30,6 +31,7 @@ export function initLessonStart(course) {
     if (!held.checkVisibility()) course.querySelector('summary').focus({ preventScroll: true });
     showMenuEntry(course.querySelector('[aria-current="step"]'));
   });
+  keepReadingPlace(media, '.learn-lesson :is(h2, h3, p, legend, label, figcaption, dt, summary, button)');
   arrange();
 }
 

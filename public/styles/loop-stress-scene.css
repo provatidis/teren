@@ -15,7 +15,7 @@
 .stress-status { min-height: 1.6em; }
 .stress-boundary { min-height: 1.6em; color: var(--muted); }
 .stress-figure[data-state=eligible] #stress-health, .stress-figure[data-state=eligible] .stress-status { color: var(--error); }
-.stress-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stress-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .stress-modes button { min-height: 48px; font-size: 14px; }
 .stress-assumptions, .stress-interest { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 0; }
 .stress-assumptions, .stress-interest-room { margin: 12px 0; }
