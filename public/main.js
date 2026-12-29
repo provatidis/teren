@@ -21,6 +21,7 @@ import { initRangeLab } from './ui/range.js';
 import { initPoolSnapshots } from './ui/pools.js';
 import { initSavedExperiments } from './ui/saved-experiments.js';
 import { initNumberFields } from './lib/number-field.js';
+import { keepLabPlace } from './lib/reading-place.js';
 
 // Compose controllers explicitly. Data adapters and calculation models never initialize UI.
 const arrival = initLessonArrival();
@@ -55,3 +56,4 @@ widthComparison = initWidthComparison({ rangeLab, feeFlow, arrival });
 initFeeMechanics();
 
 workspaces.restoreLocation();
+keepLabPlace();

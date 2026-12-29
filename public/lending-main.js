@@ -13,6 +13,7 @@ import { lessonAddress, lessonFromLink } from './lib/lesson-pages.js';
 import { readLoopProgress } from './data/loop-state.js';
 import { saveLendingReturn } from './data/lending-return.js';
 import { initNumberFields } from './lib/number-field.js';
+import { keepLabPlace } from './lib/reading-place.js';
 
 initNumberFields();
 initPageAccess();
@@ -85,3 +86,4 @@ document.addEventListener('click', event => {
 route();
 
 initSavedExperiments({ labs: { 'collateral-loan-v1': loanLab, 'collateral-loan-v2': loanLab, 'borrowing-loop-v1': loopLab, 'lst-loop-v1': lstLab, 'lst-loop-v2': lstLab }, onOpen: () => route(true) });
+keepLabPlace();

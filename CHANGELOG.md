@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.10 · 2026-12-29
+
+The labs keep their place when a large phone is turned, as the lessons do since 1.94.9. No words, results or models changed.
+
+- **The line being read stays on the screen.** Twelve lab and record views were turned at six depths. After 28 of 72 turns upright the line was off the screen or under the header, sometimes by more than 1,000px. After turns sideways it was 52 of 72. The line now goes back to where it was, lower where a short result is pinned above it, or as far up as the end of the page allows.
+- **The control used last comes first.** Of 17 sliders, menus and buttons just used, 12 were cut off or out of view after a turn sideways. All 17 now stay in view. The setup beside the results scrolls to the one used in it.
+- **Turned back untouched, a lab returns to the same place.**
+
 ## 1.94.9 · 2026-12-29
 
 Lessons hold still when a button is pressed or a phone is turned. No words, results or models changed.
