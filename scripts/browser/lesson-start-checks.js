@@ -119,7 +119,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     // The top line on the screen, once the page has stood still, and where it stands below the header after a turn.
     const note = () => evaluate(`new Promise(done => setTimeout(() => {
       const edge = document.querySelector('.topbar').getBoundingClientRect().bottom, below = line => line.getBoundingClientRect().top - edge;
-      window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(h2, h3, p, legend, label, figcaption, dt, button)')].filter(line => line.checkVisibility() && line.getBoundingClientRect().height && below(line) >= 0).sort((a, b) => below(a) - below(b))[0];
+      window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(h2, h3, p, legend, label, figcaption, dt, th, td, svg[role="img"], button)')].filter(line => line.checkVisibility() && line.getBoundingClientRect().height && below(line) >= 0).sort((a, b) => below(a) - below(b))[0];
       window.lineStood = below(lineRead); done();
     }, 250))`);
     const kept = async what => {
@@ -144,8 +144,10 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
       assert.deepEqual([await seen('#app-content', title), sideways.open, sideways.inSight, sideways.chart], [opened.sideways[0], true, true, opened.sideways[1].chart], route + ' turned sideways');
       await kept(route + ' turned sideways');
     }
-    // The line being read stays where it was, near the start of a lesson and deep inside one.
-    for (const route of ['wsteth-discount', 'fee-tiers', 'pt-and-yt', 'supply-and-collateral']) for (const depth of [150, 500, 700]) for (const [from, to] of [[[844, 390], [390, 844]], [[390, 844], [844, 390]]]) {
+    // The line being read stays where it was, near the start of a lesson and deep inside one, on a large phone and
+    // on one that keeps the phone arrangement both ways. In one lesson a table can fill the screen.
+    const LARGE = [[844, 390], [390, 844]], USUAL = [[750, 334], [402, 670]], both = ([sideways, upright]) => [[sideways, upright], [upright, sideways]];
+    for (const [route, depths, phones] of [['wsteth-discount', [150, 500, 700], [LARGE, USUAL]], ['fee-tiers', [150, 500, 700], [LARGE, USUAL]], ['pt-and-yt', [150, 500, 700], [LARGE]], ['supply-and-collateral', [150, 500, 700], [LARGE, USUAL]], ['repay-or-add-collateral', [1100], [LARGE, USUAL]]]) for (const depth of depths) for (const [from, to] of phones.flatMap(both)) {
       await size(...from); await open(route);
       await evaluate(`scrollTo({ top: scrollY + ${depth}, behavior: 'instant' })`); await note();
       await size(...to); await settle(evaluate); await kept(`${route}, ${depth}px in, turned to ${to[0]}px`);

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 
-const SIDEWAYS = [844, 390], UPRIGHT = [390, 844];
-const wide = ([width]) => width > 750;
+// On its side a large phone gets the wide arrangement. The others keep the phone's: an iPhone 17 in Safari is 750px wide.
+const LARGE = [[844, 390], [390, 844]], USUAL = [[750, 334], [402, 670]];
+const lies = ([width, height]) => width > height;
 
-// A lab keeps its place when a large phone is turned: the control used last, or else the line being read.
+// A lab keeps its place when a phone is turned: the control used last, or else the line being read.
 export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
   const size = ([width, height]) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 751 });
   // Longer than the page takes to note its place or to put it back, on a slow machine too.
@@ -14,7 +15,7 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
   // The first line that is under the header, with nothing over it, and scrolls with the page.
   const read = () => evaluate(`(() => { ${tell}
     const still = part => part && (/sticky|fixed/.test(getComputedStyle(part).position) || still(part.parentElement));
-    window.watched = [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, legend, label, figcaption, dt, dd, th, td, strong, output, summary, button)')]
+    window.watched = [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, legend, label, figcaption, dt, dd, th, td, svg[role="img"], strong, output, summary, button)')]
       .filter(line => line.checkVisibility() && at(line).height > 8 && at(line).top >= head && at(line).top < innerHeight && !still(line) && uncovered(line)).sort((a, b) => at(a).top - at(b).top)[0];
     window.stood = at(watched).top - head; })()`);
   const now = () => evaluate(`(() => { ${tell}
@@ -23,16 +24,18 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
       inSight: watched.checkVisibility() && at(watched).top >= head - 1 && at(watched).bottom <= innerHeight && uncovered(watched), ended: scrollY >= document.documentElement.scrollHeight - innerHeight - 2, scroll: scrollY }; })()`);
   const kept = async what => {
     const seen = await now(), place = Math.max(seen.free, Math.min(seen.stood, seen.room / 2));
-    assert.ok(seen.inSight && (Math.abs(seen.stands - place) <= 3 || (seen.ended && seen.stands > place)), what + ' lost its place: ' + JSON.stringify(seen));
+    // Under a pinned result a line a little higher, beside this one, can be the one that is held.
+    assert.ok(seen.inSight && (Math.abs(seen.stands - place) <= 3 || (seen.free && seen.stands > place && seen.stands < place + 24) || (seen.ended && seen.stands > place)), what + ' lost its place: ' + JSON.stringify(seen));
     return seen;
   };
   const turn = async to => { await size(to); await settle(); };
+  const down = depth => evaluate(`scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * ${depth}), behavior: 'instant' })`);
 
   await navigate(base + 'about.html');
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
   try {
     await evaluate('localStorage.clear(); sessionStorage.clear()');
-    for (const [route, slider, depths] of [
+    for (const [sideways, upright] of [LARGE, USUAL]) for (const [route, slider, depths] of [
       ['liquidity.html', 'scenario-price-slider', [.4, .7]],
       ['liquidity.html#range-lab', 'cl-explorer', [.55, .7]],
       ['liquidity.html#compare-widths', 'width-price-slider', [.25, .55]],
@@ -40,12 +43,12 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
       ['lending.html', 'loan-slider', [.55, .85]],
       ['lending.html#loops', 'loop-slider', [.4, .7]],
       ['yield.html', 'split-switch', [.25, .55]],
-    ]) for (const [from, to] of [[SIDEWAYS, UPRIGHT], [UPRIGHT, SIDEWAYS]]) {
-      const way = `${route}, turned ${wide(to) ? 'sideways' : 'upright'}`;
+    ]) for (const [from, to] of [[sideways, upright], [upright, sideways]]) {
+      const way = `${route}, turned ${lies(to) ? 'sideways' : 'upright'} to ${to[0]}px`;
       await size(from); await open(route);
-      for (const depth of depths) {
-        await size(from); await settle();
-        await evaluate(`scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * ${depth}), behavior: 'instant' })`); await settle();
+      for (const depth of sideways === USUAL[0] ? depths.slice(0, 1) : depths) {
+        if (depth !== depths[0]) { await size(from); await settle(); }
+        await down(depth); await settle();
         await read(); await turn(to); await kept(`${way} at ${depth}`);
       }
       // The slider just used stays in sight. The loop lab's stands in the setup, which scrolls on its own beside the results.
@@ -63,13 +66,35 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     }
     // Safari goes to the top of the page as a phone is turned upright, where the header is at its tallest.
     for (const [route, depth] of [['lending.html', .55], ['yield.html', .55]]) {
-      await size(SIDEWAYS); await open(route);
+      await size(LARGE[0]); await open(route);
       await evaluate(`scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * ${depth}), behavior: 'instant' });
         matchMedia('(max-width: 750px)').addEventListener('change', () => scrollTo({ top: 0, behavior: 'instant' }), { once: true })`); await settle();
-      await read(); await turn(UPRIGHT); await kept(route + ', sent to the top by a turn');
+      await read(); await turn(LARGE[1]); await kept(route + ', sent to the top by a turn');
     }
+    // A chart can fill the screen of a phone on its side. It is then shown from its top, and turned back the page is where it was.
+    await size(USUAL[0]); await open('lending.html#loops');
+    for (let i = 0; i < 2; i++) { await evaluate(`(() => { ${tell} scrollBy({ top: at(document.getElementById('loop-price-chart')).top - head + 40, behavior: 'instant' }); })()`); await settle(); }
+    const chart = () => evaluate(`(() => { ${tell} const { top, bottom } = at(document.getElementById('loop-price-chart')); return { top: top - head, bottom: bottom - innerHeight, scroll: scrollY }; })()`), full = await chart();
+    assert.ok(full.top < 0 && full.bottom > -60, 'The chart fills the screen first: ' + JSON.stringify(full));
+    await turn(USUAL[1]); const whole = await chart(); assert.ok(whole.top >= 0 && whole.top < 180 && whole.bottom < 0, 'The chart is in sight once turned: ' + JSON.stringify(whole));
+    await turn(USUAL[0]); assert.ok(Math.abs((await chart()).scroll - full.scroll) <= 2, 'and returns');
+    // While something is typed the browser keeps the field above the keyboard, so the page does not move itself. The keyboard
+    // takes room from what is seen, not from the page. It is stood in for here, as a headless browser has none.
+    for (const [sideways, upright] of [LARGE, USUAL]) {
+      await size(upright); await open('lending.html');
+      await evaluate(`(() => { const field = document.getElementById('loan-future'); field.focus(); field.click(); window.moved = 0; const own = window.scrollBy; window.scrollBy = (...to) => { moved++; own.apply(window, to); };
+        Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight * .55 }); visualViewport.dispatchEvent(new Event('resize')); })()`); await settle();
+      await turn(sideways); assert.equal(await evaluate('moved'), 0, 'The page leaves a field being typed in to the browser');
+      // The keyboard closed again, the next turn is the page's to put right.
+      await evaluate(`delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); scrollBy({ top: 200, behavior: 'instant' }); moved = 0`); await settle();
+      await turn(upright); assert.ok(await evaluate('moved') > 0, 'and takes over once the keyboard is closed');
+    }
+    // In some browsers a keyboard makes the page itself lower, until it is wider than it is high. That is not a turn.
+    await size(USUAL[1]); await open('lending.html'); await down(.4); await settle();
+    const stood = await evaluate('window.moved = 0, window.own = window.scrollBy, window.scrollBy = (...to) => { moved++; own.apply(window, to); }, scrollY');
+    await turn([402, 300]); assert.deepEqual(await evaluate(`[matchMedia('(orientation: landscape)').matches, moved, scrollY]`), [true, 0, stood], 'An opened keyboard moves nothing');
     // A lab still at its top, with nothing used, stays at its top.
-    for (const [from, to] of [[SIDEWAYS, UPRIGHT], [UPRIGHT, SIDEWAYS]]) {
+    for (const [sideways, upright] of [LARGE, USUAL]) for (const [from, to] of [[sideways, upright], [upright, sideways]]) {
       await size(from); await open('lending.html'); await turn(to);
       assert.equal(await evaluate('scrollY'), 0);
     }
@@ -78,5 +103,5 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of local) localStorage.setItem(k, v); for (const [k, v] of session) sessionStorage.setItem(k, v); })(${JSON.stringify(saved)})`);
     await size([1280, 900]);
   }
-  console.log('PASS: every lab keeps its place when a large phone is turned either way: the line being read, or the slider just used, and the same place once it is turned back');
+  console.log('PASS: every lab keeps its place when a phone of either kind is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once it is turned back; a field being typed in is left to the browser');
 }

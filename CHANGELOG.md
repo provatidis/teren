@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.11 · 2026-12-29
+
+Labs and lessons keep their place when a phone of any size is turned. No words, results or models changed.
+
+- **Most phones now hold their place too.** 1.94.10 acted only when a turn switched the page between its phone and wide arrangements. An iPhone 17 keeps the phone arrangement both ways. At its size, 39 of 72 turns of the labs sideways left the line being read off the screen or under the header, and 13 of 17 sliders, menus and buttons just used were cut off or out of view. The line, or the control just used, now stays. So does the line in all 25 lessons.
+- **A price being typed stays above the keyboard.** Since 1.94.10, a large phone turned sideways with the keyboard open put the field behind the keyboard. While the keyboard is open the page now leaves its place to the browser.
+- **A chart or a table that fills the screen is held.** It has no line of text to go by. In one lesson, a table on the screen of a large phone moved 839px on a turn.
+
 ## 1.94.10 · 2026-12-29
 
 The labs keep their place when a large phone is turned, as the lessons do since 1.94.9. No words, results or models changed.
