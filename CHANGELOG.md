@@ -1,5 +1,9 @@
 # Release history
 
+## 1.94.8 · 2026-12-29
+
+- **The Lending and Yield trading lists show the open lesson.** On a short screen the list has its own scroll, and only the Liquidity pages moved it to the lesson just opened. On a phone on its side, 10 of the 12 other lessons opened with their own entry out of sight. In a 600px-high laptop window it was three. All 25 lessons now open with theirs in view. No words, results or models changed.
+
 ## 1.94.7 · 2026-12-29
 
 A phone that is turned now gets each lesson as a page opened that way shows it. All 25 lessons were compared, turned and opened, at 390 and 844px. No words, results or models changed.

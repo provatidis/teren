@@ -24,7 +24,7 @@ import { createLSTDiscountScene, renderLSTLiquidationPanel } from '../lib/lst-di
 import { focusSceneOutcome, createPredictionPrompt, markPredictionRevealed } from '../lib/lesson-scene.js';
 import { newChoiceSeed } from '../lib/learning-choices.js';
 import { initLessonStart, showSaving } from '../lib/lesson-start.js';
-import { learningChoices, learningSources, focusLearningFeedback, focusInitialLesson, showLessonTitle, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
+import { learningChoices, learningSources, focusLearningFeedback, focusInitialLesson, showLessonTitle, showMenuEntry, renderPredictionFeedback, renderUnderstandingFeedback, clearUnderstandingFeedback } from '../lib/learning-elements.js';
 
 export function initLendingLearning() {
   const $ = id => document.getElementById(id);
@@ -231,6 +231,7 @@ export function initLendingLearning() {
       if (course.check(id, draft.application).passed) check(false);
     }
     persist();
+    showMenuEntry(document.querySelector('[data-lending-lesson="' + id + '"]'));
     if (scroll) focusLesson();
   }
   function buildNavigation() {

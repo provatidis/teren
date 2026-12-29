@@ -1,6 +1,6 @@
 import { follow } from './follow.js';
 import assert from 'node:assert/strict';
-import { lessonRoute } from '../../public/lib/lesson-pages.js';
+import { LESSON_ADDRESSES, lessonRoute } from '../../public/lib/lesson-pages.js';
 
 // Two frames for the page to act, then until a recorded case has loaded: the lesson takes its place only then.
 const settle = evaluate => evaluate(`new Promise(resolve => {
@@ -111,7 +111,7 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
 
     // A turned page matches one opened that way: the list open beside a lesson and folded above it, the open
     // lesson in sight in it, and the recorded case's chart on the canvas for that width.
-    const stand = title => evaluate(`(() => {
+    const stand = () => evaluate(`(() => {
       const course = document.querySelector('.learn-course'), sidebar = course.closest('.learn-sidebar').getBoundingClientRect(), here = course.querySelector('[aria-current=step]'), row = here.getBoundingClientRect();
       const chart = document.getElementById('applied-chart');
       return { open: course.open, inSight: here.checkVisibility() && row.top >= sidebar.top - 1 && row.bottom <= sidebar.bottom + 1, chart: chart && [chart.getAttribute('viewBox'), Math.round(chart.getBoundingClientRect().height)], focus: document.activeElement.id };
@@ -119,18 +119,24 @@ export async function checkLessonStart({ evaluate, navigate, call, base }) {
     for (const [route, title] of [['fee-tiers', 'manage-title'], ['position-vs-holding', 'applied-title'], ['break-even-fees', 'learn-lesson-title'], ['health-factor', 'lend-title'], ['yield-timing', 'yl-title']]) {
       if (!lessonRoute(route)) throw new Error('No such lesson: ' + route);
       const opened = {};
-      for (const [way, width, height] of [['upright', 390, 844], ['sideways', 844, 390]]) { await size(width, height); await open(route); opened[way] = [await seen('#app-content', title), await stand(title)]; }
+      for (const [way, width, height] of [['upright', 390, 844], ['sideways', 844, 390]]) { await size(width, height); await open(route); opened[way] = [await seen('#app-content', title), await stand()]; }
       assert.deepEqual([opened.upright[1].open, opened.sideways[1].open], [false, true], route);
       // Still sideways, and part way into the lesson: the line being read stays on the screen.
       await evaluate(`scrollTo({ top: scrollY + 400, behavior: 'instant' })`); await settle(evaluate);
       await evaluate(`window.lineRead = [...document.querySelectorAll('.learn-lesson:not([hidden]) :is(p, legend, label, h3)')].find(line => line.checkVisibility() && line.getBoundingClientRect().top > document.querySelector('.topbar').getBoundingClientRect().bottom)`);
       await size(390, 844); await settle(evaluate);
-      const upright = await stand(title), line = await evaluate('lineRead.getBoundingClientRect().top');
+      const upright = await stand(), line = await evaluate('lineRead.getBoundingClientRect().top');
       assert.deepEqual([await seen('#app-content', title), upright.open, upright.chart], [opened.upright[0], false, opened.upright[1].chart], route + ' turned upright');
       assert.ok(line > 0 && line < 500, `${route}: the line being read is ${line}px down after the turn`);
       await size(844, 390); await settle(evaluate);
-      const sideways = await stand(title);
+      const sideways = await stand();
       assert.deepEqual([await seen('#app-content', title), sideways.open, sideways.inSight, sideways.chart], [opened.sideways[0], true, true, opened.sideways[1].chart], route + ' turned sideways');
+    }
+    // Every lesson opened on a short screen, a phone on its side or a low laptop window, is in sight in its list.
+    for (const [width, height] of [[844, 390], [1280, 600]]) {
+      await size(width, height); const hidden = [];
+      for (const address of LESSON_ADDRESSES) { await open(address); if (!(await stand()).inSight) hidden.push(address); }
+      assert.deepEqual(hidden, [], `Lessons the list leaves out of sight at ${width} by ${height}`);
     }
     // The keyboard's place on a lesson goes to the row when the list folds, and stays when it does not.
     await size(844, 390); await open('fee-tiers'); await evaluate("document.querySelector('#learn-course [aria-current=step]').focus()");
