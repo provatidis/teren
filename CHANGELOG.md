@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.7 · 2026-12-29
+
+A phone that is turned now gets each lesson as a page opened that way shows it. All 25 lessons were compared, turned and opened, at 390 and 844px. No words, results or models changed.
+
+- **The lesson list folds when a large phone is turned upright.** The list was set only when the page opened. On a phone over 750px wide on its side it stayed open above the lesson, and the line being read moved 644 to 1,257px down.
+- **The list opens beside the lesson when the phone is turned sideways,** with the open lesson in view. It used to stay folded there.
+- **The chart in two recorded lessons keeps its height.** In “Where the fees go” and “Compare with holding” it was drawn once. Turned upright, it was 109px high instead of 199, with dots too small to tell the two colours apart.
+
 ## 1.94.6 · 2026-12-28
 
 The whole site was tried in Safari on an iPad and an iPhone simulator. It showed two faults in the layout. No words, results or models changed.

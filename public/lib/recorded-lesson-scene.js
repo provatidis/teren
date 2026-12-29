@@ -24,15 +24,20 @@ export function createRecordChartScene({ prefix, period, start, until, tiles, wi
 
   const figure = node('figure', undefined, 'applied-figure');
   // A phone gets a narrower canvas at the same height. Shrinking the wide one to fit
-  // halved its height and left dots too small to tell sage from amber. The shape is
-  // picked when the lesson opens.
-  const narrow = globalThis.matchMedia?.('(max-width: 750px)').matches ?? false;
-  const width = narrow ? 340 : 620, left = narrow ? 14 : 42, right = width - left;
-  const chart = shape('svg', { viewBox: '0 0 ' + width + ' 220', role: 'img' }); chart.id = prefix + '-chart';
-  if (narrow) chart.dataset.narrow = 'true';
+  // halved its height and left dots too small to tell sage from amber. A phone that is
+  // turned gets the other canvas.
+  const phone = globalThis.matchMedia?.('(max-width: 750px)');
+  let left, right, shown = -1;
+  const chart = shape('svg', { role: 'img' }); chart.id = prefix + '-chart';
+  function fit() {
+    const narrow = phone?.matches ?? false, width = narrow ? 340 : 620;
+    left = narrow ? 14 : 42; right = width - left;
+    chart.setAttribute('viewBox', '0 0 ' + width + ' 220'); chart.toggleAttribute('data-narrow', narrow);
+  }
   const x = view => left + view.durationSeconds / end.durationSeconds * (right - left);
   const y = price => 168 - (price - domain.bottom) / (domain.top - domain.bottom) * 126;
   function draw(selected) {
+    shown = selected;
     const title = shape('title', {}, 'ETH’s price in the pool at each check. The line between two dots is not the price’s path.');
     title.id = prefix + '-chart-title'; chart.setAttribute('aria-labelledby', title.id);
     const nodes = [title];
@@ -77,7 +82,8 @@ export function createRecordChartScene({ prefix, period, start, until, tiles, wi
   }
   slider.addEventListener('input', () => show(Number(slider.value)));
   element.append(...(prediction ? [prediction, '\n'] : []), figure, '\n', control, '\n', metrics, ...(footnote ? ['\n', footnote] : []));
-  draw(-1);
+  fit(); draw(-1);
+  phone?.addEventListener('change', () => { fit(); draw(shown); });
   return {
     element,
     show(index) { if (revealed) show(index); },

@@ -1,3 +1,5 @@
+import { showMenuEntry } from './learning-elements.js';
+
 // The start of a lesson page. A wide screen shows every way in above the lessons. On a phone
 // one row names the open lesson and opens the list, and the other ways in wait in that list.
 const phone = () => matchMedia('(max-width: 750px)');
@@ -19,7 +21,15 @@ export function initLessonStart(course) {
   course.addEventListener('click', event => {
     if (media.matches && event.target.closest('nav a')) course.open = false;
   }, { capture: true });
-  media.addEventListener('change', arrange);
+  // A turned phone, or a zoomed window, gets the list as a page opened at that width has it. When a
+  // link that holds the focus is folded away, the row that opens the list takes the focus.
+  media.addEventListener('change', () => {
+    const held = document.activeElement;
+    course.open = !media.matches;
+    arrange();
+    if (!held.checkVisibility()) course.querySelector('summary').focus({ preventScroll: true });
+    showMenuEntry(course.querySelector('[aria-current="step"]'));
+  });
   arrange();
 }
 

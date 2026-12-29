@@ -52,7 +52,7 @@ Run `BROWSER_CHECKS=saved-comparison npm run test:browser` after a change to the
 
 Run `BROWSER_CHECKS=watch npm run test:browser` for the pool-first layout of the liquidity lessons, the actions in lessons 1 and 2, the full walks of lessons 4, 5 and 6, and the range lab’s picked prices. `BROWSER_CHECKS=learning-tasks` covers lesson 7, its challenge and its question, and the fee context of lesson 5 and the labs.
 
-Run `BROWSER_CHECKS=lesson-start npm run test:browser` after a change above the lessons. It reads every visible line above each lesson at 320, 390 and 750px, opens the list, follows its links, turns the phone, blocks saving, and checks that the start is unchanged from 751px. `public/lib/lesson-start.js` moves the parts into the list on a phone; `public/styles/lesson-start.css` holds that layout.
+Run `BROWSER_CHECKS=lesson-start npm run test:browser` after a change above the lessons. It reads every visible line above each lesson at 320, 390 and 750px, opens the list, follows its links, turns the phone both ways and compares each page with one opened that way, blocks saving, and checks that the start is unchanged from 751px. `public/lib/lesson-start.js` moves the parts into the list on a phone and opens or folds the list when the width changes; `public/styles/lesson-start.css` holds that layout.
 
 Run `BROWSER_CHECKS=lesson-pages npm run test:browser` after a change to a lesson’s address, its page or the way between lessons. It opens all 25 older lesson links, compares each page’s file with what it shows, follows **Next**, Back, **Learn** and the menu, and goes from each lending lab to its lessons and back.
 
