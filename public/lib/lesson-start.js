@@ -31,7 +31,7 @@ export function initLessonStart(course) {
     if (!held.checkVisibility()) course.querySelector('summary').focus({ preventScroll: true });
     showMenuEntry(course.querySelector('[aria-current="step"]'));
   });
-  keepReadingPlace(media, '.learn-lesson :is(h2, h3, p, legend, label, figcaption, dt, summary, button)');
+  keepReadingPlace(media, '.learn-lesson :is(h2, h3, p, legend, label, figcaption, dt, th, td, svg[role="img"], summary, button)');
   arrange();
 }
 
