@@ -69,6 +69,8 @@ if (!openSharedLink()) {
     document.getElementById('home-example').classList.add('is-still');
     console.error('The home example could not start.', error);
   });
+  // Turned, a phone or a tablet keeps the line being read, as in the labs. Home reads the same without it.
+  import('./lib/reading-place.js').then(({ keepHomePlace }) => keepHomePlace()).catch(error => console.error('Home will not keep its place when turned.', error));
   window.addEventListener('pageshow', showContinue);
   window.addEventListener('storage', showContinue);
 }

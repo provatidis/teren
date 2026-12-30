@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.16 · 2026-12-30
+
+Home keeps its place when a phone or an iPad is turned, as the lessons, the labs, Methods and About do. No words changed.
+
+- **The line being read stays in view.** In Safari, 3 of 4 turns of an iPhone to sideways left it above the screen, by up to 137px. An iPad did so in 1 of 4, and went to the top of the page each time it was turned back. Now all 16 turns keep it. In Chrome and Firefox at phone and iPad sizes, 80 of 320 turns lost it, and now none does.
+- **The example comes along.** On an iPad or a very large phone on its side, the live example stands beside the three questions instead of under them. The page then shows both from their start where there is room, so the example’s headline is not cut off.
+- **Home loads the small script that does this** after its shortcuts and links are ready. Without it the page reads and works the same.
+
 ## 1.94.15 · 2026-12-30
 
 Methods and About keep their place when a phone or an iPad is turned, as the labs and lessons do. No words changed.
