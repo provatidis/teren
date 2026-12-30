@@ -140,6 +140,17 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
       await evaluate(`delete visualViewport.height; delete visualViewport.scale; document.activeElement.blur(); visualViewport.dispatchEvent(new Event('resize'))`); await settle();
       await read(); await turn(upright); if (!leaves) await kept('With the keyboard closed again, the page turned back from ' + way);
     }
+    // Android closes the keyboard as the device is turned, and says nothing more about it. The field is then put in sight at once, also from
+    // a phone on its side, where the keyboard had left it no room.
+    for (const [route, field] of [['lending.html', 'loan-future'], ['lending.html#loops', 'loop-days'], ['liquidity.html', 'scenario-fee-days']]) for (const [sideways, upright] of [USUAL, TABLET]) for (const [from, to, left] of [[upright, sideways, .6], [sideways, upright, .35]]) {
+      await size(from); await open(route);
+      await evaluate(`(() => { const field = document.getElementById('${field}'); for (let fold = field.closest('details'); fold; fold = fold.parentElement.closest('details')) fold.open = true; field.focus(); field.click(); window.moved = 0; window.left = innerHeight;
+        scrollBy({ top: field.getBoundingClientRect().top - innerHeight * .2, behavior: 'instant' }); Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => left }); })()`);
+      await keyboard(`innerHeight * ${left}`); await settle(); await evaluate('delete visualViewport.height');
+      await turn(to); await settle(); await settle();
+      const seen = await typed();
+      assert.ok(seen.id === field && seen.clear && seen.top >= seen.from - 2 && seen.bottom <= seen.to + 2, `The field in use is in sight where its keyboard closed with the turn: ${route}, ${from[0]} to ${to[0]}px: ${JSON.stringify(seen)}`);
+    }
     // A field still in use, but left behind for what is further down, is not what the page stays at. Safari goes to it all the same
     // as soon as the device is turned, and can do so once more when the page is put right. Beside its results a field stays in sight anyway.
     for (const [route, field] of [['lending.html', 'loan-future'], ['lending.html#loops', 'loop-future']]) for (const [[sideways, upright], low, high, leaves = false] of [[LARGE, .35, .55], [USUAL, .4, .55, true], [TABLET, .4, .65], [TABLET, .9, .93]]) {
