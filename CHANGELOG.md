@@ -1,5 +1,11 @@
 # Release history
 
+## 1.94.17 · 2026-12-30
+
+The links in Home’s three cards have the same room around them on every screen. No words changed.
+
+- **Two-line links are no longer squeezed.** On an iPad held upright, names such as “Try a Uniswap v3 price range” take two lines. They had 4px above and below, against 13px around a link of one line. Now both have 13px, and the cards are 29px taller there. Where every link fits on one line, as on most phones and on a laptop, nothing changes.
+
 ## 1.94.16 · 2026-12-30
 
 Home keeps its place when a phone or an iPad is turned, as the lessons, the labs, Methods and About do. No words changed.

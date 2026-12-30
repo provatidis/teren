@@ -73,6 +73,10 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
       for (const { name, heights, tops, clear, inside } of seen) assert.ok(heights.length === 1 && tops.length === 1 && clear && inside, width + 'px ' + name + ' ' + JSON.stringify({ heights, tops, clear, inside }));
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Home fits at ' + width + 'px.');
       assert.ok(await evaluate("[...document.querySelectorAll('.home-choose button, .home-example-ends button, .home-example-links a, .home-tool')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
+      // A link of two lines has as much room around its words as one of a single line.
+      const room = await evaluate(`[...document.querySelectorAll('.home-topic > a')].map(link => { const words = document.createRange(); words.selectNodeContents(link.querySelector('.home-learn-label') ?? link.firstChild);
+        const { top, bottom } = words.getBoundingClientRect(), box = link.getBoundingClientRect(); return Math.min(top - box.top, box.bottom - bottom); })`);
+      assert.ok(Math.max(...room) - Math.min(...room) < 1.5, 'Room around the links at ' + width + 'px: ' + room);
     }
 
     // Turning the phone measures the room again.

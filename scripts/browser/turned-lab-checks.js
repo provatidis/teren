@@ -84,7 +84,7 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
       for (const depth of [.2, .5, .8]) {
         await down(depth); await settle();
         const tops = `const inView = line => { const { top } = line.getBoundingClientRect(); return top >= -1 && top < innerHeight - 10; };`;
-        const before = await evaluate(`(() => { ${tops} window.lines = [...document.querySelectorAll('main :is(h1, h2, h3, p, dt, dd, button, .home-topic > a)')].filter(line => line.checkVisibility() && line.offsetHeight > 8 && inView(line))
+        const before = await evaluate(`(() => { ${tops} window.lines = [...document.querySelectorAll('main :is(h1, h2, h3, p, dt, dd, button, .home-topic > a)')].filter(line => line.checkVisibility() && line.offsetHeight > 8 && inView(line) && line.getBoundingClientRect().top >= 0)
           .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(0, 6); return { scroll: scrollY, lines: lines.length }; })()`);
         assert.ok(before.lines > 2 && before.scroll > 0);
         await turn(to);

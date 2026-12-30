@@ -92,7 +92,8 @@
 .home-topic h3 { margin: 0; font-size: 19px; line-height: 1.3; letter-spacing: -.4px; scroll-margin-top: 40px; }
 .home-tool { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; }
 .home-topic h3 .home-tool { font-size: inherit; }
-.home-topic > .home-tool { border-top: 1px solid var(--border); }
+/* A name that takes two lines gets the same room above and below as one that takes one. */
+.home-topic > .home-tool { padding-block: 11px; border-top: 1px solid var(--border); line-height: 1.4; }
 .home-topic > .home-learn-link { color: var(--accent); }
 .home-tool:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Shown on every topic once one lesson is done; a first visit keeps the plain rows. */

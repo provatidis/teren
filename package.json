@@ -1,6 +1,6 @@
 {
   "name": "teren",
-  "version": "1.94.16",
+  "version": "1.94.17",
   "private": true,
   "type": "module",
   "description": "A DeFi playground for liquidity, lending and yield trading experiments",
