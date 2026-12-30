@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 // On its side a large phone gets the wide arrangement. The others keep the phone's: an iPhone 17 in Safari is 750px wide.
 // A tablet keeps the wide one: these are an iPad’s sizes in Safari.
-const LARGE = [[844, 390], [390, 844]], USUAL = [[750, 334], [402, 670]], TABLET = [[1180, 697], [820, 1057]];
+const LARGE = [[844, 390], [390, 844]], USUAL = [[750, 334], [402, 670]], LARGEST = [[956, 440], [440, 956]], TABLET = [[1180, 697], [820, 1057]];
 const lies = ([width, height]) => width > height;
 
 // A lab keeps its place when a phone or a tablet is turned: the control used last, or else the line being read.
@@ -73,6 +73,25 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
         await down(depth); await settle(); await read(); const before = await now();
         await turn(to); await kept(way); await turn(from);
         const back = await now(); assert.ok(Math.abs(back.scroll - before.scroll) <= 2, `${way} and back: ${JSON.stringify([before, back])}`);
+      }
+    }
+    // Home's header goes with the page. On a wide screen its example stands beside the questions, and on a narrow one under them. The
+    // top line stays in sight and nothing under it goes above the screen, also when Safari goes to the top of the page first, and turned back the page is where it was.
+    for (const sizes of [LARGE, USUAL, LARGEST, TABLET]) for (const [from, to] of [sizes, [...sizes].reverse()]) {
+      await size(from); await open('');
+      await evaluate(`new Promise(done => { const step = () => document.getElementById('home-example-slider').disabled ? setTimeout(step, 20) : done(); step(); })`); await settle();
+      if (sizes === TABLET) await evaluate(`matchMedia('(orientation: landscape)').addEventListener('change', () => scrollTo({ top: 0, behavior: 'instant' }))`);
+      for (const depth of [.2, .5, .8]) {
+        await down(depth); await settle();
+        const tops = `const inView = line => { const { top } = line.getBoundingClientRect(); return top >= -1 && top < innerHeight - 10; };`;
+        const before = await evaluate(`(() => { ${tops} window.lines = [...document.querySelectorAll('main :is(h1, h2, h3, p, dt, dd, button, .home-topic > a)')].filter(line => line.checkVisibility() && line.offsetHeight > 8 && inView(line))
+          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(0, 6); return { scroll: scrollY, lines: lines.length }; })()`);
+        assert.ok(before.lines > 2 && before.scroll > 0);
+        await turn(to);
+        // The lowest of them can go below a lower screen. None goes above it, and the first is in sight.
+        const gone = await evaluate(`(() => { ${tops} return lines.filter(line => line.checkVisibility()).filter((line, i) => i ? line.getBoundingClientRect().top < -1 : !inView(line)).map(line => [line.textContent.trim().slice(0, 30), Math.round(line.getBoundingClientRect().top)]); })()`);
+        assert.deepEqual(gone, [], `Home at ${depth}, turned ${lies(to) ? 'sideways' : 'upright'} to ${to[0]}px, keeps its top lines`);
+        await turn(from); const back = await evaluate('scrollY'); assert.ok(Math.abs(back - before.scroll) <= 2, `Home at ${depth}, turned to ${to[0]}px and back: ${JSON.stringify([before.scroll, back])}`);
       }
     }
     // The loop lab's setup stands beside its results on a tablet both ways. With its slider used last, the page still
@@ -178,5 +197,5 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of local) localStorage.setItem(k, v); for (const [k, v] of session) sessionStorage.setItem(k, v); })(${JSON.stringify(saved)})`);
     await size([1280, 900]);
   }
-  console.log('PASS: every lab, Methods and About keep their place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once turned back; a field being typed in stays above the keyboard, and one left behind does not take the page back');
+  console.log('PASS: every lab, Home, Methods and About keep their place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once turned back; a field being typed in stays above the keyboard, and one left behind does not take the page back');
 }

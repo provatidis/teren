@@ -5,11 +5,12 @@ import { onPhone } from './phone-order.js';
 // lets go of the line being read. The top lines on the screen are noted while the page stands
 // still. After the change the highest one still shown goes back to where it stood.
 const NOTED = 6, STILL_MS = 80, MOVES = 4, ROW = 32;
-const LINES = ':is(h1, h2, h3, h4, p, li, legend, label, figcaption, dt, dd, th, td, svg[role="img"], strong, output, summary, button)';
+const LINES = ':is(h1, h2, h3, h4, p, li, legend, label, figcaption, dt, dd, th, td, svg[role="img"], strong, output, summary, button, .home-topic > a)';
 const onSide = matchMedia('(orientation: landscape)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const at = part => part.getBoundingClientRect();
 const frames = (count, then) => requestAnimationFrame(() => count > 1 ? frames(count - 1, then) : then());
-const header = () => at(document.querySelector('.topbar')).bottom;
+// A header that goes with the page, as Home’s does, never covers it.
+const header = () => staying() ? at(document.querySelector('.topbar')).bottom : 0;
 const pageWidth = () => document.documentElement.clientWidth;
 const move = (part, by, glide = false) => Math.abs(by) < 1 || part.scrollBy({ top: by, behavior: glide && !calm.matches ? 'smooth' : 'instant' });
 
@@ -35,7 +36,8 @@ function standing(line) {
 }
 
 // where: the part of the page that is read. controls: what a lab is worked with. The one used last comes before the lines, while it is on the screen.
-export function keepReadingPlace(media, where, controls = null) {
+// together: how many of the top lines stay in sight together, where parts that stand under each other come to stand side by side.
+export function keepReadingPlace(media, where, controls = null, together = 0) {
   let held = [], used = null, waiting = 0, placed = null, width = pageWidth(), typing = false, reading = false, turned = null, soon = 0, showing = 0, moves = 0;
   const unmoved = () => placed !== null && Math.abs(scrollY - placed) < 2;
   // What is seen of the page, as its parts are measured: from the header down to the end of the screen, or to an open keyboard.
@@ -63,7 +65,7 @@ export function keepReadingPlace(media, where, controls = null) {
     const beside = typing && !field.closest('dialog') && standing(field);
     reading = typing && (!!beside || bottom <= start || top >= end);
     held = scrollY === 0 ? [] : [...document.querySelectorAll(`${where} ${LINES}`)].filter(line => inSight(line, start, end) && !standing(line) && !line.closest('.lab-quick-result'))
-      .sort((a, b) => at(a).top - at(b).top).slice(0, NOTED);
+      .sort((a, b) => at(a).top - at(b).top).slice(0, together || NOTED);
     // On its side a phone can show the middle of a chart or a table and no line at all. That one is then shown from its top.
     if (!held.length && scrollY) held = [...document.querySelectorAll('main :is(svg[role="img"], tr)')]
       .filter(part => at(part).bottom > start && at(part).top < end && part.checkVisibility()).slice(0, 1);
@@ -140,7 +142,9 @@ export function keepReadingPlace(media, where, controls = null) {
         const below = room < read.room ? Math.min(read.below, room / 2) : read.below;
         // Safari's header can have left with the page while a keyboard is open. As the page goes up it comes back.
         const free = Math.max(edge(), typing ? bar : 0);
-        go(at(read.line).top - Math.max(free > start ? free + 8 : start, start + below));
+        // What stood under the line can stand beside it now, and higher. Where there is room the page then starts with the highest.
+        const { top: now, height } = at(read.line), over = together ? now - Math.min(...shown.map(({ line }) => at(line).top)) : 0;
+        go(now - Math.max(free > start ? free + 8 : start, start + (over > 1 && over + 16 + height < room ? Math.max(over + 16, below) : below)));
       }
       if (!typing) inside();
       placed = scrollY;
@@ -167,4 +171,7 @@ export function keepReadingPlace(media, where, controls = null) {
   onSide.addEventListener('change', putBack);
 }
 
-export const keepLabPlace = () => keepReadingPlace(onPhone, 'main', 'main :is(input, select, summary, button)');
+const CONTROLS = 'main :is(input, select, summary, button)';
+export const keepLabPlace = () => keepReadingPlace(onPhone, 'main', CONTROLS);
+// On a wide screen Home's example stands beside its questions, and on a narrow one under them.
+export const keepHomePlace = () => keepReadingPlace(onPhone, 'main', CONTROLS, 10);
