@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.13 · 2026-12-30
+
+A field being typed in stays in view when a phone or an iPad is turned. No words, results or models changed.
+
+- **The field stays above the keyboard.** Safari puts a field above its keyboard when it is tapped, but not always again once the device is turned. Turned sideways, an iPhone or an iPad could leave it behind the keyboard, or under the header. Once the keyboard has settled, a covered field now goes to the middle of the part still in view. One that can be seen is left where it is.
+- **At high page zoom too.** At 175% on an iPhone, 1.94.12 did not notice the open keyboard and moved the page as if nothing was being typed.
+- **Not everywhere.** With a name being typed in “Save experiment”, an iPhone on its side can have no room left between Safari’s bars and the keyboard. The page then stays where it is.
+
 ## 1.94.12 · 2026-12-30
 
 Labs and lessons keep their place when an iPad is turned. No words, results or models changed.
