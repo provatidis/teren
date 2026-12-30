@@ -1,9 +1,11 @@
 import { keyboardOpen, roomLeft } from '../lib/keyboard-room.js';
 import { initSliderKeys } from '../lib/slider-keys.js';
+import { initSliderTouch } from '../lib/slider-touch.js';
 
 // The app uses fragments for shared scenarios; keyboard navigation must preserve them.
 export function initPageAccess() {
   initSliderKeys();
+  initSliderTouch();
   // Native anchors and scrollIntoView share the measured sticky-header offset.
   const header = document.querySelector('.topbar');
   const feedback = [...document.querySelectorAll('.lab-quick-result')];

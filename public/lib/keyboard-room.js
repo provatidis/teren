@@ -4,3 +4,5 @@
 export const roomLeft = () => visualViewport.height * document.documentElement.clientWidth / visualViewport.width;
 // Near the end of a page Safari gives its window the lower height too, but never the page.
 export const keyboardOpen = () => roomLeft() < document.documentElement.clientHeight - 20;
+// Closed for certain: all of the window is seen. Just after a turn Safari still gives the size that was seen before it, which is neither.
+export const keyboardClosed = () => Math.min(Math.abs(roomLeft() - innerHeight), Math.abs(roomLeft() - document.documentElement.clientHeight)) < 1;

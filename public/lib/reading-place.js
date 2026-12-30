@@ -1,4 +1,4 @@
-import { keyboardOpen } from './keyboard-room.js';
+import { keyboardClosed, keyboardOpen } from './keyboard-room.js';
 import { onPhone } from './phone-order.js';
 
 // A turned phone, or a zoomed window, lays the page out again at another width, and the browser
@@ -38,7 +38,7 @@ function standing(line) {
 // where: the part of the page that is read. controls: what a lab is worked with. The one used last comes before the lines, while it is on the screen.
 // together: how many of the top lines stay in sight together, where parts that stand under each other come to stand side by side.
 export function keepReadingPlace(media, where, controls = null, together = 0) {
-  let held = [], used = null, waiting = 0, placed = null, width = pageWidth(), typing = false, reading = false, turned = null, soon = 0, showing = 0, moves = 0;
+  let held = [], used = null, typed = null, inUse = null, waiting = 0, placed = null, width = pageWidth(), typing = false, reading = false, turned = null, soon = 0, showing = 0, moves = 0;
   const unmoved = () => placed !== null && Math.abs(scrollY - placed) < 2;
   // What is seen of the page, as its parts are measured: from the header down to the end of the screen, or to an open keyboard.
   const view = () => {
@@ -71,10 +71,14 @@ export function keepReadingPlace(media, where, controls = null, together = 0) {
       .filter(part => at(part).bottom > start && at(part).top < end && part.checkVisibility()).slice(0, 1);
     const control = beside ? field : used;
     if (control && inSight(control, start, end, true)) held.unshift(control);
-    held = held.map(line => ({ line, beside: !!standing(line), below: Math.max(0, at(line).top - from), room: end - from, scroll: scrollY, wide: width }));
+    const noted = line => ({ line, beside: !!standing(line), below: Math.max(0, at(line).top - from), room: end - from, scroll: scrollY, wide: width });
+    held = held.map(noted);
+    // The field last tapped or typed in counts as in sight even where a keyboard leaves it too little room to tell.
+    inUse = typing && typed === field ? noted(field) : null;
   };
   const later = () => { clearTimeout(waiting); waiting = setTimeout(note, STILL_MS); };
   const use = event => {
+    typed = event.target;
     if (controls) used = event.target.closest(controls) ?? used;
     placed = null;
     later();
@@ -110,12 +114,20 @@ export function keepReadingPlace(media, where, controls = null, together = 0) {
     // The keyboard takes its new size some time after the turn. Only then is it known what it leaves in view.
     if (turned && moves && !showing) showing = setTimeout(turned, soon);
   });
+  // Android first makes room for its keyboard and then brings the field into it, without a scroll of the page.
+  visualViewport.addEventListener('scroll', later);
   for (const type of ['pointerdown', 'wheel', 'keydown', 'focusout']) document.addEventListener(type, () => { turned = null; clearTimeout(showing); showing = 0; });
   for (const type of ['click', 'input']) document.addEventListener(type, use);
+  for (const type of ['pointerdown', 'wheel']) document.addEventListener(type, () => { typed = null; }, { passive: true });
   const putBack = () => {
     // An opened keyboard can leave a phone's page lower than it is wide, but only a turn gives it another width.
     if (pageWidth() === width) return;
     width = pageWidth();
+    // Android closes the keyboard as the device is turned, and says nothing more about it. The page is then put right at once, the field with it.
+    if (typing && keyboardClosed()) {
+      typing = false;
+      if (inUse) held = [inUse, ...held.filter(({ line }) => line !== inUse.line)];
+    }
     const noted = held;
     const settle = () => {
       const shown = noted.filter(({ line }) => line.checkVisibility()), [top] = shown;

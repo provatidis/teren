@@ -1,5 +1,12 @@
 # Release history
 
+## 1.94.18 · 2026-12-30
+
+Two faults on Android phones and tablets are gone. No words changed.
+
+- **Scrolling past a slider no longer changes it.** Android moves a slider to where a finger touches it, even when the finger then scrolls the page. On Home such a scroll changed the example’s price. In the lending lab it took a safe loan to “Eligible for liquidation”, and the lab kept that setup. Now a slider moves once the finger drags it or lifts, and a scroll leaves it alone. Tapping and dragging it work as before.
+- **The field being typed in stays in view when an Android device is turned.** Android closes the keyboard in that same moment. On a phone turned sideways, 16 of 18 fields ended partly or fully out of sight, and 8 of 19 on one turned upright. On a tablet it was 6 of 18. Now all 19 are whole after every turn, on both.
+
 ## 1.94.17 · 2026-12-30
 
 The links in Home’s three cards have the same room around them on every screen. No words changed.
