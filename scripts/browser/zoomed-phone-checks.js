@@ -4,7 +4,7 @@ import { addExperiment, createExperiment, emptyLibrary, libraryJSON } from '../.
 import { LST_DEFAULTS } from '../../public/models/lst-loop-v2.js';
 
 // One of each kind of page, and every lab: the lessons share their header, list and figures.
-const PAGES = ['', 'learn', 'break-even-fees', 'concentrated-liquidity', 'position-vs-holding', 'lending-learn', 'health-factor', 'yield-learn', 'liquidity.html#lp-lab',
+const PAGES = ['', 'one-fall', 'learn', 'break-even-fees', 'concentrated-liquidity', 'position-vs-holding', 'lending-learn', 'health-factor', 'yield-learn', 'liquidity.html#lp-lab',
   'liquidity.html#range-lab', 'liquidity.html#compare-widths', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox', 'liquidity.html#example-library',
   'liquidity.html#saved-experiments', 'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'liquidity.html#pool-lab',
   'lending.html#experiment', 'lending.html#loops', 'lending.html#lst-loops', 'yield.html', 'yield-inspect.html', 'methods.html', 'about.html'];
@@ -14,7 +14,7 @@ const ZOOMED = [[268, 487], [240, 427], [201, 365], [180, 327]], SIZES = [[320, 
 const SAVED = libraryJSON([['Market lender', { discount: 35, oracleMode: 'market' }], ['Rates rise in month three', { targetExposure: 8, rateChange: true, laterAPR: 25, changeDay: 90 }]]
   .map(([name, inputs], index) => createExperiment({ model: 'lst-loop-v2', inputs: { ...LST_DEFAULTS, ...inputs } }, name, 'Does it last?', { id: '00000000-0000-4000-8000-00000000000' + index, now: '2026-12-26T12:00:00.000Z' })).reduce(addExperiment, emptyLibrary()));
 // What a press or a slider at its end brings up: the widest amounts and the figures behind an answer. "=max" moves a slider.
-const STEPS = [['', '#home-example-slider=max'], ['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
+const STEPS = [['', '#home-example-slider=max'], ['one-fall', '#fall-slider=max'], ['pool-share', '#learn-reveal', '#foundation-later-show'], ['pool-balances', '#learn-reveal'], ['impermanent-loss', '#learn-reveal'],
   ['break-even-fees', '#learn-reveal'], ['liquidity-challenge', '#liquidity-task-price=max'], ['out-of-range', '#manage-reveal', '#manage-applications input[value=far-ahead]', '#manage-check'],
   ['position-vs-holding', '#applied-reveal', '#applied-applications input[value=catches]', '#applied-check'], ['repay-or-add-collateral', '#response-budget=max'], ['unwind-a-loop', '#loop-flow-next', '#loop-flow-next'],
   ['pt-and-yt', '#yl-reveal'], ['liquidity.html#follow-fees', '#fee-flow-add', '#width-price-slider=max'], ['liquidity.html#compare-widths', '#width-price-slider=max'],

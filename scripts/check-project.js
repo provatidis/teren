@@ -69,17 +69,19 @@ async function checkAsset(source) {
   await access(path);
 }
 const documents = new Map();
-for (const document of ['index.html', 'liquidity.html', 'learn.html', 'about.html', 'methods.html', 'lending.html', 'lending-learn.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
+for (const document of ['index.html', 'liquidity.html', 'learn.html', 'one-fall.html', 'about.html', 'methods.html', 'lending.html', 'lending-learn.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
   documents.set(document, await readFile(resolve(root, document), 'utf8'));
 }
-// The lessons' pages are written by the build. They answer without .html, and that is their address.
+// The lessons' pages are written by the build. They answer without .html, and that is their address. So does the page that sets the topics side by side.
 const lessons = await lessonPages(new URL('../public/', import.meta.url));
 for (const [document, markup] of lessons) documents.set(document, markup);
+const short = document => lessons.has(document) || document === 'one-fall.html';
+const address = document => new URL(document === 'index.html' ? './' : short(document) ? document.replace('.html', '') : document, site).href;
 for (const [document, markup] of documents) {
   assert.match(markup, /<title>[^<]*Teren[^<]*<\/title>/, document + ': use the current public name.');
   assert.doesNotMatch(markup, /Passiko|ehipassiko|passiko-logo|download="passiko-/i, document + ': remove the former visible identity.');
   if (document !== '404.html') {
-    const pageURL = new URL(document === 'index.html' ? './' : lessons.has(document) ? document.replace('.html', '') : document, site).href;
+    const pageURL = address(document);
     assert.ok(markup.includes('<link rel="canonical" href="' + pageURL + '"'), document + ': canonical URLs must use the same site.');
     assert.ok(markup.includes('<meta property="og:url" content="' + pageURL + '"'), document + ': sharing URLs must match the canonical page.');
   }
@@ -160,7 +162,7 @@ for (const [document, markup] of documents) for (const [, href] of markup.matchA
 // The sitemap lists what a search can show: the labs, the information pages and each lesson, not the pages that only lead to a lesson.
 const sitemap = [...(await readFile(resolve(root, 'sitemap.xml'), 'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const listed = [...documents.keys()].filter(name => !['404.html', 'learn.html', 'lending-learn.html', 'yield-learn.html'].includes(name));
-assert.deepEqual([...sitemap].sort(), listed.map(name => new URL(name === 'index.html' ? './' : lessons.has(name) ? name.replace('.html', '') : name, site).href).sort());
+assert.deepEqual([...sitemap].sort(), listed.map(address).sort());
 for (const [document, markup] of documents) {
   if (document === '404.html') continue;
   const picture = new URL(markup.match(/<meta property="og:image" content="([^"]+)"/)[1]);

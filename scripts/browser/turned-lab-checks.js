@@ -5,12 +5,42 @@ import assert from 'node:assert/strict';
 const LARGE = [[844, 390], [390, 844]], USUAL = [[750, 334], [402, 670]], LARGEST = [[956, 440], [440, 956]], TABLET = [[1180, 697], [820, 1057]];
 const lies = ([width, height]) => width > height;
 
-// A lab keeps its place when a phone or a tablet is turned: the control used last, or else the line being read.
-export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
+const turning = ({ evaluate, navigate, call, base }) => {
   const size = ([width, height]) => call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 751 });
   // Longer than the page takes to note its place or to put it back, on a slow machine too.
   const settle = () => evaluate(`new Promise(done => { let left = 8; const step = () => --left ? requestAnimationFrame(step) : setTimeout(done, 160); requestAnimationFrame(step); })`);
   const open = async route => { await navigate(base + 'favicon.svg'); await navigate(base + route); await settle(); };
+  const turn = async to => { await size(to); await settle(); };
+  const down = depth => evaluate(`scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * ${depth}), behavior: 'instant' })`);
+  return { size, settle, open, turn, down };
+};
+
+export async function keepsTopLines(context, route, slider) {
+  const { evaluate } = context, { size, settle, open, turn, down } = turning(context), page = route || 'Home';
+  // On a wide screen Home's example stands beside its questions, and on a narrow one under them. The four positions stand beside or under their slider. The
+  // top line stays in sight and nothing under it goes above the screen, also when Safari goes to the top of the page first, and turned back the page is where it was.
+  for (const sizes of [LARGE, USUAL, LARGEST, TABLET]) for (const [from, to] of [sizes, [...sizes].reverse()]) {
+    await size(from); await open(route);
+    await evaluate(`new Promise(done => { const step = () => document.getElementById('${slider}').disabled ? setTimeout(step, 20) : done(); step(); })`); await settle();
+    if (sizes === TABLET) await evaluate(`matchMedia('(orientation: landscape)').addEventListener('change', () => scrollTo({ top: 0, behavior: 'instant' }))`);
+    for (const depth of [.2, .5, .8]) {
+      await down(depth); await settle();
+      const tops = `const bar = document.querySelector('.topbar'), head = getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0, inView = line => { const { top } = line.getBoundingClientRect(); return top >= head - 1 && top < innerHeight - 10; };`;
+      const before = await evaluate(`(() => { ${tops} window.lines = [...document.querySelectorAll('main :is(h1, h2, h3, p, dt, dd, button, .home-topic > a)')].filter(line => line.checkVisibility() && line.offsetHeight > 8 && inView(line) && line.getBoundingClientRect().top >= head)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(0, 6); return { scroll: scrollY, lines: lines.length }; })()`);
+      assert.ok(before.lines > 2 && before.scroll > 0);
+      await turn(to);
+      // The lowest of them can go below a lower screen. None goes above it, and the first is in sight.
+      const gone = await evaluate(`(() => { ${tops} return lines.filter(line => line.checkVisibility()).filter((line, i) => i ? line.getBoundingClientRect().top < head - 1 : !inView(line)).map(line => [line.textContent.trim().slice(0, 30), Math.round(line.getBoundingClientRect().top)]); })()`);
+      assert.deepEqual(gone, [], `${page} at ${depth}, turned ${lies(to) ? 'sideways' : 'upright'} to ${to[0]}px, keeps its top lines`);
+      await turn(from); const back = await evaluate('scrollY'); assert.ok(Math.abs(back - before.scroll) <= 2, `${page} at ${depth}, turned to ${to[0]}px and back: ${JSON.stringify([before.scroll, back])}`);
+    }
+  }
+}
+
+// A lab keeps its place when a phone or a tablet is turned: the control used last, or else the line being read.
+export async function checkTurnedLabs(context) {
+  const { evaluate, navigate, base } = context, { size, settle, open, turn, down } = turning(context);
   const tell = `const at = part => part.getBoundingClientRect(), head = at(document.querySelector('.topbar')).bottom;
     const uncovered = part => { const { left, top, bottom, width } = at(part); return [top + 2, (top + bottom) / 2, Math.min(innerHeight, bottom) - 2].every(y => { const over = document.elementFromPoint(left + Math.min(4, width / 2), y); return !!over && (part.contains(over) || over.contains(part)); }); };`;
   // The first line that is under the header, with nothing over it, and scrolls with the page.
@@ -29,8 +59,6 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     assert.ok(seen.inSight && (Math.abs(seen.stands - place) <= 3 || (seen.free && seen.stands > place && seen.stands < place + 24) || (seen.ended && seen.stands > place)), what + ' lost its place: ' + JSON.stringify(seen));
     return seen;
   };
-  const turn = async to => { await size(to); await settle(); };
-  const down = depth => evaluate(`scrollTo({ top: Math.round((document.documentElement.scrollHeight - innerHeight) * ${depth}), behavior: 'instant' })`);
 
   await navigate(base + 'about.html');
   const saved = await evaluate('[Object.entries(localStorage), Object.entries(sessionStorage)]');
@@ -75,25 +103,7 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
         const back = await now(); assert.ok(Math.abs(back.scroll - before.scroll) <= 2, `${way} and back: ${JSON.stringify([before, back])}`);
       }
     }
-    // Home's header goes with the page. On a wide screen its example stands beside the questions, and on a narrow one under them. The
-    // top line stays in sight and nothing under it goes above the screen, also when Safari goes to the top of the page first, and turned back the page is where it was.
-    for (const sizes of [LARGE, USUAL, LARGEST, TABLET]) for (const [from, to] of [sizes, [...sizes].reverse()]) {
-      await size(from); await open('');
-      await evaluate(`new Promise(done => { const step = () => document.getElementById('home-example-slider').disabled ? setTimeout(step, 20) : done(); step(); })`); await settle();
-      if (sizes === TABLET) await evaluate(`matchMedia('(orientation: landscape)').addEventListener('change', () => scrollTo({ top: 0, behavior: 'instant' }))`);
-      for (const depth of [.2, .5, .8]) {
-        await down(depth); await settle();
-        const tops = `const inView = line => { const { top } = line.getBoundingClientRect(); return top >= -1 && top < innerHeight - 10; };`;
-        const before = await evaluate(`(() => { ${tops} window.lines = [...document.querySelectorAll('main :is(h1, h2, h3, p, dt, dd, button, .home-topic > a)')].filter(line => line.checkVisibility() && line.offsetHeight > 8 && inView(line) && line.getBoundingClientRect().top >= 0)
-          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).slice(0, 6); return { scroll: scrollY, lines: lines.length }; })()`);
-        assert.ok(before.lines > 2 && before.scroll > 0);
-        await turn(to);
-        // The lowest of them can go below a lower screen. None goes above it, and the first is in sight.
-        const gone = await evaluate(`(() => { ${tops} return lines.filter(line => line.checkVisibility()).filter((line, i) => i ? line.getBoundingClientRect().top < -1 : !inView(line)).map(line => [line.textContent.trim().slice(0, 30), Math.round(line.getBoundingClientRect().top)]); })()`);
-        assert.deepEqual(gone, [], `Home at ${depth}, turned ${lies(to) ? 'sideways' : 'upright'} to ${to[0]}px, keeps its top lines`);
-        await turn(from); const back = await evaluate('scrollY'); assert.ok(Math.abs(back - before.scroll) <= 2, `Home at ${depth}, turned to ${to[0]}px and back: ${JSON.stringify([before.scroll, back])}`);
-      }
-    }
+    await keepsTopLines(context, '', 'home-example-slider');
     // The loop lab's setup stands beside its results on a tablet both ways. With its slider used last, the page still
     // stays with the line being read in the results, and the setup with the slider.
     for (const [from, to] of [TABLET, [...TABLET].reverse()]) {
