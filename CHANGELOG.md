@@ -1,5 +1,15 @@
 # Release history
 
+## 1.95.0 · 2026-12-31
+
+A new page, [One fall, four positions](https://teren.sh/one-fall), puts the three topics side by side. Home links it under its three cards.
+
+- **One slider, four positions.** ETH falls from $2,000 to the price you choose, then returns. A full-range pool position, a loan against ETH, a wstETH borrowing loop and a yield deposit each start with $1,000. Each shows what it is worth at the lowest price and once ETH is back. As the page opens, at $1,200, three of the four return to $1,000. The loan could stay $188 short, because liquidation can take ETH that does not come back.
+- **The point where that changes is one press away.** **Try $1,300** goes above the loan’s liquidation price, where all four recover, and the same button returns to your own price.
+- **Each position opens in its lab** with this page’s setup and your price in it. The page saves nothing and leaves your own setups alone.
+- **The numbers come from the labs’ own models.** A test compares all 101 prices on the slider with the same sums done separately.
+- **Nothing moves while you drag,** from a 201px screen, which is a phone zoomed to 200%, to a laptop. The page keeps its place when a phone or a tablet is turned.
+
 ## 1.94.18 · 2026-12-30
 
 Two faults on Android phones and tablets are gone. No words changed.

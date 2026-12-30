@@ -1,0 +1,115 @@
+/* One fall, four positions. Amber marks the loan's liquidation line and what crossing it can cost. */
+.fall-page { --amber: #e5bd85; --amber-stripes: repeating-linear-gradient(135deg, #e5bd85 0 4px, #a98554 4px 7px); --again: #5f8a7d; font-size: 16px; line-height: 1.5; }
+.fall-page main { max-width: 1120px; padding-top: 20px; }
+.fall-page h1 { margin: 0 0 6px; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
+.fall-top { display: grid; gap: 14px; }
+.fall-story h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.6px; text-wrap: balance; }
+#fall-setup { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+#fall-setup strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The price goes down to the slider's value and back. */
+.fall-move { margin-top: 12px; }
+.fall-plot { position: relative; height: 84px; border-radius: 10px; background: var(--surface); overflow: hidden; }
+.fall-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fall-plot path { fill: none; vector-effect: non-scaling-stroke; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.fall-plot #fall-under { stroke: var(--amber); }
+/* From the loan's liquidation price down, on the same scale as the path. */
+.fall-zone { position: absolute; inset: auto 0 0; height: 38.5%; border-top: 1px dashed var(--amber); background: repeating-linear-gradient(135deg, rgb(229 189 133 / .2) 0 4px, transparent 4px 9px); }
+.fall-plot small { position: absolute; color: var(--muted); font-size: 12px; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fall-from { left: 10px; top: 4px; }
+.fall-to { right: 10px; top: 4px; }
+.fall-plot .fall-line { left: 10px; bottom: 2px; color: var(--amber); }
+#fall-dot { position: absolute; left: 50%; top: 63.8%; width: 14px; height: 14px; border: 3px solid var(--surface); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--accent); transform: translate(-50%, -50%); }
+#fall-dot.is-under { background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+.fall-price { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; }
+.fall-price output { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fall-move input[type=range] { height: 44px; margin: 0; padding: 0; }
+.fall-ends { position: relative; display: flex; align-items: center; justify-content: space-between; height: 34px; margin-top: -8px; color: var(--muted); font-size: 13px; }
+/* A 44px target around a smaller label, under $1,300. The middle of the 28px thumb never reaches the ends, so the button follows the same inset. */
+.fall-ends button { position: absolute; left: calc(30% + 5.6px); top: -5px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); }
+.fall-ends button span { display: block; padding: 4px 11px; border-radius: 7px; background: var(--highlight); }
+.fall-ends button:hover { color: var(--text); }
+.fall-ends button:disabled { opacity: 1; }
+/* Dimmed only when the slider cannot run, not during the moment before it does. */
+.fall-move.is-still :is(input, button) { opacity: .5; }
+@media (scripting: none) { .fall-move :is(input, button) { opacity: .5; } }
+
+/* One row for each position: at the low, once ETH is back, and why. */
+.fall-four { min-width: 0; padding: 4px 16px 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+/* The amounts stand at the right of their columns, so each column brings its own gap: a wider font can use it. */
+.fall-head, .fall-row { display: grid; grid-template-columns: minmax(0, 1fr) 78px 92px; }
+.fall-head { padding: 9px 0 7px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.fall-head span + span { text-align: right; }
+.fall-row { padding: 9px 0 10px; border-top: 1px solid var(--border); }
+.fall-row > div:first-child { margin-right: -4px; }
+.fall-row h3 { margin: 0; font-size: 16px; line-height: 1.35; letter-spacing: -.2px; }
+.fall-row h3 + p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.fall-money { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.fall-money strong { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.3px; line-height: 1.3; }
+.fall-money small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.is-lost .fall-money + .fall-money strong { color: var(--amber); }
+/* The bar is the starting $1,000: left at the low, what comes back, and what a liquidation can keep. */
+.fall-bar { position: relative; grid-column: 1 / -1; height: 10px; margin: 7px 0 6px; border-radius: 5px; background: var(--amber-stripes); overflow: hidden; }
+.fall-bar span { position: absolute; inset: 0 auto 0 0; width: 100%; border-right: 2px solid var(--surface); }
+.fall-again { background: var(--again); }
+.fall-left { background: var(--accent); }
+/* Where the page opens, until the script sets them. */
+#fall-pool .fall-left { width: 77.46%; }
+:is(#fall-loan, #fall-loop) .fall-left { width: 60%; }
+#fall-loan .fall-again { width: 81.25%; }
+.fall-note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; }
+.fall-note b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.is-warn .fall-note b { color: var(--amber); }
+.fall-keys { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 9px 0 2px; border-top: 1px solid var(--border); list-style: none; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.fall-keys li::before { content: ""; display: inline-block; width: 14px; height: 9px; margin-right: 6px; border-radius: 2px; background: var(--accent); }
+.fall-keys li:nth-child(2)::before { background: var(--again); }
+.fall-keys li:nth-child(3)::before { background: var(--amber-stripes); }
+
+.fall-notice { margin-top: 30px; }
+.fall-notice h2 { margin: 0 0 10px; letter-spacing: -.4px; }
+.fall-notice ul { display: grid; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.fall-notice li { display: grid; grid-template-rows: auto auto 1fr auto; padding: 12px 0 2px; border-top: 1px solid var(--border); }
+.fall-notice h3 { margin: 0; font-size: 16px; }
+.fall-notice p { margin: 2px 0 0; font-size: 15px; }
+.fall-notice small { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.fall-notice a { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; }
+.fall-notice a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fall-limits { max-width: 760px; margin: 22px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.fall-limits a { display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 900px) {
+  .fall-page main { padding-top: 26px; }
+  .fall-top { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 36px; align-items: start; }
+  .fall-story h2 { font-size: 32px; letter-spacing: -.9px; }
+  #fall-setup { margin-top: 10px; font-size: 16px; }
+  .fall-move { margin-top: 18px; }
+  .fall-plot { height: 128px; }
+  .fall-four { padding: 4px 22px 10px; }
+  .fall-head, .fall-row { grid-template-columns: minmax(0, 1fr) 106px 136px; }
+  .fall-money strong { font-size: 20px; }
+  .fall-notice ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Room for the longest wording, where it takes a line more than the one the page opens with. The script measures the rest. */
+@media (max-width: 850px) { #fall-loan .fall-note { min-height: 2.9em; } }
+@media (max-width: 440px) { #fall-loan .fall-note { min-height: 4.35em; } }
+@media (max-width: 369px) { #fall-pool .fall-note { min-height: 2.9em; } }
+@media (max-width: 359px) { .fall-price { min-height: 44px; } }
+@media (max-width: 374px), (min-width: 900px) and (max-width: 920px) {
+  .fall-price { gap: 8px; }
+  .fall-price output { font-size: 16px; }
+}
+/* The narrowest phones, and a phone zoomed to 150%: the two amounts go under the name. */
+@media (max-width: 330px) {
+  .fall-head, .fall-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
+  :is(.fall-head, .fall-row) > :first-child { grid-column: 1 / -1; }
+  .fall-money, .fall-head span + span { text-align: left; }
+  .fall-price { flex-direction: column; gap: 0; }
+  .fall-ends { align-items: flex-start; height: 64px; }
+  .fall-ends button { top: 20px; }
+}
+/* A phone zoomed to 200%. */
+@media (max-width: 239px) {
+  .fall-page main { padding-inline: 12px; }
+  .fall-four { padding-inline: 8px; }
+  .fall-money strong { font-size: 15px; }
+}

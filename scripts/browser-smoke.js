@@ -1,6 +1,7 @@
 import { checkLPEconomics } from './browser/lp-economics-checks.js';
 import { checkHomeProgress } from './browser/home-progress-checks.js';
 import { checkHomeExamples } from './browser/home-example-checks.js';
+import { checkOneFall } from './browser/one-fall-checks.js';
 import { checkLessonStart } from './browser/lesson-start-checks.js';
 import { checkLessonPages } from './browser/lesson-pages-checks.js';
 import { checkProgressReset } from './browser/progress-reset-checks.js';
@@ -337,6 +338,11 @@ try {
     await checkHomeExamples({ evaluate, navigate, text, call, fill, nextEvent, reload, base });
     assert.deepEqual(errors, [], 'No uncaught errors in Home’s live examples');
     if (process.env.BROWSER_CHECKS === 'home-examples') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'one-fall') {
+    await checkOneFall({ evaluate, navigate, text, call, fill, nextEvent, base });
+    assert.deepEqual(errors, [], 'No uncaught errors in One fall, four positions');
+    if (process.env.BROWSER_CHECKS === 'one-fall') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'lesson-start') {
     await checkLessonStart({ evaluate, navigate, call, base });
