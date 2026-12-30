@@ -1,3 +1,4 @@
+import { keyboardOpen, roomLeft } from '../lib/keyboard-room.js';
 import { initSliderKeys } from '../lib/slider-keys.js';
 
 // The app uses fragments for shared scenarios; keyboard navigation must preserve them.
@@ -9,7 +10,10 @@ export function initPageAccess() {
   function refreshOffsets() {
     // On phones the wordmark scrolls away while primary navigation stays visible.
     const bounds = header.getBoundingClientRect();
-    const visibleHeight = Math.max(0, Math.min(bounds.height, bounds.bottom));
+    // With a keyboard open Safari measures from the part of the page in view, and still places what is sticky from the top
+    // of the page's own window. A setup beside its results would otherwise move at every scroll, and Safari after its field.
+    const unseen = keyboardOpen() ? visualViewport.offsetTop - (visualViewport.pageTop - window.scrollY) : 0;
+    const visibleHeight = Math.max(0, Math.min(bounds.height, bounds.bottom + unseen));
     document.documentElement.style.setProperty('--header-height', visibleHeight + 'px');
     // A scroll that starts at the top of the page ends with the header at its stuck height,
     // so a scroll target is placed under that height and not under the full header.
@@ -17,6 +21,9 @@ export function initPageAccess() {
     const stuckHeight = style.position === 'sticky' ? Math.max(0, bounds.height + Math.min(0, parseFloat(style.top) || 0)) : 0;
     document.documentElement.style.setProperty('--header-stuck-height', stuckHeight + 'px');
     document.documentElement.style.setProperty('--lab-feedback-height', Math.max(0, ...feedback.map(node => node.getBoundingClientRect().height)) + 'px');
+    // On its side a phone's keyboard can leave less than the header and a lab's short result take together. The short result
+    // stays under the header only while at least a line of the page still shows below it.
+    for (const node of feedback) node.classList.toggle('is-unpinned', stuckHeight + node.offsetHeight + 40 > roomLeft());
   }
   refreshOffsets();
   let scheduled = false;
@@ -32,6 +39,7 @@ export function initPageAccess() {
   for (const node of feedback) observer.observe(node);
   window.addEventListener('scroll', refreshNextFrame, { passive: true });
   window.addEventListener('resize', refreshNextFrame);
+  visualViewport.addEventListener('resize', refreshNextFrame);
   // SVG text scales with its viewBox. Keep labels at least 12 screen pixels
   // on narrow cards, including charts revealed after a workspace/tab switch.
   const charts = [...document.querySelectorAll('svg')].filter(chart => chart.querySelector('.chart-label'));
