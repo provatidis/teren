@@ -1,5 +1,13 @@
 # Release history
 
+## 1.94.14 · 2026-12-30
+
+A turned phone or iPad keeps the line being read, also with a field still active further up the page. No words, results or models changed.
+
+- **The line stays, not the field left behind.** With a field tapped and its keyboard still open, a reader can scroll on. Turned then, the page went back towards the field. In the loan lab the line being read moved from 49px to 794px on an iPad on its side, where only 620px were in view. It now comes back about a second after the turn, once the keyboard has settled. A field that is on the screen and being typed in still stays in view.
+- **An iPad’s page no longer shakes.** With a field active beside the results of the loop lab, a turn could set the page jumping up and down, 53 times in 2.4 seconds, until the next turn. The site moved the setup at every scroll, and Safari moved the page after its field. The setup now stands still.
+- **The short result makes room.** On an iPhone on its side, the header and a lab’s short result together covered all that the number pad left in view. The short result is now pinned there only while a line of the page fits below it.
+
 ## 1.94.13 · 2026-12-30
 
 A field being typed in stays in view when a phone or an iPad is turned. No words, results or models changed.

@@ -193,6 +193,7 @@
   /* The short result takes no room of its own: it shows while the result it repeats is out of view. */
   .loan-quick-result { position: fixed; left: 20px; right: 20px; margin: 0; visibility: hidden; }
   .loan-quick-result.is-away { visibility: visible; }
+  .loan-quick-result.is-unpinned { position: fixed; visibility: hidden; }
   .loan-quick-result p { margin-top: 0; }
   .loan-layout :is(input, button, select, summary) {
     scroll-margin-top: calc(var(--lab-feedback-height, 0px) + 24px);
