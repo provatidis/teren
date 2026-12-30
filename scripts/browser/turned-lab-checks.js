@@ -87,16 +87,28 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     assert.ok(full.top < 0 && full.bottom > -60, 'The chart fills the screen first: ' + JSON.stringify(full));
     await turn(USUAL[1]); const whole = await chart(); assert.ok(whole.top >= 0 && whole.top < 180 && whole.bottom < 0, 'The chart is in sight once turned: ' + JSON.stringify(whole));
     await turn(USUAL[0]); assert.ok(Math.abs((await chart()).scroll - full.scroll) <= 2, 'and returns');
-    // While something is typed the browser keeps the field above the keyboard, so the page does not move itself. The keyboard
-    // takes room from what is seen, not from the page. It is stood in for here, as a headless browser has none. A tablet with
-    // a keyboard of its own shows only a low bar.
-    for (const [sideways, upright] of [LARGE, USUAL, TABLET]) {
+    // A field being typed in stays above the keyboard, which takes its new size some time after the turn. It takes room from what
+    // is seen, not from the page. It is stood in for here, as a headless browser has none. A tablet with a keyboard of its own
+    // shows only a low bar. Safari's scale counts the zoom of the page too, so it is given one, and its header and a lab's short
+    // result leave with the page: on a phone on its side there is no other room for a field.
+    const keyboard = left => evaluate(`window.left = ${left}; visualViewport.dispatchEvent(new Event('resize'))`);
+    const typed = () => evaluate(`(() => { ${tell} const { top, bottom } = at(document.activeElement); return { id: document.activeElement.id, top, bottom, from: Math.max(0, head), to: visualViewport.height, moved, clear: uncovered(document.activeElement), scroll: scrollY }; })()`);
+    for (const [[sideways, upright], low, high, leaves = false] of [[LARGE, .35, .55], [USUAL, .7, .55], [USUAL, .4, .55, true], [TABLET, .4, .65], [TABLET, .9, .93]]) {
+      const way = `${sideways[0]}px with ${low} of it left by the keyboard`;
       await size(upright); await open('lending.html');
-      await evaluate(`(() => { const field = document.getElementById('loan-future'); field.focus(); field.click(); window.moved = 0; const own = window.scrollBy; window.scrollBy = (...to) => { moved++; own.apply(window, to); };
-        Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => ${sideways === TABLET[0] ? 'innerHeight - 68' : 'innerHeight * .55'} }); visualViewport.dispatchEvent(new Event('resize')); })()`); await settle();
-      await turn(sideways); assert.equal(await evaluate('moved'), 0, 'The page leaves a field being typed in to the browser');
+      await evaluate(`(() => { const field = document.getElementById('loan-future'); field.focus(); field.click(); window.moved = 0; if (${leaves}) for (const part of document.querySelectorAll('.topbar, .lab-quick-result')) part.style.position = 'relative'; const own = window.scrollBy; window.scrollBy = (...to) => { moved++; own.apply(window, to); };
+        own.call(window, { top: field.getBoundingClientRect().top - innerHeight * .45, behavior: 'instant' });
+        for (const [key, get] of [['height', () => left], ['scale', () => 2]]) Object.defineProperty(visualViewport, key, { configurable: true, get }); })()`);
+      await keyboard(`innerHeight * ${high}`); await settle();
+      await turn(sideways); await keyboard(`innerHeight * ${low}`); await settle(); await settle(); await settle();
+      const seen = await typed();
+      assert.ok(seen.id === 'loan-future' && seen.clear && seen.top >= seen.from - 2 && seen.bottom <= seen.to + 2 && seen.moved <= 3, `The field being typed in is above the keyboard at ${way}: ${JSON.stringify(seen)}`);
+      // In sight it is left alone, and a page moved by hand is not taken back to it.
+      await keyboard('left - 1'); await settle(); await settle(); assert.equal((await typed()).moved, seen.moved, 'A field in sight is left where it is at ' + way);
+      await evaluate(`document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); scrollTo({ top: scrollY + innerHeight, behavior: 'instant' })`); await settle(); await keyboard('left'); await settle(); await settle();
+      assert.equal((await typed()).moved, seen.moved, 'A page moved by hand stays there at ' + way);
       // The keyboard closed again, the next turn is the page's to put right.
-      await evaluate(`delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); scrollBy({ top: 200, behavior: 'instant' }); moved = 0`); await settle();
+      await evaluate(`delete visualViewport.height; delete visualViewport.scale; document.activeElement.blur(); visualViewport.dispatchEvent(new Event('resize')); moved = 0`); await settle();
       await turn(upright); assert.ok(await evaluate('moved') > 0, 'and takes over once the keyboard is closed');
     }
     // In some browsers a keyboard makes the page itself lower, until it is wider than it is high. That is not a turn.
@@ -113,5 +125,5 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of local) localStorage.setItem(k, v); for (const [k, v] of session) sessionStorage.setItem(k, v); })(${JSON.stringify(saved)})`);
     await size([1280, 900]);
   }
-  console.log('PASS: every lab keeps its place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once it is turned back; a field being typed in is left to the browser');
+  console.log('PASS: every lab keeps its place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once it is turned back; a field being typed in stays above the keyboard');
 }

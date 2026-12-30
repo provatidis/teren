@@ -10,6 +10,7 @@ const at = part => part.getBoundingClientRect();
 const frames = (count, then) => requestAnimationFrame(() => count > 1 ? frames(count - 1, then) : then());
 const header = () => at(document.querySelector('.topbar')).bottom;
 const pageWidth = () => document.documentElement.clientWidth;
+const move = (part, by) => part.scrollBy({ top: by, behavior: 'instant' });
 
 // Where the page starts to show: under the header, or under a lab's short result while that is pinned there.
 function edge() {
@@ -28,7 +29,7 @@ function standing(line) {
 
 // where: the part of the page that is read. controls: what a lab is worked with. The one used last comes before the lines, while it is on the screen.
 export function keepReadingPlace(media, where, controls = null) {
-  let held = [], used = null, waiting = 0, placed = null, width = pageWidth(), typing = false;
+  let held = [], used = null, waiting = 0, placed = null, width = pageWidth(), typing = false, turned = false, showing = 0;
   const unmoved = () => placed !== null && Math.abs(scrollY - placed) < 2;
   const inSight = (line, start) => {
     const { top, bottom, height } = at(line);
@@ -37,7 +38,8 @@ export function keepReadingPlace(media, where, controls = null) {
   const note = () => {
     width = pageWidth();
     // An on-screen keyboard takes room from what is seen, not from the page. With another keyboard attached, a tablet shows a low bar.
-    typing = visualViewport.height * visualViewport.scale < innerHeight - 20;
+    // A pinched page shows less of its width too. (Safari's scale also counts the zoom of the page, which does not.)
+    typing = visualViewport.height * width / visualViewport.width < innerHeight - 20;
     // A lab nobody has touched since the last turn goes back, on the next one, to where it was before both.
     if (controls && unmoved()) return;
     placed = null;
@@ -61,20 +63,43 @@ export function keepReadingPlace(media, where, controls = null) {
     if (pageWidth() === width && !unmoved()) held = [];
     later();
   }, { passive: true });
-  visualViewport.addEventListener('resize', later);
+  // The field being typed in goes to the middle of what the keyboard leaves in view, if any of it is covered.
+  const showField = (tries, first) => {
+    showing = 0;
+    const field = at(document.activeElement), above = visualViewport.pageTop - scrollY, end = visualViewport.height;
+    const start = Math.max(0, edge() - above), top = field.top - above, bottom = field.bottom - above;
+    // A phone on its side can have no room at all between its browser's bars and the keyboard. A pixel or two covers only the border.
+    if (!tries || end < field.height || (top >= start - 2 && bottom <= end + 2)) return;
+    // Safari brings its header back as the page goes up, and leaves it behind as the page goes down.
+    const up = top < start, bar = up ? Math.max(start, at(document.querySelector('.topbar')).height) : start;
+    let by = (top + bottom - end) / 2;
+    // A field in the middle and still covered is under a header that stays. It then makes do with the room there is.
+    if (!bar || end - bar >= field.height * (!first && Math.abs(by) < 2 ? 1 : 1.5)) by -= bar / 2;
+    // With little room under the header the page goes up too far first, to come down to the field.
+    else if (up && first) by -= innerHeight - end;
+    if (Math.abs(by) < 1) return;
+    move(window, by);
+    showing = setTimeout(showField, STILL_MS * 2, tries - 1, false);
+  };
+  visualViewport.addEventListener('resize', () => {
+    later();
+    // The keyboard takes its new size some time after the turn. Only then can the field be put above it.
+    if (turned && !showing) showing = setTimeout(showField, STILL_MS, 4, true);
+  });
+  for (const type of ['pointerdown', 'keydown', 'focusout']) document.addEventListener(type, () => { turned = false; clearTimeout(showing); showing = 0; });
   for (const type of ['click', 'input']) document.addEventListener(type, use);
   const putBack = () => {
     // An opened keyboard can leave a phone's page lower than it is wide, but only a turn gives it another width.
     if (pageWidth() === width) return;
     width = pageWidth();
-    // While a field is typed in the browser itself keeps it in sight. Safari's header does not stay at the top until it has.
+    // While a field is typed in, that is what stays in sight, and not a line. Safari's header does not stay at the top until its keyboard has turned too.
+    turned = typing;
     if (typing) return;
     const noted = held;
     const settle = () => {
       const shown = noted.filter(({ line }) => line.checkVisibility()), [top] = shown;
       if (!top) return;
       const start = header(), room = innerHeight - start, setup = standing(top.line);
-      const move = (part, by) => part.scrollBy({ top: by, behavior: 'instant' });
       // A setup that stood beside its results before the turn too leaves the page to the line being read there.
       const read = setup && top.beside ? shown[1] : top;
       if (width === top.wide) move(window, top.scroll - scrollY);
