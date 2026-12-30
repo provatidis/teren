@@ -1,5 +1,14 @@
 # Release history
 
+## 1.94.12 · 2026-12-30
+
+Labs and lessons keep their place when an iPad is turned. No words, results or models changed.
+
+- **The line being read stays where it was.** 1.94.11 acted on a turn only on phones. A regular iPad keeps the wide arrangement both ways, so nothing held the page. At its size, 56 of 100 turns of the lessons to sideways left the line under the header. Now none does. The labs keep the line, or the control just used, in the same way.
+- **The loop lab follows the results.** Its setup stands beside them on an iPad. After a slider is used there and the results are read further down, a turn keeps that line in place and the slider in view.
+- **Text in the lessons counts as it does in the labs.** Values and bold words are now lines to go by. On phones this keeps a few more lessons in place.
+- **Typing is left to the browser with any keyboard,** also when an iPad has one attached and shows only a low bar.
+
 ## 1.94.11 · 2026-12-29
 
 Labs and lessons keep their place when a phone of any size is turned. No words, results or models changed.
