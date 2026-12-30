@@ -20,7 +20,8 @@ export async function checkProjectInformation({ evaluate, navigate, base }) {
   for (const page of ['about.html', 'methods.html']) {
     await navigate(base + page);
     assert.equal(await evaluate("document.querySelectorAll('h1').length"), 1);
-    assert.equal(await evaluate("document.querySelectorAll('script').length"), 0);
+    // Plain pages: their one script only keeps the line being read when a phone is turned.
+    assert.match(await evaluate("[...document.querySelectorAll('script')].map(script => new URL(script.src).pathname).join()"), /^[^,]*\/information-entry[^,/]*\.js$/);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   }
   assert.match(await evaluate('document.body.textContent'), /A file that passes these checks is not proof of what was on Ethereum/);

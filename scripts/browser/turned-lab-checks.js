@@ -65,6 +65,16 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
       const back = await now();
       assert.ok(Math.abs(back.scroll - before.scroll) <= 2 && Math.abs(back.stands - before.stood) <= 2, `${way} and back: ${JSON.stringify([before, back])}`);
     }
+    // Methods and About are long pages of text without a control.
+    for (const sizes of [LARGE, USUAL, TABLET]) for (const [from, to] of [sizes, [...sizes].reverse()]) for (const route of ['methods.html', 'about.html']) {
+      await size(from); await open(route);
+      for (const depth of [.3, .7]) {
+        const way = `${route} at ${depth}, turned ${lies(to) ? 'sideways' : 'upright'} to ${to[0]}px`;
+        await down(depth); await settle(); await read(); const before = await now();
+        await turn(to); await kept(way); await turn(from);
+        const back = await now(); assert.ok(Math.abs(back.scroll - before.scroll) <= 2, `${way} and back: ${JSON.stringify([before, back])}`);
+      }
+    }
     // The loop lab's setup stands beside its results on a tablet both ways. With its slider used last, the page still
     // stays with the line being read in the results, and the setup with the slider.
     for (const [from, to] of [TABLET, [...TABLET].reverse()]) {
@@ -168,5 +178,5 @@ export async function checkTurnedLabs({ evaluate, navigate, call, base }) {
     await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of local) localStorage.setItem(k, v); for (const [k, v] of session) sessionStorage.setItem(k, v); })(${JSON.stringify(saved)})`);
     await size([1280, 900]);
   }
-  console.log('PASS: every lab keeps its place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once it is turned back; a field being typed in stays above the keyboard, and one left behind does not take the page back');
+  console.log('PASS: every lab, Methods and About keep their place when a phone of either kind or a tablet is turned: the line being read, the slider just used or a chart that fills the screen, and the same place once turned back; a field being typed in stays above the keyboard, and one left behind does not take the page back');
 }

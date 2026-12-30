@@ -1,5 +1,12 @@
 # Release history
 
+## 1.94.15 · 2026-12-30
+
+Methods and About keep their place when a phone or an iPad is turned, as the labs and lessons do. No words changed.
+
+- **The line being read stays in view.** In Safari on two iPhones and an iPad, 7 of 9 turns sideways left it under the header or above the screen, up to 186px higher than it was. In Chrome at phone sizes it was 56 of 72 turns, some by more than 3,000px. Now none of the turns measured loses it.
+- **Both pages now load one small script,** about 5 KB, that does only this. They had none before. Without it they read the same.
+
 ## 1.94.14 · 2026-12-30
 
 A turned phone or iPad keeps the line being read, also with a field still active further up the page. No words, results or models changed.
