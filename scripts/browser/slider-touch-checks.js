@@ -45,7 +45,7 @@ export async function checkSliderTouch({ evaluate, navigate, call, base }) {
           assert.ok((end.y - start.y) * way > 40, said);
           assert.deepEqual([end.value, end.told, end.heard, end.text, end.kept], [start.value, start.told, '', start.text, start.kept], said);
         }
-        // A tap and a drag work as before.
+        // A tap and a drag work as before. (That a slider stays under the finger is one of the shared rules in control-checks.js.)
         const start = await place(); await touch('touchStart', { x: start.x, y: start.y }); await frames(); await touch('touchEnd'); await frames(4);
         const tapped = await now(); assert.ok(Math.abs(tapped.at - start.to) < .07 && tapped.heard === 'input change', `${id} goes to a tap: ${JSON.stringify({ to: start.to, at: tapped.at, heard: tapped.heard })}`);
         const from = await place(), step = (from.to > .5 ? -1 : 1) * from.width * .03;
@@ -53,7 +53,7 @@ export async function checkSliderTouch({ evaluate, navigate, call, base }) {
         for (let move = 1; move < 11; move++) { await touch('touchMove', { x: from.x + step * move, y: from.y + 1 }); await frames(1); }
         const held = await now(); await touch('touchEnd'); await frames(4);
         const dragged = await now(), goal = from.to + Math.sign(step) * .3 * from.width / (from.width - 24);
-        assert.ok(Math.abs(held.at - goal) < .08 && Math.abs(dragged.at - goal) < .08 && /^input .*change$/.test(dragged.heard) && Math.abs(held.y - from.y) < 2, `${id} follows a drag and stays under the finger: ${JSON.stringify({ goal, held: held.at, at: dragged.at, moved: held.y - from.y, scrolled: dragged.scroll - from.scroll, heard: dragged.heard })}`);
+        assert.ok(Math.abs(held.at - goal) < .08 && Math.abs(dragged.at - goal) < .08 && /^input .*change$/.test(dragged.heard), `${id} follows a drag: ${JSON.stringify({ goal, held: held.at, at: dragged.at, heard: dragged.heard })}`);
         seen.add(id);
       }
     }
