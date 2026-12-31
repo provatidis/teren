@@ -33,8 +33,8 @@ function stressFigure(reach) {
   const loan = node('div', undefined, 'stress-loan');
   const debt = node('strong'); debt.id = 'stress-debt';
   const health = node('strong'); health.id = 'stress-health';
-  for (const [label, value, said] of [['Loop debt · USDC', debt, debtText], ['Loop health factor', health, healthText]]) {
-    const field = node('div'); field.append(node('span', label, 'stress-loan-label'), '\n', steadyValue(value, reach.map(said))); loan.append(field);
+  for (const [label, value, said, edges] of [['Loop debt · USDC', debt, debtText, []], ['Loop health factor', health, healthText, ['> 1.00', '< 1.00']]]) {
+    const field = node('div'); field.append(node('span', label, 'stress-loan-label'), '\n', steadyValue(value, [...reach.map(said), ...edges])); loan.append(field);
   }
   const status = node('p', '', 'stress-status'); status.id = 'stress-status';
   const boundary = node('p', '', 'stress-boundary'); boundary.id = 'stress-boundary';

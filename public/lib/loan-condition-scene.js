@@ -10,7 +10,9 @@ const DETAIL = {
   debt: result => 'Interest added: ' + usd(result.borrowInterest),
 };
 
-// `reach` holds the ends of both sliders: each amount and detail keeps the room of the longest it says there.
+const statusText = ({ result }) => loanStatus(result.end) + '. Balances before any liquidation.';
+
+// `reach` holds the ends of both sliders and the boundary: each line keeps the room of the longest it says there.
 function comparisonFigure(input, reach) {
   const element = node('figure', undefined, 'condition-figure');
   element.append(node('figcaption', 'Backing compared with debt', 'scene-figure-title'));
@@ -30,10 +32,10 @@ function comparisonFigure(input, reach) {
   }
   const health = node('div', undefined, 'condition-health');
   const value = node('strong'); value.id = 'condition-health';
-  health.append(node('span', 'Health factor'), ' ', value);
+  health.append(node('span', 'Health factor'), ' ', steadyValue(value, [...reach.map(({ result }) => healthLabel(result.end.healthFactor)), '> 1.00', '< 1.00']));
   const status = node('p', '', 'condition-status'); status.id = 'condition-status';
   const key = node('p', '', 'condition-key'); key.id = 'condition-key';
-  element.append('\n', health, '\n', status, '\n', key);
+  element.append('\n', health, '\n', steadySentence(status, reach.map(statusText), 'condition-statuses'), '\n', key);
   return { element, show(frame) {
     const { result, reference } = frame;
     for (const [id, amount] of [['backing', frame.backing], ['debt', result.end.debt]]) {
@@ -43,7 +45,7 @@ function comparisonFigure(input, reach) {
       rows[id].marker.style.left = reference[id] / frame.maxValue * 100 + '%';
     }
     value.textContent = healthLabel(result.end.healthFactor);
-    status.textContent = loanStatus(result.end) + '. Balances before any liquidation.';
+    status.textContent = statusText(frame);
     element.dataset.state = result.end.status;
     key.textContent = 'Equal bars = health factor 1. Below 1, the loan can be liquidated. Dashed marks = comparison start.';
   } };
@@ -54,7 +56,7 @@ function comparisonFigure(input, reach) {
 export function createLoanConditionScene(input, prediction) {
   const initial = loanConditionFrame(input, 'time', 0);
   const element = node('div', undefined, 'lesson-scene condition-scene');
-  const figure = comparisonFigure(input, [initial, loanConditionFrame(input, 'time', input.days), ...[.5, 1.5].map(part => loanConditionFrame(input, 'price', input.start * part))]);
+  const figure = comparisonFigure(input, [initial, loanConditionFrame(input, 'time', input.days), ...[input.start / 2, initial.questionBoundary, input.start * 1.5].map(price => loanConditionFrame(input, 'price', price))]);
   const copy = node('p', '', 'scene-consequence'); copy.id = 'condition-copy';
   const modes = node('div', undefined, 'condition-modes'); modes.setAttribute('role', 'group');
   modes.setAttribute('aria-label', 'Change one condition');

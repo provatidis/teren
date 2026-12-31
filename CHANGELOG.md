@@ -2,11 +2,12 @@
 
 ## 1.95.3 · 2026-12-31
 
-Three more lesson sliders stay under your finger. 1.95.2 was measured at chosen screen widths, and these slipped only at widths in between. No words, results or models changed.
+Four more lesson sliders stay under your finger. 1.95.2 was measured at chosen screen widths, and these slipped only at widths in between. No words, results or models changed.
 
 - **“Selling before maturity” on the largest phones, at normal size.** At 433 to 462px wide the slider moved by up to 17px during a drag, because a label took one row at some values and two at others. An iPhone Pro Max is 440px wide.
 - **The Time slider in “Repeat and change conditions”,** by 21px on some phones zoomed to about 150%.
 - **“Providing liquidity”,** by 24px on a phone zoomed to 200%.
+- **The ETH price slider in “Prices, interest and time”,** by 21px at a few zoomed widths, in fonts other than the iPhone’s.
 
 The browser check now drags these sliders and presses every step at every second width from 195 to 461px, so a narrow band cannot hide.
 
