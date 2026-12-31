@@ -1,4 +1,4 @@
-// Maintainer tool: draws the pictures that links to the lessons, Home, the labs, the sDAI month and One fall show, with Chromium,
+// Maintainer tool: draws the pictures that links to the lessons, Home, the labs, the sDAI month, One fall and The extra $10 show, with Chromium,
 // and commits them as PNGs. Run it after the words or a figure in a picture change:
 //   CHROMIUM_BIN=/path/to/chrome node scripts/render-lesson-cards.js
 // A picture is drawn only when its document changed. test/lesson-pages.test.js and test/share-card.test.js notice one that is out of date.

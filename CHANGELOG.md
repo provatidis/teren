@@ -1,6 +1,12 @@
 # Release history
 
-## 1.96.0 · 2026-12-31
+## 1.96.1 · 2027-01-01
+
+- **A link to “The extra $10” shows its own picture.** It showed Home’s before. The picture asks the page’s question over the sums it opens with: $80 from staking, $70 of interest and the $10 between them. Nothing on the page changed.
+
+An app that has already shown a link to the page may keep the old picture for a while.
+
+## 1.96.0 · 2027-01-01
 
 A new page, [The extra $10](https://teren.sh/extra-10), asks whether you would borrow $2,000 to earn another $10. Home links it under One fall, four positions.
 
