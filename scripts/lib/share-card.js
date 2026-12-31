@@ -1,11 +1,12 @@
-// The pictures that links to Home, the three labs and the sDAI month show, in the lesson pictures' frame. Home's is the
-// example it opens on. A lab's shows what the reader moves and leaves the results open, with no amounts:
+// The pictures that links to Home, the three labs, the sDAI month and One fall show, in the lesson pictures' frame. Home's
+// is the example it opens on, and One fall's is the fall it opens on, with what each position is worth afterwards. A lab's shows what the reader moves and leaves the results open, with no amounts:
 // a link to somebody's own setup shows the lab's picture too, and must not contradict that setup.
 // The sDAI month is a record, so its picture gives the recorded rate and days, and leaves the results open.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { summarizeSdaiCase } from '../../public/data/sdai-case.js';
 import { HOME_EXAMPLES } from '../../public/lib/home-examples.js';
+import { FALL, fallAt, fallWords, START } from '../../public/lib/one-fall.js';
 import { priceAt, SLIDER_STEPS } from '../../public/lib/price-slider.js';
 import { calculateLoan, LOAN_DEFAULTS } from '../../public/models/collateral-loan-v2.js';
 import { calculateScenario, DEFAULT_SCENARIO, LIMITS } from '../../public/models/cp50-v2.js';
@@ -85,6 +86,21 @@ function sdaiMonth() {
     alt: `The Dai Savings Rate from ${day(start)} to ${day(end)} ${year}: ${entrySavingsApy}%, then ${changedSavingsApy}% from ${day(change)}. The results of ${choices[0]}, ${choices[1]} and ${choices[2]} are left open.` };
 }
 
+// The headline the page opens with, over the same fall and the four positions once ETH is back.
+function oneFall() {
+  const low = FALL.start, { headline, at, rows } = fallWords(low), { line } = fallAt(low).loan, names = { pool: 'Pool', loan: 'Loan', loop: 'wstETH loop', split: 'PT and YT' };
+  // The words say that only the loan ends lower, and only if it is liquidated.
+  assert.deepEqual(Object.values(rows).map(row => row.back === '$1,000'), [true, false, true, true]); assert.equal(rows.loan.condition, 'if liquidated');
+  // The price has the picture's own scale: the fall takes more of the box than on the page.
+  const top = 29, bottom = 73, y = price => top + (bottom - top) * (START - price) / (START - low), across = 50 * (y(line) - top) / (bottom - top);
+  const chart = `<i class="zone" style="top:${y(line)}%"></i>` + svg([['mint', `M0 ${top}L50 ${bottom}L100 ${top}`], ['amber', `M${across} ${y(line)}L50 ${bottom}L${100 - across} ${y(line)}`]])
+    + `<b class="at" style="top:${y(low)}%"></b><small class="from">$2,000</small><small class="to">$2,000</small><small class="edge">Loan at risk</small><small class="low">${at}</small>`;
+  const bars = Object.entries(rows).map(([key, { back, again, condition }]) => `<div class="${key}"><i><u style="width:${again}%"><span>${names[key]}${condition && `<em>, ${condition}</em>`}</span></u></i><strong>${back}</strong></div>`);
+  return { kind: 'fall', corner: 'One fall, four positions', title: headline.replace('. ', '.\n'), css: FALL_CSS,
+    panel: `<div class="move"><p>ETH price</p><div class="ch">${chart}</div></div><div class="four"><p>Each started with $1,000</p>${bars.join('')}</div>`,
+    alt: `Each started with $1,000. ETH fell from $2,000 to ${at}, then returned to $2,000. ${names.pool}, ${names.loop}, and ${names.split}: ${rows.pool.back}. ${names.loan}, ${rows.loan.condition}: ${rows.loan.back}.` };
+}
+
 const CSS = `
   .pic .plot{display:flex;flex-direction:column;min-width:0;flex:1}
   .pic .plot>p{font-size:2.9cqw;color:#c0cbd3;margin-bottom:1.5cqw;white-space:nowrap}
@@ -134,14 +150,43 @@ const CASE_CSS = `
   .pic.case .asks .q{margin-left:auto;height:4.2cqw;font-size:3.1cqw}
 `;
 
+const FALL_CSS = `
+  .pic.fall h4{font-size:5.8cqw;top:9.7cqw;white-space:pre-line}
+  .pic.fall .dr{flex-direction:row;gap:3.4cqw}
+  .pic.fall .dr p{font-size:2.9cqw;color:#c0cbd3;margin-bottom:1.1cqw;white-space:nowrap}
+  .pic.fall .move{flex:0 0 38cqw;display:flex;flex-direction:column;min-width:0}
+  .pic.fall .ch{border-radius:1cqw;background:#152735;overflow:hidden}
+  .pic.fall .ch path{stroke:#b3d7c8;stroke-width:.5cqw;stroke-linejoin:round}
+  .pic.fall .ch .amber{stroke:#e5bd85}
+  .pic.fall .zone{position:absolute;inset:auto 0 0;border-top:.2cqw dashed #e5bd85;background:repeating-linear-gradient(135deg,#e5bd8524 0 .6cqw,transparent .6cqw 1.3cqw)}
+  .pic.fall .ch small{font-size:2.5cqw}
+  .pic.fall .ch .from{left:1.3cqw;top:1cqw}
+  .pic.fall .ch .to{right:1.3cqw;top:1cqw}
+  .pic.fall .ch .edge{left:1.3cqw;bottom:1.05cqw;color:#e5bd85}
+  .pic.fall .ch .low{left:calc(50% + 2.1cqw);bottom:1.05cqw;color:#e5bd85;font-weight:700}
+  .pic.fall .at{position:absolute;left:50%;width:2.4cqw;height:2.4cqw;margin:-1.2cqw;border-radius:50%;background:#e5bd85;border:.4cqw solid #152735;outline:.25cqw solid #e5bd85}
+  .pic.fall .four{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:1.8cqw;align-items:center;align-content:space-between;font-size:2.9cqw;line-height:1.1}
+  .pic.fall .four p{grid-column:1/-1;margin-bottom:.3cqw}
+  .pic.fall .four div{display:contents}
+  .pic.fall .four i{height:3.5cqw;border-radius:.7cqw;overflow:hidden;background:repeating-linear-gradient(135deg,#e5bd85 0 .6cqw,#99815f .6cqw 1.05cqw);font-style:normal}
+  .pic.fall .four u{display:flex;align-items:center;height:100%;background:#b3d7c8;text-decoration:none}
+  .pic.fall .four .loan u{border-right:.3cqw solid #243747}
+  .pic.fall .four span{padding-left:1.1cqw;color:#101c27;font-weight:600;font-size:2.6cqw;white-space:nowrap}
+  .pic.fall .four em{font-style:normal;font-weight:500}
+  .pic.fall .four strong{font-size:3.2cqw;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pic.fall .four .loan strong{color:#e5bd85}
+`;
+
+// A title can break at a set place. Its description reads on.
 const picture = (file, { alt, css = '', ...card }) => Object.freeze({ file, title: card.title, document: cardDocument({ ...card, css: CSS + css }),
-  alt: (card.kind === 'home' ? 'Teren. ' + card.title + ' ' + card.corner : card.corner + '. ' + card.title).replace(/([^.?])$/, '$1.') + ' ' + alt });
+  alt: (card.kind === 'home' ? 'Teren. ' + card.title + ' ' + card.corner : card.corner + '. ' + card.title.replace('\n', ' ')).replace(/([^.?])$/, '$1.') + ' ' + alt });
 export const SHARE_CARDS = Object.freeze({
   'index.html': picture('social-preview.png', home()),
   'liquidity.html': picture('labs/liquidity.png', liquidity()),
   'lending.html': picture('labs/lending.png', lending()),
   'yield.html': picture('labs/yield.png', yieldTrading()),
   'yield-inspect.html': picture('sdai-month.png', sdaiMonth()),
+  'one-fall.html': picture('one-fall.png', oneFall()),
 });
 // Pages without a picture of their own show Home's.
 export const shareCard = page => SHARE_CARDS[page] ?? SHARE_CARDS['index.html'];
