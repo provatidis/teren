@@ -91,7 +91,7 @@ export async function checkLessonConsistency({ evaluate, click, fill, text, navi
   // The outcome reads the seventh check. The answer's figure reads the checks after it.
   await choose('applied-prediction','same'); await click('applied-reveal');
   assert.match(await text('applied-prediction-feedback'),/Less, by \$0\.75\..*Its fees so far are \$0\.23.*With them the claim is \$0\.51 behind\./);
-  assert.match(await text('applied-tiles'),/\$0\.51 behind/);
+  assert.ok(await evaluate("[...document.querySelectorAll('#applied-tiles strong:not([aria-hidden])')].some(amount => amount.textContent.includes('$0.51 behind'))"));
   await choose('applied-application','further'); await click('applied-check');
   assert.match(await text('applied-applications-feedback'),/A fall in ETH costs holding\. It barely touches this claim: .*the only WETH beside it is 0\.000025 of fees\..*which is now \$0\.12 ahead\./);
   assert.equal(await evaluate("document.getElementById('applied-feedback').hidden"),true);

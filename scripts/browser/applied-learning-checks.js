@@ -36,7 +36,8 @@ export async function checkAppliedLearning({ evaluate, click, text, navigate, re
   const hidden = id => evaluate(`document.getElementById('${id}').hidden`);
   const shown = selector => evaluate(`document.querySelector('${selector}')?.checkVisibility() === true`);
   const slide = (id, value) => evaluate(`{const slider=document.getElementById('${id}');slider.value='${value}';slider.dispatchEvent(new Event('input',{bubbles:true}));}`);
-  const tiles = id => evaluate(`JSON.stringify([...document.querySelectorAll('#${id} .learn-metric')].map(tile=>[...tile.children].map(part=>part.textContent)))`).then(JSON.parse);
+  // A line beside the hidden copies that keep its room is read without them.
+  const tiles = id => evaluate(`JSON.stringify([...document.querySelectorAll('#${id} .learn-metric')].map(tile=>[...tile.children].map(part=>(part.querySelector(':scope > :not([aria-hidden])')??part).textContent)))`).then(JSON.parse);
   const belowTopbar = id => evaluate(`document.getElementById('${id}').getBoundingClientRect().top>=document.querySelector('.topbar').getBoundingClientRect().bottom`);
   const ready = () => evaluate(READY);
   await evaluate(`localStorage.removeItem('${KEY}')`);
