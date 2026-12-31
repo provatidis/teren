@@ -45,8 +45,8 @@ export function sceneNode(tag, copy, className) {
 }
 
 // A sentence that changes with the slider, in the room of the longest it can say, so nothing around it moves.
-export function steadySentence(line, texts, className) {
-  const room = sceneNode('div', undefined, 'steady-line ' + className);
+export function steadySentence(line, texts, className = '') {
+  const room = sceneNode('div', undefined, ('steady-line ' + className).trim());
   room.append(line);
   keepRoom(line, ...new Set(texts));
   return room;
@@ -115,7 +115,7 @@ export function focusSceneOutcome(container) {
 
 // Exploration is ephemeral: it never edits a lesson's question, answers or draft.
 export function createPriceExplorer({ id, min, max, step, start, target, format, shortcuts, onChange }) {
-  return createSceneExplorer({ id, min, max, step, start, target, format, shortcuts, onChange,
+  return createSceneExplorer({ id, min, max, step, start, target, format, shortcuts, onChange, steadyScope: true,
     labelText: 'Explore an ETH price',
     valueText: price => format(price) + ' per ETH',
     scopeText: price => price === target

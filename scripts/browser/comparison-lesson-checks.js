@@ -23,7 +23,8 @@ export async function checkComparisonLessons({ evaluate, click, fill, text, navi
   assert.equal(await evaluate("document.getElementById('learn-deeper-body').checkVisibility()"), true);
   assert.equal(await evaluate("document.getElementById('learn-worked').checkVisibility()"), false);
   assert.equal(await evaluate("document.querySelectorAll('#learn-worked-steps li').length"), 0);
-  assert.doesNotMatch(await evaluate("document.getElementById('learn-essential').textContent"), /See a worked example|\$4,000\.00|Holding finishes ahead/);
+  // Everything but the hidden copies that only keep a line's room.
+  assert.doesNotMatch(await evaluate("(() => { const page = document.getElementById('learn-essential').cloneNode(true); for (const copy of page.querySelectorAll('.steady-line > [aria-hidden]')) copy.remove(); return page.textContent; })()"), /See a worked example|\$4,000\.00|Holding finishes ahead/);
   assert.equal(await text('learn-results-title'), 'Look closer');
   // The question waits for both goals: before that, "Ahead, by the fees" would not fit the example on the sliders.
   assert.equal(await evaluate("document.getElementById('learn-assessment').checkVisibility()"), false, 'Asking for a first step does not open the question.');

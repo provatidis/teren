@@ -116,7 +116,7 @@ a.learn-record:not([hidden]){display:flex;align-items:center;min-height:44px;mar
  .learn-metric:first-child{padding-top:0}
  .learn-metric:last-child{border:0;padding-bottom:0}
  .learn-metric strong{margin:0;font-size:21px;text-align:right}
- .learn-metric-note{grid-column:1/-1}
+ .learn-metric-note,.learn-metric-detail{grid-column:1/-1}
  .learn-continue{align-items:flex-start;flex-direction:column}
  .learn-text-button{font-size:11px}
 }

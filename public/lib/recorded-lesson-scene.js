@@ -1,8 +1,9 @@
-import { sceneNode as node } from './lesson-scene.js';
+import { sceneNode as node, steadySentence, steadyValue } from './lesson-scene.js';
 import { learningMetric } from './learning-elements.js';
 import { periodPointView, periodChartRange, periodDuration } from './period-presentation.js';
 import { createRangeGuide } from './range-scene-guide.js';
 import { usd } from './format.js';
+import { keepRoom, longest } from './steady-lines.js';
 
 const STATES = { inside: 'Inside its range', above: 'Above its range', below: 'Below its range' };
 const SVG = 'http://www.w3.org/2000/svg';
@@ -62,27 +63,43 @@ export function createRecordChartScene({ prefix, period, start, until, tiles, wi
   const slider = node('input'); Object.assign(slider, { type: 'range', id: prefix + '-slider', min: 0, max: last, step: 1 });
   const current = node('p'); current.id = prefix + '-current'; slider.setAttribute('aria-describedby', current.id);
   const state = node('span', undefined, 'small-badge'); state.id = prefix + '-state';
-  const heading = node('div', undefined, 'applied-checkpoint-heading'); heading.append(current, ' ', state);
+  const heading = node('div', undefined, 'applied-checkpoint-heading');
+  const place = (view, index) => ['Check ' + (index + 1) + ' of ' + views.length, ...(index ? [periodDuration(view.durationSeconds) + ' in'] : []), 'ETH ' + usd(view.price)].join(' · ');
+  heading.append(steadySentence(current, []), ' ', steadyValue(state, []));
   const later = locked ? node('p', locked, 'scene-key') : null;
   if (later) { later.id = prefix + '-locked'; later.hidden = last === views.length - 1; }
   control.append(label, '\n', slider, '\n', heading, ...(later ? ['\n', later] : []));
   const metrics = node('div', undefined, 'learn-metrics' + (wide ? ' applied-wide-metrics' : '')); metrics.id = prefix + '-tiles'; metrics.hidden = true;
+  const said = views.map(tiles), values = said[0].map(([name]) => {
+    const tile = learningMetric(name), [, amount, detail] = tile.children;
+    tile.replaceChildren(tile.firstChild, ' ', steadySentence(amount, []), ' ', steadySentence(detail, [], 'learn-metric-detail'));
+    metrics.append(tile);
+    return [amount, detail];
+  });
+  // Every line under the slider keeps the room of all it says at the checks the slider reaches, so none moves. The checks
+  // are few, so each text is kept as it is and the digits stay as narrow as they were.
+  function keepRooms() {
+    const open = views.slice(0, last + 1);
+    keepRoom(current, ...new Set(open.map(place)));
+    keepRoom(state, ...longest(open.map(view => STATES[view.state])));
+    values.forEach((lines, i) => lines.forEach((line, part) => keepRoom(line, ...new Set(said.slice(0, last + 1).map(tile => tile[i][part + 1])))));
+  }
   const footnote = note ? node('p', note, 'scene-essential-note') : null;
   if (footnote) { footnote.id = prefix + '-note'; footnote.hidden = true; }
 
   function show(value) {
     const index = Math.max(0, Math.min(last, value)), view = periodPointView(period, index);
     slider.value = String(index);
-    current.textContent = ['Check ' + (index + 1) + ' of ' + views.length, ...(index ? [periodDuration(view.durationSeconds) + ' in'] : []), 'ETH ' + usd(view.price)].join(' · ');
+    current.textContent = place(view, index);
     slider.setAttribute('aria-valuetext', 'Check ' + (index + 1) + ' of ' + views.length + ', ' + STATES[view.state] + ', ETH ' + usd(view.price));
     state.textContent = STATES[view.state]; state.dataset.state = view.state;
-    metrics.replaceChildren(...tiles(view).map(([name, value, detail]) => learningMetric(name, value, detail)));
+    said[index].forEach(([, ...parts], i) => parts.forEach((text, part) => { values[i][part].textContent = text; }));
     draw(index);
     onShow?.(index);
   }
   slider.addEventListener('input', () => show(Number(slider.value)));
   element.append(...(prediction ? [prediction, '\n'] : []), figure, '\n', control, '\n', metrics, ...(footnote ? ['\n', footnote] : []));
-  fit(); draw(-1);
+  fit(); draw(-1); keepRooms();
   phone?.addEventListener('change', () => { fit(); draw(shown); });
   return {
     element,
@@ -90,7 +107,7 @@ export function createRecordChartScene({ prefix, period, start, until, tiles, wi
     // The outcome is out: the reader may now move through the checks.
     reveal(index = start) { revealed = true; control.hidden = false; metrics.hidden = false; if (footnote) footnote.hidden = false; show(index); },
     // The question about the later checks is answered.
-    open() { last = views.length - 1; slider.max = String(last); if (later) later.hidden = true; },
+    open() { last = views.length - 1; slider.max = String(last); keepRooms(); if (later) later.hidden = true; },
   };
 }
 

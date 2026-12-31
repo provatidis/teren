@@ -7,7 +7,8 @@
 #applied-lesson-list .learn-step-copy strong{font-size:14px}#applied-lesson-list .learn-step-state{font-size:12px}
 #applied-title{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.2;margin:20px 0 12px}
 .applied-lesson h3{font-size:21px;line-height:1.5;margin:12px 0}.applied-lesson .small-badge{white-space:normal}
-.applied-checkpoint-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0;font-size:14px;line-height:1.8}.applied-checkpoint-heading p{margin:0}
+.applied-checkpoint-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:20px 0;font-size:14px;line-height:1.8}.applied-checkpoint-heading p{margin:0}.applied-checkpoint-heading .small-badge{justify-content:center}
+:is(.applied-checkpoint-heading,.learn-metric)>.steady-line{font-variant-numeric:normal}
 .applied-checkpoint-heading [data-state=above],.applied-checkpoint-heading [data-state=below]{color:#f2ca85}
 .applied-figure{margin:24px 0}.applied-figure svg{display:block;width:100%;height:auto}.applied-figure figcaption{font-size:13px;line-height:1.8;color:var(--muted);margin-top:12px}
 .applied-price-line{stroke:var(--accent);stroke-width:2;fill:none;stroke-dasharray:4 4}.applied-figure .period-sample[data-selected=true]{stroke:var(--text);stroke-width:2}
