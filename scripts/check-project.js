@@ -69,13 +69,13 @@ async function checkAsset(source) {
   await access(path);
 }
 const documents = new Map();
-for (const document of ['index.html', 'liquidity.html', 'learn.html', 'one-fall.html', 'about.html', 'methods.html', 'lending.html', 'lending-learn.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
+for (const document of ['index.html', 'liquidity.html', 'learn.html', 'one-fall.html', 'extra-10.html', 'about.html', 'methods.html', 'lending.html', 'lending-learn.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html', '404.html']) {
   documents.set(document, await readFile(resolve(root, document), 'utf8'));
 }
-// The lessons' pages are written by the build. They answer without .html, and that is their address. So does the page that sets the topics side by side.
+// The lessons' pages are written by the build. They answer without .html, and that is their address. So do the pages with one question each.
 const lessons = await lessonPages(new URL('../public/', import.meta.url));
 for (const [document, markup] of lessons) documents.set(document, markup);
-const short = document => lessons.has(document) || document === 'one-fall.html';
+const short = document => lessons.has(document) || ['one-fall.html', 'extra-10.html'].includes(document);
 const address = document => new URL(document === 'index.html' ? './' : short(document) ? document.replace('.html', '') : document, site).href;
 for (const [document, markup] of documents) {
   assert.match(markup, /<title>[^<]*Teren[^<]*<\/title>/, document + ': use the current public name.');

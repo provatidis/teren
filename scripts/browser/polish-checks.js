@@ -104,7 +104,7 @@ export async function checkPolish({ evaluate, navigate, call, base }) {
   // One footer on every page, in one size.
   for (const width of [390, 1440]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width === 390 });
-    for (const page of ['', 'one-fall', 'about.html', 'methods.html', 'learn.html', 'liquidity.html', 'lending.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html']) {
+    for (const page of ['', 'one-fall', 'extra-10', 'about.html', 'methods.html', 'learn.html', 'liquidity.html', 'lending.html', 'yield.html', 'yield-learn.html', 'yield-inspect.html']) {
       await navigate(base + page);
       assert.deepEqual(await evaluate("[...new Set(Array.from(document.querySelectorAll('.site-footer, .site-footer *'), element => getComputedStyle(element).fontSize))]"), ['12px'], (page || 'Home') + ' at ' + width);
     }

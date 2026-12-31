@@ -1,11 +1,11 @@
-/* One fall, four positions. Amber marks the loan's liquidation line and what crossing it can cost. */
+/* One fall, four positions. The extra $10 uses the same type, slider and lists. Amber marks the loan's liquidation line and what crossing it can cost. */
 .fall-page { --amber: #e5bd85; --amber-stripes: repeating-linear-gradient(135deg, #e5bd85 0 4px, #a98554 4px 7px); --again: #5f8a7d; font-size: 16px; line-height: 1.5; }
 .fall-page main { max-width: 1120px; padding-top: 20px; }
 .fall-page h1 { margin: 0 0 6px; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
 .fall-top { display: grid; gap: 14px; }
 .fall-story h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.6px; text-wrap: balance; }
-#fall-setup { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
-#fall-setup strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+:is(#fall-setup, #ten-setup) { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+:is(#fall-setup, #ten-setup) strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The price goes down to the slider's value and back. */
 .fall-move { margin-top: 12px; }
@@ -81,7 +81,7 @@
   .fall-page main { padding-top: 26px; }
   .fall-top { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 36px; align-items: start; }
   .fall-story h2 { font-size: 32px; letter-spacing: -.9px; }
-  #fall-setup { margin-top: 10px; font-size: 16px; }
+  :is(#fall-setup, #ten-setup) { margin-top: 10px; font-size: 16px; }
   .fall-move { margin-top: 18px; }
   .fall-plot { height: 128px; }
   .fall-four { padding: 4px 22px 10px; }
