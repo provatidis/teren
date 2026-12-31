@@ -1,0 +1,77 @@
+/* The extra $10, with the look of One fall, four positions. Amber marks what the loan costs beyond what staking earns. */
+.ten-page { --earned: 64.69%; }
+/* Each sentence of the headline keeps together where it fits. */
+#ten-headline span { display: inline-block; }
+#ten-headline span:empty { display: none; }
+.ten-top :is(.fall-move, .fall-price) { margin-top: 0; }
+
+/* What staking earns and what the loan costs, on one scale, and what is left between them. */
+.ten-sums { min-width: 0; padding: 4px 16px 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.ten-bars { position: relative; display: grid; grid-template: repeat(4, auto) / minmax(0, 1fr); }
+.ten-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding-top: 9px; font-size: 15px; line-height: 1.4; }
+.ten-row strong { font-size: 18px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ten-bar { position: relative; height: 12px; margin: 5px 0 3px; border-radius: 6px; overflow: hidden; }
+.ten-bar span { position: absolute; inset: 0 auto 0 0; }
+.ten-staking { width: var(--earned); background: var(--accent); }
+/* Where the page opens, until the script sets them. */
+.ten-cost { width: 56.6%; background: #6f93ad; }
+.ten-bar .ten-gap { left: 56.6%; width: 8.09%; border: 1.5px dashed var(--accent); border-left: 0; border-radius: 0 6px 6px 0; }
+.ten-bar .ten-over { left: var(--earned); width: 0; border-radius: 0 6px 6px 0; background: var(--amber-stripes); }
+.is-full + .ten-gap { display: none; }
+/* From one bar down to the other, where staking’s earnings end. */
+.ten-line { position: absolute; grid-area: 2 / 1 / 5 / 2; inset: 0 auto 0 var(--earned); border-left: 1px dashed var(--accent); }
+.ten-total { margin-top: 9px; padding-top: 10px; border-top: 1px solid var(--border); font-weight: 600; }
+.ten-total strong { font-size: 22px; }
+[data-state=more] .ten-total strong { color: var(--accent); }
+[data-state=less] .ten-total strong { color: var(--amber); }
+.ten-after { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+
+.ten-top .fall-ends button { left: 50%; }
+.ten-size { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 14px; }
+.ten-size > div { display: flex; flex-shrink: 0; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; }
+.ten-size button { min-width: 74px; min-height: 44px; padding: 0 12px; border: 0; background: var(--surface); color: var(--muted); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ten-size button + button { border-left: 1px solid var(--border-strong); }
+.ten-size button:hover { color: var(--text); }
+.ten-size button[aria-pressed=true] { background: var(--highlight); color: var(--accent); }
+.ten-size button:focus-visible { outline-offset: -4px; }
+.fall-move:not(.is-still) .ten-size button:disabled { opacity: 1; }
+.ten-notes p { margin: 0; font-size: 15px; line-height: 1.5; }
+#ten-bigger { margin-bottom: 8px; }
+.ten-notes a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; }
+.ten-notes a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ten-takes { margin-top: 22px; }
+.ten-takes li { grid-template-rows: auto 1fr auto; }
+.ten-takes li:last-child { padding-bottom: 12px; }
+
+@media (min-width: 900px) {
+  .ten-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; }
+  .ten-sums { padding: 8px 22px 16px; }
+  .ten-row { font-size: 16px; }
+  .ten-row strong { font-size: 20px; }
+  .ten-total strong { font-size: 26px; }
+  .ten-after { font-size: 15px; }
+}
+/* On smaller phones each amount still stands beside its name, at both loan sizes. */
+@media (max-width: 391px) {
+  .ten-sums { padding-inline: 14px; }
+  .ten-row { gap: 8px; font-size: 14px; }
+  .ten-row strong { font-size: 17px; }
+  .ten-total strong { font-size: 20px; }
+}
+@media (max-width: 369px) { .ten-row { font-size: 13.5px; } }
+/* Room for the longest wording, where it takes a line more than the one the page opens with. The script measures the rest. */
+#ten-note { min-height: 4.5em; }
+@media (min-width: 613px) and (max-width: 899px) { #ten-note { min-height: 3em; } }
+@media (max-width: 395px) { #ten-note { min-height: 6em; } }
+@media (max-width: 327px) { #ten-note { min-height: 7.5em; } }
+@media (max-width: 435px), (min-width: 900px) and (max-width: 963px) { .ten-after { min-height: 4.5em; } }
+@media (max-width: 359px) { #ten-row-earned { min-height: 49.8px; } }
+@media (max-width: 351px) { .ten-total { min-height: 55.8px; } }
+@media (min-width: 480px) and (max-width: 527px) { #ten-headline { min-height: 2.4em; } }
+/* The narrowest phones, and a phone zoomed to 150%. */
+@media (max-width: 330px) { .ten-size { flex-direction: column; align-items: flex-start; gap: 6px; } }
+/* A phone zoomed to 200%: each amount goes under its name. */
+@media (max-width: 239px) {
+  .ten-sums { padding-inline: 10px; }
+  .ten-row { flex-direction: column; gap: 0; }
+}

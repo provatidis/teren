@@ -1,5 +1,15 @@
 # Release history
 
+## 1.96.0 · 2026-12-31
+
+A new page, [The extra $10](https://teren.sh/extra-10), asks whether you would borrow $2,000 to earn another $10. Home links it under One fall, four positions.
+
+- **One slider sets what the loan costs.** You hold $1,000 of wstETH, borrow $2,000 of WETH and buy more wstETH for a year. Staking on the borrowed part earns $80 and the loan costs $70, so the loop finishes $10 ahead of just holding. Above 3.92% it finishes behind.
+- **Try 4%** shows why staking and borrowing at 4% do not cancel out: the loop finishes $1.62 behind, because interest on the interest brings the loan to 4.08%.
+- **Borrowing $7,000 instead** makes the $10 into $35. The break-even rate stays the same and the health factor starts at 1.07 instead of 1.41.
+- **Four small things can take the $10:** a 0.48% discount when you sell, a 0.48% loss in the swap on the way in, 39 days at 8%, or $10 of gas. The first three open in the wstETH lab, and so does the loop you set up. The page saves nothing and leaves your own setups alone.
+- **The numbers come from the lab’s own model.** A test compares all 201 rates at both sizes with the same sums done separately, and checks every fixed sentence.
+
 ## 1.95.4 · 2026-12-31
 
 The text under a lesson’s slider stays where you are reading it while you drag. In eight lessons it jumped, by 23 to 55px on ordinary phones and by up to 109px on a phone zoomed to 200%. No words, results or models changed.

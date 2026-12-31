@@ -2,11 +2,11 @@ import { lessonAddress } from '../../public/lib/lesson-pages.js';
 import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
 
-const PAGES = ['', 'one-fall', 'liquidity.html#lp-lab', 'liquidity.html#range-lab', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox',
+const PAGES = ['', 'one-fall', 'extra-10', 'liquidity.html#lp-lab', 'liquidity.html#range-lab', 'liquidity.html#follow-fees', 'liquidity.html#swap-sandbox',
   'liquidity.html#historical-case=range-return', 'liquidity.html#fee-comparison', 'liquidity.html#position-lab', 'lending.html#experiment',
   'lending.html#borrowing-loops', 'lending.html#lst-loops', 'health-factor', 'impermanent-loss',
   'position-vs-holding', 'yield.html', 'sell-yield-early', 'yield-inspect.html', 'methods.html', 'about.html'];
-const SLIDERS = ['home-example-slider', 'fall-slider', 'scenario-price-slider', 'cl-explorer', 'fee-flow-other-width', 'price-ratio', 'period-checkpoint', 'comparison-day',
+const SLIDERS = ['home-example-slider', 'fall-slider', 'ten-slider', 'scenario-price-slider', 'cl-explorer', 'fee-flow-other-width', 'price-ratio', 'period-checkpoint', 'comparison-day',
   'loan-slider', 'loan-time-slider', 'lst-days', 'lst-discount', 'applied-slider', 'split-switch'];
 
 // Sliders, menus, typed fields, fold-outs, page edges and landing places follow one rule on every page.

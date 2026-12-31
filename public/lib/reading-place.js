@@ -185,5 +185,5 @@ export function keepReadingPlace(media, where, controls = null, together = 0) {
 
 const CONTROLS = 'main :is(input, select, summary, button)';
 export const keepLabPlace = () => keepReadingPlace(onPhone, 'main', CONTROLS);
-// On a wide screen Home's example stands beside its questions, and on a narrow one under them. One fall, four positions is laid out in the same way.
+// On a wide screen Home's example stands beside its questions, and on a narrow one under them. One fall, four positions and The extra $10 are laid out in the same way.
 export const keepHomePlace = () => keepReadingPlace(onPhone, 'main', CONTROLS, 10);

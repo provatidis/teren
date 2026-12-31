@@ -104,8 +104,9 @@
 .home-progress progress::-moz-progress-bar { background: var(--accent); }
 .home-progress-count { flex: none; }
 .home-progress-next { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--accent); }
-/* What sets the topics side by side comes after them. */
+/* The pages with one question each come after the topics. */
 .home-across { display: block; margin-top: 20px; padding: 14px 20px 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.home-across + .home-across { margin-top: 12px; }
 .home-across .eyebrow { display: block; margin: 0; font-size: 11px; letter-spacing: 1.4px; }
 .home-across strong { display: flex; justify-content: space-between; gap: 12px; font-size: 19px; font-weight: 600; letter-spacing: -.4px; line-height: 1.5; }
 .home-across > span:last-child { color: var(--muted); font-size: 15px; }

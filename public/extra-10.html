@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://ethereum-rpc.publicnode.com https://eth.drpc.org; base-uri 'none'; object-src 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c27">
+  <meta name="description" content="Would you borrow $2,000 to earn another $10?">
+  <title>The extra $10 · Teren</title>
+  <meta name="application-name" content="Teren">
+  <meta name="apple-mobile-web-app-title" content="Teren">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://teren.sh/extra-10">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Teren">
+  <meta property="og:title" content="The extra $10 · Teren">
+  <meta property="og:description" content="Would you borrow $2,000 to earn another $10?">
+  <meta property="og:url" content="https://teren.sh/extra-10">
+  <meta property="og:image" content="https://teren.sh/assets/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Teren. Look closely. DeFi lessons and experiments. $1,000 in a pool, before fees, as ETH rose from $2,000 to $4,000: up $414, yet $86 behind holding.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The extra $10 · Teren">
+  <meta name="twitter:description" content="Would you borrow $2,000 to earn another $10?">
+  <meta name="twitter:image" content="https://teren.sh/assets/social-preview.png">
+  <meta name="twitter:image:alt" content="Teren. Look closely. DeFi lessons and experiments. $1,000 in a pool, before fees, as ETH rose from $2,000 to $4,000: up $414, yet $86 behind holding.">
+  <link rel="stylesheet" href="extra-10.css">
+  <script type="module" src="extra-10-entry.js"></script>
+</head>
+<body class="fall-page ten-page">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Teren home"><img class="brand-logo" src="assets/teren-logo.svg" width="145" height="40" alt=""></a>
+    <nav class="topic-nav" aria-label="Explore Teren"><a href="liquidity.html#experiment">Liquidity</a><a href="lending.html#experiment">Lending</a><a href="yield.html">Yield trading</a></nav>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <div class="fall-top ten-top">
+      <section class="fall-story" aria-labelledby="ten-headline">
+        <h1 id="ten-title">The extra $10</h1>
+        <h2 id="ten-headline"><span>Borrow $2,000 for a year.</span> <span>Earn $10 more.</span></h2>
+        <p id="ten-setup">You have $1,000 of wstETH, a token for staked ETH. You borrow <span id="ten-borrowed">$2,000</span> of WETH, which is ETH in token form, and buy more wstETH with it. That wstETH backs the loan too, which makes this a loop. Staking earns 4% a year. The loan costs <strong id="ten-rate">3.44%</strong>.</p>
+      </section>
+      <section id="ten-sums" class="ten-sums" aria-labelledby="ten-title" data-state="more">
+        <div class="ten-bars">
+          <p id="ten-row-earned" class="ten-row"><span>Staking on the borrowed <span id="ten-on">$2,000</span></span> <strong id="ten-earned">+$80.00</strong></p>
+          <div class="ten-bar" aria-hidden="true"><span class="ten-staking"></span></div>
+          <p id="ten-row-interest" class="ten-row"><span>Interest on the loan</span> <strong id="ten-interest">−$70.00</strong></p>
+          <div class="ten-bar" aria-hidden="true"><span id="ten-cost" class="ten-cost"></span><span id="ten-gap" class="ten-gap"></span><span id="ten-over" class="ten-over"></span></div>
+          <i class="ten-line" aria-hidden="true"></i>
+        </div>
+        <p id="ten-row-more" class="ten-row ten-total"><span>Compared with just holding</span> <strong id="ten-more">+$10.00</strong></p>
+        <p id="ten-after" class="ten-after">After a year, with the loan paid back, you have <span id="ten-loop">$1,050</span>. Just holding your wstETH gives you <span id="ten-holding">$1,040</span>.</p>
+      </section>
+      <div id="ten-move" class="fall-move">
+        <div id="ten-price" class="fall-price"><label for="ten-slider">What does the loan cost?</label><output id="ten-shown" for="ten-slider">3.44% a year</output></div>
+        <input id="ten-slider" type="range" min="200" max="600" step="2" value="344" aria-valuetext="3.44% a year. Borrow $2,000 for a year. Earn $10 more." aria-describedby="ten-setup" disabled>
+        <div class="fall-ends"><span>2%</span><button id="ten-jump" type="button" disabled><span>Try 4%</span></button><span>6%</span></div>
+        <div class="ten-size"><span id="ten-size-label">How much do you borrow?</span><div id="ten-sizes" role="group" aria-labelledby="ten-size-label"><button type="button" value="2000" aria-pressed="true" disabled>$2,000</button><button type="button" value="7000" aria-pressed="false" disabled>$7,000</button></div></div>
+        <p id="ten-status" class="sr-only" role="status"></p>
+      </div>
+      <div class="ten-notes">
+        <p id="ten-bigger" hidden>Borrowing more makes a gain or a loss bigger. The break-even rate stays at 3.92%. But your health factor starts at 1.07 instead of 1.41, and below 1 the loan can be liquidated.</p>
+        <p id="ten-note">The loan costs less than staking earns. That stays true up to 3.92%.</p>
+        <a id="ten-lab" href="lending.html#lst=lst-loop-v2&amp;view=hold&amp;collateral=0.4&amp;rate=1.25&amp;rounds=3&amp;borrowPercent=75&amp;maxLTV=90&amp;threshold=94&amp;swapCost=0&amp;days=365&amp;stakingAPY=4&amp;lendingAPY=0&amp;borrowAPR=3.44&amp;laterAPR=8&amp;changeDay=90&amp;discount=0&amp;ethUSD=2000&amp;exitCost=0&amp;flashFee=0&amp;gas=0&amp;repayPercent=50&amp;bonus=3&amp;rateChange=false&amp;oracleMode=rate&amp;exitAvailable=true&amp;buildMode=target&amp;targetExposure=3&amp;buildFlashFee=0&amp;exitMode=weth">Open this loop →</a>
+      </div>
+    </div>
+    <section class="fall-notice ten-takes" aria-labelledby="ten-takes-title">
+      <h2 id="ten-takes-title">What else can take the $10</h2>
+      <ul>
+        <li><h3>A small discount when you sell</h3><p>If buyers pay 0.48% less for wstETH that day, the loop and holding both end at about $1,035. The $10 is gone, however much you borrowed.</p><a href="lending.html#lst=lst-loop-v2&amp;view=hold&amp;collateral=0.4&amp;rate=1.25&amp;rounds=3&amp;borrowPercent=75&amp;maxLTV=90&amp;threshold=94&amp;swapCost=0&amp;days=365&amp;stakingAPY=4&amp;lendingAPY=0&amp;borrowAPR=3.44&amp;laterAPR=8&amp;changeDay=90&amp;discount=0.48&amp;ethUSD=2000&amp;exitCost=0&amp;flashFee=0&amp;gas=0&amp;repayPercent=50&amp;bonus=3&amp;rateChange=false&amp;oracleMode=rate&amp;exitAvailable=true&amp;buildMode=target&amp;targetExposure=3&amp;buildFlashFee=0&amp;exitMode=weth" aria-label="Open this loop: a small discount when you sell">Open this loop →</a></li>
+        <li><h3>The swap on the way in</h3><p>Lose 0.48% when you swap the borrowed WETH for wstETH, and the $10 is gone too.</p><a href="lending.html#lst=lst-loop-v2&amp;view=hold&amp;collateral=0.4&amp;rate=1.25&amp;rounds=3&amp;borrowPercent=75&amp;maxLTV=90&amp;threshold=94&amp;swapCost=0.48&amp;days=365&amp;stakingAPY=4&amp;lendingAPY=0&amp;borrowAPR=3.44&amp;laterAPR=8&amp;changeDay=90&amp;discount=0&amp;ethUSD=2000&amp;exitCost=0&amp;flashFee=0&amp;gas=0&amp;repayPercent=50&amp;bonus=3&amp;rateChange=false&amp;oracleMode=rate&amp;exitAvailable=true&amp;buildMode=target&amp;targetExposure=3&amp;buildFlashFee=0&amp;exitMode=weth" aria-label="Open this loop: the swap on the way in">Open this loop →</a></li>
+        <li><h3>39 expensive days</h3><p>The loan costs 8% for 39 days and 3.44% for the rest of the year. You end 11 cents behind, because the average rate went above 3.92%.</p><a href="lending.html#lst=lst-loop-v2&amp;view=hold&amp;collateral=0.4&amp;rate=1.25&amp;rounds=3&amp;borrowPercent=75&amp;maxLTV=90&amp;threshold=94&amp;swapCost=0&amp;days=365&amp;stakingAPY=4&amp;lendingAPY=0&amp;borrowAPR=3.44&amp;laterAPR=8&amp;changeDay=326&amp;discount=0&amp;ethUSD=2000&amp;exitCost=0&amp;flashFee=0&amp;gas=0&amp;repayPercent=50&amp;bonus=3&amp;rateChange=true&amp;oracleMode=rate&amp;exitAvailable=true&amp;buildMode=target&amp;targetExposure=3&amp;buildFlashFee=0&amp;exitMode=weth" aria-label="Open this loop: 39 expensive days">Open this loop →</a></li>
+        <li><h3>$10 of gas</h3><p>With $2,000 borrowed, nothing is left. With $7,000, you keep $25.</p></li>
+      </ul>
+    </section>
+    <p class="fall-limits">The rates here are made up. Unless a line says otherwise, they stay the same all year, and swaps, fees and gas cost nothing. ETH stays at $2,000, and the lender pays nothing extra on wstETH. <a href="methods.html">How the results are made&nbsp;→</a></p>
+    <noscript><p class="notice">You can browse these pages without JavaScript. Interactive lessons and experiments need JavaScript enabled.</p></noscript>
+    <footer class="site-footer">
+      <span>Teren · Look closely.</span>
+      <nav aria-label="Project information">
+        <a href="methods.html" target="_blank" rel="noopener noreferrer">Methods ↗</a>
+        <a href="https://github.com/provatidis/teren" target="_blank" rel="noopener noreferrer">Source ↗</a>
+        <a href="about.html" target="_blank" rel="noopener noreferrer">About ↗</a>
+        <a href="mailto:hello@teren.sh?subject=Teren%20feedback">Email feedback</a><a href="https://github.com/provatidis/teren/issues/new?title=Feedback%3A%20&amp;body=Topic%20or%20page%3A%0A%0AWhat%20felt%20unclear%20or%20unexpected%3F%0A%0AWhat%20were%20you%20trying%20to%20understand%3F%0A" target="_blank" rel="noopener noreferrer">Report an issue ↗</a>
+      </nav>
+    </footer>
+  </main>
+</body>
+</html>
