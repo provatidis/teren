@@ -1,5 +1,11 @@
 # Release history
 
+## 1.95.1 · 2026-12-31
+
+- **A link to “One fall, four positions” shows its own picture.** It showed Home’s before. The picture gives the page’s headline, ETH’s fall to $1,200 and back, and what each of the four positions is worth once ETH returns. Nothing on the page changed.
+
+An app that has already shown a link to the page may keep the old picture for a while.
+
 ## 1.95.0 · 2026-12-31
 
 A new page, [One fall, four positions](https://teren.sh/one-fall), puts the three topics side by side. Home links it under its three cards.
