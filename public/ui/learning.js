@@ -24,6 +24,7 @@ import { noteStored, seenText, takeStored } from '../data/lesson-progress-merge.
 import { fmt, usd, formatTokenQuantity } from '../lib/format.js';
 import { scenarioHash } from '../lib/scenario-links.js';
 import { lessonHandoff } from '../lib/lesson-handoff.js';
+import { keepRoom } from '../lib/steady-lines.js';
 import { resultCardBlob } from '../lib/result-card.js';
 import { lessonFinding, predictionNote, lessonPrediction } from '../lib/lesson-narration.js';
 
@@ -277,6 +278,9 @@ export function initLearning() {
     $('learn-explore-question').textContent = handoff.question;
     $('learn-explore').href = home.href; $('learn-explore').textContent = handoff.link;
     $('learn-explore-note').textContent = handoff.note;
+    // The challenge's sliders change this line, further down the page. It keeps the room of its longest amounts.
+    const { initialPrice, investment } = outcome.setup;
+    keepRoom($('learn-explore-note'), ...(draft.task ? [lessonHandoff(lesson.id, outcome, { price: initialPrice * 2, fees: investment / 10 }).note] : []));
   }
   function loadLesson() {
     clearUnderstandingFeedback('learn');

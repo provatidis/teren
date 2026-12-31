@@ -2,7 +2,7 @@ import { sceneNode as node, createPriceExplorer, createSceneExplorer, steadySent
 import { tokenSceneState, rangePositionState } from './liquidity-scene-state.js';
 import { fmt, usd } from './format.js';
 import { createRangeGuide } from './range-scene-guide.js';
-import { longest } from './steady-lines.js';
+import { longest, wordings } from './steady-lines.js';
 
 // The claim comes before its question, and the question reveals the price move
 // in place. The slider sits right under the bars it moves and appears with the
@@ -42,7 +42,8 @@ export function createTokenBalanceScene(input, prediction, { explanation = '' } 
   const title = node('h4', 'Why your claim changes'); title.id = 'token-scene-outcome-title';
   const exchange = node('p', undefined, 'scene-consequence'); exchange.id = 'token-scene-exchange';
   const why = node('p', explanation, 'foundation-why'); why.id = 'token-scene-why';
-  outcome.append(title, '\n', exchange, '\n', why);
+  const said = [.5, 1, 2].map(part => tokenSceneState(input, input.initialPrice * part).exchange);
+  outcome.append(title, '\n', steadySentence(exchange, said, 'outcome-say'), '\n', why);
   const explorer = createSceneExplorer({
     id: 'token-scene-price', min: input.initialPrice / 2, max: input.initialPrice * 2,
     step: input.initialPrice / 100, start: input.initialPrice, target, format: usd,
@@ -91,10 +92,11 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
   figure.append(node('figcaption', caption, 'scene-figure-title'));
   const priceLabel = node('p', undefined, 'scene-range-price'); priceLabel.id = prefix + '-price-label';
   figure.append('\n', priceLabel);
+  // Along the slider and at the ends of every range: the lines keep the room of the longest they say there.
+  const stops = [...claims.flatMap(({ input }) => [input.lowerPrice, input.upperPrice]), ...Array.from({ length: 41 }, (_, i) => min + (max - min) * i / 40)];
   const holds = frame => 'Holds: ' + (amounts ? frame.amounts : frame.tokens);
   const rows = claims.map(({ key, name, input }) => {
-    // What the claim says along the slider and at both ends of its range: its lines keep the room of the longest.
-    const along = [input.lowerPrice, input.upperPrice, ...Array.from({ length: 41 }, (_, i) => min + (max - min) * i / 40)].map(price => rangePositionState(input, price));
+    const along = stops.map(price => rangePositionState(input, price));
     const row = node('div', undefined, 'scene-range-row');
     const heading = node('div', undefined, 'scene-range-heading');
     const status = node('span'); status.id = prefix + '-' + key;
@@ -115,7 +117,16 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
   const key = node('p', 'Marker = selected price.', 'scene-key');
   figure.append('\n', key);
   const answer = line ? node('p', undefined, 'scene-consequence') : null, answerText = node('span');
-  if (answer) { answer.id = prefix + '-line'; answer.hidden = true; answer.append(node('strong', line.label), ' ', answerText); }
+  let answerRoom = null;
+  if (answer) {
+    answer.id = prefix + '-line'; answer.append(node('strong', line.label), ' ', answerText);
+    answerRoom = steadySentence(answer, [], 'outcome-say'); answerRoom.hidden = true;
+    // Each copy stands behind the same bold label as the answer.
+    for (const text of wordings(stops.map(price => line.text(claims.map(({ input }) => rangePositionState(input, price).result.state))))) {
+      const copy = node('p', undefined, 'scene-consequence'); copy.setAttribute('aria-hidden', 'true');
+      copy.append(node('strong', line.label), ' ', text); answerRoom.append(copy);
+    }
+  }
   const explorer = (prediction ? createPriceExplorer : createSceneExplorer)({
     id: prefix + '-price', min, max, step, start, target, format: usd, shortcuts,
     labelText: 'Explore an ETH price', valueText: price => usd(price) + ' per ETH', scopeText: () => '',
@@ -133,13 +144,13 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
       if (answer) answerText.textContent = line.text(frames.map(frame => frame.result.state));
       // Announced after a shortcut or a boundary: each claim, then the figure's own line once it is shown.
       return rows.map(({ name }, index) => name + ': ' + frames[index].status + ', ' + (amounts ? frames[index].amounts + ', worth ' + usd(frames[index].result.lpBeforeFees) : frames[index].tokens)).join('. ')
-        + (answer && !answer.hidden ? '. ' + line.label + ' ' + answerText.textContent : '');
+        + (answerRoom && !answerRoom.hidden ? '. ' + line.label + ' ' + answerText.textContent : '');
     },
   });
   explorer.element.hidden = true;
   const footnote = note ? node('p', note, 'scene-essential-note') : null;
   if (footnote) footnote.hidden = true;
-  element.append(...(prediction ? [prediction, '\n'] : []), figure, '\n', explorer.element, ...(answer ? ['\n', answer] : []), ...(footnote ? ['\n', footnote] : []));
+  element.append(...(prediction ? [prediction, '\n'] : []), figure, '\n', explorer.element, ...(answerRoom ? ['\n', answerRoom] : []), ...(footnote ? ['\n', footnote] : []));
   explorer.show(start);
   return {
     element, show: explorer.show,
@@ -148,7 +159,7 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
       explorer.element.hidden = false;
       for (const { boundaries } of rows) for (const button of boundaries) button.disabled = false;
       key.textContent = 'Marker = selected price. Tap a boundary to explore it.';
-      if (answer) answer.hidden = false;
+      if (answerRoom) answerRoom.hidden = false;
       if (footnote) footnote.hidden = false;
     },
   };

@@ -1,7 +1,7 @@
-import { sceneNode as node, createActionPlayer, createSceneExplorer, steadySentence, ACTION_MS, ACTION_EASING, REVEAL_DELAY_MS } from './lesson-scene.js';
+import { sceneNode as node, createActionPlayer, createSceneExplorer, steadySentence, steadyValue, ACTION_MS, ACTION_EASING, REVEAL_DELAY_MS } from './lesson-scene.js';
 import { swapSceneState, depositSceneState } from './foundation-scene-state.js';
 import { fmt, usd } from './format.js';
-import { keepRoom, longest } from './steady-lines.js';
+import { keepRoom, longest, wordings } from './steady-lines.js';
 
 const percent = value => fmt(value, 2) + '%';
 // Round claims read as round numbers: 5 ETH + 10,000 USDC, then 5.4762 ETH + 9,132.82 USDC.
@@ -77,66 +77,61 @@ function poolFigure(original, deposit) {
 }
 
 // A titled panel of bars on one scale, a sentence that follows the slider and
-// the lesson's one explanation.
-function comparisonPanel(id, heading, count, why) {
+// the lesson's one explanation. `rows` and `say` read a frame. Every line keeps
+// the room of the longest it says along the slider, so dragging moves nothing below it.
+function comparisonPanel(id, heading, why, reach, rows, say) {
   const element = node('section', undefined, 'foundation-outcome');
   element.id = id; element.setAttribute('aria-labelledby', id + '-title');
   const title = node('h4', heading); title.id = id + '-title';
-  const rows = Array.from({ length: count }, () => {
+  const all = reach.map(rows);
+  const bars = all[0].map((_, i) => {
     const row = node('div', undefined, 'foundation-comparison-row');
     const line = node('p'), label = node('span'), value = node('strong');
-    line.append(label, ' ', value);
+    line.append(steadyValue(label, all.map(rows => rows[i].label)), ' ', steadyValue(value, all.map(rows => rows[i].value)));
     const track = node('div', undefined, 'foundation-comparison-track'); track.setAttribute('aria-hidden', 'true');
     const fill = node('span'); track.append(fill); row.append(line, '\n', track);
     return { row, label, value, fill };
   });
   const sentence = node('p', '', 'scene-consequence'); sentence.id = id + '-copy';
   const reason = node('p', why, 'foundation-why'); reason.id = 'foundation-why';
-  element.append(title, ...rows.flatMap(({ row }) => ['\n', row]), '\n', sentence, '\n', reason);
-  return { element, rows, sentence };
+  element.append(title, ...bars.flatMap(({ row }) => ['\n', row]), '\n', steadySentence(sentence, wordings(reach.map(say)), 'outcome-say'), '\n', reason);
+  return { element, values: bars.map(({ value }) => value), show(frame, visible) {
+    element.hidden = !visible;
+    rows(frame).forEach(({ label, value, width }, i) => {
+      bars[i].label.textContent = label; bars[i].value.textContent = value;
+      bars[i].fill.style.width = width + '%';
+    });
+    sentence.textContent = say(frame);
+  } };
 }
 
-function executionComparison(why) {
-  const { element, rows, sentence } = comparisonPanel('foundation-comparison', 'USDC per ETH', 3, why);
-  rows.forEach(({ value }, i) => { value.id = 'foundation-execution-' + i; });
-  return { element, show(frame, visible) {
-    element.hidden = !visible;
-    const data = [
-      ['Starting pool price', frame.beforePrice],
-      ['1 ETH trade · average price', frame.referenceAverage],
-      [fmt(frame.amount, 0) + ' ETH trade · average price', frame.average],
-    ];
-    rows.forEach(({ label, value, fill }, i) => {
-      label.textContent = data[i][0]; value.textContent = fmt(data[i][1], 2);
-      fill.style.width = data[i][1] / frame.beforePrice * 100 + '%';
-    });
-    sentence.textContent = frame.amount === 1
-      ? 'Both trade rows now show the same 1 ETH swap. Increase the size to compare.'
-      : 'The larger trade receives more USDC in total, but a lower average price. It moves the pool price further.';
-  } };
+function executionComparison(why, reach) {
+  const panel = comparisonPanel('foundation-comparison', 'USDC per ETH', why, reach, frame => [
+    ['Starting pool price', frame.beforePrice],
+    ['1 ETH trade · average price', frame.referenceAverage],
+    [fmt(frame.amount, 0) + ' ETH trade · average price', frame.average],
+  ].map(([label, price]) => ({ label, value: fmt(price, 2), width: price / frame.beforePrice * 100 })), frame => frame.amount === 1
+    ? 'Both trade rows now show the same 1 ETH swap. Increase the size to compare.'
+    : 'The larger trade receives more USDC in total, but a lower average price. It moves the pool price further.');
+  panel.values.forEach((value, i) => { value.id = 'foundation-execution-' + i; });
+  return panel;
 }
 
 // The tempting number, the deposit against the pool before it, beside the share
 // actually owned. The slider reaches half the pool, so that sets the scale.
-function ownershipComparison(why) {
-  const { element, rows, sentence } = comparisonPanel('foundation-ownership', 'Your share of the pool', 2, why);
-  rows[0].value.id = 'foundation-share-before'; rows[1].value.id = 'foundation-share';
-  return { element, show(frame, visible) {
-    element.hidden = !visible;
+function ownershipComparison(why, reach) {
+  const panel = comparisonPanel('foundation-ownership', 'Your share of the pool', why, reach, frame => {
     const deposit = fmt(frame.deposit.eth, 0) + ' ETH of the ';
-    const data = [
+    return [
       [deposit + fmt(frame.before.eth, 0) + ' ETH it held', frame.deposit.eth / frame.before.eth * 100],
       [deposit + fmt(frame.after.eth, 0) + ' ETH it holds now', frame.fraction * 100],
-    ];
-    rows.forEach(({ label, value, fill }, i) => {
-      label.textContent = data[i][0]; value.textContent = percent(data[i][1]);
-      fill.style.width = data[i][1] * 2 + '%';
-    });
-    sentence.textContent = frame.deposit.eth * 2 === frame.before.eth
-      ? 'You added half as much as the pool held, and you own a third of it, not a half.'
-      // The reason is the panel's one explanation, just below; this line only says what to look at.
-      : 'The second number is always the smaller one, and a bigger deposit widens the gap.';
-  } };
+    ].map(([label, share]) => ({ label, value: percent(share), width: share * 2 }));
+  }, frame => frame.deposit.eth * 2 === frame.before.eth
+    ? 'You added half as much as the pool held, and you own a third of it, not a half.'
+    // The reason is the panel's one explanation, just below; this line only says what to look at.
+    : 'The second number is always the smaller one, and a bigger deposit widens the gap.');
+  panel.values[0].id = 'foundation-share-before'; panel.values[1].id = 'foundation-share';
+  return panel;
 }
 
 // The deposit lesson's second step: one more thing to watch, beside the pool.
@@ -180,8 +175,10 @@ export function createFoundationScene(id, input, variant, prediction, { explanat
   const target = deposit ? input.depositEth : input.amount;
   const calculate = amount => deposit ? depositSceneState(input, amount, variant) : swapSceneState(input, amount, variant);
   let frame = calculate(target), index = 0, player, delay = 0;
+  // The lines around the slider keep the room of the longest they say along it.
+  const reach = Array.from({ length: input.reserveEth / 2 }, (_, i) => calculate(i + 1));
   const figure = poolFigure(frame.before, deposit);
-  const outcome = deposit ? ownershipComparison(explanation) : executionComparison(explanation);
+  const outcome = deposit ? ownershipComparison(explanation, reach) : executionComparison(explanation, reach);
   const later = deposit ? laterTrade(() => player.show(2, true), () => player.show(1)) : null;
   const invite = node('p', deposit ? 'Now try a bigger deposit. How much of the pool do you own?'
     : 'Now sell more. What happens to the average price you receive?', 'foundation-invite');
@@ -191,8 +188,6 @@ export function createFoundationScene(id, input, variant, prediction, { explanat
       : 'Another trader: ' + fmt(frame.tradeETH, 0) + ' ETH in → ' + fmt(frame.tradeUSDC, 2) + ' USDC out'
     : index === 0 ? 'Ready to swap: ' + fmt(frame.amount, 0) + ' ETH → USDC'
       : fmt(frame.amount, 0) + ' ETH in → pool → ' + fmt(frame.out, 2) + ' USDC out';
-  // The line above the bars keeps the room of the longest it says along the slider.
-  const reach = Array.from({ length: input.reserveEth / 2 }, (_, i) => calculate(i + 1));
   const stages = deposit ? [
     { label: 'Starting pool', copy: 'Your deposit contains both ETH and USDC in the pool’s current ratio.' },
     { label: 'After your deposit', replayLabel: 'Replay the deposit ↻', copy: 'Both balances grow together. The pool price stays the same, and you own a share of the enlarged pool.' },

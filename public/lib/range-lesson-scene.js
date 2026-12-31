@@ -64,7 +64,17 @@ export function createRangeBoundaryScene(input, prediction, { explanation = '' }
   const title = node('h4', 'Inside and outside your range'); title.id = 'boundary-outcome-title';
   const copy = node('p', undefined, 'scene-consequence'); copy.id = 'boundary-copy';
   const why = node('p', explanation, 'foundation-why'); why.id = 'boundary-why';
-  outcome.append(title, '\n', copy, '\n', why);
+  // What a claim at this price means. The panel keeps the room of the longest.
+  const consequence = ({ state, pooled: held }) => {
+    const only = held.eth === 0 ? 'usdc' : 'eth';
+    return state === 'inside' ? 'Swaps at this price can use your claim. It holds both tokens and can earn fees.'
+      : state === 'upper-edge' ? 'At the upper end the last ETH is sold. One step back inside, your claim holds both tokens again.'
+        : state === 'lower-edge' ? 'At the lower end the last USDC is gone. One step back inside, your claim holds both tokens again.'
+          : (state === 'above' ? 'Above' : 'Below') + ' your range no one trades against your claim. It stays at ' + amount(only, held[only])
+            + ' and earns no new fees until ETH comes back ' + (state === 'above' ? 'below ' + usd(upper) : 'above ' + usd(lower)) + '.';
+  };
+  const said = [min, lower, input.initialPrice, upper, max].map(price => consequence(rangePositionState(setup, price).result));
+  outcome.append(title, '\n', steadySentence(copy, said, 'outcome-say'), '\n', why);
   const dollars = value => Number.isInteger(value) ? '$' + value.toLocaleString('en-US') : usd(value);
   let shown = input.initialPrice;
   const explorer = createSceneExplorer({
@@ -84,12 +94,7 @@ export function createRangeBoundaryScene(input, prediction, { explanation = '' }
         fill.style.width = held[token] / full[token] * 100 + '%';
         value.textContent = amount(token, held[token]);
       }
-      const only = held.eth === 0 ? 'usdc' : 'eth';
-      copy.textContent = state === 'inside' ? 'Swaps at this price can use your claim. It holds both tokens and can earn fees.'
-        : state === 'upper-edge' ? 'At the upper end the last ETH is sold. One step back inside, your claim holds both tokens again.'
-          : state === 'lower-edge' ? 'At the lower end the last USDC is gone. One step back inside, your claim holds both tokens again.'
-            : (state === 'above' ? 'Above' : 'Below') + ' your range no one trades against your claim. It stays at ' + amount(only, held[only])
-              + ' and earns no new fees until ETH comes back ' + (state === 'above' ? 'below ' + usd(upper) : 'above ' + usd(lower)) + '.';
+      copy.textContent = consequence(result);
       return WHERE[state] + '. ' + rows.map(row => row.value.textContent).join(' and ');
     },
   });

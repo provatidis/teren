@@ -1,5 +1,15 @@
 # Release history
 
+## 1.95.4 · 2026-12-31
+
+The text under a lesson’s slider stays where you are reading it while you drag. In eight lessons it jumped, by 23 to 55px on ordinary phones and by up to 109px on a phone zoomed to 200%. No words, results or models changed.
+
+- **Every line under the slider that changes length keeps the room of its longest version.** The lessons are “Swaps & price impact”, “Providing liquidity”, “Fees & break-even”, “Concentrated liquidity”, “Narrow and wide ranges”, “When ETH leaves your range”, “Where the fees go” and “Compare with holding”.
+- **A small gap shows where a shorter version stands,** mostly one or two lines on a phone.
+- **Three more lines could move at one price or at a few widths,** in “Changing token balances”, “Loss versus profit” and “Final challenge”. They hold still too.
+
+The browser check now also reads the page’s height at every step of a drag.
+
 ## 1.95.3 · 2026-12-31
 
 Four more lesson sliders stay under your finger. 1.95.2 was measured at chosen screen widths, and these slipped only at widths in between. No words, results or models changed.

@@ -3,6 +3,7 @@ import { createAppliedRecordLoader } from '../data/applied-records.js';
 import { REPLAY_CASES } from '../data/replay-cases.js';
 import { periodDuration } from './period-presentation.js';
 import { fmt, usd } from './format.js';
+import { keepRoom, wordings } from './steady-lines.js';
 
 const loadRecord = createAppliedRecordLoader();
 function node(tag, text, className) {
@@ -13,7 +14,8 @@ function node(tag, text, className) {
 }
 const date = seconds => new Date(seconds * 1000).toISOString().slice(0, 16).replace('T', ' ');
 
-export function createFeeContext(prefix) {
+// reach: where a slider sets the fees, a result for each part of it. The line about them then keeps the room of the longest.
+export function createFeeContext(prefix, reach) {
   const element = node('details', undefined, 'fee-context'); element.id = prefix + '-fee-context';
   const summary = node('summary');
   const headline = node('span', '', 'fee-context-headline');
@@ -32,7 +34,9 @@ export function createFeeContext(prefix) {
   const assumption = node('p'); assumption.id = prefix + '-fee-assumption';
   const takeaway = node('p', undefined, 'fee-context-takeaway'), moreTime = node('span', 'More time lowers the daily hurdle. ');
   takeaway.append(moreTime, 'Actual fees still depend on swaps and competing liquidity.');
-  body.append(target, window, daily, assumption, takeaway);
+  const assumed = node('div', undefined, 'steady-line'); assumed.append(assumption);
+  if (reach) keepRoom(assumption, ...wordings(reach.map(result => feeTargetCopy(feeTarget(result)).assumption)));
+  body.append(target, window, daily, reach ? assumed : assumption, takeaway);
   if (prefix === 'cl') {
     const experiment = node('p');
     const link = node('a', 'Explore how competing liquidity changes your fee share →');
