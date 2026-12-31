@@ -6,6 +6,8 @@ import { counted, fmt, usd } from './format.js';
 const changeText = value => value === 0 ? 'No change' : (value < 0 ? 'Loss: ' : 'Gain: ') + usd(Math.abs(value));
 
 const stateText = frame => loanStatus(frame.result.end) + '.';
+const debtText = ({ result }) => fmt(result.end.debt), healthText = ({ result }) => healthLabel(result.end.healthFactor);
+const boundaryText = ({ result }) => 'ETH liquidation price: ' + usd(result.end.boundaryPrice);
 
 // `reach` holds the ends of both sliders and the boundary: each line keeps the room of the longest it says there.
 function stressFigure(reach) {
@@ -31,12 +33,13 @@ function stressFigure(reach) {
   const loan = node('div', undefined, 'stress-loan');
   const debt = node('strong'); debt.id = 'stress-debt';
   const health = node('strong'); health.id = 'stress-health';
-  for (const [label, value] of [['Loop debt · USDC', debt], ['Loop health factor', health]]) {
-    const field = node('div'); field.append(node('span', label), '\n', value); loan.append(field);
+  for (const [label, value, said] of [['Loop debt · USDC', debt, debtText], ['Loop health factor', health, healthText]]) {
+    const field = node('div'); field.append(node('span', label, 'stress-loan-label'), '\n', steadyValue(value, reach.map(said))); loan.append(field);
   }
   const status = node('p', '', 'stress-status'); status.id = 'stress-status';
   const boundary = node('p', '', 'stress-boundary'); boundary.id = 'stress-boundary';
-  element.append('\n', key, '\n', loan, '\n', steadySentence(status, reach.map(stateText), 'stress-state'), '\n', boundary);
+  element.append('\n', key, '\n', loan, '\n', steadySentence(status, reach.map(stateText), 'stress-state'),
+    '\n', steadySentence(boundary, reach.map(boundaryText), 'stress-state'));
   return { element, show(frame) {
     for (const [id, row] of Object.entries(rows)) {
       const position = frame[id];
@@ -47,10 +50,10 @@ function stressFigure(reach) {
       row.fill.style.left = (position.change < 0 ? 50 - width : 50) + '%';
       row.change.textContent = changeText(position.change);
     }
-    debt.textContent = fmt(frame.result.end.debt);
-    health.textContent = healthLabel(frame.result.end.healthFactor);
+    debt.textContent = debtText(frame);
+    health.textContent = healthText(frame);
     status.textContent = stateText(frame);
-    boundary.textContent = 'ETH liquidation price: ' + usd(frame.result.end.boundaryPrice);
+    boundary.textContent = boundaryText(frame);
     element.dataset.state = frame.result.end.status;
   } };
 }

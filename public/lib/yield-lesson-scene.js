@@ -1,4 +1,4 @@
-import { sceneNode, createSceneExplorer } from './lesson-scene.js';
+import { sceneNode, createSceneExplorer, steadyValue } from './lesson-scene.js';
 import { fmt } from './format.js';
 import { keepRoom, longest } from './steady-lines.js';
 
@@ -9,12 +9,14 @@ function claimCard([label, value, role], animate) {
   return card;
 }
 
-function drawBars({ items, max, unit }, previous) {
+// `reach` holds every stage the slider can show: an amount or a length of time keeps the room of its longest there.
+function drawBars({ items, max, unit }, previous, reach) {
   const list = sceneNode('dl', undefined, 'yl-bars');
-  for (const { label, role, value } of items) {
+  for (const [index, { label, role, value }] of items.entries()) {
     const row = sceneNode('div', undefined, 'yl-bar');
     row.dataset.role = role;
-    const amount = sceneNode('dd', fmt(value) + ' ' + unit);
+    const amount = sceneNode('dd'), said = sceneNode('span', fmt(value) + ' ' + unit);
+    amount.append(steadyValue(said, reach.map(({ bars }) => fmt(bars.items[index].value) + ' ' + bars.unit)));
     const fill = document.createElement('progress');
     fill.setAttribute('aria-hidden', 'true');
     fill.max = max;
@@ -40,21 +42,25 @@ function paymentReceipt({ from, to, value }, animate) {
   return receipt;
 }
 
-function drawRatePath({ days, switchDay, firstApy, secondApy }) {
+const spans = ({ days, switchDay, firstApy, secondApy }) => [[switchDay, firstApy], [days - switchDay, secondApy]]
+  .map(([length, rate]) => (length === 1 ? '1 day' : length + ' days') + ' at ' + rate + '%');
+
+function drawRatePath(path, reach) {
+  const { days, switchDay } = path;
   const group = sceneNode('div', undefined, 'yl-time-path');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 ' + days + ' 1');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
   const key = sceneNode('div', undefined, 'yl-time-labels');
-  for (const [name, start, length, rate] of [['first', 0, switchDay, firstApy], ['later', switchDay, days - switchDay, secondApy]]) {
+  for (const [index, [name, start, length]] of [['first', 0, switchDay], ['later', switchDay, days - switchDay]].entries()) {
     const segment = document.createElementNS(svg.namespaceURI, 'rect');
     segment.setAttribute('x', start);
     segment.setAttribute('width', length);
     segment.setAttribute('height', 1);
     segment.setAttribute('class', 'yl-time-' + name);
     svg.append(segment);
-    key.append(sceneNode('span', (length === 1 ? '1 day' : length + ' days') + ' at ' + rate + '%', 'yl-time-' + name));
+    key.append(steadyValue(sceneNode('span', spans(path)[index], 'yl-time-' + name), reach.map(stage => spans(stage.path)[index])));
   }
   const axis = sceneNode('div', undefined, 'yl-time-axis');
   axis.append(sceneNode('span', 'Day 0'), ' ', sceneNode('span', 'Day ' + days));
@@ -91,8 +97,8 @@ export function createYieldLessonScene(scene, controls, drawing, caption, explor
   announcement.setAttribute('role', 'status');
   controls.replaceChildren(...buttons, announcement);
   // The caption keeps the room of the longest one the slider reaches, so nothing under it moves.
-  const reach = explore ? Array.from({ length: Math.round((explore.max - explore.min) / explore.step) + 1 }, (_, i) => stageAt(explore.min + i * explore.step).caption) : [];
-  keepRoom(caption, ...(explore ? longest([...reach, ...scene.stages.map(stage => stage.caption)]) : []));
+  const reach = explore ? [...Array.from({ length: Math.round((explore.max - explore.min) / explore.step) + 1 }, (_, i) => stageAt(explore.min + i * explore.step)), ...scene.stages] : [];
+  keepRoom(caption, ...longest(reach.map(stage => stage.caption)));
   if (explore) {
     // Exploring never changes the question or the saved answers.
     explorer = createSceneExplorer({
@@ -128,8 +134,8 @@ export function createYieldLessonScene(scene, controls, drawing, caption, explor
       balance.append(stage.retainedPayment.label + ' · ', sceneNode('strong', stage.retainedPayment.value));
       content.append(balance);
     }
-    if (stage.path) content.append(drawRatePath(stage.path));
-    if (stage.bars) content.append(drawBars(stage.bars, prior?.bars));
+    if (stage.path) content.append(drawRatePath(stage.path, reach));
+    if (stage.bars) content.append(drawBars(stage.bars, prior?.bars, reach));
     drawing.replaceChildren(content);
     caption.textContent = stage.caption;
   }
