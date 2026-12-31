@@ -22,6 +22,7 @@ const STEPS = [['', '#home-example-slider=max'], ['one-fall', '#fall-slider=max'
   ['liquidity.html#swap-sandbox', '#lp-tab', '#deposit-button'], ['yield.html', '#split-mode-exit'],
   ['wsteth-discount', '#lend-reveal', '#lend-application-choices input[value=boundary]', '#lend-check'],
   ['borrowing', '#lend-reveal', '#lend-application-choices input[value=liquidatable]', '#lend-check'],
+  ['loop-price-fall', '#lend-reveal', '#stress-price=max'],
   ['lending.html#saved-experiments', '[data-compare-id]:not(:checked)', '[data-compare-id]:not(:checked)', '#experiments-compare']];
 
 // The page's width past the screen, text too small to read, text past its own box or cut off, words and amounts split over two lines, and text drawn over other text.

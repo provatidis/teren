@@ -54,7 +54,7 @@ export function steadySentence(line, texts, className) {
 
 // The same for an amount or a short state beside its name: the name then wraps by the screen, never by the value.
 export function steadyValue(line, texts) {
-  const room = sceneNode('span', undefined, 'steady-line');
+  const room = sceneNode('span', undefined, 'steady-line steady-value');
   room.append(line);
   keepRoom(line, ...longest(texts));
   return room;
