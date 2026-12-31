@@ -1,4 +1,4 @@
-// The pictures that links to Home, the three labs, the sDAI month and One fall show, in the lesson pictures' frame. Home's
+// The pictures that links to Home, the three labs, the sDAI month, One fall and The extra $10 show, in the lesson pictures' frame. Home's
 // is the example it opens on, and One fall's is the fall it opens on, with what each position is worth afterwards. A lab's shows what the reader moves and leaves the results open, with no amounts:
 // a link to somebody's own setup shows the lab's picture too, and must not contradict that setup.
 // The sDAI month is a record, so its picture gives the recorded rate and days, and leaves the results open.
@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { summarizeSdaiCase } from '../../public/data/sdai-case.js';
 import { HOME_EXAMPLES } from '../../public/lib/home-examples.js';
+import { RATE, SIZES, yearAt, yearWords } from '../../public/lib/extra-ten.js';
 import { FALL, fallAt, fallWords, START } from '../../public/lib/one-fall.js';
 import { priceAt, SLIDER_STEPS } from '../../public/lib/price-slider.js';
 import { calculateLoan, LOAN_DEFAULTS } from '../../public/models/collateral-loan-v2.js';
@@ -101,6 +102,19 @@ function oneFall() {
     alt: `Each started with $1,000. ETH fell from $2,000 to ${at}, then returned to $2,000. ${names.pool}, ${names.loop}, and ${names.split}: ${rows.pool.back}. ${names.loan}, ${rows.loan.condition}: ${rows.loan.back}.` };
 }
 
+// The question Home asks for the page, over the sums it opens with. Both bars start from zero, so the piece missing from the loan's is the $10.
+function extraTen() {
+  const { earned, interest, more } = yearAt(RATE.start, SIZES[0]), said = yearWords(RATE.start, SIZES[0]), short = interest / earned * 100;
+  // The title's whole amounts stand for these sums.
+  assert.deepEqual([said.borrowed, said.more, Math.round(more)], ['$2,000', '+$10.00', 10]);
+  const bar = (kind, label, width, amount) => `<div class="${kind}"><i><u style="width:${width}%"><span>${label}</span></u></i><strong>${amount}</strong></div>`;
+  const rates = `Staking earns 4% a year. The loan costs ${said.rate}.`;
+  return { kind: 'ten', corner: 'The extra $10', title: 'Would you borrow $2,000\nto earn another $10?', css: TEN_CSS,
+    panel: `<p>${rates}</p>` + bar('earned', 'Staking on the borrowed ' + said.borrowed, 100, said.earned) + bar('cost', 'Interest on the loan', short, said.interest)
+      + `<div class="total"><span>Compared with just holding</span><strong>${said.more}</strong></div>`,
+    alt: `${rates} Staking on the borrowed ${said.borrowed}: ${said.earned}. Interest on the loan: ${said.interest}. Compared with just holding: ${said.more}.` };
+}
+
 const CSS = `
   .pic .plot{display:flex;flex-direction:column;min-width:0;flex:1}
   .pic .plot>p{font-size:2.9cqw;color:#c0cbd3;margin-bottom:1.5cqw;white-space:nowrap}
@@ -177,6 +191,22 @@ const FALL_CSS = `
   .pic.fall .four .loan strong{color:#e5bd85}
 `;
 
+const TEN_CSS = `
+  .pic.ten h4{font-size:5.8cqw;top:9.7cqw;white-space:pre-line}
+  .pic.ten .dr{display:grid;grid-template-columns:1fr auto;column-gap:2.4cqw;align-items:center;align-content:space-between}
+  .pic.ten .dr>p{grid-column:1/-1;margin:0}
+  .pic.ten .dr>div{display:contents}
+  .pic.ten i{height:3.8cqw;display:flex;font-style:normal}
+  .pic.ten .cost i::after{content:"";flex:1;border:.25cqw dashed #b3d7c8;border-left:0;border-radius:0 .7cqw .7cqw 0}
+  .pic.ten u{display:flex;align-items:center;height:100%;border-radius:.7cqw;background:#b3d7c8;text-decoration:none}
+  .pic.ten .cost u{border-radius:.7cqw 0 0 .7cqw;background:#7fa3bd}
+  .pic.ten i span{padding-left:1.3cqw;color:#101c27;font-weight:600;font-size:2.8cqw;line-height:1;white-space:nowrap}
+  .pic.ten strong{font-size:3.5cqw;line-height:1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pic.ten .total span,.pic.ten .total strong{align-self:stretch;display:flex;align-items:center;padding-top:1.3cqw;border-top:.17cqw solid #526c80}
+  .pic.ten .total span{font-size:3.1cqw;font-weight:600;margin-right:-2.4cqw}
+  .pic.ten .total strong{font-size:4.7cqw;line-height:1;color:#b3d7c8;justify-content:flex-end}
+`;
+
 // A title can break at a set place. Its description reads on.
 const picture = (file, { alt, css = '', ...card }) => Object.freeze({ file, title: card.title, document: cardDocument({ ...card, css: CSS + css }),
   alt: (card.kind === 'home' ? 'Teren. ' + card.title + ' ' + card.corner : card.corner + '. ' + card.title.replace('\n', ' ')).replace(/([^.?])$/, '$1.') + ' ' + alt });
@@ -187,6 +217,7 @@ export const SHARE_CARDS = Object.freeze({
   'yield.html': picture('labs/yield.png', yieldTrading()),
   'yield-inspect.html': picture('sdai-month.png', sdaiMonth()),
   'one-fall.html': picture('one-fall.png', oneFall()),
+  'extra-10.html': picture('extra-10.png', extraTen()),
 });
 // Pages without a picture of their own show Home's.
 export const shareCard = page => SHARE_CARDS[page] ?? SHARE_CARDS['index.html'];

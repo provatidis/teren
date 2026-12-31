@@ -8,9 +8,9 @@ const root = new URL('../public/', import.meta.url), file = name => readFile(new
 const words = html => html.replace(/<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, '').replace(/<br>/g, ' ').replace(/<[^>]+>/g, '\n').replaceAll('&amp;', '&');
 const LABS = ['liquidity.html', 'lending.html', 'yield.html'];
 
-test('Home, each lab, the sDAI month and One fall have a picture of their own, drawn from what it says today', async () => {
+test('Home, each lab, the sDAI month, One fall and The extra $10 have a picture of their own, drawn from what it says today', async () => {
   const drawn = JSON.parse(await readFile(new URL('../scripts/lesson-cards.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(SHARE_CARDS), ['index.html', ...LABS, 'yield-inspect.html', 'one-fall.html']);
+  assert.deepEqual(Object.keys(SHARE_CARDS), ['index.html', ...LABS, 'yield-inspect.html', 'one-fall.html', 'extra-10.html']);
   assert.deepEqual((await readdir(new URL('assets/labs/', root))).sort(), LABS.map(page => page.replace('.html', '.png')).sort());
   for (const [page, { document, file: picture }] of Object.entries(SHARE_CARDS)) {
     const png = await readFile(new URL('assets/' + picture, root));
@@ -57,6 +57,17 @@ test('One fall’s picture is the fall the page opens on, in the page’s words'
   assert.ok(Math.abs((line - top) / (bottom - top) - 750 / 800) < 1e-9);
   assert.ok(document.includes(`class="amber" d="M${50 * 750 / 800} ${line}L50 ${bottom}L${100 - 50 * 750 / 800} ${line}"`));
   assert.equal(alt, 'One fall, four positions. ETH came back. The loan could stay $188 short. Each started with $1,000. ETH fell from $2,000 to $1,200, then returned to $2,000. Pool, wstETH loop, and PT and YT: $1,000. Loan, if liquidated: $812.50.');
+});
+
+test('The extra $10’s picture asks Home’s question over the sums the page opens with', async () => {
+  const { document, alt } = SHARE_CARDS['extra-10.html'], read = html => words(html).replace(/\s+/g, ' '), said = read(document), page = read(await file('extra-10.html')).replace(/ (?=[.,])/g, '');
+  for (const phrase of ['Staking on the borrowed $2,000', 'Interest on the loan', 'Compared with just holding', 'The extra $10', '+$80.00', '−$70.00', '+$10.00', 'Staking earns 4% a year. The loan costs 3.44%.']) assert.ok(said.includes(phrase) && page.includes(phrase), phrase);
+  const question = 'Would you borrow $2,000 to earn another $10?'; assert.ok(said.includes(question) && read(await file('index.html')).includes(question));
+  assert.deepEqual([...document.matchAll(/<strong>([^<]+)<\/strong>/g)].map(match => match[1]), ['+$80.00', '−$70.00', '+$10.00']);
+  // Drawn to scale from zero: the loan's bar is as much of staking's as its interest is of the $80.
+  const [earned, cost] = [...document.matchAll(/<u style="width:([\d.]+)%"/g)].map(match => Number(match[1]));
+  assert.equal(earned, 100); assert.ok(Math.abs(cost - 2000 * (Math.exp(.0344) - 1) / 80 * 100) < 1e-9);
+  assert.equal(alt, 'The extra $10. Would you borrow $2,000 to earn another $10? Staking earns 4% a year. The loan costs 3.44%. Staking on the borrowed $2,000: +$80.00. Interest on the loan: −$70.00. Compared with just holding: +$10.00.');
 });
 
 test('a lab’s picture uses the lab’s words and leaves every result open', async () => {
