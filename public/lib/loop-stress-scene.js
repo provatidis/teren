@@ -1,11 +1,14 @@
-import { sceneNode as node, createSceneExplorer, steadySentence } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence, steadyValue } from './lesson-scene.js';
 import { loopStressFrame, LOOP_STRESS_TIME } from './loop-stress-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd } from './format.js';
 
 const changeText = value => value === 0 ? 'No change' : (value < 0 ? 'Loss: ' : 'Gain: ') + usd(Math.abs(value));
 
-function stressFigure() {
+const stateText = frame => loanStatus(frame.result.end) + '.';
+
+// `reach` holds the ends of both sliders and the boundary: each line keeps the room of the longest it says there.
+function stressFigure(reach) {
   const element = node('figure', undefined, 'stress-figure');
   element.append(node('figcaption', 'Gain or loss from the start', 'scene-figure-title'),
     node('p', 'Totals are after debt, before any liquidation.', 'stress-before'));
@@ -14,7 +17,7 @@ function stressFigure() {
     const row = node('div', undefined, 'stress-row'); row.dataset.strategy = id;
     const heading = node('div', undefined, 'stress-heading');
     const name = node('span'), value = node('strong'); value.id = 'stress-' + id + '-value';
-    heading.append(name, ' ', value);
+    heading.append(name, ' ', steadyValue(value, reach.map(frame => usd(frame[id].value))));
     const track = node('div', undefined, 'stress-track'); track.setAttribute('aria-hidden', 'true');
     const fill = node('span', undefined, 'stress-fill'), zero = node('span', undefined, 'stress-zero');
     track.append(fill, zero);
@@ -33,7 +36,7 @@ function stressFigure() {
   }
   const status = node('p', '', 'stress-status'); status.id = 'stress-status';
   const boundary = node('p', '', 'stress-boundary'); boundary.id = 'stress-boundary';
-  element.append('\n', key, '\n', loan, '\n', status, '\n', boundary);
+  element.append('\n', key, '\n', loan, '\n', steadySentence(status, reach.map(stateText), 'stress-state'), '\n', boundary);
   return { element, show(frame) {
     for (const [id, row] of Object.entries(rows)) {
       const position = frame[id];
@@ -46,7 +49,7 @@ function stressFigure() {
     }
     debt.textContent = fmt(frame.result.end.debt);
     health.textContent = healthLabel(frame.result.end.healthFactor);
-    status.textContent = loanStatus(frame.result.end) + '.';
+    status.textContent = stateText(frame);
     boundary.textContent = 'ETH liquidation price: ' + usd(frame.result.end.boundaryPrice);
     element.dataset.state = frame.result.end.status;
   } };
@@ -55,7 +58,7 @@ function stressFigure() {
 export function createLoopStressScene(input, prediction) {
   const initial = loopStressFrame(input, 'price', input.start);
   const element = node('div', undefined, 'lesson-scene stress-scene');
-  const figure = stressFigure();
+  const figure = stressFigure([...[input.start / 2, initial.result.end.boundaryPrice, input.start, input.start * 1.5].map(price => loopStressFrame(input, 'price', price)), loopStressFrame(input, 'time', LOOP_STRESS_TIME.days)]);
   const assumptions = node('p', '', 'stress-assumptions'); assumptions.id = 'stress-assumptions';
   const interest = node('p', '', 'stress-interest'); interest.id = 'stress-interest';
   const copy = node('p', '', 'scene-consequence'); copy.id = 'stress-copy';

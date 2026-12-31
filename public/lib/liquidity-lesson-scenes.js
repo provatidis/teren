@@ -1,7 +1,8 @@
-import { sceneNode as node, createPriceExplorer, createSceneExplorer, playRevealedBars, endPlayedBars } from './lesson-scene.js';
+import { sceneNode as node, createPriceExplorer, createSceneExplorer, steadySentence, steadyValue, playRevealedBars, endPlayedBars } from './lesson-scene.js';
 import { tokenSceneState, rangePositionState } from './liquidity-scene-state.js';
 import { fmt, usd } from './format.js';
 import { createRangeGuide } from './range-scene-guide.js';
+import { longest } from './steady-lines.js';
 
 // The claim comes before its question, and the question reveals the price move
 // in place. The slider sits right under the bars it moves and appears with the
@@ -90,18 +91,21 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
   figure.append(node('figcaption', caption, 'scene-figure-title'));
   const priceLabel = node('p', undefined, 'scene-range-price'); priceLabel.id = prefix + '-price-label';
   figure.append('\n', priceLabel);
+  const holds = frame => 'Holds: ' + (amounts ? frame.amounts : frame.tokens);
   const rows = claims.map(({ key, name, input }) => {
+    // What the claim says along the slider and at both ends of its range: its lines keep the room of the longest.
+    const along = [input.lowerPrice, input.upperPrice, ...Array.from({ length: 41 }, (_, i) => min + (max - min) * i / 40)].map(price => rangePositionState(input, price));
     const row = node('div', undefined, 'scene-range-row');
     const heading = node('div', undefined, 'scene-range-heading');
     const status = node('span'); status.id = prefix + '-' + key;
-    heading.append(node('strong', name), ' ', status);
+    heading.append(node('strong', name), ' ', steadyValue(status, along.map(frame => frame.status)));
     const guide = createRangeGuide({ min, max, lower: input.lowerPrice, upper: input.upperPrice,
       price: start, name, onBoundary: value => explorer.show(value, true) });
     // The boundaries are price shortcuts too. They wait for the outcome with the slider.
     const boundaries = [...guide.element.querySelectorAll('button')];
     for (const button of boundaries) button.disabled = true;
     const tokens = node('p', undefined, 'scene-range-tokens'); tokens.id = prefix + '-holds-' + key;
-    row.append(heading, '\n', guide.element, '\n', tokens);
+    row.append(heading, '\n', guide.element, '\n', steadySentence(tokens, longest(along.map(holds)), 'scene-range-holds'));
     // A figure that names amounts also says what they are worth.
     const worth = amounts ? node('p', undefined, 'scene-range-gap') : null;
     if (worth) { worth.id = prefix + '-worth-' + key; row.append('\n', worth); }
@@ -123,7 +127,7 @@ export function createRangesScene({ prefix = 'range-scene', caption, rows: claim
         row.dataset.state = frame.result.state;
         status.textContent = frame.status;
         guide.showPrice(price);
-        tokens.textContent = 'Holds: ' + (amounts ? frame.amounts : frame.tokens);
+        tokens.textContent = holds(frame);
         if (worth) worth.textContent = 'Worth: ' + usd(frame.result.lpBeforeFees);
       });
       if (answer) answerText.textContent = line.text(frames.map(frame => frame.result.state));

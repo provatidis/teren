@@ -21,11 +21,12 @@ export function keepRoom(line, ...versions) {
 // The styles size an amount by its length, so a long one stays on its line.
 export function showAmount(line, text) { line.textContent = text; line.style.setProperty('--letters', text.length); }
 
+// Each wording of a line once; digits all have the same width.
+export const wordings = texts => [...new Map(texts.map(text => [text.replace(/\d/g, '0'), text])).values()];
 // The longest of a line's texts. Words of the same length differ in width ("more", "less"), so each wording
-// within two letters of the longest is kept once; digits all have the same width.
+// within two letters of the longest is kept.
 export function longest(texts) {
-  const most = Math.max(0, ...texts.map(text => text.length)), kept = new Map();
-  for (const text of texts) if (text.length >= most - 2) kept.set(text.replace(/\d/g, '0'), text);
-  return [...kept.values()];
+  const most = Math.max(0, ...texts.map(text => text.length));
+  return wordings(texts.filter(text => text.length >= most - 2));
 }
 export const mostLetters = texts => Math.max(1, ...texts.map(text => text.length));

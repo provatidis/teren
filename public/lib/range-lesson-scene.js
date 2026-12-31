@@ -1,4 +1,4 @@
-import { sceneNode as node, createSceneExplorer, playRevealedPath, endPlayedBars, ACTION_MS } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence, steadyValue, playRevealedPath, endPlayedBars, ACTION_MS } from './lesson-scene.js';
 import { rangePositionState } from './liquidity-scene-state.js';
 import { fmt, usd } from './format.js';
 import { createRangeGuide } from './range-scene-guide.js';
@@ -37,7 +37,7 @@ export function createRangeBoundaryScene(input, prediction, { explanation = '' }
   const guide = createRangeGuide({ min, max, lower, upper, price: input.initialPrice });
   const marker = guide.element.querySelector('.scene-range-marker');
   const where = node('p', undefined, 'boundary-where'); where.id = 'boundary-where';
-  figure.append(caption, '\n', guide.element, '\n', where);
+  figure.append(caption, '\n', guide.element, '\n', steadySentence(where, Object.values(WHERE), 'boundary-where-room'));
   // Each bar is full where the claim holds only that token: ETH at the lower
   // end of the range, USDC at the upper end.
   const full = { eth: rangePositionState(setup, lower).result.pooled.eth, usdc: rangePositionState(setup, upper).result.pooled.usdc };
@@ -47,7 +47,7 @@ export function createRangeBoundaryScene(input, prediction, { explanation = '' }
     const row = node('div', undefined, 'scene-token-row'); row.dataset.token = token;
     const heading = node('div', undefined, 'scene-token-heading');
     const value = node('span'); value.id = 'boundary-' + token;
-    heading.append(node('strong', unit(token)), ' ', value);
+    heading.append(node('strong', unit(token)), ' ', steadyValue(value, [amount(token, full[token])]));
     const track = node('div', undefined, 'scene-token-track'); track.setAttribute('aria-hidden', 'true');
     const fill = node('span', undefined, 'scene-token-fill');
     const start = node('span', undefined, 'scene-token-start'); start.style.left = started[token] / full[token] * 100 + '%';

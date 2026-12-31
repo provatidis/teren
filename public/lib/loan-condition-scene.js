@@ -1,9 +1,17 @@
-import { sceneNode as node, createSceneExplorer, steadySentence } from './lesson-scene.js';
+import { sceneNode as node, createSceneExplorer, steadySentence, steadyValue } from './lesson-scene.js';
 import { loanConditionFrame } from './loan-condition-state.js';
 import { healthLabel, loanStatus } from './lending-presentation.js';
 import { counted, fmt, usd } from './format.js';
+import { longest } from './steady-lines.js';
 
-function comparisonFigure(input) {
+const AMOUNT = { backing: frame => usd(frame.backing), debt: ({ result }) => usd(result.end.debt) };
+const DETAIL = {
+  backing: ({ end }) => fmt(end.collateralTokens, 0) + ' ETH worth ' + usd(end.collateralValue),
+  debt: result => 'Interest added: ' + usd(result.borrowInterest),
+};
+
+// `reach` holds the ends of both sliders: each amount and detail keeps the room of the longest it says there.
+function comparisonFigure(input, reach) {
   const element = node('figure', undefined, 'condition-figure');
   element.append(node('figcaption', 'Backing compared with debt', 'scene-figure-title'));
   const rows = {};
@@ -11,13 +19,13 @@ function comparisonFigure(input) {
     const row = node('div', undefined, 'condition-row'); row.dataset.balance = id;
     const heading = node('div', undefined, 'condition-heading');
     const value = node('strong'); value.id = 'condition-' + id;
-    heading.append(node('span', label), ' ', value);
+    heading.append(node('span', label), ' ', steadyValue(value, reach.map(AMOUNT[id])));
     const track = node('div', undefined, 'condition-track'); track.setAttribute('aria-hidden', 'true');
     const fill = node('span', undefined, 'condition-fill');
     const marker = node('span', undefined, 'condition-reference');
     track.append(fill, marker);
     const detail = node('p', '', 'condition-detail'); detail.id = 'condition-' + id + '-detail';
-    row.append(heading, '\n', track, '\n', detail); element.append('\n', row);
+    row.append(heading, '\n', track, '\n', steadySentence(detail, longest(reach.map(({ result }) => DETAIL[id](result))), 'condition-details')); element.append('\n', row);
     rows[id] = { value, fill, marker, detail };
   }
   const health = node('div', undefined, 'condition-health');
@@ -29,12 +37,11 @@ function comparisonFigure(input) {
   return { element, show(frame) {
     const { result, reference } = frame;
     for (const [id, amount] of [['backing', frame.backing], ['debt', result.end.debt]]) {
-      rows[id].value.textContent = usd(amount);
+      rows[id].value.textContent = AMOUNT[id](frame);
+      rows[id].detail.textContent = DETAIL[id](result);
       rows[id].fill.style.width = amount / frame.maxValue * 100 + '%';
       rows[id].marker.style.left = reference[id] / frame.maxValue * 100 + '%';
     }
-    rows.backing.detail.textContent = fmt(result.end.collateralTokens, 0) + ' ETH worth ' + usd(result.end.collateralValue);
-    rows.debt.detail.textContent = 'Interest added: ' + usd(result.borrowInterest);
     value.textContent = healthLabel(result.end.healthFactor);
     status.textContent = loanStatus(result.end) + '. Balances before any liquidation.';
     element.dataset.state = result.end.status;
@@ -47,7 +54,7 @@ function comparisonFigure(input) {
 export function createLoanConditionScene(input, prediction) {
   const initial = loanConditionFrame(input, 'time', 0);
   const element = node('div', undefined, 'lesson-scene condition-scene');
-  const figure = comparisonFigure(input);
+  const figure = comparisonFigure(input, [initial, loanConditionFrame(input, 'time', input.days), ...[.5, 1.5].map(part => loanConditionFrame(input, 'price', input.start * part))]);
   const copy = node('p', '', 'scene-consequence'); copy.id = 'condition-copy';
   const modes = node('div', undefined, 'condition-modes'); modes.setAttribute('role', 'group');
   modes.setAttribute('aria-label', 'Change one condition');

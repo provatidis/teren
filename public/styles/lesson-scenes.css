@@ -79,7 +79,7 @@
 .scene-jump { margin-top: 10px; }
 /* A two-state scene revealed from its question keeps one replay button. */
 .scene-player-replay { margin: 0; }
-.scene-player-replay[data-stage="0"], .scene-player-replay > :is(.scene-step-label, .scene-jump), .scene-player-replay .scene-actions > :not([id$="-replay"]) { display: none; }
+.scene-player-replay[data-stage="0"], .scene-player-replay > :is(.scene-step-room, .scene-jump), .scene-player-replay .scene-actions > :not([id$="-replay"]) { display: none; }
 .scene-player-replay .scene-actions { display: block; }
 .scene-player-replay .scene-actions button { color: var(--accent); font-size: 14px; }
 .scene-step-group { margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; }

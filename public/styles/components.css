@@ -39,4 +39,7 @@ input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 3px sol
 /* A line that changes while a slider moves keeps the room of its longest version (lib/steady-lines.js). */
 .steady-line { display: grid; grid-template-columns: minmax(0,1fr); font-variant-numeric: tabular-nums; }
 .steady-line > * { grid-area: 1 / 1; min-width: 0; }
+/* An amount beside its label is never squeezed narrower than what it says. */
+.steady-value { grid-template-columns: minmax(min-content, 1fr); }
+.steady-value > * { min-width: auto; }
 .steady-line > [aria-hidden], .is-unseen { visibility: hidden; }
