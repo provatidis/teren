@@ -10,11 +10,11 @@
 .stress-change { color: var(--muted); font-variant-numeric: tabular-nums; }
 .stress-key { display: flex; justify-content: space-between; color: var(--muted); min-height: 1.6em; }
 .stress-loan { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-.stress-loan span { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.stress-loan-label { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .stress-loan strong { display: block; font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .stress-state { margin: 4px 0; }
-.stress-state > .stress-status { min-height: 1.6em; margin: 0; }
-.stress-boundary { min-height: 1.6em; color: var(--muted); }
+.stress-state > :is(.stress-status, .stress-boundary) { min-height: 1.6em; margin: 0; }
+.stress-boundary { color: var(--muted); }
 .stress-figure[data-state=eligible] #stress-health, .stress-figure[data-state=eligible] .stress-status { color: var(--error); }
 .stress-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .stress-modes button { min-height: 48px; font-size: 14px; }

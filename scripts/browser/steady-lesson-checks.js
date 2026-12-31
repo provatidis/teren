@@ -24,10 +24,12 @@ const PRESSED = [
   ['lending.html#loops'],
 ];
 
-// A phone zoomed to 150% or 200% wraps more of the lines above a slider. The slider stays under the finger there too.
-// Some wait for the answer, so it is shown first.
+// A phone zoomed to 150% or 200% wraps more of the lines above a slider or a step's buttons, and a fault can hide in a
+// band five widths wide. So each of these is tried at every second width from a 390px phone at 200% to the largest phone.
 const ZOOMED = [201, 240, 268, 287];
-const UNDER_THE_FINGER = [
+const EVERY = [195, 461];
+const SLIDERS = [
+  ['pool-share', 'foundation-amount'],
   ['concentrated-liquidity', 'boundary-price'],
   ['range-width', 'range-scene-price'],
   ['out-of-range', 'range-scene-price'],
@@ -35,7 +37,9 @@ const UNDER_THE_FINGER = [
   ['loop-price-fall', 'stress-price'],
   ['loop-price-fall', 'stress-time', 'stress-mode-time'],
   ['yield-timing', 'yl-scene-slider'],
+  ['sell-yield-early', 'yl-scene-slider'],
 ];
+const STEPS = ['supply-and-collateral', 'borrowing', 'borrowing-loop', 'unwind-a-loop'];
 
 export async function checkSteadyLessons({ evaluate, click, navigate, base, call }) {
   await navigate(base + 'about.html');
@@ -82,25 +86,33 @@ export async function checkSteadyLessons({ evaluate, click, navigate, base, call
       assert.ok(moved[0] > 1, route + ' has its buttons');
       assert.deepEqual(moved[1], [], `${route} at ${width}: a press moves the buttons from ${moved[2]}`);
     }
-    for (const width of ZOOMED) for (const [route, id, mode] of UNDER_THE_FINGER) {
-      await call('Emulation.setDeviceMetricsOverride', { width, height: 520, deviceScaleFactor: 1, mobile: true });
-      await navigate(base + 'about.html'); await evaluate('localStorage.clear(); sessionStorage.clear()');
+    const [narrow, wide] = EVERY, slips = [];
+    for (const [route, id, mode] of [...SLIDERS, ...STEPS.map(route => [route])]) {
+      const size = width => call('Emulation.setDeviceMetricsOverride', { width, height: 740, deviceScaleFactor: 1, mobile: true });
+      await size(narrow); await navigate(base + 'about.html'); await evaluate('localStorage.clear(); sessionStorage.clear()');
       await navigate(base + route);
-      const places = await evaluate(`(() => {
-        const slider = document.getElementById('${id}'), show = [...document.querySelectorAll('.scene-prediction-show')].find(button => button.checkVisibility());
-        if (!slider.checkVisibility()) show.click();
+      // Some sliders wait for the answer, so it is shown first.
+      const ready = await evaluate(`(() => {
+        const visible = query => [...document.querySelectorAll(query)].find(part => part.checkVisibility());
+        ${id ? `if (!visible('#${id}')) visible('.scene-prediction-show, #yl-reveal, #learn-reveal')?.click();` : "document.querySelector('.scene-jump').open = true;"}
         ${mode ? `document.getElementById('${mode}').click();` : ''}
-        if (!slider.checkVisibility()) return ['not shown'];
-        const low = Number(slider.min), high = Number(slider.max);
-        return [...new Set(Array.from({ length: 41 }, (_, step) => {
-          slider.value = low + (high - low) * step / 40; slider.dispatchEvent(new Event('input', { bubbles: true }));
-          return Math.round(slider.getBoundingClientRect().top + scrollY);
-        }))];
+        const slider = ${id ? `document.getElementById('${id}')` : 'null'}, buttons = [...document.querySelectorAll('.scene-step-group button')];
+        const top = () => Math.round((slider ?? visible('.scene-actions')).getBoundingClientRect().top + scrollY), low = Number(slider?.min), high = Number(slider?.max);
+        window.steadyTops = () => new Promise(done => requestAnimationFrame(() => done([document.documentElement.clientWidth, [...new Set(slider
+          ? Array.from({ length: 21 }, (_, step) => { slider.value = low + (high - low) * step / 20; slider.dispatchEvent(new Event('input', { bubbles: true })); return top(); })
+          : buttons.map(button => { button.click(); return top(); }))]])));
+        return slider ? slider.checkVisibility() : buttons.length > 1;
       })()`);
-      assert.equal(places.length, 1, `${route} ${id} at ${width}: the slider leaves the finger: ${places}`);
-      assert.notEqual(places[0], 'not shown', route + ' ' + id);
+      assert.ok(ready, route + ' ' + (id ?? 'steps') + ' is on the page');
+      for (let width = narrow; width <= wide; width += 2) {
+        await size(width);
+        const [at, tops] = await evaluate('steadyTops()');
+        assert.equal(at, width, 'The page takes the width');
+        if (tops.length > 1) slips.push(`${route} ${id ?? 'steps'} at ${width}: ${tops}`);
+      }
     }
-    console.log('PASS: nothing under a lesson’s slider moves while it is dragged, and no view or step moves its own buttons, on phones, zoomed phones, a tablet and a computer');
+    assert.deepEqual(slips, [], 'A slider or a step’s buttons leave the finger');
+    console.log('PASS: nothing under a lesson’s slider moves while it is dragged, and no view or step moves its own buttons, on phones, a tablet and a computer, nor between ' + narrow + ' and ' + wide + 'px');
   } finally {
     await evaluate(`localStorage.clear(); ${JSON.stringify(saved)}.forEach(([key, value]) => localStorage.setItem(key, value))`);
     await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });

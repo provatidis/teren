@@ -87,7 +87,7 @@ async function checkPhoneLessons({ evaluate, call, navigate, base, reload, text 
         await tap(evaluate, call, '#yl-stage-controls button:nth-child(' + (index + 1) + ')');
         const strip = await evaluate(`(() => {
           const group = document.querySelector('.yl-time-path');
-          return { labels:[...group.querySelectorAll('.yl-time-labels span')].map(node => node.textContent),
+          return { labels:[...group.querySelectorAll('.yl-time-labels .steady-line > :not([aria-hidden])')].map(node => node.textContent),
             widths:[...group.querySelectorAll('rect')].map(rect => rect.getBoundingClientRect().width) };
         })()`);
         assert.deepEqual(strip.labels, [days + ' days at 5%', (90 - days) + ' days at 15%']);
@@ -110,7 +110,7 @@ async function checkYieldLessonSliders({ evaluate, call, navigate, base }) {
     value: document.getElementById('yl-scene-slider').value, output: document.getElementById('yl-scene-slider-value').textContent,
     scope: document.getElementById('yl-scene-slider-scope').textContent, caption: document.getElementById('yl-scene-caption').textContent,
     pressed: [...document.querySelectorAll('#yl-stage-controls button')].map(button => button.getAttribute('aria-pressed')),
-    labels: [...document.querySelectorAll('.yl-time-labels span')].map(node => node.textContent),
+    labels: [...document.querySelectorAll('.yl-time-labels .steady-line > :not([aria-hidden])')].map(node => node.textContent),
     bars: Object.fromEntries([...document.querySelectorAll('.yl-bar')].map(row => [row.dataset.role, Number(row.querySelector('progress').value)])),
     pt: document.querySelector('.yl-claim[data-role=pt] dd')?.textContent || null,
     saved: localStorage.getItem(${JSON.stringify(progressKey)}),

@@ -10,7 +10,8 @@
 .condition-detail { min-height: 1.6em; }
 .condition-health { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--border); padding-top: 10px; font-size: 16px; line-height: 1.6; }
 .condition-health strong { font-size: 22px; font-variant-numeric: tabular-nums; }
-.condition-status { font-size: 13px; line-height: 1.6; min-height: 3.2em; margin: 4px 0 8px; }
+.condition-statuses { margin: 4px 0 8px; }
+.condition-status { font-size: 13px; line-height: 1.6; min-height: 3.2em; margin: 0; }
 .condition-figure[data-state=eligible] .condition-health strong { color: var(--error); }
 .condition-key { min-height: 3.2em; }
 .condition-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }

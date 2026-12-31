@@ -1,6 +1,7 @@
-import { sceneNode as node, createActionPlayer, createSceneExplorer, ACTION_MS, ACTION_EASING, REVEAL_DELAY_MS } from './lesson-scene.js';
+import { sceneNode as node, createActionPlayer, createSceneExplorer, steadySentence, ACTION_MS, ACTION_EASING, REVEAL_DELAY_MS } from './lesson-scene.js';
 import { swapSceneState, depositSceneState } from './foundation-scene-state.js';
 import { fmt, usd } from './format.js';
+import { keepRoom, longest } from './steady-lines.js';
 
 const percent = value => fmt(value, 2) + '%';
 // Round claims read as round numbers: 5 ETH + 10,000 USDC, then 5.4762 ETH + 9,132.82 USDC.
@@ -43,16 +44,16 @@ function poolFigure(original, deposit) {
   const share = fact('foundation-pool-share', 'Your share:'); share.row.hidden = !deposit;
   const claimed = fact('foundation-claim', 'Your claim:'); claimed.row.hidden = true;
   const claimedEth = node('span'), claimedUsdc = node('span'); claimed.value.append(claimedEth, ' ', claimedUsdc);
-  element.append(caption, '\n', flow, '\n', balances, '\n', execution.row, '\n', price.row, '\n',
+  element.append(caption, '\n', steadySentence(flow, [], 'foundation-flow-room'), '\n', balances, '\n', execution.row, '\n', price.row, '\n',
     share.row, '\n', claimed.row, '\n',
     node('p', 'Dashed = starting balances. Bars use different token units.', 'scene-key'));
   const width = (amounts, token) => amounts[token] / (original[token] * 1.6) * 100 + '%';
-  return { element, show({ pool, from, title, transfer, fraction = 0, fromFraction = 0, average, claim, priceLabel = 'Pool price' }, animate = false, delay = 0) {
+  return { element, show({ pool, from, title, transfer, transfers, fraction = 0, fromFraction = 0, average, claim, priceLabel = 'Pool price' }, animate = false, delay = 0) {
     for (const animation of element.getAnimations({ subtree: true })) animation.cancel();
     const play = animate && Boolean(from) && matchMedia('(prefers-reduced-motion: no-preference)').matches;
     // A played action owns its bars; the shared short easing (motion.css) steps aside.
     element.dataset.motion = String(play);
-    caption.textContent = title; flow.textContent = transfer;
+    caption.textContent = title; flow.textContent = transfer; keepRoom(flow, ...transfers);
     const timing = { duration: ACTION_MS, delay, easing: ACTION_EASING, fill: 'backwards' };
     for (const { token, value, fill, owned } of rows) {
       value.textContent = fmt(pool[token], 2) + ' ' + token.toUpperCase();
@@ -185,6 +186,13 @@ export function createFoundationScene(id, input, variant, prediction, { explanat
   const invite = node('p', deposit ? 'Now try a bigger deposit. How much of the pool do you own?'
     : 'Now sell more. What happens to the average price you receive?', 'foundation-invite');
   invite.id = 'foundation-invite';
+  const transferText = (frame, index) => deposit
+    ? index < 2 ? (index === 0 ? 'Ready to add: ' : 'Added together: ') + fmt(frame.deposit.eth, 0) + ' ETH + ' + fmt(frame.deposit.usdc, 0) + ' USDC → pool'
+      : 'Another trader: ' + fmt(frame.tradeETH, 0) + ' ETH in → ' + fmt(frame.tradeUSDC, 2) + ' USDC out'
+    : index === 0 ? 'Ready to swap: ' + fmt(frame.amount, 0) + ' ETH → USDC'
+      : fmt(frame.amount, 0) + ' ETH in → pool → ' + fmt(frame.out, 2) + ' USDC out';
+  // The line above the bars keeps the room of the longest it says along the slider.
+  const reach = Array.from({ length: input.reserveEth / 2 }, (_, i) => calculate(i + 1));
   const stages = deposit ? [
     { label: 'Starting pool', copy: 'Your deposit contains both ETH and USDC in the pool’s current ratio.' },
     { label: 'After your deposit', replayLabel: 'Replay the deposit ↻', copy: 'Both balances grow together. The pool price stays the same, and you own a share of the enlarged pool.' },
@@ -211,13 +219,9 @@ export function createFoundationScene(id, input, variant, prediction, { explanat
     index = stages.indexOf(stage);
     const pools = deposit ? [frame.before, frame.after, frame.traded] : [frame.before, frame.after];
     const fractions = deposit ? [0, frame.fraction, frame.fraction] : [0, 0];
-    const transfer = deposit
-      ? index < 2 ? (index === 0 ? 'Ready to add: ' : 'Added together: ') + fmt(frame.deposit.eth, 0) + ' ETH + ' + fmt(frame.deposit.usdc, 0) + ' USDC → pool'
-        : 'Another trader: ' + fmt(frame.tradeETH, 0) + ' ETH in → ' + fmt(frame.tradeUSDC, 2) + ' USDC out'
-      : index === 0 ? 'Ready to swap: ' + fmt(frame.amount, 0) + ' ETH → USDC'
-        : fmt(frame.amount, 0) + ' ETH in → pool → ' + fmt(frame.out, 2) + ' USDC out';
     figure.show({
-      pool: pools[index], from: animate ? pools[index - 1] : undefined, title: stage.label, transfer,
+      pool: pools[index], from: animate ? pools[index - 1] : undefined, title: stage.label,
+      transfer: transferText(frame, index), transfers: longest(reach.map(frame => transferText(frame, index))),
       fraction: fractions[index], fromFraction: fractions[index - 1] ?? 0,
       average: !deposit && index > 0 ? frame.average : undefined,
       claim: deposit && index > 0 ? (index === 2 ? frame.laterClaim : frame.initialClaim) : undefined,

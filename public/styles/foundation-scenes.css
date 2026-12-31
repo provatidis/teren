@@ -1,6 +1,7 @@
 .lesson-scene .foundation-pool { margin-top: 18px; }
 .foundation-pool .scene-figure-title { margin-bottom: 10px; }
-.foundation-flow { font-size: 14px; line-height: 1.7; min-height: 3.4em; margin: 0 0 12px; color: var(--text); }
+.foundation-flow-room { margin: 0 0 12px; }
+.foundation-flow { font-size: 14px; line-height: 1.7; min-height: 3.4em; margin: 0; color: var(--text); }
 .foundation-pool .scene-token-row { padding: 10px 12px; margin: 8px 0; }
 .foundation-pool .scene-token-track { margin-bottom: 4px; }
 .foundation-pool .scene-token-fill { position: relative; overflow: hidden; }

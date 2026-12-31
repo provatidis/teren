@@ -21,7 +21,7 @@
    beside the lesson list on a small tablet, give each label its own line so a wider
    amount never rewraps it and pushes the slider. */
 @media (max-width: 420px), (min-width: 751px) and (max-width: 799px) {
-  #yl-scene:has(#yl-scene-explorer:not([hidden])) .yl-bar > :is(dt, dd) { grid-column: 1 / -1; }
+  #yl-scene:has(#yl-scene-explorer:not([hidden])) .yl-bar > :is(dt, dd) { grid-column: 1 / -1; text-align: left; }
 }
 #yl-observe { margin-top: 16px; }
 #yl-deeper { margin-top: 8px; padding-top: 12px; }
@@ -41,7 +41,7 @@
 .yl-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
 .yl-bar + .yl-bar { margin-top: 12px; }
 .yl-bar dt { color: var(--muted); }
-.yl-bar dd { margin: 0; font-variant-numeric: tabular-nums; }
+.yl-bar dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .yl-bar-track { grid-column: 1 / -1; }
 .yl-bar progress { display: block; appearance: none; width: 100%; height: 9px; overflow: hidden; border: 0; border-radius: 3px; background: var(--border); color: var(--claim-color, var(--accent)); }
 .yl-bar progress::-webkit-progress-bar { background: var(--border); }
@@ -73,10 +73,11 @@
 .yl-time-path { margin-top: 16px; }
 .yl-time-path svg { display: block; width: 100%; height: 14px; margin: 8px 0 4px; border-radius: 3px; }
 .yl-time-labels, .yl-time-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
-.yl-time-labels { font-weight: 550; }
-/* A phone zoomed to 125% or more: at some days the two lengths fit side by side and at others they do not. */
-@media (max-width: 319px) { .yl-time-labels { flex-direction: column; } }
-.yl-time-labels span::before { display: inline-block; content: ''; width: 9px; height: 9px; margin-right: 6px; background: var(--time-color); }
+.yl-time-labels { font-weight: 550; column-gap: 6px; }
+.yl-time-labels > :last-child { text-align: right; }
+/* On a zoomed phone they stand under each other. */
+@media (max-width: 319px) { .yl-time-labels { flex-direction: column; } .yl-time-labels > :last-child { text-align: left; } }
+.yl-time-labels :is(.yl-time-first, .yl-time-later)::before { display: inline-block; content: ''; width: 9px; height: 9px; margin-right: 6px; background: var(--time-color); }
 .yl-time-labels .yl-time-later::before { border-radius: 50%; }
 .yl-time-first { --time-color: #abc9de; fill: var(--time-color); }
 .yl-time-later { --time-color: #dec18a; fill: var(--time-color); }
