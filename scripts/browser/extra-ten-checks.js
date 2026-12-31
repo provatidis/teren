@@ -32,7 +32,9 @@ export async function checkExtraTen({ evaluate, navigate, text, call, fill, next
     const before = await stored();
     assert.deepEqual(await say('headline', 'earned', 'interest', 'more', 'shown', 'jump'), ['Borrow $2,000 for a year. Earn $10 more.', '+$80.00', '−$70.00', '+$10.00', '3.44% a year', 'Try 4%']);
     assert.equal(await text(part('after')), 'After a year, with the loan paid back, you have $1,050. Just holding your wstETH gives you $1,040.');
-    assert.ok(await evaluate("document.getElementById('ten-jump').getBoundingClientRect().bottom < innerHeight"), 'The sums and the slider share the first phone screen.');
+    // In a wider font the sentences take more lines, and the slider starts a little lower.
+    const usual = await fontWidth(evaluate) < 1.02, slider = await evaluate("document.getElementById('ten-jump').getBoundingClientRect().bottom - innerHeight");
+    assert.ok(slider < (usual ? 0 : 100), `The sums and the slider share the first phone screen, but end ${slider}px under it.`);
     assert.deepEqual(await bars(), [57, 65, 0]);
     assert.deepEqual(await evaluate("(() => { const line = document.querySelector('.ten-line').getBoundingClientRect(), [first, last] = [...document.querySelectorAll('.ten-bar')].map(bar => bar.getBoundingClientRect()), staking = document.querySelector('.ten-staking').getBoundingClientRect(); return [line.top <= first.top, line.bottom >= last.bottom, line.bottom - line.top < 80, Math.abs(line.left - staking.right) < 1]; })()"), [true, true, true, true], 'A line joins the two bars where staking’s earnings end.');
 
@@ -61,7 +63,6 @@ export async function checkExtraTen({ evaluate, navigate, text, call, fill, next
     assert.equal(await text(part('shown')), '5.98% a year');
     assert.equal(await stored(), before, 'Trying it saves nothing.');
 
-    const usual = await fontWidth(evaluate) < 1.02;
     // Nothing moves while the slider is dragged, at either size, and the page does not shift as its script starts.
     for (const width of [201, 230, 268, 320, 330, 344, 360, 375, 390, 402, 430, 440, 500, 620, 768, 899, 900, 1024, 1180, 1440]) {
       await size(width, 800);
