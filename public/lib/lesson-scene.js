@@ -1,5 +1,5 @@
 // Shared controls for lesson scenes. Financial state stays in the existing models.
-import { keepRoom } from './steady-lines.js';
+import { keepRoom, longest, wordings } from './steady-lines.js';
 
 // A revealed or replayed action plays the change from the previous state, slowly
 // enough to follow. Text, values and final widths are written at once; only
@@ -49,6 +49,14 @@ export function steadySentence(line, texts, className) {
   const room = sceneNode('div', undefined, 'steady-line ' + className);
   room.append(line);
   keepRoom(line, ...new Set(texts));
+  return room;
+}
+
+// The same for an amount or a short state beside its name: the name then wraps by the screen, never by the value.
+export function steadyValue(line, texts) {
+  const room = sceneNode('span', undefined, 'steady-line');
+  room.append(line);
+  keepRoom(line, ...longest(texts));
   return room;
 }
 
@@ -170,7 +178,9 @@ export function createSceneExplorer({ id, min, max, step, start, target, format,
 // step controls. It keeps the announcements and one replay button.
 export function createActionPlayer({ id, stages, onShow, replayLabel = 'Replay action', replayOnly = false }) {
   const element = sceneNode('div', undefined, replayOnly ? 'scene-player scene-player-replay' : 'scene-player');
+  // A phone zoomed to 150% or 200% shows some steps' names on two lines, above the buttons that go through them.
   const selected = sceneNode('p', '', 'scene-step-label'); selected.id = id + '-selected';
+  const names = stages.map((stage, i) => (stage.pass ? stage.pass + ' · ' : '') + stage.label + ' · ' + (i + 1) + ' / ' + stages.length);
   const actions = sceneNode('div', undefined, 'scene-actions');
   const previous = sceneNode('button', '← Back', 'text-button');
   const replay = sceneNode('button', replayLabel, 'text-button');
@@ -206,7 +216,7 @@ export function createActionPlayer({ id, stages, onShow, replayLabel = 'Replay a
     index = Math.max(0, Math.min(stages.length - 1, value));
     const stage = stages[index];
     element.dataset.stage = String(index);
-    selected.textContent = (stage.pass ? stage.pass + ' · ' : '') + stage.label + ' · ' + (index + 1) + ' / ' + stages.length;
+    selected.textContent = names[index];
     for (const [i, stop] of stops.entries()) stop.setAttribute('aria-current', i === index ? 'step' : 'false');
     previous.disabled = index === 0;
     replay.disabled = index === 0;
@@ -222,7 +232,7 @@ export function createActionPlayer({ id, stages, onShow, replayLabel = 'Replay a
   next.addEventListener('click', () => show(index === stages.length - 1 ? 0 : index + 1, index < stages.length - 1));
   replay.addEventListener('click', () => show(index, true));
   actions.append(previous, ' ', replay, ' ', next);
-  element.append(selected, '\n', actions, '\n', jump, '\n', status);
+  element.append(steadySentence(selected, wordings(names), 'scene-step-room'), '\n', actions, '\n', jump, '\n', status);
   show(0, false, false);
   return { element, show };
 }

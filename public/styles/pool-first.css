@@ -81,7 +81,7 @@
 .boundary-figure .scene-range-upper .scene-range-bound-label { top: auto; bottom: 0; }
 .boundary-figure .scene-range-marker { top: -5px; bottom: -5px; }
 .boundary-figure .scene-range-scale { margin-top: 4px; }
-.boundary-where { margin: 0 0 4px; font-size: 15px; line-height: 1.6; font-weight: 600; white-space: nowrap; }
+.boundary-where { margin: 0; font-size: 15px; line-height: 1.6; font-weight: 600; white-space: nowrap; }
 .boundary-figure .scene-token-row { padding: 8px 12px; margin: 8px 0; }
 .boundary-figure .scene-token-track { margin: 8px 0 4px; }
 .boundary-figure .scene-token-heading { flex-wrap: nowrap; }

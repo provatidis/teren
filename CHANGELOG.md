@@ -1,5 +1,14 @@
 # Release history
 
+## 1.95.2 · 2026-12-31
+
+On a phone zoomed to 150% or 200%, a lesson’s buttons and sliders stay under your finger. No words, results or models changed.
+
+- **Going to the next step no longer moves the step buttons.** In “Supply and collateral”, “Borrow without counting it as profit” and “Getting out of a loop” they shifted by 21 to 46px, so a second tap could miss. The steps in the borrowing loops lab did the same. A line above the buttons took one row at some steps and two at others. It now keeps the room of its longest version.
+- **Six lessons’ sliders no longer slip while you drag them,** for the same reason: “Concentrated liquidity”, “Narrow and wide ranges”, “When ETH leaves your range”, “Prices, interest and time”, “Repeat and change conditions” and “When does the interest arrive?”. They moved by 20 to 43px.
+
+At those zoom levels some steps now show a small gap where the longer line goes. At ordinary sizes every lesson looks as it did.
+
 ## 1.95.1 · 2026-12-31
 
 - **A link to “One fall, four positions” shows its own picture.** It showed Home’s before. The picture gives the page’s headline, ETH’s fall to $1,200 and back, and what each of the four positions is worth once ETH returns. Nothing on the page changed.
