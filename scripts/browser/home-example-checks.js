@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { dragRangeToMax } from './touch-range.js';
+import { staysStillInWiderText } from './wider-text.js';
 
 const settle = evaluate => evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
 const part = name => 'home-example-' + name;
@@ -83,6 +84,8 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
     await size(390, 844); await open(); await choose('lending'); await size(844, 390); await settle(evaluate);
     assert.equal(await evaluate("(() => { const s = document.getElementById('home-example-slider'), tops = new Set(); for (let n = 0; n <= 140; n++) { s.value = n; s.dispatchEvent(new Event('input', { bubbles: true })); tops.add(s.offsetTop); } return tops.size; })()"), 1);
     assert.equal(await text(part('shown')), '$2,000', 'A resize keeps the example and its place.');
+    await size(402, 730);
+    for (const name of ['liquidity', 'lending', 'yield']) { await open(); await choose(name); await staysStillInWiderText({ evaluate }, part('slider'), `Home, ${name}`); }
 
     // “Open in the lab” carries the reader’s own number to a lab that shows the same result.
     await size(390, 844);

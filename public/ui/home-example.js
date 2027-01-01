@@ -1,4 +1,5 @@
 import { HOME_EXAMPLES } from '../lib/home-examples.js';
+import { watchTextRoom } from '../lib/text-room.js';
 
 // One example at a time, chosen by its question. Every topic keeps its own place while the
 // page is open. Nothing is saved: the labs keep setups, this only opens them.
@@ -85,8 +86,7 @@ export function initHomeExample() {
     else { back[name] = position[name]; position[name] = example.point; }
     draw(); announce();
   });
-  let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; reserve(); draw(); } });
   slider.disabled = jump.disabled = false;
   choose('liquidity');
+  watchTextRoom(() => { reserve(); draw(); });
 }

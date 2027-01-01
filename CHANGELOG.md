@@ -1,5 +1,14 @@
 # Release history
 
+## 1.96.2 · 2027-01-01
+
+The sliders on Home, “One fall, four positions” and “The extra $10” stay under your finger when you make the text larger, or space it out, in a page that is already open. No words, results or models changed.
+
+- **Larger text on its own, in Firefox.** With “Zoom Text Only” on and the text at 130%, the slider moved during a drag by up to 21px on “The extra $10”, 55px on Home and 81px on “One fall, four positions”, until the page was loaded again.
+- **Wider spacing, in any browser.** An extension that spaces out letters, words and lines had the same effect, by up to 38, 30 and 72px.
+
+These pages measure the room their longest sentences need. They now measure it again when the text changes, not only when the window does. The browser check widens the text on all three pages and drags.
+
 ## 1.96.1 · 2027-01-01
 
 - **A link to “The extra $10” shows its own picture.** It showed Home’s before. The picture asks the page’s question over the sums it opens with: $80 from staking, $70 of interest and the $10 between them. Nothing on the page changed.
