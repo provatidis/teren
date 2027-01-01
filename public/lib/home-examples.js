@@ -32,6 +32,11 @@ function chart({ steps, point, y, shadeAll }) {
 }
 const example = parts => ({ lessonText: 'See the lesson →', tryPoint: 'Try ' + parts.shown(parts.point), ...parts, paths: () => chart(parts) });
 
+// On a phone a headline turns to its second line here: after its first clause, or before what it ends on.
+export const headlineHalves = headline => /^(.*?[,.] |.*? (?=the |your ))(.+)$/.exec(headline).slice(1);
+// The widths where styles/home.css has it do so before the script runs.
+export const HALVED = '(min-width: 269px) and (max-width: 410px)';
+
 export const HOME_EXAMPLES = {
   liquidity: example({
     steps: 400, start: 300, point: 200, ends: ['$500', '$8,000'], slider: 'Move the ETH price', shadeAll: true,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { HOME_EXAMPLES } from '../public/lib/home-examples.js';
+import { HALVED, headlineHalves, HOME_EXAMPLES } from '../public/lib/home-examples.js';
 import { calculateScenario, DEFAULT_SCENARIO } from '../public/models/cp50-v2.js';
 import { calculateLoan, LOAN_DEFAULTS } from '../public/models/collateral-loan-v2.js';
 import { splitAtMaturity } from '../public/models/split-yield-v1.js';
@@ -12,6 +12,7 @@ import { LEARNING_ROUTES } from '../public/lib/entry-links.js';
 import { lessonRoute } from '../public/lib/lesson-pages.js';
 
 const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+const styles = await readFile(new URL('../public/styles/home.css', import.meta.url), 'utf8');
 const plain = text => text.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replaceAll('&nbsp;', ' ').replace(/\s+/g, ' ').trim();
 const byId = id => plain(new RegExp('<(\\w+)[^>]*\\bid="' + id + '"[^>]*>([\\s\\S]*?)</\\1>').exec(html)?.[2] ?? '');
 const href = id => (new RegExp('<a[^>]*\\bid="' + id + '"[^>]*href="([^"]+)"').exec(html)?.[1] ?? '').replaceAll('&amp;', '&');
@@ -51,6 +52,16 @@ test('every example opens on its surprise, and its button leads to where the sur
   assert.equal(yieldTrading.view(yieldTrading.point).headline, 'You got your $100 back.');
   // The break-even rate has no end, so its button says "about"; the other two points are exact.
   assert.deepEqual(Object.values(HOME_EXAMPLES).map(({ tryPoint }) => tryPoint), ['Try $2,000', 'Try $1,250', 'Try about 10.53%']);
+});
+
+test('on a phone every headline turns to its second line where its second half starts', () => {
+  for (const example of [liquidity, lending, yieldTrading]) for (const { headline } of steps(example)) {
+    const halves = headlineHalves(headline);
+    assert.equal(halves.join(''), headline);
+    assert.ok(halves.length === 2 && halves[0].endsWith(' ') && /^(?:yet |and |Almost |Same |the |your |You )/.test(halves[1]), halves.join('|'));
+  }
+  assert.ok(html.includes('<h2 id="home-example-headline">' + headlineHalves(liquidity.view(liquidity.start).headline).map(half => '<span>' + half + '</span>').join('') + '</h2>'));
+  assert.ok(styles.includes('@media ' + HALVED + ' { .home-example h2:not(.is-whole) span:first-child::after { content: "\\A"'), 'The stylesheet and the script name the same widths.');
 });
 
 test('a lesson link that starts a course says what the course teaches', () => {

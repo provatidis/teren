@@ -1,10 +1,10 @@
-import { HOME_EXAMPLES } from '../lib/home-examples.js';
+import { HALVED, headlineHalves, HOME_EXAMPLES } from '../lib/home-examples.js';
 import { watchTextRoom } from '../lib/text-room.js';
 
 // One example at a time, chosen by its question. Every topic keeps its own place while the
 // page is open. Nothing is saved: the labs keep setups, this only opens them.
 export function initHomeExample() {
-  const $ = name => document.getElementById('home-example-' + name), slider = $('slider'), jump = $('jump');
+  const $ = name => document.getElementById('home-example-' + name), slider = $('slider'), jump = $('jump'), title = $('headline');
   // Until this runs, each question is a link to the lesson that answers it.
   const questions = [...document.querySelectorAll('.home-choose a')].map(link => {
     const button = document.createElement('button');
@@ -28,7 +28,10 @@ export function initHomeExample() {
     const { headline, why, chart = '', values } = example.view(n), [before, then] = example.story(n), shown = example.shown(n);
     return { headline, before, then, moved: shown, 'label-0': values[0][0], 'value-0': values[0][1], 'label-1': values[1][0], 'value-1': values[1][1], shown, chart, why };
   }
-  function write(texts) { for (const [part, text] of Object.entries(texts)) $(part).textContent = text; }
+  function write({ headline, ...texts }) {
+    headlineHalves(headline).forEach((half, i) => { title.children[i].textContent = half; });
+    for (const [part, text] of Object.entries(texts)) $(part).textContent = text;
+  }
   function draw() {
     const n = position[name], texts = words(n);
     write(texts);
@@ -47,14 +50,21 @@ export function initHomeExample() {
       const texts = Object.fromEntries(Object.entries(words(n)).map(([part, text]) => [part, text.replace(/\d/g, '0')]));
       return [Object.values(texts).join('|'), texts];
     })).values()];
-    const blocks = ['top', 'values', 'why'].map($);
+    const blocks = [title, ...['setup', 'values', 'price', 'why'].map($)];
     for (const block of blocks) block.style.minHeight = '';
-    const heights = blocks.map(() => 0);
-    for (const texts of shapes[name]) {
-      write(texts);
-      blocks.forEach((block, i) => { heights[i] = Math.max(heights[i], block.getBoundingClientRect().height); });
+    function room(headline) {
+      title.className = headline;
+      const all = shapes[name].map(texts => { write(texts); return blocks.map(block => block.getBoundingClientRect().height); });
+      return { lowest: Math.min(...all.map(([height]) => height)), heights: blocks.map((_, i) => Math.max(...all.map(row => row[i]))) };
     }
-    blocks.forEach((block, i) => { block.style.minHeight = heights[i] + 'px'; });
+    // Where some headlines take one line and others two, each turns at its second half, so none leaves an empty line under it.
+    // On a phone they all do, in every font, unless a half needs a line more: the page opens that way.
+    let kept = room('is-whole');
+    if (kept.lowest < kept.heights[0] || matchMedia(HALVED).matches) {
+      const split = room('is-split'), two = 2 * parseFloat(getComputedStyle(title).lineHeight);
+      if (split.heights[0] > Math.max(kept.heights[0], two) + 1) title.className = 'is-whole'; else kept = split;
+    }
+    blocks.forEach((block, i) => { block.style.minHeight = kept.heights[i] + 'px'; });
   }
   // The slider speaks for itself; a question or the jump button changes it from elsewhere.
   function announce() { $('status').textContent = slider.getAttribute('aria-valuetext'); }
