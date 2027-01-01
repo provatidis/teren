@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
 import { dragRangeToMax } from './touch-range.js';
 import { keepsTopLines } from './turned-lab-checks.js';
+import { staysStillInWiderText } from './wider-text.js';
 
 const part = name => 'fall-' + name;
 
@@ -71,6 +72,8 @@ export async function checkOneFall({ evaluate, navigate, text, call, fill, nextE
       if (width >= 320 && usual) assert.ok(shift <= 1, `At ${width}px the page shifts by ${shift}px as its script starts`);
       assert.ok(await evaluate("[...document.querySelectorAll('.fall-ends button, .fall-notice a')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
     }
+
+    for (const [width, height] of [[402, 730], [1280, 800]]) { await size(width, height); await open(); await staysStillInWiderText({ evaluate }, part('slider'), `One fall at ${width}px`); }
 
     // Each lab opens with the setup of this page, shows the same result, and leaves the reader's own setups alone.
     await size(390, 844);

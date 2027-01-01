@@ -1,4 +1,5 @@
 import { barsAt, loopLink, RATE, rateText, SIZES, yearWords } from '../lib/extra-ten.js';
+import { watchTextRoom } from '../lib/text-room.js';
 
 // One slider sets what the loan costs and two buttons set its size; the headline, the sums and the bars follow.
 // Nothing is saved: the lab keeps setups, this page only opens them.
@@ -58,8 +59,7 @@ export function initExtraTen() {
     draw();
     $('status').textContent = yearWords(rate, borrowed).headline.join(' ');
   });
-  let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; reserve(); } });
   for (const control of [slider, jump, ...sizes]) control.disabled = false;
   reserve();
+  watchTextRoom(reserve);
 }

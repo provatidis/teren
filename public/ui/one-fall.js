@@ -1,4 +1,5 @@
 import { FALL, fallAt, fallLinks, fallPath, fallWords } from '../lib/one-fall.js';
+import { watchTextRoom } from '../lib/text-room.js';
 
 // One slider sets how low ETH goes; the headline, the path and all four positions follow.
 // Nothing is saved: the labs keep setups, this page only opens them.
@@ -63,8 +64,7 @@ export function initOneFall() {
     draw();
     $('status').textContent = slider.getAttribute('aria-valuetext');
   });
-  let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; reserve(); } });
   slider.disabled = jump.disabled = false;
   reserve();
+  watchTextRoom(reserve);
 }

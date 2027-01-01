@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fontWidth } from './font-width.js';
 import { dragRangeToMax } from './touch-range.js';
 import { keepsTopLines } from './turned-lab-checks.js';
+import { staysStillInWiderText } from './wider-text.js';
 
 const part = name => 'ten-' + name;
 
@@ -83,6 +84,8 @@ export async function checkExtraTen({ evaluate, navigate, text, call, fill, next
       }
       assert.ok(await evaluate("[...document.querySelectorAll('.fall-ends button, .ten-size button, .ten-notes a, .fall-notice a')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
     }
+
+    for (const [width, height] of [[402, 730], [1280, 800]]) { await size(width, height); await open(); await staysStillInWiderText({ evaluate }, part('slider'), `The extra $10 at ${width}px`); }
 
     // The lab opens with the loop of this page, or with one of its three changes, and leaves the reader's own setups alone.
     await size(390, 844);
