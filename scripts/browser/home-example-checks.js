@@ -62,16 +62,16 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
     assert.equal(await text(part('shown')), '$7,940');
     assert.equal(await stored(), before, 'Trying the examples saves nothing and leaves every shortcut alone.');
 
-    // Nothing around the slider moves while it is dragged, whatever the sentences say.
-    for (const width of [320, 360, 375, 390, 430, 620, 700, 820, 900, 1024, 1180, 1280, 1366, 1440]) {
+    // Nothing around the slider moves while it is dragged, whatever the sentences say. The first two widths are zoomed phones.
+    for (const width of [225, 245, 320, 360, 375, 390, 402, 412, 430, 480, 620, 700, 820, 900, 950, 1024, 1180, 1280, 1366, 1440]) {
       await size(width, 844); await open();
       const seen = await evaluate(`[...document.querySelectorAll('.home-choose button')].map(button => { button.click();
-        const slider = document.getElementById('home-example-slider'), example = document.getElementById('home-example'), heights = new Set(), tops = new Set();
-        for (let n = 0; n <= Number(slider.max); n++) { slider.value = n; slider.dispatchEvent(new Event('input', { bubbles: true })); heights.add(example.offsetHeight); tops.add(slider.offsetTop); }
+        const slider = document.getElementById('home-example-slider'), setup = document.getElementById('home-example-setup'), example = document.getElementById('home-example'), heights = new Set(), tops = new Set(), sentences = new Set();
+        for (let n = 0; n <= Number(slider.max); n++) { slider.value = n; slider.dispatchEvent(new Event('input', { bubbles: true })); heights.add(example.offsetHeight); tops.add(slider.offsetTop); sentences.add(setup.offsetTop); }
         const box = id => document.getElementById('home-example-' + id).getBoundingClientRect();
-        return { name: button.dataset.example, heights: [...heights], tops: [...tops], clear: box('jump').left >= box('low').right && box('jump').right <= box('high').left,
+        return { name: button.dataset.example, heights: [...heights], tops: [...tops], sentences: [...sentences], clear: box('jump').left >= box('low').right && box('jump').right <= box('high').left,
           inside: [...example.querySelectorAll('dd,dt')].every(e => e.scrollWidth <= e.clientWidth) }; })`);
-      for (const { name, heights, tops, clear, inside } of seen) assert.ok(heights.length === 1 && tops.length === 1 && clear && inside, width + 'px ' + name + ' ' + JSON.stringify({ heights, tops, clear, inside }));
+      for (const { name, heights, tops, sentences, clear, inside } of seen) assert.ok(heights.length === 1 && tops.length === 1 && sentences.length === 1 && (width < 320 || clear && inside), width + 'px ' + name + ' ' + JSON.stringify({ heights, tops, sentences, clear, inside }));
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Home fits at ' + width + 'px.');
       assert.ok(await evaluate("[...document.querySelectorAll('.home-choose button, .home-example-ends button, .home-example-links a, .home-tool')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
       // A link of two lines has as much room around its words as one of a single line.

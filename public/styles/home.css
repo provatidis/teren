@@ -30,6 +30,10 @@
 /* Room for the longest headline and story. The script measures more where a font needs it. */
 .home-example-top { min-height: 79px; }
 .home-example h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.5px; text-wrap: balance; }
+/* Where only some headlines need a second line, every one turns to it at its second half, so the sentence under it stays in
+   place. The script measures where that is; on most phones the page does it from the start. */
+.home-example h2.is-split span:first-child::after { content: "\A"; white-space: pre; }
+@media (min-width: 269px) and (max-width: 410px) { .home-example h2:not(.is-whole) span:first-child::after { content: "\A"; white-space: pre; } }
 .home-example-setup { margin: 5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .home-example-setup strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .home-example-values { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }

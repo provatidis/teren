@@ -1,5 +1,13 @@
 # Release history
 
+## 1.96.3 · 2027-01-01
+
+On Home, the sentence under the example’s headline stays in place while you drag the slider on a phone. It jumped by about 25px whenever the headline went from one line to two. No words, results or models changed.
+
+- **On phones up to 410px wide the headline always takes two lines,** and turns to the second where its second half starts: “Up $414,” and then “yet $86 behind holding.” The line it gains was empty before, under the sentence. On larger phones, and in some small windows, only the loan example needs this.
+- **In the interest example the slider stands 21px lower at 390 to 398px,** the width of many iPhones, because the headline and the sentence under it now each keep room for their longest version.
+- **The slider itself stays put on a phone zoomed to about 150%.** At some widths it moved by 21px, because the line with the price took one row or two.
+
 ## 1.96.2 · 2027-01-01
 
 The sliders on Home, “One fall, four positions” and “The extra $10” stay under your finger when you make the text larger, or space it out, in a page that is already open. No words, results or models changed.
