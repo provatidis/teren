@@ -1,5 +1,14 @@
 # Release history
 
+## 1.96.4 · 2027-01-01
+
+On Home, the example’s two amounts keep their places while you drag the slider on a phone zoomed to about 150%, and the button under the slider no longer covers the ends of its scale. No words, results or models changed.
+
+- **The two amounts stay where they are.** At some prices the second one dropped under the first, a jump of up to 58px. An example whose longest amounts do not fit side by side now shows them one under the other at every price.
+- **They also stand on one line.** Where the words over one amount took two lines and the words over the other took one, the amounts were at different heights, on some phones at their usual size too.
+- **The button goes under the two ends of the scale where there is no room between them.** From 240 to 259px it lay over “$8,000” or “0%”. There, and up to about 280px, the text below it now starts 26px lower.
+- **Larger text on its own, in Firefox.** At 150% and 160% on a phone, the longest amounts ran past the edge of the example. They now go one under the other.
+
 ## 1.96.3 · 2027-01-01
 
 On Home, the sentence under the example’s headline stays in place while you drag the slider on a phone. It jumped by about 25px whenever the headline went from one line to two. No words, results or models changed.

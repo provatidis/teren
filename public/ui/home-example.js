@@ -50,11 +50,17 @@ export function initHomeExample() {
       const texts = Object.fromEntries(Object.entries(words(n)).map(([part, text]) => [part, text.replace(/\d/g, '0')]));
       return [Object.values(texts).join('|'), texts];
     })).values()];
-    const blocks = [title, ...['setup', 'values', 'price', 'why'].map($)];
+    const blocks = [title, ...['setup', 'values', 'price', 'why'].map($)], values = $('values');
     for (const block of blocks) block.style.minHeight = '';
+    values.classList.remove('is-stacked');
     function room(headline) {
       title.className = headline;
-      const all = shapes[name].map(texts => { write(texts); return blocks.map(block => block.getBoundingClientRect().height); });
+      const all = shapes[name].map(texts => {
+        write(texts);
+        // Once one pair of amounts does not fit side by side, none of this example’s does.
+        if (values.lastElementChild.offsetTop > values.firstElementChild.offsetTop) values.classList.add('is-stacked');
+        return blocks.map(block => block.getBoundingClientRect().height);
+      });
       return { lowest: Math.min(...all.map(([height]) => height)), heights: blocks.map((_, i) => Math.max(...all.map(row => row[i]))) };
     }
     // Where some headlines take one line and others two, each turns at its second half, so none leaves an empty line under it.
