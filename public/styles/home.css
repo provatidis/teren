@@ -26,7 +26,7 @@
 .home-choose button[aria-pressed=true] { border-color: var(--accent); background: var(--highlight); }
 .home-choose button[aria-pressed=true]::after { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 3px, transparent 3.6px); }
 
-.home-example { min-width: 0; padding: 20px 24px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.home-example { container-type: inline-size; min-width: 0; padding: 20px 24px 8px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 /* Room for the longest headline and story. The script measures more where a font needs it. */
 .home-example-top { min-height: 79px; }
 .home-example h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.5px; text-wrap: balance; }
@@ -36,9 +36,13 @@
 @media (min-width: 269px) and (max-width: 410px) { .home-example h2:not(.is-whole) span:first-child::after { content: "\A"; white-space: pre; } }
 .home-example-setup { margin: 5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty; }
 .home-example-setup strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.home-example-values { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+/* Two amounts side by side, or one under the other where the longest would not fit: the script finds out, so they never change
+   places during a drag. The amounts stand on one line, however many lines the words over them take. */
+.home-example-values { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+.home-example-values > div { display: flex; flex: 1 1 calc(50% - 7px); flex-direction: column; }
+.home-example-values.is-stacked > div { flex-basis: 100%; }
 .home-example-values dt { color: var(--muted); font-size: 13px; line-height: 1.45; }
-.home-example-values dd { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -.5px; }
+.home-example-values dd { margin: auto 0 0; font-size: 24px; font-weight: 600; line-height: 1.3; letter-spacing: -.5px; }
 /* The amounts carry a dash and a line only where the chart draws those two amounts. */
 .home-example-values.has-lines dt::before { content: ""; display: inline-block; width: 18px; margin: 0 8px 4px 0; border-top: 2px dashed var(--text); }
 .home-example-values.has-lines div + div dt::before { border-top: 3px solid var(--accent); }
@@ -75,6 +79,11 @@
 .home-example-ends button span { display: block; padding: 4px 11px; border-radius: 7px; background: var(--highlight); }
 .home-example-ends button:hover { color: var(--text); }
 .home-example-ends button:disabled { opacity: 1; }
+/* Where its longest text would come close to one of the two ends, the button goes under them: as the font and its size have it. */
+@container (max-width: 23ch) {
+  .home-example-ends { flex-wrap: wrap; height: auto; }
+  .home-example-ends button { position: static; order: 1; flex-basis: 100%; transform: none; }
+}
 /* Dimmed only when the example cannot run, not during the moment before it does. */
 .home-example.is-still :is(input, button) { opacity: .5; }
 @media (scripting: none) { .home-example :is(input[type=range], button) { opacity: .5; } }
@@ -215,8 +224,6 @@
 @media (max-width: 279px) {
   .home-page .home-topbar { grid-template-columns: 1fr; row-gap: 0; }
   .home-page .home-nav { justify-content: space-between; margin-inline: -5px; }
-  .home-example-values { display: flex; flex-wrap: wrap; }
-  .home-example-values > div { flex: 1 1 calc(50% - 6px); }
 }
 @media (max-width: 255px) { .home-page .home-example-values dd { font-size: 18px; } }
 /* A phone zoomed to 150%: the two names over the chart take a line each. */
@@ -236,9 +243,7 @@
   .home-topics { grid-template-columns: minmax(0, 1fr); }
   .home-topic, .home-example { padding-inline: 10px; }
   .home-choose :is(a, button) { grid-template-columns: minmax(0, 1fr); padding-block: 5px; padding-right: 32px; }
-  /* The result goes under the curve, and the way back under the two ends of the slider. */
+  /* The result goes under the curve. */
   .home-example-plot { margin-bottom: 22px; }
   #home-example-chart { bottom: -24px; }
-  .home-example-ends { flex-wrap: wrap; height: auto; }
-  .home-example-ends button { position: static; order: 1; flex-basis: 100%; transform: none; }
 }

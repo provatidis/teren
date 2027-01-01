@@ -62,16 +62,20 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
     assert.equal(await text(part('shown')), '$7,940');
     assert.equal(await stored(), before, 'Trying the examples saves nothing and leaves every shortcut alone.');
 
-    // Nothing around the slider moves while it is dragged, whatever the sentences say. The first two widths are zoomed phones.
-    for (const width of [225, 245, 320, 360, 375, 390, 402, 412, 430, 480, 620, 700, 820, 900, 950, 1024, 1180, 1280, 1366, 1440]) {
+    // Nothing around the slider moves while it is dragged, whatever the sentences say, and the two amounts stand on one line or one under
+    // the other for the whole drag. The button stays clear of the slider’s two ends with either text. The first widths are zoomed phones.
+    for (const width of [205, 225, 240, 245, 260, 268, 275, 287, 320, 360, 375, 390, 402, 412, 430, 480, 620, 700, 820, 900, 950, 1024, 1180, 1280, 1366, 1440]) {
       await size(width, 844); await open();
       const seen = await evaluate(`[...document.querySelectorAll('.home-choose button')].map(button => { button.click();
-        const slider = document.getElementById('home-example-slider'), setup = document.getElementById('home-example-setup'), example = document.getElementById('home-example'), heights = new Set(), tops = new Set(), sentences = new Set();
-        for (let n = 0; n <= Number(slider.max); n++) { slider.value = n; slider.dispatchEvent(new Event('input', { bubbles: true })); heights.add(example.offsetHeight); tops.add(slider.offsetTop); sentences.add(setup.offsetTop); }
-        const box = id => document.getElementById('home-example-' + id).getBoundingClientRect();
-        return { name: button.dataset.example, heights: [...heights], tops: [...tops], sentences: [...sentences], clear: box('jump').left >= box('low').right && box('jump').right <= box('high').left,
-          inside: [...example.querySelectorAll('dd,dt')].every(e => e.scrollWidth <= e.clientWidth) }; })`);
-      for (const { name, heights, tops, sentences, clear, inside } of seen) assert.ok(heights.length === 1 && tops.length === 1 && sentences.length === 1 && (width < 320 || clear && inside), width + 'px ' + name + ' ' + JSON.stringify({ heights, tops, sentences, clear, inside }));
+        const slider = document.getElementById('home-example-slider'), setup = document.getElementById('home-example-setup'), example = document.getElementById('home-example'), heights = new Set(), tops = new Set(), sentences = new Set(), amounts = new Set();
+        const box = id => document.getElementById('home-example-' + id).getBoundingClientRect(), pair = [...example.querySelectorAll('dd')], jump = document.getElementById('home-example-jump');
+        const clear = () => ['low', 'high'].every(end => { const a = box('jump'), b = box(end); return a.left >= b.right || a.right <= b.left || a.top >= b.bottom; });
+        let apart = true, inside = true;
+        for (let n = 0; n <= Number(slider.max); n++) { slider.value = n; slider.dispatchEvent(new Event('input', { bubbles: true })); heights.add(example.offsetHeight); tops.add(slider.offsetTop); sentences.add(setup.offsetTop);
+          amounts.add(pair.map(amount => amount.offsetTop).join()); inside &&= pair.every(amount => { const words = document.createRange(); words.selectNodeContents(amount); return words.getBoundingClientRect().right <= box('price').right + 1; }); apart &&= clear(); }
+        jump.click(); apart &&= clear(); jump.click();
+        return { name: button.dataset.example, heights: [...heights], tops: [...tops], sentences: [...sentences], amounts: [...amounts], apart, inside }; })`);
+      for (const { name, apart, inside, ...still } of seen) assert.ok(Object.values(still).every(places => places.length === 1) && apart && inside, width + 'px ' + name + ' ' + JSON.stringify({ ...still, apart, inside }));
       assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Home fits at ' + width + 'px.');
       assert.ok(await evaluate("[...document.querySelectorAll('.home-choose button, .home-example-ends button, .home-example-links a, .home-tool')].every(e => e.getBoundingClientRect().height >= 43.5)"), 'Targets at ' + width + 'px');
       // A link of two lines has as much room around its words as one of a single line.
@@ -135,7 +139,7 @@ export async function checkHomeExamples({ evaluate, navigate, text, call, fill, 
     await size(1366, 768); await open();
     assert.deepEqual(await evaluate("['home-experiment','home-continue'].map(id => document.getElementById(id).checkVisibility() && document.getElementById(id).getBoundingClientRect().bottom <= document.querySelector('.home-choose').getBoundingClientRect().top)"), [true, true]);
     assert.ok(await evaluate("[...document.querySelectorAll('.home-lab-link, .home-learn-link')].every(a => a.getBoundingClientRect().bottom < innerHeight)"), 'Two shortcuts leave every lab and its lessons on the first laptop screen.');
-    console.log('PASS: Home’s three live examples, their jump buttons, steady layout from 320px to 1440px, lab handoffs and untouched saved work');
+    console.log('PASS: Home’s three live examples, their jump buttons, steady layout from 205px to 1440px, lab handoffs and untouched saved work');
   } finally {
     await size(1440, 1100);
     await evaluate(`localStorage.clear(); sessionStorage.clear();
