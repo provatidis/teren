@@ -62,6 +62,7 @@ import { checkPolish } from './browser/polish-checks.js';
 import { checkControls } from './browser/control-checks.js';
 import { checkSliderTouch } from './browser/slider-touch-checks.js';
 import { checkZoomedPhone } from './browser/zoomed-phone-checks.js';
+import { checkLargerText } from './browser/larger-text-checks.js';
 import { checkWholeAmounts } from './browser/whole-amount-checks.js';
 import { checkFirefoxHelp } from './browser/firefox-checks.js';
 import { checkSafariHelp } from './browser/safari-checks.js';
@@ -398,6 +399,11 @@ try {
     await checkZoomedPhone({ evaluate, navigate, call, base });
     assert.deepEqual(errors, [], 'No uncaught errors on a zoomed page');
     if (process.env.BROWSER_CHECKS === 'zoomed') return;
+  }
+  if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'larger-text') {
+    await checkLargerText({ evaluate, navigate, call, base });
+    assert.deepEqual(errors, [], 'No uncaught errors with larger text');
+    if (process.env.BROWSER_CHECKS === 'larger-text') return;
   }
   if (!process.env.BROWSER_CHECKS || process.env.BROWSER_CHECKS === 'amounts') {
     await checkWholeAmounts({ evaluate, navigate, call, base });

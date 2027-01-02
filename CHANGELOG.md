@@ -1,5 +1,14 @@
 # Release history
 
+## 1.96.6 · 2027-01-02
+
+When Firefox enlarges the text alone, the lessons and labs stay in the window up to 150%, and the names in the liquidity lab’s menu no longer run over each other. No words, results or models changed.
+
+- **Pages no longer slide sideways at 150%.** With “Zoom Text Only” on, 20 of the 53 pages and lab views did at some width from 320 to 1440px. The worst was the lesson on fees and the gap, by 146px in a 768px window. What does not fit beside the rest now goes under it, as it already did on a narrower phone.
+- **The liquidity lab’s menu keeps its names in their buttons.** In tablet and computer windows they ran over each other by up to 39px at 150%. With larger text they now take the two short lines a phone shows, and on a tablet the two links beside the lab’s name go under it.
+- **With larger text on a phone, some charts are taller.** In the lesson on fees, the amounts under each bar stand without “in your wallet” and “in the pool”, as on a phone zoomed to 150%. They are the same at every price, so the slider below them stays put.
+- **At the usual text size everything stands where it did,** except on a page 312 to 317px wide, where the swap sandbox now shows its two reserves one under the other. They reached out of their row there.
+
 ## 1.96.5 · 2027-01-02
 
 The menu at the top stays on the page when Firefox enlarges the text alone, and the dot on Home’s chart no longer covers the names over it. No words, results or models changed.

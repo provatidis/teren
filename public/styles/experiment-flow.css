@@ -25,7 +25,7 @@
 .mobile-cell-label{display:none}
 .money-figure{white-space:nowrap}
 .evidence-badge{display:inline-flex;align-items:center;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);border-radius:20px;padding:6px 11px;font-size:12px;line-height:1.6;white-space:normal}
-.lab-heading>.small-badge{max-width:250px}
+.lab-heading>.small-badge{flex:none;max-width:max(250px,18em);white-space:normal}
 @media(max-width:750px){
  /* The tabs already name each liquidity model; keep the first inputs closer. */
  .liquidity-page .intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}

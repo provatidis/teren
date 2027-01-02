@@ -8,6 +8,7 @@
 .yield-inspect-page .topbar { position: sticky; z-index: 4; background: var(--bg); }
 
 .yield-inspect-page main { max-width: 1010px; }
+.yield-inspect-page #app-content { container: case-page / inline-size; }
 .case-intro .eyebrow { font-size: 12px; text-transform: uppercase; }
 .case-intro h1 { line-height: 1.15; }
 .case-intro > p:last-child { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
@@ -114,6 +115,13 @@
 @media (max-width: 311px) {
   .case-navigation a { flex: 1 1 auto; padding-inline: 2px; font-size: 14px; line-height: 1.3; text-align: center; white-space: normal; }
   .yield-inspect-page dt { white-space: normal; }
+}
+/* The same where larger text leaves a phone's row as few letters. */
+@media (max-width: 750px) {
+  @container case-page (max-width: 19.4em) {
+    .case-navigation a { flex: 1 1 auto; padding-inline: 2px; font-size: 14px; line-height: 1.3; text-align: center; white-space: normal; }
+  }
+  @container case-page (max-width: 15.4em) { .case-navigation { flex-wrap: wrap; } }
 }
 @media (max-width: 255px) {
   .case-navigation { flex-wrap: wrap; }

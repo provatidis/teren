@@ -83,6 +83,7 @@ h3{font-size:14px; margin:0 0 5px}
 .curve-line{stroke:var(--accent); stroke-width:3; fill:none}
 .curve-dot{fill:var(--accent); stroke:var(--card); stroke-width:4}
 .chart-label{fill:var(--muted); font-size:10px; font-family:inherit}
+.curve-card,.loss-card{container:pool-card / inline-size}
 .reserve-grid{display:grid; grid-template-columns:1fr 1fr; padding:18px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border)}
 .reserve-grid>div+div{border-left:1px solid var(--border); padding-left:25px}
 .reserve-grid strong{display:block; font-size:21px; font-weight:500; margin:10px 0 0; font-variant-numeric:tabular-nums}
@@ -195,6 +196,13 @@ body:not(.home-page) .app-startup[data-state="loading"] {
 @media (max-width: 311px) {
   .token-row { flex-wrap: wrap; }
   .token-row output { flex: 1 0 100%; font-size: 24px; }
+  .reserve-grid { grid-template-columns: 1fr; gap: 14px; }
+  .reserve-grid > div + div { padding-left: 0; border-left: 0; }
+  .loss-result { flex-wrap: wrap; }
+  .loss-result strong { font-size: 24px; }
+}
+/* The same where larger text leaves a card as few letters. */
+@container pool-card (max-width: 16.5em) {
   .reserve-grid { grid-template-columns: 1fr; gap: 14px; }
   .reserve-grid > div + div { padding-left: 0; border-left: 0; }
   .loss-result { flex-wrap: wrap; }
