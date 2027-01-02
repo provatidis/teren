@@ -42,6 +42,9 @@
 .ten-takes { margin-top: 22px; }
 .ten-takes li { grid-template-rows: auto 1fr auto; }
 .ten-takes li:last-child { padding-bottom: 12px; }
+/* What ETH’s own price does, and the page that shows it. */
+.ten-eth { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+.ten-eth p { max-width: 760px; margin: 0; }
 
 @media (min-width: 900px) {
   .ten-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; }

@@ -6,7 +6,7 @@ import { scenarioHash } from '../public/lib/scenario-links.js';
 import { loanHash, readLoanHash } from '../public/lib/lending-links.js';
 import { lstHash, readLSTHash } from '../public/lib/lst-links.js';
 import { splitHash } from '../public/data/split-yield-state.js';
-import { SPLIT_DEFAULTS, splitDeposit } from '../public/models/split-yield-v1.js';
+import { SPLIT_DEFAULTS, splitAtMaturity, splitDeposit } from '../public/models/split-yield-v1.js';
 import { calculateLST } from '../public/models/lst-loop-v2.js';
 
 // The deposit the yield link opens: YT at 0.10 USDC, 6% throughout.
@@ -63,6 +63,8 @@ test('every step of the slider agrees with the same sums done by hand', () => {
     // A liquidator repays half of the debt and receives 5% more than that in ETH.
     near(loan.back, liquidated ? (.5 - 262.5 / low) * 2000 + 250 : 1000, 'loan once ETH is back from ' + low);
     assert.deepEqual([loan.taken, loan.repaid], liquidated ? [262.5, 250] : [0, 0]);
+    // Once ETH is back, what was taken is worth what the loan is short by and the debt it repaid, together.
+    near(loan.missed, liquidated ? 262.5 / low * 2000 : 0, 'the ETH taken at ' + low); near(loan.missed - loan.repaid, 1000 - loan.back, 'the shortfall from ' + low);
     assert.equal(loan.still, low < 1150, 'still below 1 after one event at ' + low);
     near(loop.low, low / 2, 'loop at ' + low);
     near(loop.back, 1000, 'loop once ETH is back');
@@ -95,16 +97,33 @@ test('each lab link carries this page’s setup exactly, at every step', () => {
 
 test('the words change where the outcome does', () => {
   const headlines = [[2000, 'No fall, and $1,000 in all four.'], [1990, 'ETH came back. So did all four.'], [1260, 'ETH came back. So did all four.'],
-    [1250, 'ETH came back. So did all four, but only just.'], [1240, 'ETH came back. The loan could stay $173 short.'], [1200, 'ETH came back. The loan could stay $188 short.'], [1000, 'ETH came back. The loan could stay $275 short.']];
+    [1250, 'ETH came back. So did all four, but only just.'], [1240, 'ETH came back. The loan could stay $173 short.'], [1200, 'ETH came back. The loan could stay $188 short.'],
+    [1150, 'ETH came back. The loan could stay $207 short.'], [1140, 'ETH came back. The loan could stay $211 short, or more.'], [1000, 'ETH came back. The loan could stay $275 short, or more.']];
   for (const [low, headline] of headlines) assert.equal(fallWords(low).headline, headline);
   const loan = low => fallWords(low).rows.loan;
   assert.equal(loan(1260).note, 'Above 1, so nothing can be taken.');
   assert.deepEqual([loan(1250).health, loan(1250).note, loan(1250).condition], ['1.00', 'Any lower, and your ETH can be taken.', '']);
-  assert.equal(loan(1150).note, '$262.50 of your ETH can be taken to repay $250. That ETH does not come back.');
-  assert.equal(loan(1140).note, '$262.50 of your ETH can be taken to repay $250, then more. That ETH does not come back.');
+  assert.equal(loan(1150).note, '$262.50 of your ETH can be taken to repay $250. That ETH does not come back, and at $2,000 it is worth $456.52.');
+  assert.equal(loan(1140).note, '$262.50 of your ETH can be taken to repay $250, then more. That ETH does not come back, and at $2,000 it is worth $460.53.');
+  // One event is not enough from there down, and the amount beside it counts only one.
+  assert.deepEqual([1240, 1150, 1140, 1000].map(low => loan(low).condition), ['if liquidated', 'if liquidated', 'if liquidated once', 'if liquidated once']);
+  const pool = low => fallWords(low).rows.pool.note;
+  assert.deepEqual([2000, 1990, 1980, 1000].map(pool), ['Level with holding, before any fees.', 'Under a cent behind holding, then level again.', '$0.01 behind holding both, then level again.', '$42.89 behind holding both, then level again.']);
   // A health factor printed as 1.00 is exactly on the line, never just under or over it.
   assert.deepEqual(prices.filter(low => loan(low).health === '1.00'), [1250]);
   for (const low of prices) for (const text of JSON.stringify(fallWords(low)).match(/"[^"]*"/g)) assert.doesNotMatch(text, /undefined|NaN|\$-|-\$|−0%/, low + ' ' + text);
+});
+
+test('what each one notices, and the way to the page about the loop', () => {
+  const page = plain(html);
+  assert.ok(page.includes('PT pays back the deposit at the end. YT collects its interest until then. When rates rise, YT earns more. PT still pays the same.'));
+  // What each half pays at the end, per PT or YT: YT follows the rate, PT is the deposit back.
+  const at = (firstApy, budget = 100) => splitAtMaturity({ ...DEPOSIT, firstApy, secondApy: firstApy, budget });
+  assert.ok(at(9).ytFinal > at(6).ytFinal, 'YT earns more when rates rise'); assert.equal(at(9).ptFinal, at(6).ptFinal);
+  near(at(6, 900).ptFinal, 1000, 'the $900 of PT pays back the $1,000');
+  assert.match(html, /<a href="extra-10">The extra \$10 →<\/a>/);
+  // The loop's rate is the one that page opens with. No time passes here, so it changes no result.
+  assert.equal(loopAt(2000).borrowAPR, 3.44); assert.equal(loopAt(2000).days, 0);
 });
 
 test('Home links the page after its three topics', () => {
