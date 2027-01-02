@@ -3,12 +3,15 @@
 @media (min-width: 751px) {
   /* A tool's name, what kind of numbers it shows and the lab's two ways on, in one band. It is as tall for every
      tool, so the menu below it stays in place. */
-  #workspace-intro { margin: -14px 0 12px; min-height: 78px; }
-  #workspace-intro > div:first-child { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; }
+  #workspace-intro { flex-wrap: wrap; margin: -14px 0 12px; min-height: 78px; }
+  #workspace-intro > div:first-child { flex: 1 1 0; min-width: min-content; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 16px; }
   #workspace-intro h1 { grid-area: 1 / 1; margin: 0; line-height: 52px; }
   #workspace-intro .eyebrow { grid-area: 1 / 2; justify-self: start; margin: 0; }
   #workspace-intro .subtitle { grid-column: 1 / -1; margin: 0; }
   #workspace-intro #experiment-entry { flex-direction: row-reverse; align-items: center; gap: 20px; }
+
+  /* Larger text: the two ways on go under the name. */
+  @container lab-intro (max-width: 42em) { #workspace-intro > div:first-child { flex-basis: 100%; } }
 
   #lp-lab, #range-lab { padding-top: 0; }
   #lp-lab .lab-heading, #range-lab .lab-heading { margin-top: 0; margin-bottom: 12px; }

@@ -38,16 +38,25 @@
 .foundation-comparison-row:nth-of-type(1) .foundation-comparison-track > span { background: var(--muted); }
 .foundation-outcome .foundation-share { font-weight: 600; font-size: 18px; margin: 0 0 12px; }
 .foundation-balances { scroll-margin-block: 12px 24px; }
+/* A figure's room is counted in its own letters, so larger text in the same window takes the layout of a narrower one. */
+.foundation-pool, .benchmark-figure, .scene-token-figure { container: lesson-figure / inline-size; }
 /* On a wide figure each value sits beside its label, in a label column sized for the lesson's own labels. */
 @media (min-width: 751px) {
-  .foundation-pool .foundation-fact { grid-template-columns: 14.5em auto; justify-content: start; }
-  .foundation-pool[data-action=deposit] .foundation-fact { grid-template-columns: 7em auto; }
-  .foundation-pool .foundation-fact > strong { min-width: 0; text-align: left; }
-  .foundation-pool .foundation-fact > strong > span { display: inline; }
+  @container lesson-figure (min-width: 24.5em) {
+    .foundation-pool .foundation-fact { grid-template-columns: 14.5em auto; justify-content: start; }
+    .foundation-pool[data-action=deposit] .foundation-fact { grid-template-columns: 7em auto; }
+    .foundation-pool .foundation-fact > strong { min-width: 0; text-align: left; }
+    .foundation-pool .foundation-fact > strong > span { display: inline; }
+  }
 }
 @media (max-width: 360px) {
   .foundation-fact { grid-template-columns: minmax(0, 1fr); }
   .foundation-fact > strong { min-width: 0; text-align: left; }
+}
+/* The same with larger text. */
+@container lesson-figure (max-width: 19.88em) {
+  .foundation-pool .foundation-fact { grid-template-columns: minmax(0, 1fr); }
+  .foundation-pool .foundation-fact > strong { min-width: 0; text-align: left; }
 }
 /* The longest claim does not fit beside its label on a phone, so every claim sits under it. */
 @media (max-width: 480px) {

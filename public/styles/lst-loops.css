@@ -1,5 +1,5 @@
 .lst-lab { scroll-margin-top: 100px; }
-.lending-tools { overflow-x: auto; max-width: calc(100% + 6px); margin-inline: -3px; padding: 3px; }
+.lending-tools { container: lending-tools / inline-size; overflow-x: auto; max-width: calc(100% + 6px); margin-inline: -3px; padding: 3px; }
 .lending-tools a { flex: 0 0 auto; white-space: nowrap; }
 .lending-tool-short { display: none; }
 @media (max-width: 750px) {
@@ -7,6 +7,8 @@
   .lending-tools a { min-width: 0; justify-content: center; padding: 10px 4px; font-size: 13px; white-space: nowrap; }
   .lending-tool-short { display: inline; }
   .lending-tool-long { display: none; }
+  /* Larger text: a name too long for its button takes two lines. */
+  @container lending-tools (max-width: 19.4em) { .lending-tools a { line-height: 1.3; text-align: center; white-space: normal; } }
 }
 .lst-mobile-result { display: none; }
 .lst-mobile-result > * { display: block; }

@@ -8,6 +8,9 @@
 /* Lesson 3: the claim's caption keeps the price on its right, and each bar's change
    sits on one line, so nothing above the slider can rewrap while the price moves. */
 #learn-essential .token-scene .scene-token-figure { margin-top: 4px; }
+/* The space under the figure is the figure's own: its last line's margin stays inside it. */
+.token-scene .scene-token-figure { margin-bottom: 12px; }
+.token-scene .scene-token-figure > .scene-key { margin-bottom: 0; }
 .token-scene-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
 .token-scene-title > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .token-scene .scene-token-detail { white-space: nowrap; overflow: hidden; }
@@ -44,8 +47,10 @@
 .benchmark-scene .scene-question-scope:empty { display: none; }
 .benchmark-scene > .learn-prediction-feedback + .scene-prediction { margin-top: 14px; }
 @media (min-width: 751px) {
-  .benchmark-figure .foundation-fact { grid-template-columns: 14.5em auto; justify-content: start; }
-  .benchmark-figure .foundation-fact > strong { min-width: 0; text-align: left; }
+  @container lesson-figure (min-width: 24.5em) {
+    .benchmark-figure .foundation-fact { grid-template-columns: 14.5em auto; justify-content: start; }
+    .benchmark-figure .foundation-fact > strong, .fee-scene #fee-earned > strong { min-width: 0; text-align: left; }
+  }
 }
 @media (max-width: 360px) {
   .fee-scene #fee-earned { grid-template-columns: minmax(0, 1fr); }
@@ -100,6 +105,27 @@
   .benchmark-figure .benchmark-with-fees > span:first-child { white-space: normal; }
   :is(.token-scene, .benchmark-figure) .scene-token-detail { min-height: 3.4em; white-space: normal; text-wrap: balance; }
   .token-scene .scene-token-detail > span + span { display: block; }
+}
+/* Larger text on the same screen leaves as few letters to a line as those phones have. */
+@container lesson-figure (max-width: 19.88em) {
+  .fee-scene #fee-earned { grid-template-columns: minmax(0, 1fr); }
+  .fee-scene #fee-earned > strong { min-width: 0; text-align: left; }
+  .benchmark-place { display: none; }
+  .benchmark-figure .scene-token-heading { font-size: 15px; }
+}
+@container lesson-figure (max-width: 16.4em) {
+  .token-scene-title, :is(.benchmark-figure, .boundary-figure) .scene-token-heading { flex-wrap: wrap; row-gap: 0; }
+  :is(.benchmark-figure, .boundary-figure) .scene-token-heading > span { white-space: normal; }
+}
+/* Two lines for the tokens take room under every bar, so only where one line cannot hold them. */
+@container lesson-figure (max-width: 14.8em) {
+  .token-scene .scene-token-detail { min-height: 3.4em; white-space: normal; text-wrap: balance; }
+  .token-scene .scene-token-detail > span + span { display: block; }
+}
+@container lesson-figure (max-width: 14.4em) {
+  .benchmark-figure .benchmark-with-fees { height: 3.4em; }
+  .benchmark-figure .benchmark-with-fees > span:first-child { white-space: normal; }
+  .benchmark-figure .scene-token-detail { min-height: 3.4em; white-space: normal; text-wrap: balance; }
 }
 @media (max-width: 255px) {
   .learning-application-scene .learning-task-goals li { grid-template-columns: 1.3em minmax(0, 1fr); }

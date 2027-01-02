@@ -82,7 +82,7 @@ html:has(.yield-page) { overflow-anchor: none; }
 .yield-strategies small { display: block; grid-column: 1 / -1; margin-top: 6px; font-size: 14px; color: var(--muted); }
 .yield-strategies [data-direction=gain] { color: var(--accent); }
 .yield-strategies [data-direction=loss] { color: #edc99e; }
-.yield-targets { border-top: 1px solid var(--border); padding-top: 16px; }
+.yield-targets { container: yield-targets / inline-size; border-top: 1px solid var(--border); padding-top: 16px; }
 .yield-targets p, .yield-assumptions p { color: var(--muted); margin: 4px 0 8px; }
 .yield-targets table { width: 100%; max-width: 46rem; table-layout: fixed; border-collapse: collapse; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .yield-targets th, .yield-targets td { padding: 7px 0 7px 8px; border-bottom: 1px solid var(--border); text-align: right; overflow-wrap: anywhere; }
@@ -219,4 +219,17 @@ html:has(.yield-page) { overflow-anchor: none; }
   .yield-targets tr > :not(:last-child), .yield-targets tbody th { text-align: left; }
   .yield-targets tbody th { grid-column: 1 / -1; padding-bottom: 0; }
   .yield-targets thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+}
+/* The same with larger text. */
+@media (min-width: 256px) {
+  @container yield-targets (max-width: 12.9em) {
+    .yield-targets table, .yield-targets :is(thead, tbody) { display: block; }
+    .yield-targets tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; border-bottom: 1px solid var(--border); }
+    .yield-targets thead tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .yield-targets tr > :last-child { text-align: right; }
+    .yield-targets tr > :is(th, td) { padding: 5px 0; border-bottom: 0; }
+    .yield-targets tr > :not(:last-child), .yield-targets tbody th { text-align: left; }
+    .yield-targets tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+    .yield-targets thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  }
 }
