@@ -4,6 +4,10 @@
 .fall-page h1 { margin: 0 0 6px; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.4; }
 .fall-top { display: grid; gap: 14px; }
 .fall-story h2 { font-size: 25px; line-height: 1.2; letter-spacing: -.6px; text-wrap: balance; }
+/* The longest headline takes two lines, as the one the page opens with does: its type follows the column. */
+.fall-story:has(#fall-headline) { container-type: inline-size; }
+#fall-headline { font-size: clamp(20.5px, 100cqi / 13.5, 25px); }
+@media (min-width: 520px) and (max-width: 680px) { #fall-headline { max-width: 17em; } }
 :is(#fall-setup, #ten-setup) { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
 :is(#fall-setup, #ten-setup) strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -35,9 +39,9 @@
 @media (scripting: none) { .fall-move :is(input, button) { opacity: .5; } }
 
 /* One row for each position: at the low, once ETH is back, and why. */
-.fall-four { min-width: 0; padding: 4px 16px 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.fall-four { min-width: 0; padding: 4px 14px 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 /* The amounts stand at the right of their columns, so each column brings its own gap: a wider font can use it. */
-.fall-head, .fall-row { display: grid; grid-template-columns: minmax(0, 1fr) 78px 92px; }
+.fall-head, .fall-row { display: grid; grid-template-columns: minmax(0, 1fr) 78px 96px; }
 .fall-head { padding: 9px 0 7px; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .fall-head span + span { text-align: right; }
 .fall-row { padding: 9px 0 10px; border-top: 1px solid var(--border); }
@@ -47,6 +51,8 @@
 .fall-money { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .fall-money strong { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.3px; line-height: 1.3; }
 .fall-money small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+/* “if liquidated once” on one line beside the change at the low. */
+.fall-money + .fall-money small { font-size: 11px; letter-spacing: -.2px; line-height: 1.42; }
 .is-lost .fall-money + .fall-money strong { color: var(--amber); }
 /* The bar is the starting $1,000: left at the low, what comes back, and what a liquidation can keep. */
 .fall-bar { position: relative; grid-column: 1 / -1; height: 10px; margin: 7px 0 6px; border-radius: 5px; background: var(--amber-stripes); overflow: hidden; }
@@ -60,7 +66,7 @@
 .fall-note { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.45; }
 .fall-note b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .is-warn .fall-note b { color: var(--amber); }
-.fall-keys { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; padding: 9px 0 2px; border-top: 1px solid var(--border); list-style: none; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.fall-keys { display: flex; flex-wrap: wrap; gap: 3px 10px; margin: 0; padding: 9px 0 2px; border-top: 1px solid var(--border); list-style: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.5; }
 .fall-keys li::before { content: ""; display: inline-block; width: 14px; height: 9px; margin-right: 6px; border-radius: 2px; background: var(--accent); }
 .fall-keys li:nth-child(2)::before { background: var(--again); }
 .fall-keys li:nth-child(3)::before { background: var(--amber-stripes); }
@@ -81,6 +87,7 @@
   .fall-page main { padding-top: 26px; }
   .fall-top { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 36px; align-items: start; }
   .fall-story h2 { font-size: 32px; letter-spacing: -.9px; }
+  #fall-headline { font-size: clamp(20.5px, 100cqi / 13.5, 32px); letter-spacing: -.025em; }
   :is(#fall-setup, #ten-setup) { margin-top: 10px; font-size: 16px; }
   .fall-move { margin-top: 18px; }
   .fall-plot { height: 128px; }
@@ -88,10 +95,13 @@
   .fall-head, .fall-row { grid-template-columns: minmax(0, 1fr) 106px 136px; }
   .fall-money strong { font-size: 20px; }
   .fall-notice ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* The links to the labs stay level: one of the four has a second link under it. */
+  .fall-notice:not(.ten-takes) li { grid-row: span 5; grid-template-rows: subgrid; }
+  .fall-money + .fall-money small { font-size: 12px; letter-spacing: 0; line-height: 1.3; }
 }
 /* Room for the longest wording, where it takes a line more than the one the page opens with. The script measures the rest. */
-@media (max-width: 850px) { #fall-loan .fall-note { min-height: 2.9em; } }
-@media (max-width: 440px) { #fall-loan .fall-note { min-height: 4.35em; } }
+@media (max-width: 555px), (min-width: 935px) and (max-width: 990px) { #fall-loan .fall-note { min-height: 4.35em; } }
+@media (max-width: 397px) { #fall-loan .fall-note { min-height: 5.8em; } }
 @media (max-width: 369px) { #fall-pool .fall-note { min-height: 2.9em; } }
 @media (max-width: 359px) { .fall-price { min-height: 44px; } }
 @media (max-width: 374px), (min-width: 900px) and (max-width: 920px) {

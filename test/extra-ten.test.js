@@ -64,9 +64,18 @@ test('the words change where the outcome does', () => {
     [400, 2000, 'Borrow $2,000 for a year. Earn $1.62 less.'], [500, 7000, 'Borrow $7,000 for a year. Earn $79 less.']];
   for (const [rate, borrowed, headline] of headlines) assert.equal(yearWords(rate, borrowed).headline.join(' '), headline);
   const note = rate => yearWords(rate, 2000).note;
-  assert.equal(note(390), 'The loan costs less than staking earns. That stays true up to 3.92%.');
+  assert.equal(note(344), 'Interest on the interest makes 3.44% cost 3.5% over the year. Staking’s 4% already includes that. They meet at 3.92%.');
+  assert.equal(note(390), 'Interest on the interest makes 3.9% cost 3.98% over the year. Staking’s 4% already includes that. They meet at 3.92%.');
   assert.equal(note(392), 'This is the line. Above it, just holding wins.');
-  assert.equal(note(394), 'The loan costs more than staking earns. Below 3.92%, the loop is ahead again.');
+  assert.equal(note(394), 'Interest on the interest makes 3.94% cost 4.02% over the year, more than the 4% staking earns. They meet at 3.92%.');
+  assert.equal(note(500), 'Interest on the interest makes 5% cost 5.13% over the year, more than the 4% staking earns. They meet at 3.92%.');
+  // The yearly cost in the note is the rate charged on its own interest too, the same for both loans, and on the right side of 4%.
+  each((rate, borrowed) => {
+    const said = yearWords(rate, borrowed).note.match(/^Interest on the interest makes ([\d.]+)% cost ([\d.]+)% over the year(, more)?/);
+    if (rate === 392 || rate === 400) return assert.equal(said, null);
+    assert.deepEqual([Number(said[1]), Number(said[2])], [rate / 100, Number((100 * (Math.exp(rate / 10000) - 1)).toFixed(2))]);
+    assert.equal(Number(said[2]) > 4, rate > 392); assert.equal(Boolean(said[3]), rate > 392); assert.ok(Number(said[2]) > rate / 100);
+  });
   assert.match(note(400), /^Both say 4%, so why less\? .* brings it to 4\.08%\.$/);
   assert.equal((yearAt(400, 2000).interest / 20).toFixed(2), '4.08');
 });
@@ -86,6 +95,14 @@ test('the sentences that do not change are true of the same loop', () => {
   assert.ok(ahead(changed({ rateChange: true, laterAPR: 8, changeDay: 365 - TAKES.days + 1 })) > 0, 'one day fewer still ends ahead');
   says('With $2,000 borrowed, nothing is left. With $7,000, you keep $25.');
   assert.deepEqual(SIZES.map(borrowed => Math.round(yearAt(344, borrowed).more - 10)), [0, 25]);
+  says('If ETH falls, the loop falls by the same share as just holding, because the debt is in WETH too. What can get it liquidated is wstETH losing value against ETH. With $7,000 borrowed, about 7% is enough, if the lender counts it.');
+  for (const borrowed of SIZES) {
+    const before = calculateLST(loopSetup(344, borrowed)), after = calculateLST({ ...loopSetup(344, borrowed), ethUSD: 1000 });
+    near(after.end.net, before.end.net, 'the loop in ETH'); near(after.holding, before.holding, 'holding in ETH'); near(after.end.healthFactor, before.end.healthFactor, 'the health factor');
+  }
+  // If the lender counts what wstETH sells for, 6.9% less is still above 1 and 7% is not. If it does not, neither changes a thing.
+  const health = (discount, oracleMode) => calculateLST({ ...loopSetup(344, 7000), oracleMode, days: 0, discount }).end.healthFactor;
+  assert.ok(health(6.9, 'market') > 1 && health(7, 'market') < 1); near(health(7, 'rate'), health(0, 'rate'), 'a lender that does not count it');
 });
 
 test('each link opens the same loop in the wstETH lab', () => {
@@ -96,6 +113,12 @@ test('each link opens the same loop in the wstETH lab', () => {
   });
   const links = [...html.matchAll(/<a href="([^"]+)" aria-label="Open this loop: /g)].map(match => match[1].replaceAll('&amp;', '&'));
   assert.deepEqual(links, SETUPS.map(setup => 'lending.html' + lstHash(setup, 'hold')));
+});
+
+test('the page leads to the fall in ETH and to how its results are made', async () => {
+  assert.match(html, /<a href="one-fall">One fall, four positions →<\/a>/);
+  assert.match(html, /<a href="methods\.html#lst-loops">How the results are made/);
+  assert.match(await file('methods.html'), /\bid="lst-loops"/);
 });
 
 test('Home links the page after One fall, four positions', () => {

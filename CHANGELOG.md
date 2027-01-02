@@ -1,5 +1,17 @@
 # Release history
 
+## 1.96.7 · 2027-01-02
+
+One fall, four positions and The extra $10 now explain what an outside read of both pages found missing, and each leads to the other. The wording is new; no model or result changed.
+
+- **The extra $10 says why the line is 3.92% and not 4%.** At 3.44% the note under the slider reads “Interest on the interest makes 3.44% cost 3.5% over the year. Staking’s 4% already includes that. They meet at 3.92%.” It used to say that the loan “costs more than staking earns” at 3.94%, with staking at 4% beside it.
+- **It also says what a fall in ETH does to the loop:** the same as to just holding, because the debt is in WETH. What can get it liquidated is wstETH losing value against ETH. With $7,000 borrowed, about 7% is enough, if the lender counts it.
+- **One fall says where the loan’s missing $188 comes from.** The ETH that is taken does not come back, and at $2,000 it is worth $437.50, against $250 of debt repaid.
+- **Below $1,150 one liquidation may not be the last.** The headline there ends “or more”, and the amount under it says “if liquidated once”.
+- **PT and YT are explained before rates are,** and the pool is compared with “holding both”.
+- **One fall’s loop opens in the lab at 3.44%, like The extra $10,** instead of 2%. No time passes on that page, so none of its results change. The extra $10’s “How the results are made” goes to the wstETH part of Methods.
+- **One fall’s headline is smaller where its column is narrow,** such as 28px instead of 32px in a 1024px window and 21px instead of 25px on a 320px phone, so that the longer one still takes two lines. On phones up to 397px wide, and in some wider windows, the loan’s row is a line taller.
+
 ## 1.96.6 · 2027-01-02
 
 When Firefox enlarges the text alone, the lessons and labs stay in the window up to 150%, and the names in the liquidity lab’s menu no longer run over each other. No words, results or models changed.

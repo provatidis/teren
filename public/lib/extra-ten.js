@@ -35,6 +35,8 @@ export function barsAt(rate) {
 export function yearWords(rate, borrowed) {
   const { earned, interest, more, loop, holding } = yearAt(rate, borrowed), size = whole(borrowed), shown = rateText(rate);
   const level = rate === LEVEL, ahead = more > 0, gap = Math.abs(cents(more));
+  // What the rate comes to over the year once interest is charged on the interest too.
+  const costs = 'Interest on the interest makes ' + shown + ' cost ' + Number((100 * interest / borrowed).toFixed(2)) + '% over the year';
   return {
     // One sentence or two. Each keeps together where it fits.
     headline: level ? ['At ' + shown + ', the loan costs what staking earns.']
@@ -44,8 +46,8 @@ export function yearWords(rate, borrowed) {
     loop: exact(loop), holding: exact(holding),
     note: level ? 'This is the line. Above it, just holding wins.'
       : rate === RATE.point ? 'Both say 4%, so why less? Staking’s 4% already counts a full year of compounding. The loan’s 4% does not. Interest on the interest brings it to 4.08%.'
-        : ahead ? 'The loan costs less than staking earns. That stays true up to ' + rateText(LEVEL) + '.'
-          : 'The loan costs more than staking earns. Below ' + rateText(LEVEL) + ', the loop is ahead again.',
+        : ahead ? costs + '. Staking’s 4% already includes that. They meet at ' + rateText(LEVEL) + '.'
+          : costs + ', more than the 4% staking earns. They meet at ' + rateText(LEVEL) + '.',
   };
 }
 

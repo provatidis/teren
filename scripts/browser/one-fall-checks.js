@@ -33,7 +33,7 @@ export async function checkOneFall({ evaluate, navigate, text, call, fill, nextE
     assert.deepEqual(await say('headline', 'setup', 'shown', 'jump'), ['ETH came back. The loan could stay $188 short.',
       'Each position starts with $1,000 of your own money. ETH falls from $2,000 to $1,200, then returns to $2,000.', '$1,200, down 40%', 'Try $1,300']);
     assert.ok(await evaluate("document.querySelector('.fall-ends').getBoundingClientRect().bottom < innerHeight && document.getElementById('fall-pool').getBoundingClientRect().top < innerHeight"), 'The slider and the start of the four positions share the first phone screen.');
-    assert.deepEqual(await row('loan'), ['$600', '−40%', '$812.50', 'if liquidated', 'Health factor 0.96. $262.50 of your ETH can be taken to repay $250. That ETH does not come back.']);
+    assert.deepEqual(await row('loan'), ['$600', '−40%', '$812.50', 'if liquidated', 'Health factor 0.96. $262.50 of your ETH can be taken to repay $250. That ETH does not come back, and at $2,000 it is worth $437.50.']);
 
     // There and back: the button goes above the loan's line, then returns, and tells assistive technology.
     await jump();
@@ -41,7 +41,8 @@ export async function checkOneFall({ evaluate, navigate, text, call, fill, nextE
     assert.deepEqual(await row('loan'), ['$650', '−35%', '$1,000', '', 'Health factor 1.04. Above 1, so nothing can be taken.']);
     await jump(); assert.deepEqual(await say('headline', 'jump'), ['ETH came back. The loan could stay $188 short.', 'Try $1,300']);
     await fill(part('slider'), '1100'); await jump(); assert.equal(await text(part('jump')), 'Back to $1,100', 'The way back is to the reader’s own price.');
-    await jump(); assert.deepEqual(await row('loan'), ['$550', '−45%', '$772.73', 'if liquidated', 'Health factor 0.88. $262.50 of your ETH can be taken to repay $250, then more. That ETH does not come back.']);
+    await jump(); assert.deepEqual(await row('loan'), ['$550', '−45%', '$772.73', 'if liquidated once', 'Health factor 0.88. $262.50 of your ETH can be taken to repay $250, then more. That ETH does not come back, and at $2,000 it is worth $477.27.']);
+    assert.equal(await text(part('headline')), 'ETH came back. The loan could stay $227 short, or more.');
     await fill(part('slider'), '1250'); assert.equal(await text(part('headline')), 'ETH came back. So did all four, but only just.');
 
     // The button stands under its price, a finger drags the slider, and an arrow key moves it by $10.
@@ -56,7 +57,7 @@ export async function checkOneFall({ evaluate, navigate, text, call, fill, nextE
 
     const usual = await fontWidth(evaluate) < 1.02;
     // Nothing moves while the slider is dragged, and the page does not shift as its script starts.
-    for (const width of [201, 268, 320, 330, 331, 344, 360, 375, 402, 430, 620, 750, 768, 899, 900, 1024, 1180, 1366, 1440]) {
+    for (const width of [201, 268, 320, 330, 331, 344, 360, 375, 390, 402, 430, 540, 620, 750, 768, 899, 900, 950, 1024, 1180, 1366, 1440]) {
       await size(width, 800);
       await call('Network.enable'); await call('Network.setBlockedURLs', { urls: ['*/one-fall-entry*.js'] });
       await navigate(base + 'one-fall'); const still = await evaluate(tops);

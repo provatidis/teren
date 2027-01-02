@@ -45,7 +45,7 @@ export async function checkExtraTen({ evaluate, navigate, text, call, fill, next
     assert.deepEqual(await bars(), [65, 0, 66]);
     await jump(); assert.deepEqual(await say('more', 'jump'), ['+$10.00', 'Try 4%']);
     await fill(part('slider'), '450'); await jump(); assert.equal(await text(part('jump')), 'Back to 4.5%', 'The way back is to the reader’s own rate.');
-    await jump(); assert.deepEqual(await say('headline', 'note'), ['Borrow $2,000 for a year. Earn $12 less.', 'The loan costs more than staking earns. Below 3.92%, the loop is ahead again.']);
+    await jump(); assert.deepEqual(await say('headline', 'note'), ['Borrow $2,000 for a year. Earn $12 less.', 'Interest on the interest makes 4.5% cost 4.6% over the year, more than the 4% staking earns. They meet at 3.92%.']);
     await fill(part('slider'), '392'); assert.deepEqual(await say('headline', 'more'), ['At 3.92%, the loan costs what staking earns.', '+$0.04']);
 
     // The bigger loan changes every sum and not the break-even rate, and nothing above it moves.

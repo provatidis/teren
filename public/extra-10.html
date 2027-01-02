@@ -66,7 +66,7 @@
       </div>
       <div class="ten-notes">
         <p id="ten-bigger" hidden>Borrowing more makes a gain or a loss bigger. The break-even rate stays at 3.92%. But your health factor starts at 1.07 instead of 1.41, and below 1 the loan can be liquidated.</p>
-        <p id="ten-note">The loan costs less than staking earns. That stays true up to 3.92%.</p>
+        <p id="ten-note">Interest on the interest makes 3.44% cost 3.5% over the year. Staking’s 4% already includes that. They meet at 3.92%.</p>
         <a id="ten-lab" href="lending.html#lst=lst-loop-v2&amp;view=hold&amp;collateral=0.4&amp;rate=1.25&amp;rounds=3&amp;borrowPercent=75&amp;maxLTV=90&amp;threshold=94&amp;swapCost=0&amp;days=365&amp;stakingAPY=4&amp;lendingAPY=0&amp;borrowAPR=3.44&amp;laterAPR=8&amp;changeDay=90&amp;discount=0&amp;ethUSD=2000&amp;exitCost=0&amp;flashFee=0&amp;gas=0&amp;repayPercent=50&amp;bonus=3&amp;rateChange=false&amp;oracleMode=rate&amp;exitAvailable=true&amp;buildMode=target&amp;targetExposure=3&amp;buildFlashFee=0&amp;exitMode=weth">Open this loop →</a>
       </div>
     </div>
@@ -79,7 +79,11 @@
         <li><h3>$10 of gas</h3><p>With $2,000 borrowed, nothing is left. With $7,000, you keep $25.</p></li>
       </ul>
     </section>
-    <p class="fall-limits">The rates here are made up. Unless a line says otherwise, they stay the same all year, and swaps, fees and gas cost nothing. ETH stays at $2,000, and the lender pays nothing extra on wstETH. <a href="methods.html">How the results are made&nbsp;→</a></p>
+    <div class="fall-notice ten-eth">
+      <p>If ETH falls, the loop falls by the same share as just holding, because the debt is in WETH too. What can get it liquidated is wstETH losing value against ETH. With $7,000 borrowed, about 7% is enough, if the lender counts it.</p>
+      <a href="one-fall">One fall, four positions →</a>
+    </div>
+    <p class="fall-limits">The rates here are made up. Unless a line says otherwise, they stay the same all year, and swaps, fees and gas cost nothing. ETH stays at $2,000, and the lender pays nothing extra on wstETH. <a href="methods.html#lst-loops">How the results are made&nbsp;→</a></p>
     <noscript><p class="notice">You can browse these pages without JavaScript. Interactive lessons and experiments need JavaScript enabled.</p></noscript>
     <footer class="site-footer">
       <span>Teren · Look closely.</span>
