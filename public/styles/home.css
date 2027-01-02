@@ -1,5 +1,4 @@
 .home-page { font-size: 16px; line-height: 1.65; }
-.home-topbar { grid-template-columns: 1fr auto; }
 .home-nav { display: flex; gap: 8px; }
 .home-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; color: var(--muted); font-size: 14px; }
 .home-nav a:hover { color: var(--accent); }
@@ -50,7 +49,7 @@
 .home-example-price output { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* The chart is inset by half a thumb, so the dot stands over the slider's thumb. */
-.home-example-plot { position: relative; height: 76px; margin: 18px 14px 0; }
+.home-example-plot { position: relative; height: 76px; margin: calc(2.4px + .975em) 14px 0; }
 .home-example-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .home-example-plot path { fill: none; vector-effect: non-scaling-stroke; }
 #home-example-area { fill: var(--highlight); }
@@ -64,13 +63,24 @@
 /* Where the first example starts, until the script places them. */
 #home-example-stem, #home-example-dot { left: 75%; top: 31.23%; }
 #home-example-mark { left: 50%; top: 4%; }
-#home-example-level, #home-example-kind { position: absolute; top: -14px; color: var(--muted); font-size: 12px; line-height: 1.3; }
+#home-example-level, #home-example-kind { position: absolute; bottom: calc(100% - 1.6px); color: var(--muted); font-size: 12px; line-height: 1.3; }
 #home-example-level { left: 0; }
 #home-example-kind { right: 0; }
 /* The two charts that rise to the right leave their free corner on the left. */
 #home-example-level:empty + #home-example-kind { right: auto; left: 0; }
 #home-example-chart { position: absolute; left: 50%; bottom: 2px; padding: 0 5px; background: var(--surface); white-space: nowrap; transform: translateX(-50%); font-size: 13px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; pointer-events: none; }
 #home-example-chart:empty { display: none; }
+/* Where the dot passes under the two names on its way along the line, they stand above it. */
+@container (max-width: 46ch) {
+  .home-example-plot { margin-top: calc(8.4px + .975em); }
+  #home-example-level, #home-example-kind { bottom: calc(100% + 7.5px); }
+}
+/* Where they do not fit side by side, as on a phone zoomed to 150%, they take a line each. */
+@container (max-width: 24.5ch) {
+  .home-example-plot { margin-top: calc(12.8px + 1.95em); }
+  #home-example-kind { bottom: calc(100% + 7.5px + 1.3em); right: auto; left: 0; white-space: nowrap; }
+  #home-example-level:empty + #home-example-kind { bottom: calc(100% + 7.5px); }
+}
 
 .home-example input[type=range] { height: 44px; margin: 0; padding: 0; }
 .home-example-ends { position: relative; display: flex; align-items: center; justify-content: space-between; height: 40px; margin-top: -8px; color: var(--muted); font-size: 13px; }
@@ -164,9 +174,8 @@
   .home-choose button::after { right: 9px; width: 11px; height: 11px; }
 }
 @media (max-width: 750px) {
-  .home-topbar { padding-block: 12px; }
   .home-page .brand-logo { width: 120px; height: 33px; }
-  .home-nav { gap: 0; }
+  .home-nav { flex-wrap: wrap; gap: 0; }
   .home-nav a { padding-inline: 8px; font-size: 13px; }
   .home-nav-more { display: none; }
   .home-page main { padding: 18px 20px 16px; }
@@ -220,18 +229,16 @@
   .home-example-values dt { font-size: 12px; }
   .home-example-values.has-lines dt::before { display: block; margin: 0 0 4px; }
 }
+/* The narrowest pages with the links beside the logo: they reach into the margin, and their words stay clear of the edge. */
+@media (min-width: 280px) and (max-width: 290px) { .home-page .home-nav { margin-right: -11px; } }
 /* A phone zoomed to 150%: as on the other pages, the links take their own row under the logo. */
 @media (max-width: 279px) {
-  .home-page .home-topbar { grid-template-columns: 1fr; row-gap: 0; }
-  .home-page .home-nav { justify-content: space-between; margin-inline: -5px; }
+  .home-page .home-topbar { row-gap: 0; }
+  .home-page .home-nav { flex: 1 0 100%; justify-content: space-between; margin-inline: -5px; }
 }
 @media (max-width: 255px) { .home-page .home-example-values dd { font-size: 18px; } }
-/* A phone zoomed to 150%: the two names over the chart take a line each. */
+/* A phone zoomed to 150%. */
 @media (max-width: 299px) {
-  .home-example-plot { margin-top: 38px; }
-  #home-example-level { top: -16px; }
-  #home-example-kind { top: -32px; right: auto; left: 0; white-space: nowrap; }
-  #home-example-level:empty + #home-example-kind { top: -16px; }
   .home-progress-next { flex-basis: 100%; white-space: normal; text-align: left; }
   /* What you left open goes under the words before it, with the arrow beside both. */
   .home-continue { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }

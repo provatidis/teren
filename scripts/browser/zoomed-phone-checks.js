@@ -157,11 +157,11 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
   assert.ok(!faults.length, 'Every page fits when zoomed. ' + faults.length + ' faults:\n' + faults.join('\n'));
 
   // Zoomed, the topics take a row of their own under the logo, and only the modes stay while the page scrolls.
-  // 312px is the narrowest page that keeps them beside it. A wider font needs a little more room.
+  // 312px is the narrowest page that keeps them beside it. A wider font needs a little more room, and may not have it at 320px.
   for (const [page, modes] of [['break-even-fees', 3], ['liquidity.html#range-lab', 3], ['lending.html#experiment', 2], ['yield.html', 3], ['about.html', 0]]) {
     await navigate(base + page);
     await settled();
-    for (const [width, height, rows] of [...ZOOMED.map(zoomed => [...zoomed, true]), [usualFont ? 312 : 320, 568, false], [390, 730, false]]) {
+    for (const [width, height, rows] of [...ZOOMED.map(zoomed => [...zoomed, true]), [usualFont ? 312 : 320, 568, usualFont ? false : null], [390, 730, false]]) {
       await size(width, height);
       await evaluate("scrollTo({ top: 0, behavior: 'instant' })");
       const top = await evaluate(HEADER), where = ' (' + page + ' at ' + width + 'px)';
@@ -170,7 +170,7 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
         assert.ok(link.left >= 0 && link.right <= top.screen, 'A menu link is whole on the screen' + where + ': ' + JSON.stringify(link));
         assert.ok(link.height >= 43.5, 'A menu link is tall enough to touch' + where + ': ' + link.height);
       }
-      assert.equal(top.topics[0].top >= top.logo.bottom, rows, (rows ? 'The topics sit under the logo' : 'The topics stay beside the logo') + where);
+      if (rows !== null) assert.equal(top.topics[0].top >= top.logo.bottom, rows, (rows ? 'The topics sit under the logo' : 'The topics stay beside the logo') + where);
       await evaluate("scrollTo({ top: 600, behavior: 'instant' })");
       await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
       const down = await evaluate(HEADER), kept = modes ? down.modes : down.topics;
@@ -179,6 +179,37 @@ export async function checkZoomedPhone({ evaluate, navigate, call, base }) {
       if (modes) assert.ok(down.topics.every(link => link.bottom <= 1), 'The topics scroll away' + where + ': ' + JSON.stringify(down.topics[0]));
     }
   }
+  // Firefox can enlarge the text and nothing else, so here the header's own text is enlarged. What no longer fits beside the rest goes to the next
+  // row, whole on the page and clear of everything else, and once the page scrolls only the last row stays.
+  for (const page of ['', 'liquidity.html#range-lab', 'lending.html#experiment', 'yield-inspect.html', 'about.html']) {
+    await size(390, 730);
+    await navigate(base + page);
+    await settled();
+    await evaluate("(() => { window.headerText = [document.querySelector('.topbar'), ...document.querySelectorAll('.topbar *')]; })()");
+    for (const larger of [1.2, 1.5, 2]) {
+      for (const width of [320, 360, 375, 390, 430, 600, 768, 900, 1024]) {
+        // Low enough for the shortest page to scroll.
+        await size(width, 400);
+        // The stylesheet has other sizes at other widths, so they are read again before the text is enlarged.
+        await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); for (const part of headerText) part.style.fontSize = ''; for (const [part, size] of headerText.map(part => [part, parseFloat(getComputedStyle(part).fontSize)])) part.style.fontSize = size * ${larger} + 'px';`);
+        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))))');
+        const where = ' (' + (page || 'home') + ' at ' + width + 'px, text at ' + larger * 100 + '%)';
+        const seen = await evaluate(`(() => { const bar = document.querySelector('.topbar'), parts = [...bar.querySelectorAll('.brand-logo, a:not(.brand), .topic-current')].filter(part => part.checkVisibility()).map(part => part.getBoundingClientRect()), screen = document.documentElement.clientWidth;
+          const past = parts.filter(part => part.left < 0 || part.right > screen + .5).length, over = parts.filter((a, i) => parts.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > .5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)).length;
+          const words = [...bar.querySelectorAll('a:not(.brand), .topic-current')].filter(part => part.checkVisibility() && (() => { const text = document.createRange(); text.selectNodeContents(part); return text.getBoundingClientRect().right > part.getBoundingClientRect().right + .6; })()).length;
+          return { past, over, words, bottom: parts.every(part => part.bottom <= bar.getBoundingClientRect().bottom) }; })()`);
+        assert.deepEqual(seen, { past: 0, over: 0, words: 0, bottom: true }, 'The menu fits' + where);
+        if (!page) continue;
+        await evaluate("scrollTo({ top: 600, behavior: 'instant' })");
+        await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
+        const kept = await evaluate(`(() => { const bar = document.querySelector('.topbar'), rows = [...bar.querySelectorAll('.brand, .topic-nav, .site-nav')].map(row => row.getBoundingClientRect()), last = rows.at(-1); return { shown: last.top >= -1 && last.bottom <= bar.getBoundingClientRect().bottom, gone: rows.every(row => row.bottom <= 1 || row.bottom > last.top + 1) }; })()`);
+        assert.deepEqual(kept, { shown: true, gone: true }, 'Only the last row stays' + where);
+        // With the keyboard on a link of a row that scrolled away, that row comes back.
+        const focused = await evaluate(`(async () => { const link = document.querySelector('.topic-nav a'); link.focus({ preventScroll: true }); await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); const { top } = link.getBoundingClientRect(), visible = link.matches(':focus-visible'); link.blur(); return { visible, whole: top >= 0 }; })()`);
+        assert.deepEqual(focused, { visible: true, whole: true }, 'The keyboard brings the topics back' + where);
+      }
+    }
+  }
   await evaluate(`(([local, session]) => { localStorage.clear(); sessionStorage.clear(); for (const [key, value] of local) localStorage.setItem(key, value); for (const [key, value] of session) sessionStorage.setItem(key, value); })(${JSON.stringify(saved)})`);
-  console.log('PASS: every kind of page zoomed to 150% and 200% on a phone, as it opens and after a press, with no sideways sliding, cut text, split amounts, text over text or text over the edge of its box, and its menu whole, touchable and compact');
+  console.log('PASS: every kind of page zoomed to 150% and 200% on a phone, as it opens and after a press, with no sideways sliding, cut text, split amounts, text over text or text over the edge of its box, and its menu whole, touchable and compact, with its text enlarged to 200% too');
 }

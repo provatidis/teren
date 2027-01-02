@@ -1,5 +1,13 @@
 # Release history
 
+## 1.96.5 · 2027-01-02
+
+The menu at the top stays on the page when Firefox enlarges the text alone, and the dot on Home’s chart no longer covers the names over it. No words, results or models changed.
+
+- **The menu goes to another row when it does not fit.** With “Zoom Text Only” on, it ran off the right side of a phone-width page from about 120%, by up to 64px at 150%, and the page slid sideways with it. In a wider window the same happened from 150%. Now what does not fit beside the rest takes the next row, on every page, and once you scroll only the last row stays at the top, as before.
+- **At the usual text size the menu stands where it did,** apart from moves of a few pixels on pages 280 to 290px and 361 to 369px wide, where it reached into the margin.
+- **The dot on Home’s first chart passes under “Same as holding” and “Uniswap v2-style pool”.** On phones it covered a letter or two of them at some prices, such as the “U” at about $2,380 on a 390px phone. The names now stand above it, so on a phone the slider and everything below it start 6px lower.
+
 ## 1.96.4 · 2027-01-01
 
 On Home, the example’s two amounts keep their places while you drag the slider on a phone zoomed to about 150%, and the button under the slider no longer covers the ends of its scale. No words, results or models changed.

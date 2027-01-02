@@ -6,7 +6,6 @@
 .yield-inspect-page { line-height: 1.55; }
 .yield-inspect-page .product-nav a { font-size: 14px; }
 .yield-inspect-page .topbar { position: sticky; z-index: 4; background: var(--bg); }
-@media (min-width: 751px) { .yield-inspect-page .topbar { top: 0; } }
 
 .yield-inspect-page main { max-width: 1010px; }
 .case-intro .eyebrow { font-size: 12px; text-transform: uppercase; }
