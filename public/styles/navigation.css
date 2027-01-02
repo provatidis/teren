@@ -1,12 +1,21 @@
-/* Topic first; modes belong to that topic. One shared header across the tools. */
+/* Topic first; modes belong to that topic. One shared header across the tools. What does not fit on a row, as the font
+   and the text's own size have it, goes to the next. header-rows.js says how far the rows above the last may scroll away. */
 .topbar {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 24px;
+  container: topbar / inline-size;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  height: auto;
+  min-height: 85px;
+  padding-block: 12px;
+  top: var(--header-tuck, 0px);
 }
+/* A row that scrolled away comes back while the keyboard is on one of its links. */
+.topbar:has(.brand:focus-visible, .topic-nav a:focus-visible) { top: 0; }
 .brand { min-height: 44px; width: max-content; }
-.topic-nav { display: flex; align-items: center; gap: 6px; }
+.topic-nav { display: flex; align-items: center; gap: 6px; margin-right: auto; }
 .topic-nav a, .topic-nav .topic-current {
   display: inline-flex;
   align-items: center;
@@ -19,52 +28,52 @@
   white-space: nowrap;
 }
 @media (min-width: 361px) and (max-width: 430px) {
+  .topbar:has(.topic-nav) { column-gap: 1px; }
   .topbar .topic-nav a, .topbar .topic-nav .topic-current { padding-inline: 5px; }
 }
+@media (min-width: 361px) and (max-width: 369px) { .topbar .topic-nav a, .topbar .topic-nav .topic-current { padding-inline: 4px; } }
 .topic-nav [aria-current] { color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .topic-nav a:hover { color: var(--accent); background: var(--surface); }
 .product-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 /* The narrowest widths with everything on one row. A wide system font needs the room, and the logo gives way to it. */
 @media (min-width: 751px) and (max-width: 860px) {
-  .topbar:has(.site-nav) { grid-template-columns: minmax(105px, 145px) 1fr auto; gap: 12px; }
-  .topbar:has(.site-nav) .brand { width: auto; }
+  .topbar:has(.site-nav) { column-gap: 12px; }
+  .topbar:has(.site-nav) .brand { flex: 1 1 105px; width: auto; max-width: 145px; }
   .topbar:has(.site-nav) .brand-logo { width: 100%; height: auto; }
   .topbar:has(.site-nav) .topic-nav { gap: 2px; }
   .topbar:has(.site-nav) :is(.topic-nav a, .topic-current) { padding-inline: 8px; }
 }
 @media (max-width: 750px) {
   .topbar {
-    height: auto;
+    flex-direction: row;
     min-height: 0;
-    grid-template-columns: auto 1fr;
     gap: 8px 12px;
     padding: 12px 20px;
-    top: -64px;
+    top: var(--header-tuck, -64px);
   }
   .topbar .brand-logo { width: 105px; height: 29px; }
-  .topic-nav { justify-content: flex-end; gap: 2px; }
-  .topic-nav a, .topic-nav .topic-current { padding: 8px 10px; font-size: 13px; }
-  .topbar .site-nav { grid-column: 1 / -1; }
-  .topbar .product-nav { width: 100%; gap: 4px; }
+  .topic-nav { gap: 2px; margin-right: 0; }
+  .topic-nav a, .topic-nav .topic-current { padding: 8px 10px; font-size: 13px; line-height: 1.3; text-align: center; white-space: normal; }
+  .topbar .site-nav { flex: 1 0 100%; }
+  .topbar .product-nav { flex-wrap: wrap; width: 100%; gap: 4px; }
   .topbar .product-nav a { flex: 1; font-size: 14px; padding: 8px; }
-  .topbar:not(:has(.site-nav)) { top: 0; }
-  .topbar:has(.brand:focus-visible, .topic-nav a:focus-visible) { top: 0; }
+  .topbar:not(:has(.site-nav)) { top: var(--header-tuck, 0px); }
 }
 @media (max-width: 360px) {
   .topbar { padding-inline: 12px; gap: 8px; }
-  .topbar:has(.topic-nav) { padding-inline: 8px; column-gap: 5px; }
+  .topbar:has(.topic-nav) { padding-inline: 8px; column-gap: 1px; }
   .topbar .brand-logo { width: 84px; height: 24px; }
   .topic-nav a, .topic-nav .topic-current { padding-inline: 4px; }
 }
 /* A phone zoomed to 150% leaves a page 268px or less. The topics take a row of their own under the logo and
    scroll away with it: only the modes stay in view, or the topics where a page has no modes. */
 @media (max-width: 311px) {
-  .topbar:has(.topic-nav) { grid-template-columns: 1fr; row-gap: 6px; padding-inline: clamp(8px, calc(50vw - 114px), 20px); }
-  .topbar:has(.site-nav) { top: -112px; }
-  .topbar:has(.topic-nav):not(:has(.site-nav)) { top: -56px; }
+  .topbar:has(.topic-nav) { row-gap: 6px; padding-inline: clamp(8px, calc(50vw - 114px), 20px); }
+  .topbar:has(.site-nav) { top: var(--header-tuck, -112px); }
+  .topbar:has(.topic-nav):not(:has(.site-nav)) { top: var(--header-tuck, -56px); }
   .topbar .brand-logo { width: 105px; height: 29px; }
-  .topbar .topic-nav { justify-content: stretch; }
-  .topbar .topic-nav :is(a, .topic-current) { flex: 1 1 auto; padding: 2px 4px; line-height: 1.3; text-align: center; white-space: normal; }
+  .topbar .topic-nav { flex: 1 0 100%; }
+  .topbar .topic-nav :is(a, .topic-current) { flex: 1 1 auto; padding: 2px 4px; }
   .topbar .product-nav { gap: 2px; padding: 3px; }
   .topbar .product-nav a { flex: 1 1 auto; padding-inline: 2px; }
 }
@@ -78,3 +87,7 @@
   #inspect-tools { gap: 2px; }
   #inspect-tools a { padding-inline: 2px; font-size: clamp(11.5px, 6.2vw, 12.5px); }
 }
+/* Text so large that the three topics do not fit a row of their own, even with Yield trading on two lines. */
+@media (min-width: 200px) { @container topbar (max-width: 12.6em) { .topic-nav { flex-wrap: wrap; } } }
+/* On the narrowest page the modes keep to one row in any font: that row is what stays in view. */
+@media (max-width: 199px) { .topbar .product-nav { flex-wrap: nowrap; } }

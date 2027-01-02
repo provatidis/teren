@@ -127,7 +127,8 @@ async function checkResultsBesideExitDay({ evaluate, call }, width) {
     }
     for (const [id, value] of start) set(id, value);
     const top = box('split-exit-day').top, last = box('exit-hold-change').bottom, rate = box('split-exit-apy').top;
-    const header = Math.max(0, ...[...document.querySelectorAll('header, nav')].filter(part => ['sticky', 'fixed'].includes(getComputedStyle(part).position)).map(part => part.offsetHeight));
+    // What stays at the top as the page scrolls. A sticky part with a negative top scrolls away that far first.
+    const header = Math.max(0, ...[...document.querySelectorAll('header, nav')].filter(part => ['sticky', 'fixed'].includes(getComputedStyle(part).position)).map(part => part.offsetHeight + Math.min(0, parseFloat(getComputedStyle(part).top) || 0)));
     set('split-exit-apy', '');
     const typing = { text: keys.map(key => $('exit-' + key + '-value').textContent).join(' '), moved: Math.round(box('split-exit-apy').top - rate) };
     set('split-exit-apy', start[1][1]);

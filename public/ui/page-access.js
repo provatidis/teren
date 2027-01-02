@@ -1,3 +1,4 @@
+import { tuckHeader } from '../lib/header-rows.js';
 import { keyboardOpen, roomLeft } from '../lib/keyboard-room.js';
 import { initSliderKeys } from '../lib/slider-keys.js';
 import { initSliderTouch } from '../lib/slider-touch.js';
@@ -11,6 +12,7 @@ export function initPageAccess() {
   const feedback = [...document.querySelectorAll('.lab-quick-result')];
   function refreshOffsets() {
     // On phones the wordmark scrolls away while primary navigation stays visible.
+    tuckHeader(header);
     const bounds = header.getBoundingClientRect();
     // With a keyboard open Safari measures from the part of the page in view, and still places what is sticky from the top
     // of the page's own window. A setup beside its results would otherwise move at every scroll, and Safari after its field.
