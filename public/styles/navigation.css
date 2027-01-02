@@ -89,3 +89,5 @@
 }
 /* Text so large that the three topics do not fit a row of their own, even with Yield trading on two lines. */
 @media (min-width: 200px) { @container topbar (max-width: 12.6em) { .topic-nav { flex-wrap: wrap; } } }
+/* On the narrowest page the modes keep to one row in any font: that row is what stays in view. */
+@media (max-width: 199px) { .topbar .product-nav { flex-wrap: nowrap; } }
